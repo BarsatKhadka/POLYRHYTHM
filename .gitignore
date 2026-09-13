@@ -1,0 +1,23 @@
+# opam local switch (the OCaml toolchain for this project)
+_opam/
+
+# dune build output
+_build/
+
+# simulation output
+*.vcd
+
+# Tiny Tapeout support tools (cloned, not vendored)
+/tt/
+
+# local LibreLane flow: machine-specific paths + python venv
+local-flow/venv/
+local-flow/.toolpaths
+
+# LibreLane run output
+runs/
+src/config_merged.json
+tt_submission/
+
+# yosys schematic output
+phase0/schematic/*.dot
