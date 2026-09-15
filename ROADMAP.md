@@ -132,7 +132,11 @@ For comparison, the earlier 8-bit counter was 1,147 um2 / 53 cells / 8 flops.
 
 ## Phase 3 — Design the ISA (2 weeks)
 
-**Start from [`docs/design-notes.md`](docs/design-notes.md)**, not a blank page. It holds the
+Two living documents drive this phase:
+- **[`docs/capability-checklist.md`](docs/capability-checklist.md)** -- the acceptance test.
+  Every row is something a protocol demands; the ISA is done when every row a target
+  protocol needs has an answer. Filled in from evidence, not imagination.
+- **[`docs/design-notes.md`](docs/design-notes.md)** -- the research behind it. Not a blank page: It holds the
 cycles-per-bit table, the protocol->feature ladder covering every protocol the challenge names,
 the PIO teardown (what to steal, where the walls are, and why being standalone changes
 everything), the novelty candidates, and the open questions below.
