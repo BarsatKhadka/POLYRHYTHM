@@ -1,0 +1,3 @@
+(executables
+ (names baud uart_tx)
+ (libraries hardcaml hardcaml_waveterm))

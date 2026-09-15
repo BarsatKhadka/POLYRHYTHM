@@ -86,12 +86,41 @@ form may already include it.
    TinyTapeout/tt-support-tools.
 
 - [ ] Fill in the Jane Street sign-up form (gates the official template + submission link)
-- [ ] Fork the `cmos5l` branch; set `tiles: "6x4"` for now (`8x4` once supported)
-- [ ] Push the stock example, confirm GitHub Actions produces a GDS
-- [ ] Read the area and timing reports, write the numbers down here
-- [ ] Replace it with a plain UART transmitter, harden again
+- [x] Get the `cmos5l` template + PDK working (done locally -- see `local-flow/README.md`)
+- [x] Confirm the flow produces a GDS (**run locally, not in CI** -- minutes, no push needed)
+- [x] Read the area and timing reports, write the numbers down (below)
+- [x] Build a UART transmitter and harden it (`uart/uart_tx.ml`)
+- [ ] Optional: push once to get a CI run as a second opinion
 
-**Done when:** your own UART TX has a GDS and you know your real cell budget as a number.
+**Done when:** your own UART TX has a GDS and you know your real cell budget as a number. DONE
+
+### Measured results -- UART TX @ 115200 baud, 1x1 tile, ihp-sg13cmos5l
+
+Sign-off clean at all three PVT corners (typ 1.20V/25C, slow 1.08V/125C, fast 1.32V/-40C):
+setup, hold, slew, cap, fanout, power-grid, antenna, magic DRC, routing DRC and LVS all **0**.
+
+| metric | value |
+|---|---|
+| worst setup slack | **+13.74 ns** of a 20 ns period (logic path ~6.3 ns -> closes near ~160 MHz) |
+| worst hold slack | +0.167 ns (47 delay cells inserted automatically) |
+| standard cell area | **3,368 um2** |
+| standard cells | 235 |
+| flip-flops | 24 (9-bit baud counter + 8-bit shifter + 3-bit tally + 2-bit state) |
+| utilisation | 11.6% of a 1x1 tile |
+
+**Area anchor.** One UART transmitter = 3,368 um2. At the 60% placement density the flow targets:
+
+| tiles | die area | usable cell area | = UART TXs |
+|---|---|---|---|
+| 1x1 | 31,318 um2 | 18,791 um2 | 6 |
+| 6x4 | 916,214 um2 | 549,728 um2 | **163** |
+| 8x4 | 1,225,257 um2 | 735,154 um2 | **218** |
+
+So a complete fixed-function protocol block costs ~0.5% of the budget. **Protocols are cheap;
+the programmable machinery and the instruction memory are what will actually cost.** That is
+the number Phase 2 (SRAM) and Phase 3 (ISA) should be budgeted against.
+
+For comparison, the earlier 8-bit counter was 1,147 um2 / 53 cells / 8 flops.
 
 ## Phase 2 — De-risk instruction memory (3 days)
 
@@ -102,6 +131,11 @@ form may already include it.
 **Done when:** you can state your instruction memory budget in instructions.
 
 ## Phase 3 — Design the ISA (2 weeks)
+
+**Start from [`docs/design-notes.md`](docs/design-notes.md)**, not a blank page. It holds the
+cycles-per-bit table, the protocol->feature ladder covering every protocol the challenge names,
+the PIO teardown (what to steal, where the walls are, and why being standalone changes
+everything), the novelty candidates, and the open questions below.
 
 - [ ] Write one page each on what UART, SPI and I2C need: pin ops, timing precision, bit order, turnaround
 - [ ] Draft the instruction set from those pages. Keep control flow constant-time

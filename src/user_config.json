@@ -2,7 +2,7 @@
   "DESIGN_NAME": "tt_um_barsat_pe_chip",
   "VERILOG_FILES": [
     "dir::project.v",
-    "dir::counter.v"
+    "dir::uart_tx.v"
   ],
   "DIE_AREA": "0 0 202.08 154.98",
   "FP_DEF_TEMPLATE": "dir::../tt/tech/ihp-sg13cmos5l/def/tt_block_1x1_pgvdd.def",
