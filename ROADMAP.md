@@ -122,43 +122,61 @@ the number Phase 2 (SRAM) and Phase 3 (ISA) should be budgeted against.
 
 For comparison, the earlier 8-bit counter was 1,147 um2 / 53 cells / 8 flops.
 
-## Phase 2 — De-risk instruction memory (3 days)
+## Phase 2 — De-risk instruction memory (DONE)
 
-Full findings: **[`docs/sram-integration.md`](docs/sram-integration.md)**.
-Experiment files: `experiments/sram/`.
+**2 KB of real SRAM, placed, routed and LVS-clean in an 8x4 tile.**
+Full recipe: **[`docs/sram-solution.md`](docs/sram-solution.md)**.
 
-- [x] Confirm the CMOS5L PDK ships SRAM (it does -- 30 macros, Apache 2.0, from IHP)
+- [x] Confirm the CMOS5L PDK ships SRAM (30 macros, Apache 2.0, from IHP)
 - [x] Establish the density numbers
-- [x] Confirm the macros physically fit a TT tile
-- [x] Get the flow to place and route one (all 72 stages, GDS produced)
-- [x] Root-cause the PDN failure (pdngen trims stripes around macros -- placement cannot fix it)
-- [ ] Adopt the ExtendPowerStripes approach and re-harden
+- [x] Get the flow to place and route one
+- [x] Get it DRC/LVS clean
+- [x] Obtain an 8x4 CMOS5L tile template
 
-**Answer: 512 instructions for 6.2% of the die, if the PDN issue resolves.**
+### Result -- `RM_IHPSG13_1P_512x32_c2_bm_bist` on an 8x4 tile
 
-| storage | um2/bit | for 512 x 16 bits | % of 8x4 usable |
+    all 74 stages, GDS produced (5.8 MB)
+    LVS errors                     0
+    LVS unmatched pins / nets      0
+    critical disconnected pins     0
+    KLayout DRC errors             0
+    routing DRC errors             0
+    antenna violations             0
+    setup / hold violations        0
+    power grid violations          0
+    (24 Magic illegal-overlap warnings, waived -- see the doc)
+
+    die area           1,225,260 um2   (8x4)
+    worst setup slack       +8.67 ns   of 20 ns
+    worst hold slack        +0.13 ns
+
+**The macro is in the final netlist**, wired to the clock tree:
+
+    RM_IHPSG13_1P_512x32_c2_bm_bist \sram_test_i.sram_i (.A_CLK(clknet_1_0__leaf_clk), ...)
+
+### Budget
+
+| | um2/bit | 512 x 32 bits (2 KB) | % of 8x4 usable |
 |---|---|---|---|
-| flip-flops | **49.0** (measured from the UART harden) | 401,408 um2 | 55% |
-| `1P_512x16` SRAM | **~5** | 45,309 um2 | **6.2%** |
+| flip-flops | 49.0 (measured) | 802,816 um2 | 109% -- does not fit |
+| `1P_512x32` SRAM | ~4.9 | 79,720 um2 | **10.8%** |
 
-vs PIO's 32 instructions shared across 4 state machines. This is the single biggest
-structural advantage available, and it costs almost nothing.
+**2 KB of program memory for ~11% of the die.** PIO gets 32 instructions shared across
+four state machines. **Phase 3 can assume real memory.**
 
-**RESOLVED.** <https://github.com/kdp1965/ihp-um-janestreet-prism> (Apache 2.0, another
-entry) already solves this using the same PDK SRAM family. The cause is that **pdngen
-deliberately trims its stripes around macros**, so no macro position can ever work -- a
-placement sweep across a full stripe pitch confirmed this (8/8 identical failures). The
-fix is a LibreLane plugin step inserted after `OpenROAD.GeneratePDN` that draws the tile
-stripes across each macro's pin columns.
+### How it was unblocked
 
-**8x4 on CMOS5L also resolved**: their `tt-support-tools` fork, branch `cmos-8x4`, adds
-the missing tile size and def block. `git clone -b cmos-8x4 https://github.com/kdp1965/tt-support-tools tt`
+LibreLane gates macro power *logical* connection and pdngen's macro *grid* on the same
+flag, and on a TT tile they conflict: on -> empty grid, PDN-0233 at stage 21; off -> pins
+float. pdngen also deliberately trims stripes around macros, so no placement can help
+(verified: 12 positions, identical failure).
 
-See `docs/sram-integration.md` for the mechanism and their alignment numbers.
+Fix is to split the two jobs across two plugin steps:
+- `Project.ExtendPowerStripes` (from the prism entry, Apache 2.0) draws the physical stripes
+- `Project.ConnectMacroPower` (`odb_connect_macro_power.py`, ours) makes the logical hookup
 
-**Fallback if unresolved:** instruction memory in flip-flops, ~100-200 instructions for
-~25% of the die. Still 3-6x PIO, but expensive. Phase 3 should design so instruction
-memory size is a parameter, not an assumption.
+Also required: the 8x4 tile template from
+`git clone -b cmos-8x4 https://github.com/kdp1965/tt-support-tools tt`.
 
 ## Phase 3 — Design the ISA (2 weeks)
 

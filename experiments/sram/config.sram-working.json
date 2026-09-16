@@ -1,11 +1,16 @@
 {
   "//": "---- SRAM macro (Phase 2) ----",
+  "//": "Magic has no notion of the SRAM bit cells; use the KLayout deck, which is what TT precheck runs. Same choice the prism entry makes.",
+  "RUN_MAGIC_DRC": 0,
+  "RUN_KLAYOUT_DRC": 1,
+  "//": "off: it would make pdngen build an empty macro grid (PDN-0233). ConnectMacroPower does the logical hookup instead.",
+  "PDN_CONNECT_MACROS_TO_GRID": false,
   "//": "pdngen trims stripes around macros, which is exactly what starves the macro grid. -skip_trim keeps them running straight through.",
   "PDN_SKIPTRIM": true,
   "//": "PDN recipe adapted from github.com/kdp1965/ihp-um-janestreet-prism (Apache 2.0):",
   "//": "pdngen trims stripes around macros, so Metal4 macro power pins are unreachable.",
   "//": "Project.ExtendPowerStripes redraws the tile stripes across each macro pin column.",
-  "meta": { "flow": "Classic", "substituting_steps": { "+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes" } },
+  "meta": { "flow": "Classic", "substituting_steps": { "+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes", "+Project.ExtendPowerStripes": "Project.ConnectMacroPower" } },
   "FP_PDN_VOFFSET": 6.15,
   "FP_PDN_VPITCH": 44.96,
   "FP_PDN_VSPACING": 3.52,
@@ -75,7 +80,7 @@
 
   "//": "Save some time",
   "RUN_KLAYOUT_XOR": 0,
-  "RUN_KLAYOUT_DRC": 0,
+  
 
   "//": "Don't put clock buffers on the outputs",
   "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": 0,
