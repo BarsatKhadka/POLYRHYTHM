@@ -131,7 +131,8 @@ Experiment files: `experiments/sram/`.
 - [x] Establish the density numbers
 - [x] Confirm the macros physically fit a TT tile
 - [x] Get the flow to place and route one (all 72 stages, GDS produced)
-- [ ] **OPEN:** find a PDN configuration that is also DRC-clean -> ask the TT Discord
+- [x] Root-cause the PDN failure (pdngen trims stripes around macros -- placement cannot fix it)
+- [ ] Adopt the ExtendPowerStripes approach and re-harden
 
 **Answer: 512 instructions for 6.2% of the die, if the PDN issue resolves.**
 
@@ -143,12 +144,17 @@ Experiment files: `experiments/sram/`.
 vs PIO's 32 instructions shared across 4 state machines. This is the single biggest
 structural advantage available, and it costs almost nothing.
 
-**The open problem is macro placement alignment.** Macros definitely work on TT tiles --
-<https://github.com/kdp1965/ihp-um-janestreet-prism> does it on this same process with
-power pins also on Metal4. The IHP SRAM's power pins are short stubs confined to the
-bottom 38.8 um of a 191 um tall macro and a ~25 um window in x, while TT's vertical
-straps are on a 50 um pitch. The macro must be positioned so those stubs land under a
-strap. Next step is a placement sweep, not a PDN redesign. See the findings doc.
+**RESOLVED.** <https://github.com/kdp1965/ihp-um-janestreet-prism> (Apache 2.0, another
+entry) already solves this using the same PDK SRAM family. The cause is that **pdngen
+deliberately trims its stripes around macros**, so no macro position can ever work -- a
+placement sweep across a full stripe pitch confirmed this (8/8 identical failures). The
+fix is a LibreLane plugin step inserted after `OpenROAD.GeneratePDN` that draws the tile
+stripes across each macro's pin columns.
+
+**8x4 on CMOS5L also resolved**: their `tt-support-tools` fork, branch `cmos-8x4`, adds
+the missing tile size and def block. `git clone -b cmos-8x4 https://github.com/kdp1965/tt-support-tools tt`
+
+See `docs/sram-integration.md` for the mechanism and their alignment numbers.
 
 **Fallback if unresolved:** instruction memory in flip-flops, ~100-200 instructions for
 ~25% of the die. Still 3-6x PIO, but expensive. Phase 3 should design so instruction

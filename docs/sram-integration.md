@@ -100,66 +100,59 @@ So there are three distinct PDN outcomes, none clean:
 | multilayer, TopMetal1 (LibreLane default) | full GDS, but 6,004 DRC errors incl. `EdgeSeal-TopMetal1` |
 | multilayer, Metal3 + Metal4 | `PDN-0179` cannot repair channels |
 
-### Correction: macros DO work on TT tiles
+### RESOLVED: the fix is a post-PDN plugin step, not a config setting
 
-An existing Jane Street competition entry, <https://github.com/kdp1965/ihp-um-janestreet-prism>,
-places custom macros on IHP CMOS5L through this same flow -- **with power pins also on
-Metal4**. So the Metal4 ceiling is not a wall. The difference is pin *geometry*:
+<https://github.com/kdp1965/ihp-um-janestreet-prism> (Apache 2.0, another Jane Street
+entry) solves this, and uses the **same PDK SRAM family** (`RM_IHPSG13_1P_512x32_c2_bm_bist`).
+Their README states the cause exactly:
 
-| | kdp1965 `CFGMEM_IHP16` | IHP `1P_512x16` SRAM |
-|---|---|---|
-| size | 331.2 x 86.9 um | 236.8 x 191.3 um |
-| Metal4 shapes per rail | ~8, spread across the macro | 2 RECTs, clustered |
-| pin extent | distributed | only the bottom 38.8 um of a 191 um tall macro |
-| names | `VPWR` / `VGND` (match TT's nets) | `VDD!` / `VSS!` / `VDDARRAY!` |
+> The single-layer Tiny Tapeout PDN cannot reach the macros' Metal4 power pins on its own
+> (**pdngen carves its stripes around macros**), so the flow gets one extra step,
+> `Project.ExtendPowerStripes` (`odb_stripes.py`), that draws the tile stripes across each
+> macro's pin columns.
 
-The SRAM's power pins are short vertical stubs:
+**pdngen deliberately trims stripes around macros.** That is why the placement sweep found
+nothing -- no macro position can work, because no stripe ever crosses a macro by design.
 
-    RECT 229.73 0 232.54 38.825
-    RECT 218.49 0 221.30 38.825
-    RECT 207.25 0 210.06 38.825
+Their mechanism:
+- `odb_stripes.py` -- an ODB step that draws each macro's VPWR/VGND pin columns as
+  full-height tile stripes, bridging the gap and landing on the macro pins. It even
+  special-cases these exact pins:
+  `SRAM_PINS = {"VPWR": ("VDD!", "VDDARRAY!"), "VGND": ("VSS!",)}`
+- `librelane_plugin_prism_pdn.py` -- LibreLane auto-imports any `librelane_plugin_*`
+  module on the Python path; running `python -m librelane` from the repo root (which is
+  what `tt_tool.py --harden` does) puts the root on that path
+- `meta.substituting_steps` in `src/config.json` inserts the step after
+  `OpenROAD.GeneratePDN`
 
-x is confined to roughly 207-232 of a 236.8-wide macro, y only 0-38.8 of 191.3 tall.
-TT's vertical Metal4 straps are on a **50 um pitch**, so a strap must land inside that
-~25 um window for the macro to get power at all.
+Their alignment numbers, which otherwise have to be reverse-engineered:
 
-**=> Macro placement position is the likely fix, not the PDN layer choice.** The
-`[500, 250]` used here was a guess. Next step is a placement sweep: vary the macro x/y
-so the power stubs sit directly under a strap. That is also why kdp1965 hand-places at
-precise coordinates like `537.11, 3.78` rather than round numbers.
+    tile stripes      44.96 um pitch, 5.62 um between VPWR and VGND
+    FP_PDN_VOFFSET    6.15  -> first VPWR stripe at 9.03 um
+    IHP SRAM columns  4 x 11.24 um
+    place the SRAM at x = 3.36 + 11.24i um, on row boundaries (n x 3.78 um)
 
-It also explains why they built *custom* macros rather than using IHP's SRAM: a macro you
-harden yourself gets power pins where you want them -- distributed, named to match TT's
-nets, aligned to the grid. The cost is having to build and verify it.
+The `[500, 250]` used here is wrong on both axes.
 
-**If a placement sweep does not resolve it, ask the Tiny Tapeout Discord**, with the
-above as the diagnosis.
-It is a real conflict between "a macro needs a two-layer PDN" and "a TT tile may only
-use up to Metal4, because TopMetal1/2 belong to the chip-level grid". Someone who has
-shipped an IHP SRAM on a TT shuttle will know the intended strap configuration, and
-guessing further is a poor use of solo hours.
+### RESOLVED: 8x4 on CMOS5L exists
 
-Other things to try, in rough order of promise:
-- find a TT project that has actually taped out with an IHP SRAM and copy its config
-- tune `FP_MACRO_HORIZONTAL_HALO` / `FP_MACRO_VERTICAL_HALO` and the strap pitch/width
-  so pdngen can form channels around the macro
-- move the macro so its power pins land under existing straps
-- ask whether TT's tile template is expected to support macros at all at 6x4
+`kdp1965/tt-support-tools` branch **`cmos-8x4`** adds what upstream lacks:
+`8x4: "0 0 1724.16 710.64"` in `tech/ihp-sg13cmos5l/tile_sizes.yaml` plus
+`tt_block_8x4_pgvdd.def`. Clone with:
+
+    git clone -b cmos-8x4 https://github.com/kdp1965/tt-support-tools tt
+
+This closes the other open issue in ROADMAP.md.
+
+### Progress with `PDN_CONNECT_MACROS_TO_GRID: false`
+
+Setting this stops pdngen building the empty macro grid, and the flow then reaches
+**stage 49** and fails only with `2 critical disconnected pins` -- i.e. everything places
+and routes; only the macro's power connection is missing. That is exactly the gap the
+ExtendPowerStripes step fills.
 
 ## Status
 
-- Flow reaches **all 72 stages and emits a GDS** with the macro placed and routed.
-- Remaining blocker is DRC-clean-ness of the PDN straps, not placement or routing.
-- Fallback if unresolved: smaller instruction memory in flip-flops (~49 um2/bit), which
-  would cap programs at roughly 100-200 instructions instead of 512. Still 3-6x PIO,
-  but it would cost ~25% of the die instead of 6%.
-
-## Config diff from the TT template
-
-    FP_PDN_MULTILAYER    0 -> 1
-    MAGIC_DRC_USE_GDS    (default true) -> false
-    PDN_HORIZONTAL_LAYER (default TopMetal1) -> Metal3
-    PDN_VERTICAL_LAYER   Metal4
-    + MACROS, PDN_MACRO_CONNECTIONS, EXTRA_VERILOG_MODELS
-    + FP_MACRO_HORIZONTAL_HALO 2.0, FP_MACRO_VERTICAL_HALO 0.48
-    + ERROR_ON_PDN_VIOLATIONS 0
+- Sizing: **settled**. 512 instructions for 6.2% of the die.
+- Integration: **solved upstream by another entrant**, Apache 2.0, same SRAM family.
+- Remaining work is adoption, not discovery.
