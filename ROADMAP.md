@@ -124,11 +124,34 @@ For comparison, the earlier 8-bit counter was 1,147 um2 / 53 cells / 8 flops.
 
 ## Phase 2 — De-risk instruction memory (3 days)
 
-- [ ] Find the Tiny Tapeout SRAM example for this process
-- [ ] Harden a trivial design using the SRAM macro
-- [ ] If it fails, the ISA has to get much denser
+Full findings: **[`docs/sram-integration.md`](docs/sram-integration.md)**.
+Experiment files: `experiments/sram/`.
 
-**Done when:** you can state your instruction memory budget in instructions.
+- [x] Confirm the CMOS5L PDK ships SRAM (it does -- 30 macros, Apache 2.0, from IHP)
+- [x] Establish the density numbers
+- [x] Confirm the macros physically fit a TT tile
+- [x] Get the flow to place and route one (all 72 stages, GDS produced)
+- [ ] **OPEN:** find a PDN configuration that is also DRC-clean -> ask the TT Discord
+
+**Answer: 512 instructions for 6.2% of the die, if the PDN issue resolves.**
+
+| storage | um2/bit | for 512 x 16 bits | % of 8x4 usable |
+|---|---|---|---|
+| flip-flops | **49.0** (measured from the UART harden) | 401,408 um2 | 55% |
+| `1P_512x16` SRAM | **~5** | 45,309 um2 | **6.2%** |
+
+vs PIO's 32 instructions shared across 4 state machines. This is the single biggest
+structural advantage available, and it costs almost nothing.
+
+**The open problem** is not size and not placement -- the macro places and routes and a
+GDS comes out. It is that a macro needs a two-layer power grid, while a TT tile may only
+use up to Metal4 (TopMetal1/2 belong to TT's chip-level grid). Three configurations
+tried, three different failures. See the findings doc; this is a question for people who
+have shipped an IHP SRAM on a TT shuttle.
+
+**Fallback if unresolved:** instruction memory in flip-flops, ~100-200 instructions for
+~25% of the die. Still 3-6x PIO, but expensive. Phase 3 should design so instruction
+memory size is a parameter, not an assumption.
 
 ## Phase 3 — Design the ISA (2 weeks)
 
