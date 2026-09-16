@@ -180,6 +180,11 @@ Also required: the 8x4 tile template from
 
 ## Phase 3 — Design the ISA (2 weeks)
 
+**To get architecture proposals** (from another model, a teammate, anyone): hand them
+[`docs/architecture-brief.md`](docs/architecture-brief.md). It is self-contained -- goal,
+verified constraints, measured costs, what the protocols demand, the PIO teardown, the
+standalone asymmetry, novelty candidates, open questions, and what a good answer looks like.
+
 Two living documents drive this phase:
 - **[`docs/capability-checklist.md`](docs/capability-checklist.md)** -- the acceptance test.
   Every row is something a protocol demands; the ISA is done when every row a target
