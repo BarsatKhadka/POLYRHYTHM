@@ -100,59 +100,93 @@ So there are three distinct PDN outcomes, none clean:
 | multilayer, TopMetal1 (LibreLane default) | full GDS, but 6,004 DRC errors incl. `EdgeSeal-TopMetal1` |
 | multilayer, Metal3 + Metal4 | `PDN-0179` cannot repair channels |
 
-### RESOLVED: the fix is a post-PDN plugin step, not a config setting
+### The mechanism (from kdp1965/ihp-um-janestreet-prism, Apache 2.0)
 
-<https://github.com/kdp1965/ihp-um-janestreet-prism> (Apache 2.0, another Jane Street
-entry) solves this, and uses the **same PDK SRAM family** (`RM_IHPSG13_1P_512x32_c2_bm_bist`).
-Their README states the cause exactly:
+Their README states the cause:
 
 > The single-layer Tiny Tapeout PDN cannot reach the macros' Metal4 power pins on its own
 > (**pdngen carves its stripes around macros**), so the flow gets one extra step,
 > `Project.ExtendPowerStripes` (`odb_stripes.py`), that draws the tile stripes across each
 > macro's pin columns.
 
-**pdngen deliberately trims stripes around macros.** That is why the placement sweep found
-nothing -- no macro position can work, because no stripe ever crosses a macro by design.
+- `librelane_plugin_*` modules on the Python path are auto-imported by LibreLane;
+  `python -m librelane` runs from the repo root, which `tt_tool.py --harden` does.
+- `"meta": {"substituting_steps": {"+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes"}}`
+  inserts the step after the PDN generator.
+- Their PDN numbers: `FP_PDN_VOFFSET 6.15`, `FP_PDN_VPITCH 44.96` (= 4 x the SRAM's
+  11.24 um power-column pitch), `VSPACING 3.52`, `VWIDTH 2.1`, `FP_PDN_MULTILAYER 0`.
+- SRAM placed flush left at `(3.36, 3.78)` orientation `FS`.
 
-Their mechanism:
-- `odb_stripes.py` -- an ODB step that draws each macro's VPWR/VGND pin columns as
-  full-height tile stripes, bridging the gap and landing on the macro pins. It even
-  special-cases these exact pins:
-  `SRAM_PINS = {"VPWR": ("VDD!", "VDDARRAY!"), "VGND": ("VSS!",)}`
-- `librelane_plugin_prism_pdn.py` -- LibreLane auto-imports any `librelane_plugin_*`
-  module on the Python path; running `python -m librelane` from the repo root (which is
-  what `tt_tool.py --harden` does) puts the root on that path
-- `meta.substituting_steps` in `src/config.json` inserts the step after
-  `OpenROAD.GeneratePDN`
+## What was achieved here
 
-Their alignment numbers, which otherwise have to be reverse-engineered:
+- **8x4 on CMOS5L obtained.** `git clone -b cmos-8x4 https://github.com/kdp1965/tt-support-tools tt`
+  has `8x4: "0 0 1724.16 710.64"` and `tt_block_8x4_pgvdd.def`. This closes the tile-size
+  issue outright.
+- **The plugin works.** With `PDN_CONNECT_MACROS_TO_GRID: false` the flow reaches **stage 50
+  of 80** -- placement, CTS and routing all complete -- and the stripe step does its job:
 
-    tile stripes      44.96 um pitch, 5.62 um between VPWR and VGND
-    FP_PDN_VOFFSET    6.15  -> first VPWR stripe at 9.03 um
-    IHP SRAM columns  4 x 11.24 um
-    place the SRAM at x = 3.36 + 11.24i um, on row boundaries (n x 3.78 um)
+      sram_test_i.sram_i: VPWR stripe at x=233.83 moved +0.67 um onto a column
+      sram_test_i.sram_i: array L: 2 pairs, band: 2 pairs, array R: 3 pairs;
+                          VPWR 7 / VGND 7 stripes for the 6 / 6 tile stripes crossing the macro
 
-The `[500, 250]` used here is wrong on both axes.
+  The physical power connection is genuinely there.
 
-### RESOLVED: 8x4 on CMOS5L exists
+## The one remaining blocker: a catch-22
 
-`kdp1965/tt-support-tools` branch **`cmos-8x4`** adds what upstream lacks:
-`8x4: "0 0 1724.16 710.64"` in `tech/ihp-sg13cmos5l/tile_sizes.yaml` plus
-`tt_block_8x4_pgvdd.def`. Clone with:
+`PDN_CONNECT_MACROS_TO_GRID` gates **both** behaviours, in
+`librelane/scripts/openroad/common/set_global_connections.tcl`:
 
-    git clone -b cmos-8x4 https://github.com/kdp1965/tt-support-tools tt
+    if { $::env(PDN_CONNECT_MACROS_TO_GRID) == 1 &&
+         [info exists ::env(PDN_MACRO_CONNECTIONS)]} {   ... add_global_connection ... }
 
-This closes the other open issue in ROADMAP.md.
+| setting | outcome |
+|---|---|
+| `true` | pdngen builds a macro grid, finds no shapes, **`PDN-0233`** kills the flow at stage 21 |
+| `false` | flow runs to stage 50, stripes drawn correctly, but the macro's `VDD!`/`VSS!`/`VDDARRAY!` iterms are **logically unconnected** -> "2 critical disconnected pins" |
 
-### Progress with `PDN_CONNECT_MACROS_TO_GRID: false`
+Verified directly against the ODB:
 
-Setting this stops pdngen building the empty macro grid, and the flow then reaches
-**stage 49** and fails only with `2 critical disconnected pins` -- i.e. everything places
-and routes; only the macro's power connection is missing. That is exactly the gap the
-ExtendPowerStripes step fills.
+    macro: sram_test_i.sram_i -> RM_IHPSG13_1P_512x32_c2_bm_bist
+    UNCONNECTED:  VSS!  VDD!  VDDARRAY!
 
-## Status
+Their config comment says they hit the same thing and live with it:
 
-- Sizing: **settled**. 512 instructions for 6.2% of the die.
-- Integration: **solved upstream by another entrant**, Apache 2.0, same SRAM family.
-- Remaining work is adoption, not discovery.
+> **"pdngen's connectivity check runs before flow.py's stripe step bridges the macro pins;
+> LVS is the verdict"**
+
+So they have a way to make the pdngen complaint non-fatal that is not in their `src/config.json`
+-- most likely in their `flow.py` or a `tt-support-tools` fork difference.
+
+### Everything tried, all failing at `PDN-0233` unless noted
+
+| attempt | result |
+|---|---|
+| single-layer PDN (TT default) | PDN-0233 |
+| `FP_PDN_MULTILAYER: 1` (TopMetal1 straps) | full GDS, 6,004 DRC errors incl. `EdgeSeal-TopMetal1` |
+| multilayer with Metal3 + Metal4 | `PDN-0179` cannot repair channels |
+| 8-position placement sweep, 50 um pitch | identical failure at all 8 |
+| 4-position sweep on the correct 11.24 um grid | identical failure at all 4 |
+| 512x16 -> 512x32 (their exact macro + position) | PDN-0233 |
+| `PDN_SKIPTRIM: true` | PDN-0233 |
+| `PDN_CONNECT_MACROS_TO_GRID: false` | stage 50, pins logically unconnected |
+
+### Next action: ask, do not guess
+
+Open an issue on <https://github.com/kdp1965/ihp-um-janestreet-prism> or ask on the Tiny
+Tapeout Discord. The precise question:
+
+> With `PDN_MACRO_CONNECTIONS` set and `PDN_CONNECT_MACROS_TO_GRID` at its default, pdngen
+> builds an empty macro grid and dies with PDN-0233 before `ExtendPowerStripes` can run.
+> Setting it false avoids that but also skips `add_global_connection`, leaving `VDD!`/`VSS!`/
+> `VDDARRAY!` logically unconnected. How do you get past pdngen's connectivity check?
+
+They have solved this. It is one reply, not another day of guessing.
+
+## Bottom line
+
+- **Sizing: settled.** 512 x 32 = 2 KB for 10.8% of the die, ~10x denser than flip-flops.
+- **Integration: one question away.** Everything else works.
+- **Fallback:** instruction memory in flip-flops at 49 um2/bit -- roughly 100-200
+  instructions for ~25% of the die. Still several times PIO's 32.
+
+**Phase 3 should treat instruction memory size as a parameter, not an assumption.**

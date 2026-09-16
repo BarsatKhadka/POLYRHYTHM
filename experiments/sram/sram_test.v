@@ -1,5 +1,5 @@
 /*
- * Phase 2 test: does a 512x16 IHP SRAM macro place and route inside a TT tile?
+ * Phase 2 test: does a 512x32 IHP SRAM macro place and route inside a TT tile?
  *
  * Minimal wrapper. Write a byte to an address, read it back.
  *   ui_in[7:0]   data / address (shared, muxed by uio_in[1])
@@ -20,22 +20,22 @@ module sram_test (
 );
 
   reg [8:0]  addr;
-  reg [15:0] din;
+  reg [31:0] din;
 
   always @(posedge clk) begin
     if (!rst_n) begin
       addr <= 9'd0;
-      din  <= 16'd0;
+      din  <= 32'd0;
     end else if (is_data) begin
-      din  <= {8'd0, ui_in};
+      din  <= {24'd0, ui_in};
     end else begin
       addr <= {1'b0, ui_in};
     end
   end
 
-  wire [15:0] sram_dout;
+  wire [31:0] sram_dout;
 
-  RM_IHPSG13_1P_512x16_c2_bm_bist sram_i (
+  RM_IHPSG13_1P_512x32_c2_bm_bist sram_i (
       .A_CLK       (clk),
       .A_MEN       (1'b1),          // memory enabled
       .A_WEN       (wr_en),         // write when asserted
@@ -44,7 +44,7 @@ module sram_test (
       .A_DIN       (din),
       .A_DLY       (1'b0),
       .A_DOUT      (sram_dout),
-      .A_BM        (16'hFFFF),      // no bit masking: write all 16 bits
+      .A_BM        (32'hFFFF_FFFF),      // no bit masking: write all 16 bits
       // BIST unused -- tie off
       .A_BIST_CLK  (1'b0),
       .A_BIST_EN   (1'b0),
@@ -52,8 +52,8 @@ module sram_test (
       .A_BIST_WEN  (1'b0),
       .A_BIST_REN  (1'b0),
       .A_BIST_ADDR (9'd0),
-      .A_BIST_DIN  (16'd0),
-      .A_BIST_BM   (16'd0)
+      .A_BIST_DIN  (32'd0),
+      .A_BIST_BM   (32'd0)
   );
 
   assign dout = sram_dout[7:0];
