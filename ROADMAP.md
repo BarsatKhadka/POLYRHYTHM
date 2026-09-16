@@ -143,11 +143,12 @@ Experiment files: `experiments/sram/`.
 vs PIO's 32 instructions shared across 4 state machines. This is the single biggest
 structural advantage available, and it costs almost nothing.
 
-**The open problem** is not size and not placement -- the macro places and routes and a
-GDS comes out. It is that a macro needs a two-layer power grid, while a TT tile may only
-use up to Metal4 (TopMetal1/2 belong to TT's chip-level grid). Three configurations
-tried, three different failures. See the findings doc; this is a question for people who
-have shipped an IHP SRAM on a TT shuttle.
+**The open problem is macro placement alignment.** Macros definitely work on TT tiles --
+<https://github.com/kdp1965/ihp-um-janestreet-prism> does it on this same process with
+power pins also on Metal4. The IHP SRAM's power pins are short stubs confined to the
+bottom 38.8 um of a 191 um tall macro and a ~25 um window in x, while TT's vertical
+straps are on a 50 um pitch. The macro must be positioned so those stubs land under a
+strap. Next step is a placement sweep, not a PDN redesign. See the findings doc.
 
 **Fallback if unresolved:** instruction memory in flip-flops, ~100-200 instructions for
 ~25% of the die. Still 3-6x PIO, but expensive. Phase 3 should design so instruction

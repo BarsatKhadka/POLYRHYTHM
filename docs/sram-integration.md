@@ -100,7 +100,40 @@ So there are three distinct PDN outcomes, none clean:
 | multilayer, TopMetal1 (LibreLane default) | full GDS, but 6,004 DRC errors incl. `EdgeSeal-TopMetal1` |
 | multilayer, Metal3 + Metal4 | `PDN-0179` cannot repair channels |
 
-**This is where to ask the Tiny Tapeout Discord**, with the above as the diagnosis.
+### Correction: macros DO work on TT tiles
+
+An existing Jane Street competition entry, <https://github.com/kdp1965/ihp-um-janestreet-prism>,
+places custom macros on IHP CMOS5L through this same flow -- **with power pins also on
+Metal4**. So the Metal4 ceiling is not a wall. The difference is pin *geometry*:
+
+| | kdp1965 `CFGMEM_IHP16` | IHP `1P_512x16` SRAM |
+|---|---|---|
+| size | 331.2 x 86.9 um | 236.8 x 191.3 um |
+| Metal4 shapes per rail | ~8, spread across the macro | 2 RECTs, clustered |
+| pin extent | distributed | only the bottom 38.8 um of a 191 um tall macro |
+| names | `VPWR` / `VGND` (match TT's nets) | `VDD!` / `VSS!` / `VDDARRAY!` |
+
+The SRAM's power pins are short vertical stubs:
+
+    RECT 229.73 0 232.54 38.825
+    RECT 218.49 0 221.30 38.825
+    RECT 207.25 0 210.06 38.825
+
+x is confined to roughly 207-232 of a 236.8-wide macro, y only 0-38.8 of 191.3 tall.
+TT's vertical Metal4 straps are on a **50 um pitch**, so a strap must land inside that
+~25 um window for the macro to get power at all.
+
+**=> Macro placement position is the likely fix, not the PDN layer choice.** The
+`[500, 250]` used here was a guess. Next step is a placement sweep: vary the macro x/y
+so the power stubs sit directly under a strap. That is also why kdp1965 hand-places at
+precise coordinates like `537.11, 3.78` rather than round numbers.
+
+It also explains why they built *custom* macros rather than using IHP's SRAM: a macro you
+harden yourself gets power pins where you want them -- distributed, named to match TT's
+nets, aligned to the grid. The cost is having to build and verify it.
+
+**If a placement sweep does not resolve it, ask the Tiny Tapeout Discord**, with the
+above as the diagnosis.
 It is a real conflict between "a macro needs a two-layer PDN" and "a TT tile may only
 use up to Metal4, because TopMetal1/2 belong to the chip-level grid". Someone who has
 shipped an IHP SRAM on a TT shuttle will know the intended strap configuration, and
