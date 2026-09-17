@@ -22,8 +22,10 @@ Judged on novelty of architecture **and** novelty of verification methodology.
 ## 2. Hard constraints (all verified)
 
 ### Process and area
-- IHP 130nm CMOS5L via Tiny Tapeout, **8x4 tiles = 1724.16 x 710.64 um = 1,225,260 um2**
-- Placement targets 60% density -> **~735,000 um2 of usable standard-cell area**
+- IHP 130nm CMOS5L via Tiny Tapeout, **6x4 tiles = 1289.28 x 710.64 um = 916,214 um2**
+- Placement targets 60% density -> **~550,000 um2 of usable standard-cell area**
+- **6x4 is the current maximum.** The rules previously said 8x4; they now say 6x4 with 8x4
+  (~30% more) under consideration. Design for 6x4; treat 8x4 as upside.
 - Top routing layer is **Metal4** (TopMetal1/2 belong to TT's chip-level power grid)
 
 ### Clock
@@ -47,11 +49,11 @@ Judged on novelty of architecture **and** novelty of verification methodology.
 | thing | cost | notes |
 |---|---|---|
 | flip-flop | **49.0 um2/bit** | measured: 24 flops = 1175.7 um2 |
-| SRAM `1P_512x32` (2 KB) | **79,720 um2 = 10.8% of die** | ~4.9 um2/bit, **~10x denser** |
-| complete UART TX | **3,368 um2, 235 cells, 24 flops** | ~0.5% of die |
+| SRAM `1P_512x32` (2 KB) | **79,720 um2 = 14.5% of usable** | ~4.9 um2/bit, **~10x denser** |
+| complete UART TX | **3,368 um2, 235 cells, 24 flops** | ~0.6% of usable |
 
-**SRAM works.** 2 KB placed, routed, LVS-clean and DRC-clean at 8x4 (see
-`docs/sram-solution.md`). Larger macros exist (`1P_1024x32` = 4 KB, 19%; `2P_*` dual-port at
+**SRAM works.** 2 KB placed, routed, LVS-clean and DRC-clean (proven at 8x4; 6x4 uses the same recipe) (see
+`docs/sram-solution.md`). Larger macros exist (`1P_1024x32` = 4 KB, 25.5%; `2P_*` dual-port at
 ~2x area if two programs must fetch on the same cycle).
 
 **Timing headroom:** the UART closed with **+13.74 ns of a 20 ns period** (~160 MHz
@@ -59,7 +61,7 @@ capable); the SRAM design with **+8.67 ns**. Shallow logic is cheap; the ISA's d
 datapath will spend this.
 
 **Key implication: protocols are cheap, programmability is what costs.** A whole
-fixed-function UART is 0.5% of the die — ~200 would fit. So the die budget should go to the
+fixed-function UART is 0.6% of the budget — ~160 would fit. So the die budget should go to the
 programmable machinery and the memory, not to protocol-specific hardware.
 
 ---
@@ -234,7 +236,7 @@ story). Learning belongs off-chip in coverage-directed test generation.
 - A concrete **instruction set** (~8-16 instructions) with a bit-level encoding, justified
   against §4's capability ladder — every instruction should be traceable to a protocol that
   needs it.
-- A **block diagram** and rough area budget against the 735,000 um2 usable, using the
+- A **block diagram** and rough area budget against the ~550,000 um2 usable, using the
   measured costs in §3.
 - **UART TX, SPI and I2C written as programs** in that ISA, with cycle counts — I2C
   especially, since it needs turnaround, ACK-branch and clock-stretch handling.

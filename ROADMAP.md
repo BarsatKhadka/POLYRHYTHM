@@ -4,7 +4,7 @@ Protocol-emulator ASIC for the Jane Street / Tiny Tapeout challenge.
 A tiny CPU with an instruction set built for reading pins, writing pins, and hitting timing exactly.
 
 - **Deadline:** 18 Jan 2027
-- **Process:** IHP 130nm CMOS5L via Tiny Tapeout, 8x4 tiles
+- **Process:** IHP 130nm CMOS5L via Tiny Tapeout, **6x4 tiles** (rules changed from 8x4)
 - **HDL:** Hardcaml (OCaml)
 - **Setup:** solo, simulation only
 
@@ -19,10 +19,10 @@ A tiny CPU with an instruction set built for reading pins, writing pins, and hit
 
 - **Pins:** 8 input-only, 8 output-only, 8 bidirectional. Only the 8 bidirectional ones can do
   open-drain and turnaround, so those are the protocol port. The rest carry host interface and debug.
-- **Area:** design target is 8x4 = 1724.16 x 710.64 um ~ 1.23 mm2 (6x4 ~ 0.92 mm2 is the
-  interim hardening size only -- see Phase 1). Placement targets 60%
-  density, so usable cell area is ~0.55-0.74 mm2. Budget ~1K cells/tile until Phase 1
-  measures it. Flops are expensive, so instruction memory needs an SRAM macro.
+- **Area:** **6x4 = 1289.28 x 710.64 um = 916,214 um2** is the current maximum. The rules
+  previously said 8x4 and now say 6x4, with 8x4 (~30% more) "under consideration" --
+  design for 6x4, treat 8x4 as upside. Placement targets 60%
+  density, so **usable cell area is ~550,000 um2**. Flops are expensive, so instruction memory needs an SRAM macro.
 - **Clock:** one clock, up to ~64MHz from the board; template default is 50 MHz (20 ns).
   Max frequency = timing resolution, since one cycle is the finest expressible time step.
 - **Bidirectional pins:** three 8-bit buses -- `uio_in` (read), `uio_out` (drive),
@@ -113,8 +113,8 @@ setup, hold, slew, cap, fanout, power-grid, antenna, magic DRC, routing DRC and 
 | tiles | die area | usable cell area | = UART TXs |
 |---|---|---|---|
 | 1x1 | 31,318 um2 | 18,791 um2 | 6 |
-| 6x4 | 916,214 um2 | 549,728 um2 | **163** |
-| 8x4 | 1,225,257 um2 | 735,154 um2 | **218** |
+| **6x4 (current max)** | **916,214 um2** | **549,728 um2** | **163** |
+| 8x4 (possible upside) | 1,225,257 um2 | 735,154 um2 | 218 |
 
 So a complete fixed-function protocol block costs ~0.5% of the budget. **Protocols are cheap;
 the programmable machinery and the instruction memory are what will actually cost.** That is
@@ -156,12 +156,12 @@ Full recipe: **[`docs/sram-solution.md`](docs/sram-solution.md)**.
 
 ### Budget
 
-| | um2/bit | 512 x 32 bits (2 KB) | % of 8x4 usable |
+| | um2/bit | 512 x 32 bits (2 KB) | % of 6x4 usable |
 |---|---|---|---|
-| flip-flops | 49.0 (measured) | 802,816 um2 | 109% -- does not fit |
-| `1P_512x32` SRAM | ~4.9 | 79,720 um2 | **10.8%** |
+| flip-flops | 49.0 (measured) | 802,816 um2 | 146% -- does not fit |
+| `1P_512x32` SRAM | ~4.9 | 79,720 um2 | **14.5%** |
 
-**2 KB of program memory for ~11% of the die.** PIO gets 32 instructions shared across
+**2 KB of program memory for ~15% of the budget** (10.8% if 8x4 arrives). PIO gets 32 instructions shared across
 four state machines. **Phase 3 can assume real memory.**
 
 ### How it was unblocked
