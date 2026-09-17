@@ -342,6 +342,150 @@ be able to talk but not listen.**
 
 ---
 
+## JTAG, PS/2, SWD — one new thing between them
+
+Cheap paper pass. Verdict: **no new verbs.** One new *hardware* feature: parity.
+
+### JTAG — adds nothing
+TCK, TMS, TDI, TDO. Master clocks it, like SPI.
+
+        SET   tms, <value>        ; steer the TAP state machine
+        SHIFT tdi                 ; data out, TDO in (bidirectional SHIFT)
+        SET   tck, 1 / 0          ; or side-set
+        BRNZ  loop
+
+The "TAP state machine" is **firmware** -- a sequence of TMS values shifted out. JTAG is SPI
+with a second control pin. This is why it is the right Phase 8 demo: add a protocol with the
+architecture frozen, ~1 day.
+
+### PS/2 — the device supplies the clock
+2 wires, but the **device** clocks, so the chip is a *follower*:
+
+        WAITPIN clk, 0            ; wait for the device's falling edge
+        SHIFT   data              ; sample on it
+
+`WAITPIN`, built for I2C clock stretching, covers it unchanged. Frame is 11 bits:
+start, 8 data, **odd parity**, stop.
+
+### SWD — turnaround plus parity
+SWCLK plus bidirectional SWDIO. Needs turnaround (have it), reading the 3-bit ACK
+(`BRPIN`, have it), and **parity** on both the request and data phases.
+
+### The finding: parity, and it is not a verb
+
+Parity is "XOR of every bit that went past" -- a one-bit accumulator on the shift path:
+
+        ┌──────────────┐
+    ───>│  shift reg   │───> pin
+        └──────┬───────┘
+               │ every shifted bit
+               v
+        ┌──────────────┐
+        │ parity ^= bit│      1 flip-flop + 1 XOR gate
+        └──────────────┘
+
+**Why this matters more than parity itself.** It is the cheapest member of exactly the family
+USB and CAN need:
+
+| transform | mechanism | cost |
+|---|---|---|
+| parity | XOR accumulator over shifted bits | 1 flop |
+| NRZI | transform each bit from the previous one | 1 flop |
+| bit stuffing | count consecutive identical bits, insert | ~3 flops + compare |
+| CRC5/15/16/32 | shift register with XOR taps | 5-32 flops |
+
+All of them are **accumulators on the shift path**: same place, same shape, different width.
+
+**Architectural conclusion:** do not design the shifter as "a register that shifts". Design it
+as a **shift path with a pluggable transform stage**. Parity is the first, nearly-free
+instance; NRZI, stuffing and CRC drop into the same socket. That is the "layers bolt on"
+property, made concrete.
+
+---
+
+## USB low-speed (1.5 Mbps) — the protocol that shapes the design
+
+33 cycles/bit at 50 MHz. This is the tight one.
+
+### What it needs
+
+| requirement | notes |
+|---|---|
+| differential pair D+/D- | **not** simply complementary -- `SE0` (end of packet) drives *both* low, so the two pins need independent control |
+| NRZI encoding | a 0 causes a transition, a 1 causes none |
+| **bit stuffing** | after 6 consecutive 1s, insert a 0 to force a transition for clock recovery |
+| SYNC pattern | `00000001` opens every packet |
+| EOP detection | `SE0` for 2 bit times, then J for 1 |
+| CRC5 / CRC16 | tokens and data respectively |
+| turnaround | host and device share the pair |
+
+### The structural problem: bit stuffing breaks fixed loop counts
+
+Every other protocol so far sends a **known** number of bits, so `SETC 7` + `BRNZ` works.
+With stuffing, a byte takes **8 or 9 bit times** depending on its contents.
+
+So a fixed loop count cannot express USB. Either
+- the firmware checks after every bit whether a stuff is due and conditionally inserts one --
+  several instructions inside a 33-cycle budget that already has NRZI and a CRC to fund, or
+- **the hardware does it transparently** and the loop stays a plain 8-bit loop.
+
+That is the decisive argument for putting stuffing in hardware. Same for NRZI and CRC:
+as separate instructions they do not fit in 33 cycles; as *side effects of `SHIFT`* they are
+free.
+
+**This is what replaces PIO's ARM core.** PIO can bit-bang NRZI and stuffing only because a
+Cortex-M0+ next door computes the CRC. PE-Chip has nobody, so the shift path must.
+
+---
+
+## CAN — the one requirement nothing else has
+
+### What it needs
+
+| requirement | notes |
+|---|---|
+| dominant / recessive signalling | dominant = drive low, recessive = release. **Exactly open-drain semantics** -- already have it |
+| bit stuffing | after **5** consecutive identical bits, insert one of opposite polarity |
+| CRC15 | another polynomial in the same socket |
+| **arbitration** | see below |
+
+### Arbitration: read-while-write with a mid-bit abort
+
+While sending its identifier, every node monitors the bus. If a node transmits **recessive
+(1)** but reads back **dominant (0)**, a higher-priority node is talking: it has lost
+arbitration and must stop transmitting *immediately* and become a receiver.
+
+So: compare what was read against what was just written, every bit, and abort on mismatch.
+Nothing else in the set needs this. Neither PIO nor most bit-bang designs do it cleanly.
+
+### Proposed answer: expose the mismatch as a pseudo-pin
+
+Rather than a new verb, have the hardware compare read-back against transmitted and expose
+the result as a **readable pseudo-pin**. Then the existing verb covers it:
+
+        BRPIN mismatch, 1, lost_arbitration
+
+Same trick generalises: the encoding layer's status (a stuff bit was inserted, the CRC so
+far) can be surfaced as pseudo-pins or as shift-register sources, so `BRPIN` and `SHIFT`
+reach them without new opcodes.
+
+---
+
+## Verb list after seven protocols
+
+    SET   SHIFT   LOAD   SETC   BRNZ   BRPIN   WAITPIN
+
+**Still seven.** UART, SPI, I2C, JTAG, PS/2, SWD, and (given hardware transforms) USB and CAN.
+Nothing since I2C has added a verb -- strong evidence these seven are the real core, and that
+the differentiation belongs in the **shift-path transforms** and the **config**, not in more
+opcodes.
+
+Ethernet 10M remains out of scope: 5 cycles/bit needs an autonomous streaming mode with no
+instruction fetch in the loop, which is a different execution model rather than another
+transform.
+
+---
+
 ## Open questions raised so far
 
 1. **Where does `LOAD` get its byte from?** A FIFO fed over the host pins? `ui_in` directly?
