@@ -139,10 +139,17 @@ Worked example:
 
 ### Queue entry
 
-    (delta_t, pin, value)
+    (delta_t, pin, value, sample_pin)
 
-The `pin` field is **required**, not optional: I2C drives SDA and SCL interleaved, so a
-queue of bare `(delta_t, value)` pairs cannot express it. *(Finding from `i2c-test.md`.)*
+- `pin` is **required**: I2C drives SDA and SCL interleaved, so bare `(delta_t, value)`
+  pairs cannot express it. *(Finding from `i2c-test.md`.)*
+- `sample_pin` is **required**: at the appointed instant the hardware drives `pin` to
+  `value` **and**, if set, latches `sample_pin` into the shift register. SPI needs this --
+  MISO must be sampled on the SCK rising edge, which is an exact instant that arrives long
+  after the instruction executed. *(Finding from `spi-test.md`.)*
+
+One appointment, both actions, same instant -- which is correct, because the edge the slave
+samples our MOSI on is the same edge we sample their MISO on. It is one physical event.
 
 ### Depth
 
@@ -201,7 +208,41 @@ costs nothing in either case.
       2. the pins are now at the program's "now"
       3. read the pin and act
 
+### Two kinds of input
+
+*(Finding from `spi-test.md`.)* There are two, and they are not interchangeable:
+
+| | when it happens | used by |
+|---|---|---|
+| **synchronous read** | at instruction time, after draining the queue | I2C ACK, clock stretching |
+| **scheduled sample** | at appointment time, as the edge plays out | SPI MISO, any fast protocol |
+
+`BRPIN`/`WAITPIN` are the first kind. The `sample_pin` field of a queue entry is the second.
+A design with only one kind cannot do both I2C and fast SPI.
+
 ---
+
+## 6a. The sustained throughput rule
+
+*(Finding from `spi-test.md`.)* The queue buys **burst tolerance, not free throughput**.
+
+    instructions-per-bit  must be <=  cycles-per-bit
+
+Each instruction costs one cycle. If a bit period is 5 cycles and the loop takes 4
+instructions, the program gains a cycle of runway per bit and stays ahead forever. Take 6
+instructions and it loses a cycle per bit: the queue drains, and once empty the wire stalls.
+
+| protocol | cycles/bit | instructions/bit | sustainable? |
+|---|---|---|---|
+| I2C 100 kHz | 500 | 5 | yes, 100x over |
+| UART 115200 | 434 | 2 | yes |
+| SPI 1 MHz | 50 | 4 | yes |
+| **SPI 10 MHz** | **5** | 4 naive / **2 with side-set** | **yes -- side-set is load-bearing here** |
+| USB LS | 33 | ~4 + hardware encoding | yes, *if* NRZI/stuffing/CRC are hardware |
+| Ethernet 10M | 2 (at 40 MHz) | any | **no** -- needs the streaming mode |
+
+This is the test every future protocol must pass, and the honest statement of why Ethernet
+needs a different execution model rather than another transform.
 
 ## 7. Registers
 
@@ -284,14 +325,26 @@ free.
 
 ## 10. Validation so far
 
-`i2c-test.md` writes a full I2C byte-write in this encoding:
+Two protocols written out in the real encoding, both passing, both producing corrections.
+
+**`i2c-test.md`** -- the *reacting* stress:
 
     31 instructions           6% of memory
-    5 instructions per bit    vs 500 cycles available -- 100x headroom
-    no new verbs needed
+    5 instructions per bit    vs 500 available -- 100x headroom
 
-and produced three corrections now folded in: the sync rule (S6), the second loop counter
-(S7), and the pin field in the queue entry (S5).
+-> the sync rule (S6), the second loop counter (S7), the pin field in the queue entry (S5).
+
+**`spi-test.md`** -- the *running ahead* stress, and the first protocol fast enough to
+threaten the instruction budget:
+
+    8 instructions            1.6% of memory
+    4 instructions per bit, or 2 with side-set
+    10 MHz SPI = 5 cycles/bit -- sustainable, but only because of side-set
+
+-> the sustained throughput rule (S6a), the `sample_pin` field and the two-kinds-of-input
+distinction (S5, S6).
+
+**No new verbs from either.** The seven have now held across UART, SPI and I2C.
 
 ---
 
