@@ -624,8 +624,7 @@ both from real hardens. Target is 6x4 -> **~550,000 um2 usable**.
 | block | contents | area (um2) | % |
 |---|---|---|---|
 | **program SRAM** | `1P_512x32`, 2 KB -- **measured, not estimated** | **79,720** | **14.5%** |
-| sequencer registers | PC 9 + shifter 32 + counters 16 = 57 flops | 2,793 | 0.5% |
-| instruction decoder | combinational, ~100 cells | ~1,500 | 0.3% |
+| **sequencer** | PC + shifter + 2 counters + `now` + full decoder for all 7 verbs -- **measured: 474 cells, 40 flops** | **6,392** | **1.2%** |
 | edge queue | **16** x 32 bits = 512 flops | 25,088 | 4.6% |
 | capture FIFO | **32** x 32 bits = 1024 flops | 50,176 | 9.1% |
 | time base | 32-bit counter + compare | ~2,000 | 0.4% |
@@ -633,9 +632,18 @@ both from real hardens. Target is 6x4 -> **~550,000 um2 usable**.
 | config registers | ~140 bits | ~6,900 | 1.3% |
 | pin unit | 24 x (mux + oe + edge detect) | ~1,500 | 0.3% |
 | host port | SPI slave + address counter | ~2,500 | 0.5% |
-| **subtotal** | | **~175,000** | **~32%** |
-| routing / CTS margin (+40%) | | ~70,000 | 13% |
-| **total** | | **~245,000** | **~45%** |
+| **subtotal** | | **~177,000** | **~32%** |
+| routing / CTS margin (+40%) | | ~71,000 | 13% |
+| **total** | | **~248,000** | **~45%** |
+
+**Two of the largest blocks are now measured, not estimated**: the program SRAM (79,720 um2)
+and the sequencer (6,392 um2), both hardened clean through the real flow on
+`ihp-sg13cmos5l`. The sequencer estimate had been 4,293 um2, so the guess was ~50% low --
+worth remembering when reading the remaining estimates.
+
+**Timing is validated too.** The sequencer closes with **+9.59 ns of a 20 ns period**, i.e.
+a ~10.4 ns critical path, good for roughly **96 MHz**. It is the deepest logic in the design
+(a 7-way decode feeding the PC), so 50 MHz has real margin.
 
 **It fits with ~55% spare.** Depths were raised in iteration 5 -- capture from 8 to 32,
 because capture depth is what makes the logic analyser and auto-discovery genuinely useful,

@@ -1,0 +1,3 @@
+(executables
+ (names sequencer)
+ (libraries hardcaml hardcaml_waveterm))
