@@ -90,7 +90,7 @@ addition. See `verbs.md`.
 
 | verb | operands | meaning |
 |---|---|---|
-| `SET` | pin, value, [delay] | queue an appointment: drive a pin to a value |
+| `SET` | pin, **value ∈ {0,1,Z}**, [delay] | queue an appointment: drive a pin high, low, or **release it** |
 | `SHIFT` | pin, [delay] | one bit out of the shift register onto a pin, one bit in from a pin |
 | `LOAD` | source | fill the shift register |
 | `SETC` | counter, n | load a loop counter |
@@ -210,6 +210,13 @@ It is also more accurate: a polled `WAITPIN` locates the start edge to within on
 (1 in 434, ~0.23%, accumulating over ten bit periods), while a capture timestamp records it
 exactly, so every bit centre is computed from a precise origin.
 
+**This generalises.** PS/2 RX arrives at the same answer independently
+*(`other-protocols-test.md`)*: let the FIFO timestamp the edges and reconstruct afterwards,
+rather than stalling per bit. Two protocols pointing at the same conclusion makes it a rule
+rather than a UART trick --
+
+> **Receive belongs on the capture path, not the instruction path.**
+
 Cost: reconstruction needs interval/bit-period arithmetic -- firmware is fine at 434 cycles
 per bit, but it is a real input to the open ALU question (S11.7).
 
@@ -236,6 +243,20 @@ It is not fatal because the two needs belong to different protocols:
 The protocols that must react are slow and do not need the runway. The protocols that need
 the runway are pure output schedules and never execute these instructions. So the sync
 costs nothing in either case.
+
+### Clock-follower protocols are fully synchronous
+
+*(Finding from `other-protocols-test.md`.)* A protocol that waits on an **external** clock
+every bit hits a sync point every bit, so it never runs ahead at all:
+
+| the chip... | queue helps? | examples |
+|---|---|---|
+| generates the timing | **yes** | UART TX, SPI master, I2C, USB, Ethernet |
+| follows an external clock | **no -- syncs every bit** | PS/2, SPI *slave*, JTAG slave |
+
+Every clock-follower in the target set is slow (PS/2 is ~3,000 cycles/bit), so the two never
+conflict. But **a fast clock-follower would be a genuine limit of this architecture**, and
+that is worth stating rather than discovering later.
 
     BRPIN / WAITPIN:
       1. wait until the edge queue is empty
@@ -332,13 +353,19 @@ depending on its contents -- so hardware stuffing is what keeps `SETC`/`BRNZ` us
 
 Per-pin mode:
 
-| mode | `SET pin,1` means | `SET pin,0` means |
-|---|---|---|
-| push-pull | drive high | drive low |
-| **open-drain** | **release** (pull-up takes it high) | drive low |
+| mode | `SET pin,0` | `SET pin,1` | `SET pin,Z` |
+|---|---|---|---|
+| push-pull | drive low | drive high | **release (high-Z)** |
+| **open-drain** | drive low | release | release |
 
 Open-drain as a *pin mode* rather than a verb is why I2C needed no new instruction for
 "release". *(See `verbs.md`.)*
+
+**`SET pin, Z` is required** *(finding from `other-protocols-test.md`)*. In open-drain mode
+`SET 1` already means release, which is what made I2C free -- but **SWD and USB are
+push-pull with turnaround**, where `SET 1` means drive high and there was no encoding for
+"stop driving at all". Three states cost 2 bits of the 8-bit flags field. It is a new
+*value*, not a new verb.
 
 ### Pin budget
 
@@ -419,8 +446,22 @@ when things happen:
 -> both halves of a queue entry are optional (S5), and the capture FIFO serves as the
 receiver, removing the need for a second sequencer (S5).
 
-**No new verbs from any of them.** The seven have now held across UART TX, UART RX, SPI and
-I2C.
+**`other-protocols-test.md`** -- the generalisation check, against JTAG, SWD, PS/2, USB LS
+and CAN:
+
+| protocol | passes? | needs |
+|---|---|---|
+| JTAG | yes, unchanged | nothing -- 2 instructions/bit like SPI |
+| SWD | yes, **after `SET pin, Z`** | three-state `SET` |
+| PS/2 | yes | nothing (RX better via capture) |
+| USB LS | **conditionally** | **the shift-path socket**; three-state `SET` |
+| CAN | yes | the socket; a hardware read-back mismatch flag |
+
+-> three-state `SET` (S9), the clock-follower category (S6), receive-belongs-on-capture as
+a general rule (S5).
+
+**Nine protocols, seven verbs, zero additions.** The only new capability across all of them
+is `SET pin, Z` -- a new *value*, not a new instruction.
 
 ---
 
