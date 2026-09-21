@@ -357,6 +357,38 @@ free.
 
 ---
 
+## 9a. Host port
+
+Full design: **[`host-port.md`](host-port.md)**. Without it the chip is a brick -- it
+arrives with empty SRAM and no way to be told anything. PIO never needed one; it has an ARM
+core on the same die.
+
+**SPI slave, 4 pins** (3 in + 1 out, on the dedicated banks -- it never needs tri-state, and
+`uio` is the scarce resource). The host clock means no baud agreement. The TT demo board's
+RP2040 is the real host: laptop -> USB -> RP2040 -> SPI -> PE-Chip.
+
+Four jobs, and the third is the one that is easy to overlook:
+
+| job | when |
+|---|---|
+| load a program into SRAM | halted |
+| push data to transmit | running |
+| **pop captured edges** | running |
+| control -- run / halt / reset | any time |
+
+**Capture readback is not optional.** The logic analyser, auto-discovery and
+capture-edit-replay features all depend on timestamps reaching the outside world. The host
+port is the workbench's data path, not just a bootstrap.
+
+**Contention rule:** program SRAM is writable **only while halted**. Single-port SRAM does
+one thing per cycle, and this avoids dual-port (~2x area) or cycle-stealing. Everything that
+must work while running goes through FIFOs instead.
+
+**Reset must land halted**, or the sequencer executes undefined SRAM at power-up.
+
+Cost: ~1,500-3,000 um2, about 0.5% -- comparable to the UART transmitter already built
+(3,368 um2), which is much the same machinery.
+
 ## 10. Validation so far
 
 Two protocols written out in the real encoding, both passing, both producing corrections.
