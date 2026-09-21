@@ -185,6 +185,11 @@ Also required: the 8x4 tile template from
 verified constraints, measured costs, what the protocols demand, the PIO teardown, the
 standalone asymmetry, novelty candidates, open questions, and what a good answer looks like.
 
+**The design lives in [`docs/architecture.md`](docs/architecture.md)** -- core idea, block
+diagram, the seven verbs, 32-bit encoding, the sync rule, registers, pin budget and open
+questions. Validated against a full I2C transaction in
+[`docs/i2c-test.md`](docs/i2c-test.md).
+
 Two living documents drive this phase:
 - **[`docs/capability-checklist.md`](docs/capability-checklist.md)** -- the acceptance test.
   Every row is something a protocol demands; the ISA is done when every row a target

@@ -22,10 +22,15 @@ Seven verbs. UART, SPI and I2C are all expressible.
 | `SET` | pin, value, [delay] | drive a pin to a constant | UART idle / start / stop bit |
 | `SHIFT` | pin, [delay] | one bit out of the shift register onto a pin, one bit in from a pin, same edge | UART data bits; made bidirectional by SPI |
 | `LOAD` | ? | get a byte into the shift register | UART — **source is an open question** |
-| `SETC` | n | load the loop counter | UART "8 bits" |
-| `BRNZ` | target, [delay] | decrement the counter, branch if not zero | UART bit loop |
-| `BRPIN` | pin, level, target | **branch on what a pin reads** | I2C ACK |
-| `WAITPIN` | pin, level | **stall until a pin reaches a level** | I2C clock stretching |
+| `SETC` | **counter**, n | load a loop counter | UART "8 bits" |
+| `BRNZ` | **counter**, target, [delay] | decrement, branch if not zero | UART bit loop |
+| `BRPIN` | pin, level, target | **sync, then** branch on what a pin reads | I2C ACK |
+| `WAITPIN` | pin, level | **sync, then** stall until a pin reaches a level | I2C clock stretching |
+
+**Three corrections from `i2c-test.md`:** `BRPIN`/`WAITPIN` drain the edge queue before
+reading (running ahead and reacting are contradictory); there are **two** loop counters, not
+one (a multi-byte I2C transfer needs an outer loop while the inner bit loop owns the first);
+and a queue entry is `(delta_t, **pin**, value)` because I2C drives SDA and SCL interleaved.
 
 The last two are different in kind from the rest: they are the first time the chip reacts to
 something it did not cause. `BRPIN` changes control flow; `WAITPIN` pauses time.

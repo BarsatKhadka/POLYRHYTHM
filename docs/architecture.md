@@ -1,0 +1,311 @@
+# PE-Chip architecture
+
+The design, as it stands. Every decision here is traceable to a protocol requirement or a
+measured number -- see `verbs.md` for the derivation and `i2c-test.md` for the validation
+that produced the sync rule and the second counter.
+
+**Target:** 6x4 tiles = 916,214 um2 die -> ~550,000 um2 usable. 50 MHz default.
+
+---
+
+## 1. The core idea: timing is data, not control flow
+
+PIO and every bit-bang design express timing as **waits between instructions**:
+
+    SHIFT tx  [433]     "do this, then idle 433 cycles"
+    BRNZ loop [432]     and you hand-count 1 + 1 + 432 = 434
+
+Two consequences: the programmer counts cycles by hand *including the cost of the
+instructions themselves*, and fast protocols become impossible because there is no room to
+run the instructions that would schedule a short bit.
+
+PE-Chip expresses timing as **appointments**:
+
+    (delta_t, pin, value)     "this long after the last edge, make this pin do this"
+
+The sequencer writes appointments into a queue; a free-running time base plays them out at
+exactly those instants.
+
+    sequencer:   ..thinking.. ..thinking..        (whenever, at any speed)
+    queue:       [dt,pin,val][dt,pin,val][...]
+    pins:        ────────────┐           ┌────    (exact, always)
+                             └───────────┘
+
+**What this buys**
+
+1. **Fast protocols work.** Five instructions computing a 2-cycle bit is fine, because the
+   instructions ran *earlier*.
+2. **No hand-counting.** You say 434 and you get 434, regardless of how many instructions
+   ran in between. Add an instruction to a loop and nothing breaks.
+3. **Timing becomes provable.** Prove once that an edge scheduled at T emerges at T, and no
+   program can violate timing. Under PIO, correct timing is a property of every individual
+   program and must be re-argued each time.
+
+**Why nobody has done this in a chip this small.** The technique is standard in bench
+pattern generators and ATE. It needs a queue, and a queue needs memory: PIO's budget was
+"about the area of an SPI controller", and at 49 um2/bit in flip-flops a timestamp queue
+is unaffordable. At ~4.9 um2/bit in SRAM it is not. PIO also had an ARM core next door to
+keep it fed, so it never needed the autonomy.
+
+---
+
+## 2. Block diagram
+
+     ┌────────────────────────────────────────────────────────┐
+     │ 1. PROGRAM MEMORY      2 KB SRAM = 512 instructions    │
+     └───────────────────┬────────────────────────────────────┘
+                         │ fetch
+     ┌───────────────────▼────────────────────────────────────┐
+     │ 2. SEQUENCER                                           │
+     │    PC · decoder · shift register · 2 loop counters     │
+     └──────┬──────────────────────────────┬──────────────────┘
+            │ bits                         │ appointments
+     ┌──────▼──────────────────┐  ┌────────▼─────────────────┐
+     │ 3. SHIFT PATH           │  │ 4. TIME BASE             │
+     │    byte <-> bits        │  │    one free-running      │
+     │    + transform socket   │  │    counter               │
+     └──────┬──────────────────┘  └────────┬─────────────────┘
+            │                              │
+            └─────────────────────►┌───────▼─────────────────┐
+                                   │ 5. TIMED I/O            │
+                                   │    edge queue    (out)  │
+                                   │    capture FIFO  (in)   │
+                                   └────────┬────────────────┘
+                                            │
+                                   ┌────────▼────────────────┐
+                                   │ 6. PIN UNIT             │
+                                   │    drive / release/read │
+                                   └────────┬────────────────┘
+                                            │  24 pins
+     ┌──────────────────────────────────────────────────────┐
+     │ 7. HOST PORT    load programs, stream data            │
+     └──────────────────────────────────────────────────────┘
+
+---
+
+## 3. The instruction set — seven verbs
+
+Derived from UART, SPI and I2C; confirmed against JTAG, SWD, PS/2, USB and CAN without
+addition. See `verbs.md`.
+
+| verb | operands | meaning |
+|---|---|---|
+| `SET` | pin, value, [delay] | queue an appointment: drive a pin to a value |
+| `SHIFT` | pin, [delay] | one bit out of the shift register onto a pin, one bit in from a pin |
+| `LOAD` | source | fill the shift register |
+| `SETC` | counter, n | load a loop counter |
+| `BRNZ` | counter, target, [delay] | decrement, branch if not zero |
+| `BRPIN` | pin, level, target | **sync**, then branch on what the pin reads |
+| `WAITPIN` | pin, level | **sync**, then stall until the pin reaches a level |
+
+Configuration lives in registers, not opcodes: shift direction (LSB/MSB), pin mode
+(push-pull / open-drain), SPI CPOL and CPHA, pin assignment, transform select.
+
+---
+
+## 4. Instruction encoding — 32 bits
+
+The SRAM is natively 32 bits wide, so one instruction is one word and no packing logic is
+needed.
+
+     31        28 27     24 23         16 15                    0
+    ┌────────────┬─────────┬─────────────┬───────────────────────┐
+    │   opcode   │   pin   │    flags    │   delay  or  number   │
+    │   4 bits   │ 4 bits  │   8 bits    │        16 bits        │
+    └────────────┴─────────┴─────────────┴───────────────────────┘
+
+- **opcode** 4 bits: 7 verbs used, 9 spare
+- **pin** 4 bits: 16 nameable pins. Programs touch at most 4 distinct pins (UART 1, I2C 2,
+  SPI 4), so this is generous rather than tight
+- **flags** 8 bits: value for `SET`, level for `BRPIN`/`WAITPIN`, counter select, side-set.
+  Deliberately roomy -- running out of encoding space in month three is expensive
+- **delay / number** 16 bits: up to 65,535 cycles (1.3 ms at 50 MHz); also holds branch
+  targets (512 instructions needs 9 bits) and loop counts
+
+Worked example:
+
+    0x130001B2
+      │ │ │ └──── 0x01B2 = 434    hold 434 cycles
+      │ │ └────── 0 = low         drive it low
+      │ └──────── 3               pin 3
+      └────────── 1 = SET
+    = "drive pin 3 low, hold for 434 cycles"
+
+**Capacity:** 2 KB / 4 bytes = 512 instructions. All protocols together are ~200.
+
+---
+
+## 5. The timed I/O block
+
+### Queue entry
+
+    (delta_t, pin, value)
+
+The `pin` field is **required**, not optional: I2C drives SDA and SCL interleaved, so a
+queue of bare `(delta_t, value)` pairs cannot express it. *(Finding from `i2c-test.md`.)*
+
+### Depth
+
+The queue is a **runway, not storage**. It does not grow with program size -- that is what
+the 2 KB program memory is for. Depth only decides how long the sequencer may be away:
+
+    depth x time-per-appointment = runway
+
+    16 slots x 434 cycles = 6,944 cycles   (UART: vast)
+    16 slots x   5 cycles =    80 cycles   (Ethernet: tight)
+
+So depth matters for *fast* protocols, not big programs. ~16 entries is the working
+assumption; see open questions.
+
+### Capture is the same block backwards
+
+    OUT:  sequencer -> queue -> [time base] -> pin
+    IN:   pin -> [time base] -> capture FIFO -> sequencer
+
+One time base serves both. Because a recorded edge has the same shape as a scheduled one,
+**the capture FIFO's output is already in the format the edge queue consumes**:
+
+    capture FIFO ──────────► edge queue
+      (what happened)         (what to do)
+
+That single arrow is: logic analyser, protocol auto-discovery, and **capture -> edit ->
+replay**. This is the "protocol workbench" claim, and it is one mechanism, not four
+features bolted together.
+
+---
+
+## 6. The sync rule
+
+**`BRPIN` and `WAITPIN` drain the edge queue before reading a pin.**
+
+*(Finding from `i2c-test.md`.)* Running ahead and reacting to input are contradictory: if
+the queue holds pending appointments, the program is at time T+n while the pins are still
+at time T, and "what does SDA read right now" is meaningless.
+
+It is not fatal because the two needs belong to different protocols:
+
+| | wants to run ahead | must react |
+|---|---|---|
+| Ethernet (2 cyc/bit) | **essential** | no |
+| USB (33) | **yes** | barely |
+| SPI (50) | helpful | no |
+| UART (434) | no | no (TX) |
+| **I2C (500)** | **no** | **constantly** |
+
+The protocols that must react are slow and do not need the runway. The protocols that need
+the runway are pure output schedules and never execute these instructions. So the sync
+costs nothing in either case.
+
+    BRPIN / WAITPIN:
+      1. wait until the edge queue is empty
+      2. the pins are now at the program's "now"
+      3. read the pin and act
+
+---
+
+## 7. Registers
+
+| register | width | why |
+|---|---|---|
+| PC | 9 bits | 512 instructions |
+| shift register | 32 bits | matches the SRAM word; holds a byte with room to spare |
+| loop counter A | 8 bits | the bit loop |
+| **loop counter B** | 8 bits | **nested loops** -- a multi-byte I2C transfer needs an outer loop over bytes while the inner bit loop owns counter A *(finding from `i2c-test.md`)* |
+
+At 49 um2/bit measured, the whole register file is roughly `(9+32+8+8) x 49 = 2,793 um2`,
+about 0.5% of the budget. Registers are not where the area goes.
+
+---
+
+## 8. The shift path and its socket
+
+The shift register converts bytes to bits and back. Between it and the pin sits a
+**transform stage**:
+
+    shift register ──► [ transform ] ──► pin
+
+| transform | mechanism | cost | needed by |
+|---|---|---|---|
+| none | pass through | 0 | UART, SPI, I2C, JTAG |
+| parity | XOR accumulator | 1 flop | PS/2, SWD |
+| NRZI | flip based on the previous bit | 1 flop | USB |
+| bit stuffing | count identical bits, insert | ~3 flops + compare | USB, CAN |
+| CRC 5/15/16/32 | shift register with XOR taps | 5-32 flops | USB, CAN, Ethernet |
+| Manchester | XOR against a half-bit clock | ~1 flop | Ethernet |
+
+They are all accumulators in the same place with the same shape, differing only in width.
+Building the **socket** now means USB, CAN and Ethernet become possible later without
+touching the core.
+
+**This is what replaces PIO's ARM core.** PIO can bit-bang NRZI and stuffing only because a
+Cortex-M0+ next door computes the CRC. PE-Chip is standalone, so the shift path must do it.
+The arithmetic: USB low-speed gives 33 cycles per bit, in which the design must drive the
+pin, shift, apply NRZI, track stuffing and update a CRC. As separate instructions that does
+not fit; as side effects of `SHIFT` it is free.
+
+USB also breaks fixed loop counts -- bit stuffing makes a byte take 8 *or* 9 bit times
+depending on its contents -- so hardware stuffing is what keeps `SETC`/`BRNZ` usable.
+
+---
+
+## 9. Pin unit
+
+    uio_oe  = 1   drive           (holding the rope)
+    uio_oe  = 0   release, high-Z (let go; the pull-up decides)
+    uio_out       which way to drive, when driving
+    uio_in        what the wire actually reads
+
+Per-pin mode:
+
+| mode | `SET pin,1` means | `SET pin,0` means |
+|---|---|---|
+| push-pull | drive high | drive low |
+| **open-drain** | **release** (pull-up takes it high) | drive low |
+
+Open-drain as a *pin mode* rather than a verb is why I2C needed no new instruction for
+"release". *(See `verbs.md`.)*
+
+### Pin budget
+
+    ui_in  [7:0]   8   input only
+    uo_out [7:0]   8   output only
+    uio    [7:0]   8   bidirectional -- the only ones that can tri-state
+
+Only turnaround protocols need `uio`:
+
+    uio[7:0]     I2C, SWD, USB, CAN
+    uo_out[7:0]  UART TX, SPI SCK/MOSI/CS, JTAG TCK/TMS/TDI, debug
+    ui_in[7:0]   UART RX, SPI MISO, JTAG TDO, + host SCK/MOSI/CS
+
+Host port costs 3 inputs and 1 output, leaving ~5 in and ~7 out spare with all 8 `uio`
+free.
+
+---
+
+## 10. Validation so far
+
+`i2c-test.md` writes a full I2C byte-write in this encoding:
+
+    31 instructions           6% of memory
+    5 instructions per bit    vs 500 cycles available -- 100x headroom
+    no new verbs needed
+
+and produced three corrections now folded in: the sync rule (S6), the second loop counter
+(S7), and the pin field in the queue entry (S5).
+
+---
+
+## 11. Open questions
+
+1. **Queue depth.** 16 is a working assumption. Needs costing, and the Ethernet case argues
+   for deeper.
+2. **Host port protocol.** SPI slave is the obvious choice. Needs a LOAD/RUN mode switch.
+3. **Where does `LOAD` source its byte?** A FIFO fed by the host port, or `ui_in` directly?
+4. **Is the delay field wide enough at 16 bits**, or does a clock divider serve better for
+   slow protocols and free up encoding space?
+5. **Ethernet streaming mode.** 10BASE-T is 20 Mbaud Manchester = 2.5 cycles/symbol at
+   50 MHz, so a **40 MHz clock** gives a clean 2 cycles/symbol while still leaving USB 26
+   cycles/bit. Needs the queue fed by hardware rather than the sequencer. Architecture
+   should permit it; firmware optional.
+6. **`CALL`/`RET`?** The two byte-loops in the I2C program are identical. A second counter
+   (S7) is the cheap fix; subroutines would be cleaner but need a return-address register.
