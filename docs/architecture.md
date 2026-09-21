@@ -151,6 +151,14 @@ Worked example:
 One appointment, both actions, same instant -- which is correct, because the edge the slave
 samples our MOSI on is the same edge we sample their MISO on. It is one physical event.
 
+**Both halves are optional.** *(Finding from `uart-test.md`.)*
+
+| drives | samples | example |
+|---|---|---|
+| yes | no | UART TX, I2C SCL |
+| no | yes | **UART RX** (receive-only: no pin driven) |
+| yes | yes | SPI -- drive SCK, sample MISO on the same edge |
+
 ### Depth
 
 The queue is a **runway, not storage**. It does not grow with program size -- that is what
@@ -178,6 +186,32 @@ One time base serves both. Because a recorded edge has the same shape as a sched
 That single arrow is: logic analyser, protocol auto-discovery, and **capture -> edit ->
 replay**. This is the "protocol workbench" claim, and it is one mechanism, not four
 features bolted together.
+
+### The capture FIFO is also the receiver
+
+*(Finding from `uart-test.md`.)* A full-duplex UART transmits and receives at once. There
+is one sequencer: TX is a schedule the chip controls, RX begins at an instant it cannot
+predict, and a single program cannot both play out a TX schedule and sit in `WAITPIN`.
+
+**PIO spends a second state machine on this** -- their datasheet says so directly: *"using
+multiple state machines to run different parts of the same interface, e.g. TX and RX side
+of a UART."* That is duplicated registers, a second program, real area.
+
+PE-Chip does not need one. The capture FIFO timestamps every edge autonomously, with no
+instruction executing:
+
+    RX pin ──► capture FIFO ──► [ t=0 fell, t=434 rose, t=1302 fell, ... ]
+
+The sequencer stays busy transmitting; afterwards it reads the timestamps and reconstructs
+the byte by dividing each interval by the bit period. **This is a direct area win over PIO,
+from a block already being built for the logic-analyser feature.**
+
+It is also more accurate: a polled `WAITPIN` locates the start edge to within one cycle
+(1 in 434, ~0.23%, accumulating over ten bit periods), while a capture timestamp records it
+exactly, so every bit centre is computed from a precise origin.
+
+Cost: reconstruction needs interval/bit-period arithmetic -- firmware is fine at 434 cycles
+per bit, but it is a real input to the open ALU question (S11.7).
 
 ---
 
@@ -344,7 +378,17 @@ threaten the instruction budget:
 -> the sustained throughput rule (S6a), the `sample_pin` field and the two-kinds-of-input
 distinction (S5, S6).
 
-**No new verbs from either.** The seven have now held across UART, SPI and I2C.
+**`uart-test.md`** -- TX trivial, **RX** the first protocol where the chip does not control
+when things happen:
+
+    TX: 6 instructions, 2 per bit vs 434 available
+    RX: 6 instructions; the half-bit offset is just a delay value, [651]
+
+-> both halves of a queue entry are optional (S5), and the capture FIFO serves as the
+receiver, removing the need for a second sequencer (S5).
+
+**No new verbs from any of them.** The seven have now held across UART TX, UART RX, SPI and
+I2C.
 
 ---
 
@@ -362,3 +406,7 @@ distinction (S5, S6).
    should permit it; firmware optional.
 6. **`CALL`/`RET`?** The two byte-loops in the I2C program are identical. A second counter
    (S7) is the cheap fix; subroutines would be cleaner but need a return-address register.
+7. **How much arithmetic?** UART RX reconstruction from capture timestamps needs
+   interval / bit-period. Protocol auto-discovery needs a GCD. Both are firmware-able given
+   spare cycles, but they are the concrete arguments for or against an ALU -- and note that
+   hardware CRC may remove the only other reason to want one.
