@@ -169,6 +169,27 @@ Worked example:
             |  on edge of pin P      an event    -- slave protocols
             |  on edge of P, or Δt   whichever comes first (timeout)
 
+Plus a **`chain`** bit *(iteration 5)*: *"fire together with the next entry."* The playout
+hardware pops entries while `chain` is set and applies them all on one clock edge. Without
+it, two appointments due at the same instant fire a cycle apart -- harmless for I2C (0.2% of
+a bit) but **fatal for Ethernet (50%)** and wrong in principle for a differential pair like
+USB's `SE0`, where skew is exactly what must not happen. One bit per entry.
+
+### What Δt is measured from
+
+*(Iteration 5.)* If this is undefined, two programs with identical instructions produce
+different waveforms depending on how far the sequencer ran ahead -- which would destroy the
+determinism claim entirely.
+
+    now                     the time the last appointment fired
+    next_fire = now + Δt    and firing sets now = next_fire
+
+**Δt is always relative to the previous edge**, never to when the instruction executed. That
+is what makes the program's distance ahead irrelevant. `now` is reset in two cases: after a
+`SYNC` (implicit in `BRPIN`/`WAITPIN`) it becomes the current time base, and on an
+edge-triggered appointment it becomes the instant the edge arrived -- so a slave protocol's
+timing is automatically relative to the *master's* edges.
+
 **The trigger is polymorphic** *(iteration 2)*. A clock-follower does not generate timing,
 it reacts to someone else's edges, so forcing it through `WAITPIN` was the wrong tool. One
 queue serves both: master protocols are time-triggered, slave protocols edge-triggered.
@@ -252,6 +273,21 @@ rather than stalling per bit. Two protocols pointing at the same conclusion make
 rather than a UART trick --
 
 > **Receive belongs on the capture path, not the instruction path.**
+
+### Trigger and circular buffer
+
+*(Iteration 5.)* A logic analyser rarely wants "stop when full" -- it wants the events
+*around* an interesting moment, including what came before it:
+
+    capture mode:  circular -- overwrite oldest, keep running
+    trigger:       a condition that freezes the buffer
+    result:        pre-trigger AND post-trigger events
+
+The trigger reuses machinery that already exists for other reasons: the edge detector, the
+`WAITPIN` comparator, the `match` pseudo-pin, or a host command. Cost ~200 um2 -- a mode
+bit, a trigger-select register and a freeze flag.
+
+This is the difference between "we have a capture FIFO" and "we have a logic analyser".
 
 Cost: reconstruction needs interval/bit-period arithmetic -- firmware is fine at 434 cycles
 per bit, but it is a real input to the open ALU question (S11.7).
@@ -394,6 +430,18 @@ is why UART/SPI/I2C never had to think about this.
 | parity | shares the CRC register (parity is CRC-1) | 0 |
 
 **One configurable CRC covers all four polynomials.** That is what makes the socket cheap.
+
+### Control
+
+One config register, three fields *(iteration 5)*:
+
+    cfg.transform:
+      [15:12]  line encoding   0=off  1=NRZI  2=Manchester
+      [11: 8]  stuff threshold 0=off  5=CAN   6=USB
+      [ 7: 0]  CRC select      0=off  1=parity  2=CRC5  3=CRC15  4=CRC16  5=CRC32
+
+**Chain order is fixed**, not configurable -- every protocol in the set wants
+`CRC -> stuff -> encode`, and fixing it removes a mux per stage.
 
 ### Why this replaces PIO's ARM core
 
@@ -578,18 +626,20 @@ both from real hardens. Target is 6x4 -> **~550,000 um2 usable**.
 | **program SRAM** | `1P_512x32`, 2 KB -- **measured, not estimated** | **79,720** | **14.5%** |
 | sequencer registers | PC 9 + shifter 32 + counters 16 = 57 flops | 2,793 | 0.5% |
 | instruction decoder | combinational, ~100 cells | ~1,500 | 0.3% |
-| edge queue | 8 x 32 bits = 256 flops | 12,544 | 2.3% |
-| capture FIFO | 8 x 32 bits = 256 flops | 12,544 | 2.3% |
+| edge queue | **16** x 32 bits = 512 flops | 25,088 | 4.6% |
+| capture FIFO | **32** x 32 bits = 1024 flops | 50,176 | 9.1% |
 | time base | 32-bit counter + compare | ~2,000 | 0.4% |
 | transform socket | ~38 flops + gates | ~3,000 | 0.5% |
 | config registers | ~140 bits | ~6,900 | 1.3% |
 | pin unit | 24 x (mux + oe + edge detect) | ~1,500 | 0.3% |
 | host port | SPI slave + address counter | ~2,500 | 0.5% |
-| **subtotal** | | **~125,000** | **~23%** |
-| routing / CTS margin (+40%) | | ~50,000 | 9% |
-| **total** | | **~175,000** | **~32%** |
+| **subtotal** | | **~175,000** | **~32%** |
+| routing / CTS margin (+40%) | | ~70,000 | 13% |
+| **total** | | **~245,000** | **~45%** |
 
-**It fits with ~68% spare.** Even doubling every estimate lands at ~64%. The measured SRAM
+**It fits with ~55% spare.** Depths were raised in iteration 5 -- capture from 8 to 32,
+because capture depth is what makes the logic analyser and auto-discovery genuinely useful,
+and the queue from 8 to 16 (it only needs to cover the ~4-entry inter-byte gap). Even doubling every estimate lands at ~64%. The measured SRAM
 is the largest single item and the only number that is not a guess.
 
 ### Queue depth and why flip-flops, not SRAM
@@ -609,13 +659,13 @@ scale, which is why SRAM was right for program memory and is wrong here.
 
 | option | cost | value |
 |---|---|---|
-| **deeper queue + capture (32 each)** | +75,000 (14%) | **much longer logic-analyser captures** |
 | 4 KB program SRAM | +60,000 (11%) | 1,024 instructions |
 | a second sequencer | ~+25,000 (5%) | genuine parallel protocols |
 | dual-port program SRAM | +80,000 (15%) | host loads while running |
+| even deeper capture (64) | +50,000 (9%) | longer captures still |
 
-**Deeper capture is the best buy** -- capture depth is what makes a logic analyser useful,
-and it is the feature no competitor has.
+Keeping ~55% free is deliberate: estimates are estimates, routing on a 6x4 tile *with a
+macro* is not free, and in a solo build schedule margin is worth more than features.
 
 ## 10b. Clock choice: 50 MHz
 
