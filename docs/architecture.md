@@ -352,33 +352,86 @@ about 0.5% of the budget. Registers are not where the area goes.
 ## 8. The shift path and its socket
 
 The shift register converts bytes to bits and back. Between it and the pin sits a
-**transform stage**:
+**pipeline of bypassable transform stages** -- *not* a mux. USB needs NRZI **and**
+bit-stuffing **and** CRC simultaneously, so they chain.
 
-    shift register ──► [ transform ] ──► pin
+### TX order
 
-| transform | mechanism | cost | needed by |
+    shift register ──► CRC ──► bit-stuff ──► NRZI/Manchester ──► pin
+                        │          │              │
+                    over RAW    insert        encode the
+                     data      extra bits     line levels
+
+Order is not arbitrary, and getting it wrong is a classic protocol bug:
+
+- **CRC before stuffing** -- the checksum covers the *unstuffed* data; stuffed bits are a
+  line-level artifact and must not enter it.
+- **Stuffing before NRZI** -- stuffing exists to force transitions for clock recovery, and
+  NRZI is what turns a bit into a transition.
+
+**RX is the exact inverse:** `pin -> NRZI decode -> de-stuff -> CRC check -> shift register`.
+
+### Per-protocol configuration
+
+| protocol | CRC | stuff | line encoding |
 |---|---|---|---|
-| none | pass through | 0 | UART, SPI, I2C, JTAG |
-| parity | XOR accumulator | 1 flop | PS/2, SWD |
-| NRZI | flip based on the previous bit | 1 flop | USB |
-| bit stuffing | count identical bits, insert | ~3 flops + compare | USB, CAN |
-| CRC 5/15/16/32 | shift register with XOR taps | 5-32 flops | USB, CAN, Ethernet |
-| Manchester | XOR against a half-bit clock | ~1 flop | Ethernet |
+| UART / SPI / I2C / JTAG / SWD | off | off | off |
+| PS/2 | parity | off | off |
+| USB LS | CRC5 / CRC16 | after 6 | NRZI |
+| CAN | CRC15 | after 5 | off |
+| Ethernet | CRC32 | off | Manchester |
 
-They are all accumulators in the same place with the same shape, differing only in width.
-Building the **socket** now means USB, CAN and Ethernet become possible later without
-touching the core.
+**For the first three protocols every stage is off and bits pass straight through**, which
+is why UART/SPI/I2C never had to think about this.
 
-**This is what replaces PIO's ARM core.** PIO can bit-bang NRZI and stuffing only because a
-Cortex-M0+ next door computes the CRC. PE-Chip is standalone, so the shift path must do it.
-The arithmetic: USB low-speed gives 33 cycles per bit, in which the design must drive the
-pin, shift, apply NRZI, track stuffing and update a CRC. As separate instructions that does
-not fit; as side effects of `SHIFT` it is free.
+### Cost: ~3,000 um2
 
-USB also breaks fixed loop counts -- bit stuffing makes a byte take 8 *or* 9 bit times
-depending on its contents -- so hardware stuffing is what keeps `SETC`/`BRNZ` usable.
+| stage | implementation | flops |
+|---|---|---|
+| CRC | **one configurable-polynomial shift register** -- CRC5/15/16/32 differ only in polynomial and width, both config | 32 |
+| bit stuffing | run-length counter + threshold + insert control | ~4 |
+| NRZI / Manchester | XOR against the previous bit or a half-bit clock | 2 |
+| parity | shares the CRC register (parity is CRC-1) | 0 |
 
----
+**One configurable CRC covers all four polynomials.** That is what makes the socket cheap.
+
+### Why this replaces PIO's ARM core
+
+PIO can bit-bang NRZI and stuffing only because a Cortex-M0+ next door computes the CRC.
+PE-Chip is standalone. The arithmetic: USB low-speed gives **33 cycles per bit**, in which
+the design must drive the pin, shift, apply NRZI, track stuffing and update a CRC. As
+separate instructions that does not fit; as side effects of `SHIFT` it is free.
+
+USB also breaks fixed loop counts -- stuffing makes a byte take 8 *or* 9 bit times -- so
+hardware stuffing is what keeps `SETC`/`BRNZ` usable.
+
+### Streaming mode — the queue's second producer
+
+*(Iteration 3.)* Ethernet 10BASE-T is 20 Mbaud Manchester: **2 cycles/symbol at 40 MHz**, at
+which no instruction count satisfies the sustained throughput rule. So do not build a second
+output path -- **change who fills the queue**:
+
+    normal:     sequencer  ──appointments──►  queue ──► pins
+    streaming:  shift path ──appointments──►  queue ──► pins
+                    ↑ fed from the TX FIFO at a fixed rate,
+                      through the transform chain
+
+One output path, two producers. In the ISA it is a flag on `SHIFT`, reusing the 16-bit field
+as a byte count:
+
+    SET   cfg.bitrate, 2
+    SET   cfg.transform, MANCHESTER|CRC32
+    SHIFT tx {stream, n=64}        ; stream 64 bytes autonomously
+    WAITPIN stream_done, 1
+
+This is **PIO's autopull taken all the way** -- not "hardware refills the register" but
+"hardware runs the whole transfer" -- and it costs one flag bit.
+
+**Scope, honestly: TX is feasible, RX is not.** Receiving 10BASE-T needs clock recovery from
+an incoming Manchester stream (oversampling well above 20 MHz), a different class of problem
+from everything else here. 10BASE-T also wants differential drive through a transformer, so
+a couple of resistors and a magnetic on the dev board. The position is: *the architecture
+supports 10BASE-T TX, the datapath and cycle budget are specified, firmware is optional.*
 
 ## 9. Pin unit
 
@@ -515,21 +568,94 @@ derived correctly rather than guessed.
 
 ---
 
+## 10a. Area budget
+
+Anchored on measured numbers: **49.0 um2/flip-flop** and **3,368 um2 for the 235-cell UART**,
+both from real hardens. Target is 6x4 -> **~550,000 um2 usable**.
+
+| block | contents | area (um2) | % |
+|---|---|---|---|
+| **program SRAM** | `1P_512x32`, 2 KB -- **measured, not estimated** | **79,720** | **14.5%** |
+| sequencer registers | PC 9 + shifter 32 + counters 16 = 57 flops | 2,793 | 0.5% |
+| instruction decoder | combinational, ~100 cells | ~1,500 | 0.3% |
+| edge queue | 8 x 32 bits = 256 flops | 12,544 | 2.3% |
+| capture FIFO | 8 x 32 bits = 256 flops | 12,544 | 2.3% |
+| time base | 32-bit counter + compare | ~2,000 | 0.4% |
+| transform socket | ~38 flops + gates | ~3,000 | 0.5% |
+| config registers | ~140 bits | ~6,900 | 1.3% |
+| pin unit | 24 x (mux + oe + edge detect) | ~1,500 | 0.3% |
+| host port | SPI slave + address counter | ~2,500 | 0.5% |
+| **subtotal** | | **~125,000** | **~23%** |
+| routing / CTS margin (+40%) | | ~50,000 | 9% |
+| **total** | | **~175,000** | **~32%** |
+
+**It fits with ~68% spare.** Even doubling every estimate lands at ~64%. The measured SRAM
+is the largest single item and the only number that is not a guess.
+
+### Queue depth and why flip-flops, not SRAM
+
+Depth is set by the **inter-byte gap** (~4 entries of runway), not the bit rate:
+
+    8 entries    256 flops    12,544 um2    2.3%      <- chosen
+   16 entries    512 flops    25,088 um2    4.6%
+   32 entries   1024 flops    50,176 um2    9.1%
+
+SRAM looks tempting -- a `64x16` macro is 15,240 um2 for 1,024 bits versus 25,088 for 512
+bits in flops -- but a queue wants concurrent read and write, and dual-port macros start at
+39,384 um2. **Flip-flops win at this size.** The 10x density advantage only pays at kilobyte
+scale, which is why SRAM was right for program memory and is wrong here.
+
+### What the headroom could buy
+
+| option | cost | value |
+|---|---|---|
+| **deeper queue + capture (32 each)** | +75,000 (14%) | **much longer logic-analyser captures** |
+| 4 KB program SRAM | +60,000 (11%) | 1,024 instructions |
+| a second sequencer | ~+25,000 (5%) | genuine parallel protocols |
+| dual-port program SRAM | +80,000 (15%) | host loads while running |
+
+**Deeper capture is the best buy** -- capture depth is what makes a logic analyser useful,
+and it is the feature no competitor has.
+
+## 10b. Clock choice: 50 MHz
+
+| clock | Ethernet symbol | USB LS bit | SPI 10 MHz | UART 115200 |
+|---|---|---|---|---|
+| 40 MHz | **2.0 cyc** | 26 cyc | 4 cyc | 347 |
+| **50 MHz** | 2.5 cyc | **33 cyc** | **5 cyc** | 434 |
+
+Ethernet TX is a stretch goal; every other protocol is a commitment. So **50 MHz** is the
+default -- and because all bit rates are config registers, an Ethernet build can simply be
+clocked at 40 MHz with no RTL change.
+
+Headroom: the measured UART closed with +13.74 ns of 20 ns (~160 MHz capable) and the SRAM
+design with +8.67 ns. The sequencer is deeper logic than either, but there is real margin.
+
 ## 11. Open questions
 
-1. **Queue depth.** 16 is a working assumption. Needs costing, and the Ethernet case argues
-   for deeper.
+1. ~~Queue depth.~~ **Settled: 8 entries, 32 bits each, in flip-flops** (S10a).
 2. **Host port protocol.** SPI slave is the obvious choice. Needs a LOAD/RUN mode switch.
-3. **Where does `LOAD` source its byte?** A FIFO fed by the host port, or `ui_in` directly?
+3. ~~Where does `LOAD` source its byte?~~ **Settled in iteration 2:** a 3-bit source field --
+   TX FIFO, immediate, CRC register, capture FIFO, or the shift register itself.
 4. **Is the delay field wide enough at 16 bits**, or does a clock divider serve better for
    slow protocols and free up encoding space?
-5. **Ethernet streaming mode.** 10BASE-T is 20 Mbaud Manchester = 2.5 cycles/symbol at
-   50 MHz, so a **40 MHz clock** gives a clean 2 cycles/symbol while still leaving USB 26
-   cycles/bit. Needs the queue fed by hardware rather than the sequencer. Architecture
-   should permit it; firmware optional.
-6. **`CALL`/`RET`?** The two byte-loops in the I2C program are identical. A second counter
-   (S7) is the cheap fix; subroutines would be cleaner but need a return-address register.
-7. **How much arithmetic?** UART RX reconstruction from capture timestamps needs
-   interval / bit-period. Protocol auto-discovery needs a GCD. Both are firmware-able given
-   spare cycles, but they are the concrete arguments for or against an ALU -- and note that
-   hardware CRC may remove the only other reason to want one.
+5. ~~Ethernet streaming mode.~~ **Settled in iteration 3** (S8): a `stream` flag on `SHIFT`
+   makes the shift path a second producer for the queue. TX feasible, RX out of scope.
+6. ~~`CALL`/`RET`?~~ **Settled in iteration 3: no.** Two loop counters already solve the
+   multi-byte case, which was the actual requirement. Unrolling costs ~7 instructions per
+   extra byte against 512 available and realistic programs at ~200. Revisit only if a real
+   program runs out of space.
+7a. **Transform enable/bypass control** -- exactly which config bits, and whether the chain
+   order is fixed or configurable. Fixed is smaller and covers every protocol in the set.
+7b. **Capture overflow behaviour** -- stop, or overwrite oldest? A logic analyser usually
+   wants "stop on trigger", which implies a trigger condition too.
+7c. **Whether to spend the ~68% headroom** on deeper capture now, or keep it as schedule
+   margin until the RTL is real.
+
+7. ~~How much arithmetic?~~ **Settled in iteration 3: no ALU.** Everything that wants
+   arithmetic is either hardware (CRC in the socket, equality via the compare register,
+   decrement via `BRNZ`) or host-side (auto-discovery's GCD). UART RX turned out not to need
+   division at all -- the timed-sampling path (`SHIFT rx [651]`, then `[434]`) has no
+   arithmetic, and the capture path was an optimisation, not a requirement. Putting a
+   divider on a 550,000 um2 die to duplicate what the attached host already has would be a
+   poor trade, and an ALU is much harder to formally verify.
