@@ -90,16 +90,40 @@ addition. See `verbs.md`.
 
 | verb | operands | meaning |
 |---|---|---|
-| `SET` | pin, **value ∈ {0,1,Z}**, [delay] | queue an appointment: drive a pin high, low, or **release it** |
+| `SET` | pin \| **cfg**, **value ∈ {0,1,Z}**, [delay] | queue an appointment (pin), or **write a config register** (cfg) |
 | `SHIFT` | pin, [delay] | one bit out of the shift register onto a pin, one bit in from a pin |
-| `LOAD` | source | fill the shift register |
+| `LOAD` | **source** | fill the shift register from: TX FIFO, immediate, **CRC register**, capture FIFO, or itself |
 | `SETC` | counter, n | load a loop counter |
 | `BRNZ` | counter, target, [delay] | decrement, branch if not zero |
 | `BRPIN` | pin, level, target | **sync**, then branch on what the pin reads |
 | `WAITPIN` | pin, level | **sync**, then stall until the pin reaches a level |
 
 Configuration lives in registers, not opcodes: shift direction (LSB/MSB), pin mode
-(push-pull / open-drain), SPI CPOL and CPHA, pin assignment, transform select.
+(push-pull / open-drain), SPI CPOL and CPHA, pin assignment, transform select, and the
+**compare register**.
+
+**`SET` reaches both address spaces** *(iteration 2)*, selected by one flag bit:
+
+    SET pin, value [delay]   ->  queue an appointment
+    SET cfg, value           ->  write a config register, immediately
+
+The `pin` field names one of 16 config registers; the 16-bit field carries the value. Still
+one verb, two address spaces -- and it closes a previously vague point, since config was
+always assumed but had no stated way to be written.
+
+### Pseudo-pins
+
+Hardware status is exposed as **readable pseudo-pins**, so `BRPIN` reaches it without new
+opcodes:
+
+| pseudo-pin | reads 1 when | needed by |
+|---|---|---|
+| `match` | the shift register equals the compare register | **I2C slave** address match |
+| `mismatch` | what was read back differs from what was driven | **CAN** arbitration |
+| `queue_empty` | the edge queue has drained | flow control |
+
+This is the general escape hatch: new hardware status becomes a pseudo-pin rather than a
+new instruction.
 
 ---
 
@@ -139,7 +163,19 @@ Worked example:
 
 ### Queue entry
 
-    (delta_t, pin, value, sample_pin)
+    (trigger, pin, value, sample_pin)
+
+    trigger =  after Δt              a time      -- master protocols
+            |  on edge of pin P      an event    -- slave protocols
+            |  on edge of P, or Δt   whichever comes first (timeout)
+
+**The trigger is polymorphic** *(iteration 2)*. A clock-follower does not generate timing,
+it reacts to someone else's edges, so forcing it through `WAITPIN` was the wrong tool. One
+queue serves both: master protocols are time-triggered, slave protocols edge-triggered.
+
+This is what makes **SPI slave, I2C slave, JTAG slave and PS/2 work at full speed** -- the
+program queues edge-triggered appointments *in advance* and is not in the loop at all.
+Before this change the chip could only ever be the master.
 
 - `pin` is **required**: I2C drives SDA and SCL interleaved, so bare `(delta_t, value)`
   pairs cannot express it. *(Finding from `i2c-test.md`.)*
@@ -460,8 +496,22 @@ and CAN:
 -> three-state `SET` (S9), the clock-follower category (S6), receive-belongs-on-capture as
 a general rule (S5).
 
-**Nine protocols, seven verbs, zero additions.** The only new capability across all of them
-is `SET pin, Z` -- a new *value*, not a new instruction.
+**Iteration 2** (`iteration-2.md`) attacked the clock-follower limit with polymorphic
+triggers, and the fix unlocked slave mode:
+
+| protocol | mode | verdict |
+|---|---|---|
+| **SPI slave** | slave | **now full speed** via edge triggers |
+| **I2C slave** | slave | **now works** -- needs the compare register + config writes |
+| PS/2 | slave | now edge-triggered rather than stalling per bit |
+
+I2C slave also exposed two gaps, both closed without a new verb: address comparison (the
+`match` pseudo-pin plus a config-space `SET`) and transmitting a computed CRC (`LOAD` gains
+a source field).
+
+**Eleven protocol roles, seven verbs, zero additions.** Every change across two rounds has
+been a new *field* or *value*, never a new instruction -- which is the sign the verb set was
+derived correctly rather than guessed.
 
 ---
 
