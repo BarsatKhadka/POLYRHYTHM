@@ -118,6 +118,11 @@ module tt_um_barsat_pe_chip (
   reg         late;
   reg [15:0]  pins;
   reg [7:0]   uio_oe_r;        // A2: uio output-enable is now a register (SETM HIZ releases bits)
+  reg         contention;      // A11: sticky read-while-drive mismatch flag
+  // Open-drain arbitration loss: on a driven uio pin we INTEND HIGH (sent a '1' =
+  // released) but READ LOW -- another node pulled the shared line low (a dominant
+  // '0'), so we lost arbitration (I2C multi-controller, CAN) or the bus is shorted.
+  wire [7:0]  uio_mismatch = uio_oe_r & pins[15:8] & ~pin_s2[15:8];
 
   // A2 legacy->wide expansion at insert: a plain SET/SHIFT is the mask special
   // case (one-hot pin); SETM carries its own mask + staged accumulator values +
@@ -141,7 +146,7 @@ module tt_um_barsat_pe_chip (
 
   always @(posedge clk) begin
     if (seq_clear) begin
-      started <= 1'b0; tb <= 32'b0; pins <= 16'b0; late <= 1'b0; uio_oe_r <= 8'hFF;
+      started <= 1'b0; tb <= 32'b0; pins <= 16'b0; late <= 1'b0; uio_oe_r <= 8'hFF; contention <= 1'b0;
     end else begin
       if (!started && head_valid) begin started <= 1'b1; tb <= 32'b0; end
       else if (started)              tb <= tb + 32'b1;
@@ -156,6 +161,11 @@ module tt_um_barsat_pe_chip (
         else                    uio_oe_r <= uio_oe_r |  head_mask[15:8];  // DRIVE: own
       end
       if (fire && tb_diff != 32'b0) late <= 1'b1;   // fired after its deadline (overdue)
+      // A11 read-while-drive: compare what we drive on the bidirectional (uio) pins
+      // against what we read back (synchronized). A driven uio pin whose actual level
+      // differs from intended means another device is pulling the shared line --
+      // open-drain arbitration loss (I2C multi-controller, CAN) or a bus short.
+      if (started && (|uio_mismatch)) contention <= 1'b1;   // sticky
     end
   end
 
@@ -236,5 +246,5 @@ module tt_um_barsat_pe_chip (
   assign uio_out = rx_rden ? rx_head[15:8] : pins[15:8];
   assign uio_oe  = rx_rden ? 8'hFF         : uio_oe_r;
   wire _unused = &{ena, stalled, q_chain, shifter[31:16], q_delta[15:0],
-                   late, rx_overflow, rx_head[17:16], ui_in[7:6], 1'b0};
+                   late, contention, rx_overflow, rx_head[17:16], ui_in[7:6], 1'b0};
 endmodule

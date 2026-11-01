@@ -1,0 +1,3 @@
+(test
+ (name wavedrom_test)
+ (libraries isa emu wavedrom))
