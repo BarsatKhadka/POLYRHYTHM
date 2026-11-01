@@ -12,7 +12,9 @@ open Hardcaml
 open Hardcaml.Signal
 
 let depth = 16
-let kw = 16   (* fire-time key width *)
+let kw = 32   (* fire-time key width: 32-bit for a wrap-safe horizon of 2^31 ticks
+                 (~43 s @50 MHz), so a 20 ms servo frame / full DMX universe fits
+                 without the 16-bit wrap (A1; formal/wrap_safe_time_z3.py) *)
 let pw = 4    (* pin *)
 let vw = 2    (* value: 0/1/Z *)
 let idxw = 4  (* clog2 depth *)

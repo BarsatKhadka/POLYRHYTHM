@@ -33,7 +33,7 @@ let create () =
   let shifter = Always.Variable.reg spec ~enable:vdd ~width:32 in
   let ctr_a   = Always.Variable.reg spec ~enable:vdd ~width:8 in
   let ctr_b   = Always.Variable.reg spec ~enable:vdd ~width:8 in
-  let now     = Always.Variable.reg spec ~enable:vdd ~width:16 in
+  let now     = Always.Variable.reg spec ~enable:vdd ~width:32 in
   let stalled = Always.Variable.reg spec ~enable:vdd ~width:1 in
   (* shift configuration (SET cfg0 = direction, cfg1 = width), matching the emulator.
      msb_first: 0 = LSB-first (default), 1 = MSB-first. shiftw: raw frame width; 0 means
@@ -91,7 +91,7 @@ let create () =
               ; q_pin   <-- pin
               ; q_value <-- value
               ; q_chain <-- chain
-              ; now     <-- now.value +: operand
+              ; now     <-- now.value +: uresize operand 32
               ; pc      <-- pc.value +:. 1 ]
               [ stalled <-- vdd ] ] ]
     @@ elif (opcode ==:. op_shift)
@@ -102,7 +102,7 @@ let create () =
           ; q_value <-- uresize shift_out 2
           ; q_chain <-- chain
           ; shifter <-- shifter_next
-          ; now     <-- now.value +: operand
+          ; now     <-- now.value +: uresize operand 32
           ; pc      <-- pc.value +:. 1 ]
           [ stalled <-- vdd ] ]
     @@ elif (opcode ==:. op_setc)

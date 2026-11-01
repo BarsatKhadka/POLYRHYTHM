@@ -44,7 +44,8 @@ module tt_um_barsat_pe_chip (
   // ---- sequencer (held in reset while loading) ----
   wire        seq_clear = reset | ~run;
   wire [8:0]  pc;
-  wire [15:0] q_delta, seq_now;
+  wire [15:0] q_delta;
+  wire [31:0] seq_now;        // 32-bit schedule time (A1 wrap-safe)
   wire [3:0]  q_pin;
   wire [1:0]  q_value;
   wire        q_write, q_chain, stalled;
@@ -53,7 +54,7 @@ module tt_um_barsat_pe_chip (
   // PIFO status/outputs (declared before the sequencer so its backpressure
   // inputs q_ready/q_empty can bind -- iverilog forbids use-before-declaration).
   wire        head_valid, any_valid, free_found;
-  wire [15:0] head_key;
+  wire [31:0] head_key;
   wire [3:0]  head_pin;
   wire [1:0]  head_val;
 
@@ -80,14 +81,17 @@ module tt_um_barsat_pe_chip (
   assign instr = mem_dout;
 
   // ---- PIFO + time base + pin driver ----
-  wire [15:0] ins_key = seq_now;
+  wire [31:0] ins_key = seq_now;
   reg         started;
-  reg [15:0]  tb;
-  // Fire at OR AFTER the deadline (tb >= head_key), not strict equality: a strict
-  // tb==head_key test strands any appointment whose key the time base has already
-  // passed (queue-full drop, slack violation). `late` is a sticky host-visible flag
-  // recording that an appointment fired overdue. (execution_spec.md late-event policy)
-  wire        fire = started & head_valid & (tb >= head_key);
+  reg [31:0]  tb;
+  // Wrap-safe "due or overdue" (A1): fire when (tb - head_key) is non-negative in
+  // signed 32-bit, i.e. its MSB is 0 -- correct across counter wrap within the
+  // 2^31-tick horizon (proven in formal/wrap_safe_time_z3.py). This replaces the
+  // plain `tb >= head_key`, which broke once the 16-bit counter wrapped. `late` is a
+  // sticky host-visible flag recording that an appointment fired after its deadline.
+  wire [31:0] tb_diff = tb - head_key;
+  wire        due     = ~tb_diff[31];
+  wire        fire    = started & head_valid & due;
   reg         late;
   reg [15:0]  pins;
 
@@ -99,13 +103,13 @@ module tt_um_barsat_pe_chip (
       .any_valid(any_valid), .free_found(free_found));
 
   always @(posedge clk) begin
-    if (seq_clear) begin started <= 1'b0; tb <= 16'b0; pins <= 16'b0; late <= 1'b0; end
+    if (seq_clear) begin started <= 1'b0; tb <= 32'b0; pins <= 16'b0; late <= 1'b0; end
     else begin
-      if (!started && head_valid) begin started <= 1'b1; tb <= 16'b0; end
-      else if (started)              tb <= tb + 16'b1;
+      if (!started && head_valid) begin started <= 1'b1; tb <= 32'b0; end
+      else if (started)              tb <= tb + 32'b1;
       if (fire) begin
         pins[head_pin] <= head_val[0];
-        if (tb > head_key) late <= 1'b1;   // fired after its deadline
+        if (tb_diff != 32'b0) late <= 1'b1;   // fired after its deadline (overdue)
       end
     end
   end

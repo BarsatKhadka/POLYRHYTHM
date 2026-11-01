@@ -16,8 +16,8 @@ module sequencer(q_ready, pin_in, q_empty, instr, clear, clock, pc, now, q_write
   wire clock;
   output [8:0] pc;
   wire [8:0] pc;
-  output [15:0] now;
-  wire [15:0] now;
+  output [31:0] now;
+  wire [31:0] now;
   output q_write;
   wire q_write;
   output [15:0] q_delta;
@@ -32,34 +32,30 @@ module sequencer(q_ready, pin_in, q_empty, instr, clear, clock, pc, now, q_write
   wire stalled;
   output [31:0] shifter;
   wire [31:0] shifter;
-  reg [5:0] _375_;
-  reg _376_;
-  reg _377_;
-  reg [15:0] _378_;
-  reg [7:0] _379_;
-  reg [7:0] _380_;
-  reg [8:0] _381_;
+  reg [5:0] _379_;
+  reg _380_;
+  reg _381_;
   reg [31:0] _382_;
-  reg _383_;
-  reg _384_;
-  reg _385_;
-  wire [15:0] _386_;
-  wire [15:0] _387_;
-  wire [15:0] _388_;
-  wire [8:0] _389_;
-  wire [8:0] _390_;
-  wire [8:0] _391_;
-  wire [8:0] _392_;
+  reg [7:0] _383_;
+  reg [7:0] _384_;
+  reg [31:0] _385_;
+  reg [8:0] _386_;
+  reg _387_;
+  reg _388_;
+  reg _389_;
+  wire [31:0] _390_;
+  wire [31:0] _391_;
+  wire [31:0] _392_;
   wire [8:0] _393_;
   wire [8:0] _394_;
   wire [8:0] _395_;
   wire [8:0] _396_;
   wire [8:0] _397_;
-  wire [31:0] _398_;
-  wire _399_;
-  wire _400_;
-  wire _401_;
-  wire _402_;
+  wire [8:0] _398_;
+  wire [8:0] _399_;
+  wire [8:0] _400_;
+  wire [8:0] _401_;
+  wire [31:0] _402_;
   wire _403_;
   wire _404_;
   wire _405_;
@@ -105,13 +101,13 @@ module sequencer(q_ready, pin_in, q_empty, instr, clear, clock, pc, now, q_write
   wire _445_;
   wire _446_;
   wire _447_;
-  wire [5:0] _448_;
-  wire [7:0] _449_;
-  wire [7:0] _450_;
+  wire _448_;
+  wire _449_;
+  wire _450_;
   wire _451_;
-  wire _452_;
-  wire _453_;
-  wire _454_;
+  wire [5:0] _452_;
+  wire [7:0] _453_;
+  wire [7:0] _454_;
   wire _455_;
   wire _456_;
   wire _457_;
@@ -129,72 +125,72 @@ module sequencer(q_ready, pin_in, q_empty, instr, clear, clock, pc, now, q_write
   wire _469_;
   wire _470_;
   wire _471_;
-  wire [1:0] _472_;
-  wire [1:0] _473_;
-  wire [5:0] _474_;
-  wire [5:0] _475_;
-  wire [5:0] _476_;
-  wire [5:0] _477_;
+  wire _472_;
+  wire _473_;
+  wire _474_;
+  wire _475_;
+  wire [1:0] _476_;
+  wire [1:0] _477_;
   wire [5:0] _478_;
   wire [5:0] _479_;
-  wire [31:0] _480_;
-  wire [31:0] _481_;
-  wire [31:0] _482_;
-  wire [31:0] _483_;
+  wire [5:0] _480_;
+  wire [5:0] _481_;
+  wire [5:0] _482_;
+  wire [5:0] _483_;
   wire [31:0] _484_;
   wire [31:0] _485_;
-  wire _486_;
-  wire _487_;
-  wire _488_;
-  wire _489_;
+  wire [31:0] _486_;
+  wire [31:0] _487_;
+  wire [31:0] _488_;
+  wire [31:0] _489_;
   wire _490_;
   wire _491_;
-  wire [1:0] _492_;
-  wire [1:0] _493_;
-  wire [1:0] _494_;
-  wire [1:0] _495_;
+  wire _492_;
+  wire _493_;
+  wire _494_;
+  wire _495_;
   wire [1:0] _496_;
-  wire [3:0] _497_;
-  wire [3:0] _498_;
-  wire [3:0] _499_;
-  wire [3:0] _500_;
+  wire [1:0] _497_;
+  wire [1:0] _498_;
+  wire [1:0] _499_;
+  wire [1:0] _500_;
   wire [3:0] _501_;
   wire [3:0] _502_;
   wire [3:0] _503_;
-  wire [15:0] _504_;
-  wire [15:0] _505_;
-  wire [15:0] _506_;
-  wire [15:0] _507_;
+  wire [3:0] _504_;
+  wire [3:0] _505_;
+  wire [3:0] _506_;
+  wire [3:0] _507_;
   wire [15:0] _508_;
   wire [15:0] _509_;
   wire [15:0] _510_;
-  wire _511_;
-  wire _512_;
-  wire _513_;
-  wire _514_;
+  wire [15:0] _511_;
+  wire [15:0] _512_;
+  wire [15:0] _513_;
+  wire [15:0] _514_;
   wire _515_;
   wire _516_;
   wire _517_;
-  wire [15:0] _518_;
-  wire [15:0] _519_;
-  wire [15:0] _520_;
-  wire [15:0] _521_;
-  wire [15:0] _522_;
-  wire [15:0] _523_;
-  wire [15:0] _524_;
-  wire [15:0] _525_;
-  wire [15:0] _526_;
-  wire [15:0] _527_;
-  wire [15:0] _528_;
-  wire [15:0] _529_;
-  wire [15:0] _530_;
-  wire [8:0] _531_;
-  wire [8:0] _532_;
-  wire [8:0] _533_;
-  wire [7:0] _534_;
-  wire [7:0] _535_;
-  wire [7:0] _536_;
-  wire [7:0] _537_;
+  wire _518_;
+  wire _519_;
+  wire _520_;
+  wire _521_;
+  wire [31:0] _522_;
+  wire [31:0] _523_;
+  wire [31:0] _524_;
+  wire [31:0] _525_;
+  wire [31:0] _526_;
+  wire [31:0] _527_;
+  wire [31:0] _528_;
+  wire [31:0] _529_;
+  wire [31:0] _530_;
+  wire [31:0] _531_;
+  wire [31:0] _532_;
+  wire [31:0] _533_;
+  wire [31:0] _534_;
+  wire [8:0] _535_;
+  wire [8:0] _536_;
+  wire [8:0] _537_;
   wire [7:0] _538_;
   wire [7:0] _539_;
   wire [7:0] _540_;
@@ -210,10 +206,10 @@ module sequencer(q_ready, pin_in, q_empty, instr, clear, clock, pc, now, q_write
   wire [7:0] _550_;
   wire [7:0] _551_;
   wire [7:0] _552_;
-  wire [8:0] _553_;
-  wire [8:0] _554_;
-  wire [8:0] _555_;
-  wire [8:0] _556_;
+  wire [7:0] _553_;
+  wire [7:0] _554_;
+  wire [7:0] _555_;
+  wire [7:0] _556_;
   wire [8:0] _557_;
   wire [8:0] _558_;
   wire [8:0] _559_;
@@ -223,6 +219,10 @@ module sequencer(q_ready, pin_in, q_empty, instr, clear, clock, pc, now, q_write
   wire [8:0] _563_;
   wire [8:0] _564_;
   wire [8:0] _565_;
+  wire [8:0] _566_;
+  wire [8:0] _567_;
+  wire [8:0] _568_;
+  wire [8:0] _569_;
   wire _100;
   wire _101;
   reg [5:0] _104;
@@ -290,7 +290,7 @@ module sequencer(q_ready, pin_in, q_empty, instr, clear, clock, pc, now, q_write
   wire [5:0] _167;
   wire _168;
   wire [5:0] _169;
-  wire [15:0] _17;
+  wire [31:0] _17;
   wire _170;
   wire [5:0] _171;
   wire _172;
@@ -402,35 +402,33 @@ module sequencer(q_ready, pin_in, q_empty, instr, clear, clock, pc, now, q_write
   wire _278;
   wire _279;
   wire [8:0] _28;
-  reg [15:0] _282;
-  wire [15:0] _283;
-  wire [15:0] _284;
-  wire [15:0] _285;
-  wire [15:0] _286;
-  wire [15:0] _287;
-  wire [15:0] _288;
-  wire [15:0] _289;
-  wire [15:0] _290;
-  wire [15:0] _291;
-  wire [15:0] _292;
-  wire [15:0] _293;
-  wire [15:0] _294;
-  wire [15:0] _295;
-  wire [15:0] _296;
-  wire [15:0] _297;
-  wire [15:0] _298;
-  wire [15:0] _299;
-  reg [7:0] _302;
-  wire _303;
+  reg [31:0] _282;
+  wire [31:0] _283;
+  wire [31:0] _284;
+  wire [31:0] _285;
+  wire [31:0] _286;
+  wire [31:0] _287;
+  wire [31:0] _288;
+  wire [31:0] _289;
+  wire [31:0] _290;
+  wire [31:0] _292;
+  wire [31:0] _293;
+  wire [31:0] _294;
+  wire [31:0] _295;
+  wire [31:0] _297;
+  wire [31:0] _298;
+  wire [31:0] _299;
+  wire [31:0] _300;
+  wire [31:0] _301;
+  wire [31:0] _302;
+  wire [31:0] _303;
   reg [7:0] _306;
-  wire [7:0] _307;
-  wire [7:0] _308;
-  wire _309;
+  wire _307;
   wire [31:0] _31;
-  wire [7:0] _310;
+  reg [7:0] _310;
   wire [7:0] _311;
   wire [7:0] _312;
-  wire [7:0] _313;
+  wire _313;
   wire [7:0] _314;
   wire [7:0] _315;
   wire [7:0] _316;
@@ -439,10 +437,10 @@ module sequencer(q_ready, pin_in, q_empty, instr, clear, clock, pc, now, q_write
   wire [7:0] _319;
   wire [7:0] _320;
   wire [7:0] _321;
+  wire [7:0] _322;
   wire [7:0] _323;
   wire [7:0] _324;
   wire [7:0] _325;
-  wire [7:0] _326;
   wire [7:0] _327;
   wire [7:0] _328;
   wire [7:0] _329;
@@ -451,40 +449,44 @@ module sequencer(q_ready, pin_in, q_empty, instr, clear, clock, pc, now, q_write
   wire [7:0] _331;
   wire [7:0] _332;
   wire [7:0] _333;
-  wire _334;
-  wire [8:0] _336;
-  reg [8:0] _337;
-  wire [8:0] _339;
-  wire [8:0] _341;
-  wire [8:0] _342;
+  wire [7:0] _334;
+  wire [7:0] _335;
+  wire [7:0] _336;
+  wire [7:0] _337;
+  wire _338;
+  wire [8:0] _340;
+  reg [8:0] _341;
   wire [8:0] _343;
-  wire [8:0] _344;
-  wire _345;
+  wire [8:0] _345;
+  wire [8:0] _346;
   wire [8:0] _347;
   wire [8:0] _348;
-  wire [8:0] _349;
-  wire [8:0] _350;
+  wire _349;
   wire [8:0] _351;
   wire [8:0] _352;
+  wire [8:0] _353;
   wire [8:0] _354;
   wire [8:0] _355;
   wire [8:0] _356;
   wire [8:0] _358;
   wire [8:0] _359;
   reg _36;
-  wire [8:0] _361;
+  wire [8:0] _360;
   wire [8:0] _362;
   wire [8:0] _363;
   wire [8:0] _365;
   wire [8:0] _366;
-  wire [8:0] _368;
+  wire [8:0] _367;
   wire [8:0] _369;
   wire _37;
   wire [8:0] _370;
-  wire [8:0] _371;
   wire [8:0] _372;
   wire [8:0] _373;
   wire [8:0] _374;
+  wire [8:0] _375;
+  wire [8:0] _376;
+  wire [8:0] _377;
+  wire [8:0] _378;
   wire _38;
   wire _4;
   wire [3:0] _40;
@@ -550,436 +552,436 @@ module sequencer(q_ready, pin_in, q_empty, instr, clear, clock, pc, now, q_write
   wire _99;
   wire gnd;
   wire vdd;
-  assign _386_ = _282 + _107;
-  assign _387_ = _282 + _107;
-  assign _388_ = _282 + _283;
-  assign _389_ = _337 + _371;
-  assign _390_ = _337 + _371;
-  assign _391_ = _337 + _371;
-  assign _392_ = _337 + _371;
-  assign _393_ = _337 + _371;
-  assign _394_ = _337 + _371;
-  assign _395_ = _337 + _371;
-  assign _396_ = _337 + _371;
-  assign _397_ = _337 + _371;
-  assign _398_ = _120 & _189;
-  assign _399_ = _55 == _105;
-  assign _400_ = _104 == _187;
-  assign _401_ = _107 == _195;
-  assign _402_ = _55 == _199;
-  assign _403_ = _307 == _308;
-  assign _404_ = _72 == _74;
-  assign _405_ = _72 == _74;
-  assign _406_ = _40 == _53;
-  assign _407_ = _40 == _51;
-  assign _408_ = _40 == _49;
-  assign _409_ = _40 == _47;
-  assign _410_ = _40 == _45;
-  assign _411_ = _40 == _105;
-  assign _412_ = _40 == _199;
-  assign _413_ = _36 == _37;
-  assign _414_ = _187 < _125;
-  assign _415_ = _211 < _125;
-  assign _416_ = _183 < _125;
-  assign _417_ = _181 < _125;
-  assign _418_ = _179 < _125;
-  assign _419_ = _177 < _125;
-  assign _420_ = _175 < _125;
-  assign _421_ = _173 < _125;
-  assign _422_ = _171 < _125;
-  assign _423_ = _169 < _125;
-  assign _424_ = _167 < _125;
-  assign _425_ = _165 < _125;
-  assign _426_ = _163 < _125;
-  assign _427_ = _161 < _125;
-  assign _428_ = _159 < _125;
-  assign _429_ = _157 < _125;
-  assign _430_ = _155 < _125;
-  assign _431_ = _153 < _125;
-  assign _432_ = _151 < _125;
-  assign _433_ = _149 < _125;
-  assign _434_ = _147 < _125;
-  assign _435_ = _145 < _125;
-  assign _436_ = _143 < _125;
-  assign _437_ = _141 < _125;
-  assign _438_ = _139 < _125;
-  assign _439_ = _137 < _125;
-  assign _440_ = _135 < _125;
-  assign _441_ = _133 < _125;
-  assign _442_ = _131 < _125;
-  assign _443_ = _129 < _125;
-  assign _444_ = _127 < _125;
-  assign _445_ = _121 < _125;
-  assign _446_ = ~ _202;
-  assign _447_ = ~ _36;
-  assign _448_ = _125 - _211;
-  assign _449_ = _302 - _310;
-  assign _450_ = _306 - _310;
-  assign _451_ = q_ready ? gnd : vdd;
-  assign _452_ = _85 ? gnd : _86;
-  assign _453_ = q_ready ? gnd : vdd;
-  assign _454_ = q_empty ? gnd : vdd;
-  assign _455_ = _75 ? gnd : vdd;
-  assign _456_ = q_empty ? _76 : vdd;
-  assign _457_ = _54 ? _77 : gnd;
-  assign _458_ = _52 ? _79 : _78;
-  assign _459_ = _50 ? gnd : _80;
-  assign _460_ = _48 ? gnd : _81;
-  assign _461_ = _46 ? _83 : _82;
-  assign _462_ = _44 ? _87 : _84;
-  assign _463_ = _42 ? gnd : _88;
-  assign _464_ = _38 ? _89 : gnd;
-  assign _465_ = q_ready ? _94 : gnd;
-  assign _466_ = _85 ? gnd : _97;
-  assign _467_ = q_ready ? _94 : gnd;
-  assign _468_ = _46 ? _95 : gnd;
-  assign _469_ = _44 ? _98 : _96;
-  assign _470_ = _42 ? gnd : _99;
-  assign _471_ = _38 ? _100 : gnd;
-  assign _472_ = q_ready ? _251 : _209;
-  assign _473_ = _85 ? _209 : _252;
-  assign _474_ = _106 ? _108 : _104;
-  assign _475_ = _85 ? _109 : _104;
-  assign _476_ = _44 ? _110 : _104;
-  assign _477_ = _42 ? _104 : _111;
-  assign _478_ = _38 ? _112 : _104;
-  assign _479_ = _123 ? _171 : _104;
-  assign _480_ = _116 ? _190 : _118;
-  assign _481_ = q_ready ? _191 : _33;
-  assign _482_ = _46 ? _192 : _33;
-  assign _483_ = _44 ? _33 : _193;
-  assign _484_ = _42 ? _196 : _194;
-  assign _485_ = _38 ? _197 : _33;
-  assign _486_ = _200 ? _203 : _116;
-  assign _487_ = _85 ? _204 : _116;
-  assign _488_ = _44 ? _205 : _116;
-  assign _489_ = _42 ? _116 : _206;
-  assign _490_ = _38 ? _207 : _116;
-  assign _491_ = _116 ? _246 : _210;
-  assign _492_ = q_ready ? _248 : _209;
-  assign _493_ = _46 ? _249 : _209;
-  assign _494_ = _44 ? _253 : _250;
-  assign _495_ = _42 ? _209 : _254;
-  assign _496_ = _38 ? _255 : _209;
-  assign _497_ = q_ready ? _55 : _199;
-  assign _498_ = _85 ? _199 : _260;
-  assign _499_ = q_ready ? _55 : _199;
-  assign _500_ = _46 ? _258 : _199;
-  assign _501_ = _44 ? _261 : _259;
-  assign _502_ = _42 ? _199 : _262;
-  assign _503_ = _38 ? _263 : _199;
-  assign _504_ = q_ready ? _107 : _195;
-  assign _505_ = _85 ? _195 : _268;
-  assign _506_ = q_ready ? _107 : _195;
-  assign _507_ = _46 ? _266 : _195;
-  assign _508_ = _44 ? _269 : _267;
-  assign _509_ = _42 ? _195 : _270;
-  assign _510_ = _38 ? _271 : _195;
-  assign _511_ = q_ready ? vdd : gnd;
-  assign _512_ = _85 ? gnd : _275;
-  assign _513_ = q_ready ? vdd : gnd;
-  assign _514_ = _46 ? _273 : gnd;
-  assign _515_ = _44 ? _276 : _274;
-  assign _516_ = _42 ? gnd : _277;
-  assign _517_ = _38 ? _278 : gnd;
-  assign _518_ = q_ready ? _294 : _282;
-  assign _519_ = _85 ? _282 : _295;
-  assign _520_ = q_ready ? _291 : _282;
-  assign _521_ = _75 ? _282 : _284;
-  assign _522_ = q_empty ? _285 : _282;
-  assign _523_ = _54 ? _286 : _282;
-  assign _524_ = _52 ? _282 : _287;
-  assign _525_ = _50 ? _282 : _288;
-  assign _526_ = _48 ? _282 : _289;
-  assign _527_ = _46 ? _292 : _290;
-  assign _528_ = _44 ? _296 : _293;
-  assign _529_ = _42 ? _282 : _297;
-  assign _530_ = _38 ? _298 : _282;
-  assign _531_ = q_ready ? _365 : _337;
-  assign _532_ = _85 ? _368 : _366;
-  assign _533_ = q_ready ? _361 : _337;
-  assign _534_ = _303 ? _315 : _302;
-  assign _535_ = _303 ? _311 : _302;
-  assign _536_ = _309 ? _302 : _312;
-  assign _537_ = _50 ? _313 : _302;
-  assign _538_ = _48 ? _316 : _314;
-  assign _539_ = _46 ? _302 : _317;
-  assign _540_ = _44 ? _302 : _318;
-  assign _541_ = _42 ? _302 : _319;
-  assign _542_ = _38 ? _320 : _302;
-  assign _543_ = _303 ? _306 : _327;
-  assign _544_ = _303 ? _306 : _323;
-  assign _545_ = _309 ? _306 : _324;
-  assign _546_ = _50 ? _325 : _306;
-  assign _547_ = _48 ? _328 : _326;
-  assign _548_ = _46 ? _306 : _329;
-  assign _549_ = _44 ? _306 : _330;
-  assign _550_ = _42 ? _306 : _331;
-  assign _551_ = _38 ? _332 : _306;
-  assign _552_ = _303 ? _302 : _306;
-  assign _553_ = _309 ? _354 : _352;
-  assign _554_ = _345 ? _348 : _347;
-  assign _555_ = q_empty ? _349 : _337;
-  assign _556_ = _75 ? _341 : _337;
-  assign _557_ = q_empty ? _342 : _337;
-  assign _558_ = _54 ? _343 : _339;
-  assign _559_ = _52 ? _350 : _344;
-  assign _560_ = _50 ? _355 : _351;
-  assign _561_ = _48 ? _358 : _356;
-  assign _562_ = _46 ? _362 : _359;
-  assign _563_ = _44 ? _369 : _363;
-  assign _564_ = _42 ? _372 : _370;
-  assign _565_ = _38 ? _373 : _337;
+  assign _390_ = _282 + _297;
+  assign _391_ = _282 + _292;
+  assign _392_ = _282 + _283;
+  assign _393_ = _341 + _375;
+  assign _394_ = _341 + _375;
+  assign _395_ = _341 + _375;
+  assign _396_ = _341 + _375;
+  assign _397_ = _341 + _375;
+  assign _398_ = _341 + _375;
+  assign _399_ = _341 + _375;
+  assign _400_ = _341 + _375;
+  assign _401_ = _341 + _375;
+  assign _402_ = _120 & _189;
+  assign _403_ = _55 == _105;
+  assign _404_ = _104 == _187;
+  assign _405_ = _107 == _195;
+  assign _406_ = _55 == _199;
+  assign _407_ = _311 == _312;
+  assign _408_ = _72 == _74;
+  assign _409_ = _72 == _74;
+  assign _410_ = _40 == _53;
+  assign _411_ = _40 == _51;
+  assign _412_ = _40 == _49;
+  assign _413_ = _40 == _47;
+  assign _414_ = _40 == _45;
+  assign _415_ = _40 == _105;
+  assign _416_ = _40 == _199;
+  assign _417_ = _36 == _37;
+  assign _418_ = _187 < _125;
+  assign _419_ = _211 < _125;
+  assign _420_ = _183 < _125;
+  assign _421_ = _181 < _125;
+  assign _422_ = _179 < _125;
+  assign _423_ = _177 < _125;
+  assign _424_ = _175 < _125;
+  assign _425_ = _173 < _125;
+  assign _426_ = _171 < _125;
+  assign _427_ = _169 < _125;
+  assign _428_ = _167 < _125;
+  assign _429_ = _165 < _125;
+  assign _430_ = _163 < _125;
+  assign _431_ = _161 < _125;
+  assign _432_ = _159 < _125;
+  assign _433_ = _157 < _125;
+  assign _434_ = _155 < _125;
+  assign _435_ = _153 < _125;
+  assign _436_ = _151 < _125;
+  assign _437_ = _149 < _125;
+  assign _438_ = _147 < _125;
+  assign _439_ = _145 < _125;
+  assign _440_ = _143 < _125;
+  assign _441_ = _141 < _125;
+  assign _442_ = _139 < _125;
+  assign _443_ = _137 < _125;
+  assign _444_ = _135 < _125;
+  assign _445_ = _133 < _125;
+  assign _446_ = _131 < _125;
+  assign _447_ = _129 < _125;
+  assign _448_ = _127 < _125;
+  assign _449_ = _121 < _125;
+  assign _450_ = ~ _202;
+  assign _451_ = ~ _36;
+  assign _452_ = _125 - _211;
+  assign _453_ = _306 - _314;
+  assign _454_ = _310 - _314;
+  assign _455_ = q_ready ? gnd : vdd;
+  assign _456_ = _85 ? gnd : _86;
+  assign _457_ = q_ready ? gnd : vdd;
+  assign _458_ = q_empty ? gnd : vdd;
+  assign _459_ = _75 ? gnd : vdd;
+  assign _460_ = q_empty ? _76 : vdd;
+  assign _461_ = _54 ? _77 : gnd;
+  assign _462_ = _52 ? _79 : _78;
+  assign _463_ = _50 ? gnd : _80;
+  assign _464_ = _48 ? gnd : _81;
+  assign _465_ = _46 ? _83 : _82;
+  assign _466_ = _44 ? _87 : _84;
+  assign _467_ = _42 ? gnd : _88;
+  assign _468_ = _38 ? _89 : gnd;
+  assign _469_ = q_ready ? _94 : gnd;
+  assign _470_ = _85 ? gnd : _97;
+  assign _471_ = q_ready ? _94 : gnd;
+  assign _472_ = _46 ? _95 : gnd;
+  assign _473_ = _44 ? _98 : _96;
+  assign _474_ = _42 ? gnd : _99;
+  assign _475_ = _38 ? _100 : gnd;
+  assign _476_ = q_ready ? _251 : _209;
+  assign _477_ = _85 ? _209 : _252;
+  assign _478_ = _106 ? _108 : _104;
+  assign _479_ = _85 ? _109 : _104;
+  assign _480_ = _44 ? _110 : _104;
+  assign _481_ = _42 ? _104 : _111;
+  assign _482_ = _38 ? _112 : _104;
+  assign _483_ = _123 ? _171 : _104;
+  assign _484_ = _116 ? _190 : _118;
+  assign _485_ = q_ready ? _191 : _33;
+  assign _486_ = _46 ? _192 : _33;
+  assign _487_ = _44 ? _33 : _193;
+  assign _488_ = _42 ? _196 : _194;
+  assign _489_ = _38 ? _197 : _33;
+  assign _490_ = _200 ? _203 : _116;
+  assign _491_ = _85 ? _204 : _116;
+  assign _492_ = _44 ? _205 : _116;
+  assign _493_ = _42 ? _116 : _206;
+  assign _494_ = _38 ? _207 : _116;
+  assign _495_ = _116 ? _246 : _210;
+  assign _496_ = q_ready ? _248 : _209;
+  assign _497_ = _46 ? _249 : _209;
+  assign _498_ = _44 ? _253 : _250;
+  assign _499_ = _42 ? _209 : _254;
+  assign _500_ = _38 ? _255 : _209;
+  assign _501_ = q_ready ? _55 : _199;
+  assign _502_ = _85 ? _199 : _260;
+  assign _503_ = q_ready ? _55 : _199;
+  assign _504_ = _46 ? _258 : _199;
+  assign _505_ = _44 ? _261 : _259;
+  assign _506_ = _42 ? _199 : _262;
+  assign _507_ = _38 ? _263 : _199;
+  assign _508_ = q_ready ? _107 : _195;
+  assign _509_ = _85 ? _195 : _268;
+  assign _510_ = q_ready ? _107 : _195;
+  assign _511_ = _46 ? _266 : _195;
+  assign _512_ = _44 ? _269 : _267;
+  assign _513_ = _42 ? _195 : _270;
+  assign _514_ = _38 ? _271 : _195;
+  assign _515_ = q_ready ? vdd : gnd;
+  assign _516_ = _85 ? gnd : _275;
+  assign _517_ = q_ready ? vdd : gnd;
+  assign _518_ = _46 ? _273 : gnd;
+  assign _519_ = _44 ? _276 : _274;
+  assign _520_ = _42 ? gnd : _277;
+  assign _521_ = _38 ? _278 : gnd;
+  assign _522_ = q_ready ? _298 : _282;
+  assign _523_ = _85 ? _282 : _299;
+  assign _524_ = q_ready ? _293 : _282;
+  assign _525_ = _75 ? _282 : _284;
+  assign _526_ = q_empty ? _285 : _282;
+  assign _527_ = _54 ? _286 : _282;
+  assign _528_ = _52 ? _282 : _287;
+  assign _529_ = _50 ? _282 : _288;
+  assign _530_ = _48 ? _282 : _289;
+  assign _531_ = _46 ? _294 : _290;
+  assign _532_ = _44 ? _300 : _295;
+  assign _533_ = _42 ? _282 : _301;
+  assign _534_ = _38 ? _302 : _282;
+  assign _535_ = q_ready ? _369 : _341;
+  assign _536_ = _85 ? _372 : _370;
+  assign _537_ = q_ready ? _365 : _341;
+  assign _538_ = _307 ? _319 : _306;
+  assign _539_ = _307 ? _315 : _306;
+  assign _540_ = _313 ? _306 : _316;
+  assign _541_ = _50 ? _317 : _306;
+  assign _542_ = _48 ? _320 : _318;
+  assign _543_ = _46 ? _306 : _321;
+  assign _544_ = _44 ? _306 : _322;
+  assign _545_ = _42 ? _306 : _323;
+  assign _546_ = _38 ? _324 : _306;
+  assign _547_ = _307 ? _310 : _331;
+  assign _548_ = _307 ? _310 : _327;
+  assign _549_ = _313 ? _310 : _328;
+  assign _550_ = _50 ? _329 : _310;
+  assign _551_ = _48 ? _332 : _330;
+  assign _552_ = _46 ? _310 : _333;
+  assign _553_ = _44 ? _310 : _334;
+  assign _554_ = _42 ? _310 : _335;
+  assign _555_ = _38 ? _336 : _310;
+  assign _556_ = _307 ? _306 : _310;
+  assign _557_ = _313 ? _358 : _356;
+  assign _558_ = _349 ? _352 : _351;
+  assign _559_ = q_empty ? _353 : _341;
+  assign _560_ = _75 ? _345 : _341;
+  assign _561_ = q_empty ? _346 : _341;
+  assign _562_ = _54 ? _347 : _343;
+  assign _563_ = _52 ? _354 : _348;
+  assign _564_ = _50 ? _359 : _355;
+  assign _565_ = _48 ? _362 : _360;
+  assign _566_ = _46 ? _366 : _363;
+  assign _567_ = _44 ? _373 : _367;
+  assign _568_ = _42 ? _376 : _374;
+  assign _569_ = _38 ? _377 : _341;
   always @* begin
     if (\$auto$verilog_backend.cc:2437:dump_module$192 ) begin end
-    _385_ = _93;
+    _389_ = _93;
     if (clear) begin
-      _385_ = _92;
+      _389_ = _92;
     end else begin
-      _385_ = _2;
+      _389_ = _2;
     end
   end
   always @(posedge clock) begin
-      _93 <= _385_;
+      _93 <= _389_;
   end
   always @* begin
     if (\$auto$verilog_backend.cc:2437:dump_module$192 ) begin end
-    _377_ = _246;
+    _381_ = _246;
     casez ({ 27'h0000000, _213 })
       32'd0:
-          _377_ = _214;
+          _381_ = _214;
       32'd1:
-          _377_ = _215;
+          _381_ = _215;
       32'd2:
-          _377_ = _216;
+          _381_ = _216;
       32'd3:
-          _377_ = _217;
+          _381_ = _217;
       32'd4:
-          _377_ = _218;
+          _381_ = _218;
       32'd5:
-          _377_ = _219;
+          _381_ = _219;
       32'd6:
-          _377_ = _220;
+          _381_ = _220;
       32'd7:
-          _377_ = _221;
+          _381_ = _221;
       32'd8:
-          _377_ = _222;
+          _381_ = _222;
       32'd9:
-          _377_ = _223;
+          _381_ = _223;
       32'd10:
-          _377_ = _224;
+          _381_ = _224;
       32'd11:
-          _377_ = _225;
+          _381_ = _225;
       32'd12:
-          _377_ = _226;
+          _381_ = _226;
       32'd13:
-          _377_ = _227;
+          _381_ = _227;
       32'd14:
-          _377_ = _228;
+          _381_ = _228;
       32'd15:
-          _377_ = _229;
+          _381_ = _229;
       32'd16:
-          _377_ = _230;
+          _381_ = _230;
       32'd17:
-          _377_ = _231;
+          _381_ = _231;
       32'd18:
-          _377_ = _232;
+          _381_ = _232;
       32'd19:
-          _377_ = _233;
+          _381_ = _233;
       32'd20:
-          _377_ = _234;
+          _381_ = _234;
       32'd21:
-          _377_ = _235;
+          _381_ = _235;
       32'd22:
-          _377_ = _236;
+          _381_ = _236;
       32'd23:
-          _377_ = _237;
+          _381_ = _237;
       32'd24:
-          _377_ = _238;
+          _381_ = _238;
       32'd25:
-          _377_ = _239;
+          _381_ = _239;
       32'd26:
-          _377_ = _240;
+          _381_ = _240;
       32'd27:
-          _377_ = _241;
+          _381_ = _241;
       32'd28:
-          _377_ = _242;
+          _381_ = _242;
       32'd29:
-          _377_ = _243;
+          _381_ = _243;
       32'd30:
-          _377_ = _244;
+          _381_ = _244;
       default:
-          _377_ = _245;
+          _381_ = _245;
     endcase
   end
   always @* begin
-      _246 <= _377_;
+      _246 <= _381_;
   end
   always @* begin
     if (\$auto$verilog_backend.cc:2437:dump_module$192 ) begin end
-    _375_ = _104;
+    _379_ = _104;
     if (clear) begin
-      _375_ = _187;
+      _379_ = _187;
     end else begin
-      _375_ = _6;
+      _379_ = _6;
     end
   end
   always @(posedge clock) begin
-      _104 <= _375_;
+      _104 <= _379_;
   end
   always @* begin
     if (\$auto$verilog_backend.cc:2437:dump_module$192 ) begin end
-    _382_ = _33;
+    _385_ = _33;
+    if (clear) begin
+      _385_ = _31;
+    end else begin
+      _385_ = _7;
+    end
+  end
+  always @(posedge clock) begin
+      _33 <= _385_;
+  end
+  always @* begin
+    if (\$auto$verilog_backend.cc:2437:dump_module$192 ) begin end
+    _380_ = _116;
+    if (clear) begin
+      _380_ = _92;
+    end else begin
+      _380_ = _8;
+    end
+  end
+  always @(posedge clock) begin
+      _116 <= _380_;
+  end
+  always @* begin
+    if (\$auto$verilog_backend.cc:2437:dump_module$192 ) begin end
+    _382_ = _282;
     if (clear) begin
       _382_ = _31;
     end else begin
-      _382_ = _7;
+      _382_ = _17;
     end
   end
   always @(posedge clock) begin
-      _33 <= _382_;
+      _282 <= _382_;
   end
   always @* begin
     if (\$auto$verilog_backend.cc:2437:dump_module$192 ) begin end
-    _376_ = _116;
+    _383_ = _306;
     if (clear) begin
-      _376_ = _92;
+      _383_ = _312;
     end else begin
-      _376_ = _8;
+      _383_ = _20;
     end
   end
   always @(posedge clock) begin
-      _116 <= _376_;
+      _306 <= _383_;
   end
   always @* begin
     if (\$auto$verilog_backend.cc:2437:dump_module$192 ) begin end
-    _378_ = _282;
+    _384_ = _310;
     if (clear) begin
-      _378_ = _195;
+      _384_ = _312;
     end else begin
-      _378_ = _17;
+      _384_ = _21;
     end
   end
   always @(posedge clock) begin
-      _282 <= _378_;
+      _310 <= _384_;
   end
   always @* begin
     if (\$auto$verilog_backend.cc:2437:dump_module$192 ) begin end
-    _379_ = _302;
-    if (clear) begin
-      _379_ = _308;
-    end else begin
-      _379_ = _20;
-    end
-  end
-  always @(posedge clock) begin
-      _302 <= _379_;
-  end
-  always @* begin
-    if (\$auto$verilog_backend.cc:2437:dump_module$192 ) begin end
-    _380_ = _306;
-    if (clear) begin
-      _380_ = _308;
-    end else begin
-      _380_ = _21;
-    end
-  end
-  always @(posedge clock) begin
-      _306 <= _380_;
-  end
-  always @* begin
-    if (\$auto$verilog_backend.cc:2437:dump_module$192 ) begin end
-    _384_ = _72;
+    _388_ = _72;
     casez ({ 28'h0000000, _55 })
       32'd0:
-          _384_ = _56;
+          _388_ = _56;
       32'd1:
-          _384_ = _57;
+          _388_ = _57;
       32'd2:
-          _384_ = _58;
+          _388_ = _58;
       32'd3:
-          _384_ = _59;
+          _388_ = _59;
       32'd4:
-          _384_ = _60;
+          _388_ = _60;
       32'd5:
-          _384_ = _61;
+          _388_ = _61;
       32'd6:
-          _384_ = _62;
+          _388_ = _62;
       32'd7:
-          _384_ = _63;
+          _388_ = _63;
       32'd8:
-          _384_ = _64;
+          _388_ = _64;
       32'd9:
-          _384_ = _65;
+          _388_ = _65;
       32'd10:
-          _384_ = _66;
+          _388_ = _66;
       32'd11:
-          _384_ = _67;
+          _388_ = _67;
       32'd12:
-          _384_ = _68;
+          _388_ = _68;
       32'd13:
-          _384_ = _69;
+          _388_ = _69;
       32'd14:
-          _384_ = _70;
+          _388_ = _70;
       default:
-          _384_ = _71;
+          _388_ = _71;
     endcase
   end
   always @* begin
-      _72 <= _384_;
+      _72 <= _388_;
   end
   always @* begin
     if (\$auto$verilog_backend.cc:2437:dump_module$192 ) begin end
-    _383_ = _36;
+    _387_ = _36;
     if (clear) begin
-      _383_ = _92;
+      _387_ = _92;
     end else begin
-      _383_ = _27;
+      _387_ = _27;
     end
   end
   always @(posedge clock) begin
-      _36 <= _383_;
+      _36 <= _387_;
   end
   always @* begin
     if (\$auto$verilog_backend.cc:2437:dump_module$192 ) begin end
-    _381_ = _337;
+    _386_ = _341;
     if (clear) begin
-      _381_ = _336;
+      _386_ = _340;
     end else begin
-      _381_ = _28;
+      _386_ = _28;
     end
   end
   always @(posedge clock) begin
-      _337 <= _381_;
+      _341 <= _386_;
   end
   assign _92 = 1'h0;
-  assign _86 = _451_;
-  assign _87 = _452_;
-  assign _83 = _453_;
-  assign _79 = _454_;
-  assign _76 = _455_;
-  assign _77 = _456_;
-  assign _78 = _457_;
-  assign _80 = _458_;
-  assign _81 = _459_;
-  assign _82 = _460_;
-  assign _84 = _461_;
-  assign _88 = _462_;
-  assign _89 = _463_;
-  assign _90 = _464_;
+  assign _86 = _455_;
+  assign _87 = _456_;
+  assign _83 = _457_;
+  assign _79 = _458_;
+  assign _76 = _459_;
+  assign _77 = _460_;
+  assign _78 = _461_;
+  assign _80 = _462_;
+  assign _81 = _463_;
+  assign _82 = _464_;
+  assign _84 = _465_;
+  assign _88 = _466_;
+  assign _89 = _467_;
+  assign _90 = _468_;
   assign _2 = _90;
-  assign _97 = _465_;
-  assign _98 = _466_;
+  assign _97 = _469_;
+  assign _98 = _470_;
   assign _94 = _73[3];
-  assign _95 = _467_;
-  assign _96 = _468_;
-  assign _99 = _469_;
-  assign _100 = _470_;
-  assign _101 = _471_;
+  assign _95 = _471_;
+  assign _96 = _472_;
+  assign _99 = _473_;
+  assign _100 = _474_;
+  assign _101 = _475_;
   assign _4 = _101;
   assign _251 = _73[1:0];
-  assign _252 = _472_;
-  assign _253 = _473_;
+  assign _252 = _476_;
+  assign _253 = _477_;
   assign _245 = _33[31];
   assign _244 = _33[30];
   assign _243 = _33[29];
@@ -1013,211 +1015,213 @@ module sequencer(q_ready, pin_in, q_empty, instr, clear, clock, pc, now, q_write
   assign _215 = _33[1];
   assign _214 = _33[0];
   assign _211 = 6'h01;
-  assign _212 = _448_;
+  assign _212 = _452_;
   assign _213 = _212[4:0];
   assign _31 = 32'd0;
   assign _195 = 16'h0000;
   assign _196 = { _195, _107 };
   assign _187 = 6'h00;
-  assign _188 = _414_;
-  assign _186 = _415_;
+  assign _188 = _418_;
+  assign _186 = _419_;
   assign _183 = 6'h02;
-  assign _184 = _416_;
+  assign _184 = _420_;
   assign _181 = 6'h03;
-  assign _182 = _417_;
+  assign _182 = _421_;
   assign _179 = 6'h04;
-  assign _180 = _418_;
+  assign _180 = _422_;
   assign _177 = 6'h05;
-  assign _178 = _419_;
+  assign _178 = _423_;
   assign _175 = 6'h06;
-  assign _176 = _420_;
+  assign _176 = _424_;
   assign _173 = 6'h07;
-  assign _174 = _421_;
+  assign _174 = _425_;
   assign _171 = 6'h08;
-  assign _172 = _422_;
+  assign _172 = _426_;
   assign _169 = 6'h09;
-  assign _170 = _423_;
+  assign _170 = _427_;
   assign _167 = 6'h0a;
-  assign _168 = _424_;
+  assign _168 = _428_;
   assign _165 = 6'h0b;
-  assign _166 = _425_;
+  assign _166 = _429_;
   assign _163 = 6'h0c;
-  assign _164 = _426_;
+  assign _164 = _430_;
   assign _161 = 6'h0d;
-  assign _162 = _427_;
+  assign _162 = _431_;
   assign _159 = 6'h0e;
-  assign _160 = _428_;
+  assign _160 = _432_;
   assign _157 = 6'h0f;
-  assign _158 = _429_;
+  assign _158 = _433_;
   assign _155 = 6'h10;
-  assign _156 = _430_;
+  assign _156 = _434_;
   assign _153 = 6'h11;
-  assign _154 = _431_;
+  assign _154 = _435_;
   assign _151 = 6'h12;
-  assign _152 = _432_;
+  assign _152 = _436_;
   assign _149 = 6'h13;
-  assign _150 = _433_;
+  assign _150 = _437_;
   assign _147 = 6'h14;
-  assign _148 = _434_;
+  assign _148 = _438_;
   assign _145 = 6'h15;
-  assign _146 = _435_;
+  assign _146 = _439_;
   assign _143 = 6'h16;
-  assign _144 = _436_;
+  assign _144 = _440_;
   assign _141 = 6'h17;
-  assign _142 = _437_;
+  assign _142 = _441_;
   assign _139 = 6'h18;
-  assign _140 = _438_;
+  assign _140 = _442_;
   assign _137 = 6'h19;
-  assign _138 = _439_;
+  assign _138 = _443_;
   assign _135 = 6'h1a;
-  assign _136 = _440_;
+  assign _136 = _444_;
   assign _133 = 6'h1b;
-  assign _134 = _441_;
+  assign _134 = _445_;
   assign _131 = 6'h1c;
-  assign _132 = _442_;
+  assign _132 = _446_;
   assign _129 = 6'h1d;
-  assign _130 = _443_;
+  assign _130 = _447_;
   assign _127 = 6'h1e;
-  assign _128 = _444_;
+  assign _128 = _448_;
   assign _108 = _107[5:0];
   assign _105 = 4'h1;
-  assign _106 = _399_;
-  assign _109 = _474_;
-  assign _110 = _475_;
-  assign _111 = _476_;
-  assign _112 = _477_;
-  assign _113 = _478_;
+  assign _106 = _403_;
+  assign _109 = _478_;
+  assign _110 = _479_;
+  assign _111 = _480_;
+  assign _112 = _481_;
+  assign _113 = _482_;
   assign _6 = _113;
-  assign _123 = _400_;
-  assign _125 = _479_;
+  assign _123 = _404_;
+  assign _125 = _483_;
   assign _121 = 6'h1f;
-  assign _126 = _445_;
+  assign _126 = _449_;
   assign _189 = { _126, _128, _130, _132, _134, _136, _138, _140, _142, _144, _146, _148, _150, _152, _154, _156, _158, _160, _162, _164, _166, _168, _170, _172, _174, _176, _178, _180, _182, _184, _186, _188 };
   assign _119 = _33[30:0];
   assign _120 = { _119, gnd };
-  assign _190 = _398_;
+  assign _190 = _402_;
   assign _117 = _33[31:1];
   assign _118 = { gnd, _117 };
-  assign _191 = _480_;
-  assign _192 = _481_;
-  assign _193 = _482_;
-  assign _194 = _483_;
-  assign _197 = _484_;
-  assign _198 = _485_;
+  assign _191 = _484_;
+  assign _192 = _485_;
+  assign _193 = _486_;
+  assign _194 = _487_;
+  assign _197 = _488_;
+  assign _198 = _489_;
   assign _7 = _198;
   assign _210 = _33[0];
-  assign _202 = _401_;
-  assign _203 = _446_;
+  assign _202 = _405_;
+  assign _203 = _450_;
   assign _199 = 4'h0;
-  assign _200 = _402_;
-  assign _204 = _486_;
-  assign _205 = _487_;
-  assign _206 = _488_;
-  assign _207 = _489_;
-  assign _208 = _490_;
+  assign _200 = _406_;
+  assign _204 = _490_;
+  assign _205 = _491_;
+  assign _206 = _492_;
+  assign _207 = _493_;
+  assign _208 = _494_;
   assign _8 = _208;
-  assign _247 = _491_;
+  assign _247 = _495_;
   assign _248 = { gnd, _247 };
-  assign _249 = _492_;
-  assign _250 = _493_;
-  assign _254 = _494_;
-  assign _255 = _495_;
+  assign _249 = _496_;
+  assign _250 = _497_;
+  assign _254 = _498_;
+  assign _255 = _499_;
   assign _209 = 2'h0;
-  assign _256 = _496_;
+  assign _256 = _500_;
   assign _9 = _256;
-  assign _260 = _497_;
-  assign _261 = _498_;
-  assign _258 = _499_;
-  assign _259 = _500_;
-  assign _262 = _501_;
-  assign _263 = _502_;
-  assign _264 = _503_;
+  assign _260 = _501_;
+  assign _261 = _502_;
+  assign _258 = _503_;
+  assign _259 = _504_;
+  assign _262 = _505_;
+  assign _263 = _506_;
+  assign _264 = _507_;
   assign _11 = _264;
-  assign _268 = _504_;
-  assign _269 = _505_;
-  assign _266 = _506_;
-  assign _267 = _507_;
-  assign _270 = _508_;
-  assign _271 = _509_;
-  assign _272 = _510_;
+  assign _268 = _508_;
+  assign _269 = _509_;
+  assign _266 = _510_;
+  assign _267 = _511_;
+  assign _270 = _512_;
+  assign _271 = _513_;
+  assign _272 = _514_;
   assign _13 = _272;
-  assign _275 = _511_;
-  assign _276 = _512_;
-  assign _273 = _513_;
-  assign _274 = _514_;
-  assign _277 = _515_;
-  assign _278 = _516_;
+  assign _275 = _515_;
+  assign _276 = _516_;
+  assign _273 = _517_;
+  assign _274 = _518_;
+  assign _277 = _519_;
+  assign _278 = _520_;
   assign gnd = 1'h0;
-  assign _279 = _517_;
+  assign _279 = _521_;
   assign _15 = _279;
-  assign _294 = _386_;
-  assign _295 = _518_;
-  assign _296 = _519_;
-  assign _291 = _387_;
-  assign _292 = _520_;
-  assign _283 = 16'h0001;
-  assign _284 = _388_;
-  assign _285 = _521_;
-  assign _286 = _522_;
-  assign _287 = _523_;
-  assign _288 = _524_;
-  assign _289 = _525_;
-  assign _290 = _526_;
-  assign _293 = _527_;
-  assign _297 = _528_;
-  assign _298 = _529_;
-  assign _299 = _530_;
-  assign _17 = _299;
-  assign _336 = 9'h000;
-  assign _371 = 9'h001;
-  assign _372 = _389_;
-  assign _368 = _390_;
-  assign _365 = _391_;
-  assign _366 = _531_;
+  assign _297 = { _195, _107 };
+  assign _298 = _390_;
+  assign _299 = _522_;
+  assign _300 = _523_;
+  assign _292 = { _195, _107 };
+  assign _293 = _391_;
+  assign _294 = _524_;
+  assign _283 = 32'd1;
+  assign _284 = _392_;
+  assign _285 = _525_;
+  assign _286 = _526_;
+  assign _287 = _527_;
+  assign _288 = _528_;
+  assign _289 = _529_;
+  assign _290 = _530_;
+  assign _295 = _531_;
+  assign _301 = _532_;
+  assign _302 = _533_;
+  assign _303 = _534_;
+  assign _17 = _303;
+  assign _340 = 9'h000;
+  assign _375 = 9'h001;
+  assign _376 = _393_;
+  assign _372 = _394_;
+  assign _369 = _395_;
+  assign _370 = _535_;
   assign _85 = _73[7];
-  assign _369 = _532_;
-  assign _361 = _392_;
-  assign _362 = _533_;
-  assign _358 = _393_;
-  assign _354 = _394_;
-  assign _352 = _107[8:0];
-  assign _308 = 8'h00;
-  assign _315 = _107[7:0];
-  assign _316 = _534_;
-  assign _310 = 8'h01;
-  assign _311 = _449_;
-  assign _312 = _535_;
-  assign _313 = _536_;
-  assign _314 = _537_;
-  assign _317 = _538_;
-  assign _318 = _539_;
-  assign _319 = _540_;
-  assign _320 = _541_;
+  assign _373 = _536_;
+  assign _365 = _396_;
+  assign _366 = _537_;
+  assign _362 = _397_;
+  assign _358 = _398_;
+  assign _356 = _107[8:0];
+  assign _312 = 8'h00;
+  assign _319 = _107[7:0];
+  assign _320 = _538_;
+  assign _314 = 8'h01;
+  assign _315 = _453_;
+  assign _316 = _539_;
+  assign _317 = _540_;
+  assign _318 = _541_;
   assign _321 = _542_;
-  assign _20 = _321;
-  assign _327 = _107[7:0];
-  assign _328 = _543_;
-  assign _323 = _450_;
-  assign _324 = _544_;
-  assign _325 = _545_;
-  assign _326 = _546_;
-  assign _329 = _547_;
-  assign _330 = _548_;
-  assign _331 = _549_;
-  assign _332 = _550_;
+  assign _322 = _543_;
+  assign _323 = _544_;
+  assign _324 = _545_;
+  assign _325 = _546_;
+  assign _20 = _325;
+  assign _331 = _107[7:0];
+  assign _332 = _547_;
+  assign _327 = _454_;
+  assign _328 = _548_;
+  assign _329 = _549_;
+  assign _330 = _550_;
   assign _333 = _551_;
-  assign _21 = _333;
-  assign _303 = _73[2];
-  assign _307 = _552_;
-  assign _309 = _403_;
-  assign _355 = _553_;
+  assign _334 = _552_;
+  assign _335 = _553_;
+  assign _336 = _554_;
+  assign _337 = _555_;
+  assign _21 = _337;
+  assign _307 = _73[2];
+  assign _311 = _556_;
+  assign _313 = _407_;
+  assign _359 = _557_;
   assign _107 = instr[15:0];
-  assign _348 = _107[8:0];
-  assign _347 = _395_;
-  assign _345 = _404_;
-  assign _349 = _554_;
-  assign _350 = _555_;
-  assign _341 = _396_;
+  assign _352 = _107[8:0];
+  assign _351 = _399_;
+  assign _349 = _408_;
+  assign _353 = _558_;
+  assign _354 = _559_;
+  assign _345 = _400_;
   assign _73 = instr[23:16];
   assign _74 = _73[0];
   assign _71 = pin_in[15];
@@ -1237,38 +1241,38 @@ module sequencer(q_ready, pin_in, q_empty, instr, clear, clock, pc, now, q_write
   assign _57 = pin_in[1];
   assign _56 = pin_in[0];
   assign _55 = instr[27:24];
-  assign _75 = _405_;
-  assign _342 = _556_;
-  assign _343 = _557_;
-  assign _339 = _397_;
+  assign _75 = _409_;
+  assign _346 = _560_;
+  assign _347 = _561_;
+  assign _343 = _401_;
   assign _53 = 4'h6;
-  assign _54 = _406_;
-  assign _344 = _558_;
+  assign _54 = _410_;
+  assign _348 = _562_;
   assign _51 = 4'h5;
-  assign _52 = _407_;
-  assign _351 = _559_;
+  assign _52 = _411_;
+  assign _355 = _563_;
   assign _49 = 4'h4;
-  assign _50 = _408_;
-  assign _356 = _560_;
+  assign _50 = _412_;
+  assign _360 = _564_;
   assign _47 = 4'h3;
-  assign _48 = _409_;
-  assign _359 = _561_;
+  assign _48 = _413_;
+  assign _363 = _565_;
   assign _45 = 4'h2;
-  assign _46 = _410_;
-  assign _363 = _562_;
-  assign _44 = _411_;
-  assign _370 = _563_;
+  assign _46 = _414_;
+  assign _367 = _566_;
+  assign _44 = _415_;
+  assign _374 = _567_;
   assign _40 = instr[31:28];
-  assign _42 = _412_;
-  assign _373 = _564_;
+  assign _42 = _416_;
+  assign _377 = _568_;
   assign _37 = 1'h1;
   assign vdd = 1'h1;
-  assign _334 = _447_;
-  assign _27 = _334;
-  assign _38 = _413_;
-  assign _374 = _565_;
-  assign _28 = _374;
-  assign pc = _337;
+  assign _338 = _451_;
+  assign _27 = _338;
+  assign _38 = _417_;
+  assign _378 = _569_;
+  assign _28 = _378;
+  assign pc = _341;
   assign now = _282;
   assign q_write = _15;
   assign q_delta = _13;
