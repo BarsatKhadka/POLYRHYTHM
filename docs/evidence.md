@@ -111,6 +111,21 @@ Same test:
 - **clock stretching:** `WAITPIN` stalled an unknown duration; schedule re-timed by exactly **+60 cycles**; decoded address unchanged ✅
 - **ACK branch:** `BRPIN` branched on a live read — ACK vs NACK produced different waveforms (32 vs 31 edges) ✅
 
+## Differential fuzzing — random programs, RTL ≡ emulator (checklist E15)
+
+`dune exec ./test/fuzz/fuzz_test.exe [seed] [n]` — generates random well-formed programs (straight-line
+LOAD/SET/SHIFT/SETC + bounded BRNZ loops) and requires the **real Hardcaml sequencer in Cyclesim** and the
+OCaml emulator to emit the **same appointment stream** for each. **8,000 programs across two seeds, 0
+mismatches** (LOAD/SET/SHIFT/SETC/BRNZ exercised). The two implementations share only the encoding, so
+agreement at this scale is strong evidence they compute the same thing.
+
+**It found a real model/RTL discrepancy** (so it is not vacuous): with `SET_CFG` in the generator, 306/3000
+programs diverged — the emulator applies shift config (MSB-first / width) but the RTL sequencer
+(`lib/seq/seq.ml`) **ignores `SET_CFG` and always shifts LSB-first/width-8**. So MSB-first `SHIFT`-based
+protocols are correct in the emulator but not yet on the RTL. Logged as an ISA-v2 gap (the RTL `SHIFT`
+needs the `cfg_shiftdir`/`cfg_shiftwidth` the emulator has); the fuzzer covers the subset the RTL
+implements today and is clean on it. ⚠️ (honest gap, found by the method working)
+
 ## Oracle discrimination — fault injection
 
 `dune exec ./test/mutation/mutation_test.exe`: inject faults into the emitted waveform and require

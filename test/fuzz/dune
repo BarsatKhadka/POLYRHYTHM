@@ -1,0 +1,3 @@
+(test
+ (name fuzz_test)
+ (libraries hardcaml isa emu seq))
