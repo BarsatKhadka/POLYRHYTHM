@@ -1,0 +1,3 @@
+(library
+ (name emu)
+ (libraries isa))

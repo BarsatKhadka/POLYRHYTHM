@@ -1,0 +1,3 @@
+(test
+ (name protocols_test)
+ (libraries isa emu))

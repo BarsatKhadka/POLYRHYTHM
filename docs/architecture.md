@@ -1,10 +1,17 @@
 # PE-Chip architecture
 
+> **FROZEN 31 Oct 2026.** The ISA and block set are locked after five iterations (eleven
+> protocol roles, seven verbs, zero additions) and a scouting pass over the ~25-entrant field.
+> Changes from here must pay for themselves against a solo schedule with ~11 weeks to the
+> deadline. Extension *hooks* may be reserved (see S11); new *features* need a reason the
+> current set cannot meet. The build spine comes next, not a sixth iteration.
+
 The design, as it stands. Every decision here is traceable to a protocol requirement or a
 measured number -- see `verbs.md` for the derivation and `i2c-test.md` for the validation
 that produced the sync rule and the second counter.
 
-**Target:** 6x4 tiles = 916,214 um2 die -> ~550,000 um2 usable. 50 MHz default.
+**Target:** 6x4 tiles = 916,214 um2 die -> ~550,000 um2 usable. 50 MHz default. The organizer
+has steered entrants to 6x4 and left 8x4 unconfirmed, so **6x4 is the budget, not a fallback.**
 
 ---
 
@@ -42,10 +49,51 @@ exactly those instants.
    program and must be re-argued each time.
 
 **Why nobody has done this in a chip this small.** The technique is standard in bench
-pattern generators and ATE. It needs a queue, and a queue needs memory: PIO's budget was
-"about the area of an SPI controller", and at 49 um2/bit in flip-flops a timestamp queue
-is unaffordable. At ~4.9 um2/bit in SRAM it is not. PIO also had an ARM core next door to
-keep it fed, so it never needed the autonomy.
+pattern generators and ATE. It needs a queue plus a program big enough to keep it fed: a
+16-entry appointment queue is cheap in flip-flops, but the ~200-instruction programs that drive
+it are not -- at 49 um2/bit in flops, program memory is unaffordable; at ~4.9 um2/bit in SRAM it
+is not. PIO also had an ARM core next door to keep it fed, so it never needed the autonomy.
+
+### Lineage, and the one property that ties the design together
+
+This is not a new trick so much as a **known-good architecture assembled at a scale nobody has
+tried in open silicon** -- and naming its lineage is part of the pitch:
+
+- **Spine: time-decoupled Access/Execute** (Smith, ISCA 1982). The sequencer is "execute", the
+  time base delivers edges to the pins in time, and the queue is the decoupling buffer. We
+  decouple computation from **physical time** rather than from memory latency.
+- **Execution model: a hardware discrete-event scheduler** -- a delta-list / future-event queue.
+  "Fire when the time-tag arrives" is discrete-event-simulation semantics, *not* dataflow (there
+  is no token-matching store, so the dataflow label would not survive review).
+- **Instruction word: horizontal microcode** (orthogonal fields issued together), not VLIW --
+  there is no scheduling compiler or parallel function units.
+- **Reprogrammability narrative: transport-triggered** -- adding a protocol re-routes transports
+  (which transform stages a value passes through), it does not add opcodes.
+- **Transform pipeline: a 1-D reconfigurable systolic chain** (not a general CGRA).
+- **Prior art we situate against: ATE "sequencer-per-pin"** pattern generators. Our novelty is
+  doing it **autonomously, on 6x4, with an open toolchain** -- plus capture-as-receiver.
+
+**The one property that is simultaneously the novelty, the lineage, and the proof:**
+
+> The queue is never empty when the time base reaches a due appointment.
+
+As architecture that is Decoupled Access/Execute's *no loss of decoupling*; as a scheduler it is a
+*queue-occupancy* property. **What is actually proven today** (see `methodology.md`/`evidence.md`):
+(1) an **occupancy bound on the RTL** (`0 ≤ occ ≤ DEPTH`, by k-induction — no overflow/underflow);
+(2) the schedulability condition (instr/bit ≤ cyc/bit) is tight *in a model*; and (3) the
+**timely-delivery theorem at the model level** (`formal/timely_z3.py`, z3) — under explicit
+assumptions **A1** (fire-times strictly increasing) and **A2** (every appointment enqueued by its
+fire-time, the runway condition), the time base fires each appointment exactly at its deadline,
+connecting required events → deadlines → pin actions. **What remains** (and must not be claimed as
+done): discharging **A2 on the RTL** — proving the sequencer meets the issue-rate under the
+throughput condition and tying it to the PIFO, so timely delivery holds on the hardware, not just the
+model. That RTL discharge is the clear next verification goal; an occupancy bound alone does not give
+it (an always-empty queue satisfies the bound).
+
+**Positioning note.** Half the field (incl. a competitor literally named "SRAM-Programmed
+Protocol Emulator") puts a program in SRAM. We never lead with that -- it is an implementation
+detail. We lead with the decoupled time base, the appointments, provable timing, and
+capture-as-receiver.
 
 ---
 
@@ -194,6 +242,20 @@ timing is automatically relative to the *master's* edges.
 it reacts to someone else's edges, so forcing it through `WAITPIN` was the wrong tool. One
 queue serves both: master protocols are time-triggered, slave protocols edge-triggered.
 
+**Edge-trigger ordering semantics** *(from an external review; previously undefined)*. An
+edge-triggered appointment has no fire-time until its edge arrives, so it does **not** sit in the
+time-ordered PIFO. It lives in a small **armed set** watched by per-pin edge detectors, with these
+rules:
+- **No head-of-line blocking.** A timed appointment that becomes due fires regardless of any
+  waiting edge-triggered entry. The armed set and the PIFO are independent structures; a waiting
+  edge entry gates only *its own* firing, never the queue.
+- **Missed edges.** An armed entry captures only edges *after* it is armed; a one-deep
+  pending-edge latch per watched pin catches a single edge arriving in the arming cycle, so a
+  one-cycle race does not lose it. Edges before arming are, by definition, not for this entry.
+- **Simultaneity.** If an edge arrives the same cycle a timed appointment is due, the input
+  **sample** is ordered before the timed **drive**; two actions that must land on the same clock
+  edge use the `chain` bit, with the delta-cycle insertion-order tiebreak (S5 PIFO).
+
 This is what makes **SPI slave, I2C slave, JTAG slave and PS/2 work at full speed** -- the
 program queues edge-triggered appointments *in advance* and is not in the loop at all.
 Before this change the chip could only ever be the master.
@@ -205,8 +267,20 @@ Before this change the chip could only ever be the master.
   MISO must be sampled on the SCK rising edge, which is an exact instant that arrives long
   after the instruction executed. *(Finding from `spi-test.md`.)*
 
-One appointment, both actions, same instant -- which is correct, because the edge the slave
-samples our MOSI on is the same edge we sample their MISO on. It is one physical event.
+One appointment, both actions -- but **not necessarily the same instant** *(refinement from an
+external review; corrects an earlier "same instant" claim)*. The drive (clock *launch*) and the
+sample are one *logical* event, but the sample must fire at an **offset**: the external device
+presents valid data only `t_valid` after the launching edge, and our input path adds a 2-FF
+**synchroniser** latency. So a sampled appointment carries a **`sample_offset`**, and the hardware
+distinguishes three times:
+
+    launch        tr                 the SCK edge we drive
+    device-valid  tr + t_valid       when the device's MISO is settled
+    sample        tr + sample_offset  offset >= t_valid + sync_latency
+
+Sampling at the launch edge (`offset = 0`) is an off-by-one bug. **Verified in `test/sampling`**:
+with `t_valid = 5`, `sync = 2`, `offset = 0` decodes `0x5A` (wrong), `offset >= 7` decodes `0xB4`
+(correct).
 
 **Both halves are optional.** *(Finding from `uart-test.md`.)*
 
@@ -228,6 +302,36 @@ the 2 KB program memory is for. Depth only decides how long the sequencer may be
 
 So depth matters for *fast* protocols, not big programs. ~16 entries is the working
 assumption; see open questions.
+
+### The queue is a priority scheduler (PIFO), not a plain FIFO
+
+*(Decision 31 Oct 2026.)* Relative `delta_t` appointments emitted in program order are already
+time-sorted, so a FIFO is *sufficient*. We go one step further: the **enqueue path accumulates
+delta into an absolute fire-time**, and the queue is a small **PIFO** (push-in first-out priority
+queue) keyed on that fire-time -- the networking-dataplane primitive (Sivaraman et al.,
+SIGCOMM'16), imported at N=16.
+
+- **The ISA does not change.** The sequencer still thinks in `delta_t`; only the queue
+  microarchitecture changes. `now` and the `delta_t` semantics of this section are unaffected.
+- **What it buys:** out-of-order insertion and **merging multiple independent pin timelines into
+  one exact time-ordered stream** -- multi-channel scheduling a FIFO cannot express. This is the
+  strongest novelty-per-gate in the design, and the reason the design is a *scheduler*, not a
+  bit-banger with a delay field.
+- **Cost:** the queue is already flip-flops (S10a), so the only delta over a FIFO is a comparator
+  + mux per cell (~3-5k um2, <1%). At N=16 a register-array priority queue is exhaustively /
+  BMC-verifiable -- a *verification asset*, not a liability.
+- **Fallback:** if RTL cost or the proof surprises us, the plain FIFO is the documented,
+  provably-sufficient fallback -- no ISA or programming-model change to retreat to.
+- **Coincident appointments** (equal fire-time) break ties by insertion order -- discrete-event /
+  Verilog delta-cycle semantics, the citeable precedent. The `chain` bit still forces "same clock
+  edge" where true simultaneity is required. **Counter wrap** uses a modular/epoch compare.
+
+### Pattern loop / replay
+
+*(Decision 31 Oct 2026, from step-sequencer prior art.)* A periodic waveform -- a bus clock, PWM,
+a refresh strobe -- replays from the queue under a loop counter + base pointer (reusing a loop
+counter, S7) rather than being re-queued edge by edge. Cheap, and it widens the protocol set
+toward anything with a repeating line pattern.
 
 ### Capture is the same block backwards
 
@@ -302,6 +406,15 @@ per bit, but it is a real input to the open ALU question (S11.7).
 the queue holds pending appointments, the program is at time T+n while the pins are still
 at time T, and "what does SDA read right now" is meaningless.
 
+**Invariant -- the drain stops at the dependency** *(from an external review)*. The sync does a
+**full** drain (to `occ = 0`), and the compiler guarantees that is safe by never scheduling,
+*ahead* of a `BRPIN`/`WAITPIN`, any edge whose value or timing depends on that read. A data
+dependency is a **barrier**: everything queued before the sync is unconditional, so draining it
+cannot execute a dependent action prematurely. Equivalently -- the sync drains to empty, the pins
+reach the program's `now`, and only then is the read taken; **partial drains are not permitted**.
+This is both a checkable hardware property (`occ = 0` at every sync point) and a compiler
+obligation (no value read after a sync feeds an edge scheduled before it).
+
 It is not fatal because the two needs belong to different protocols:
 
 | | wants to run ahead | must react |
@@ -355,8 +468,16 @@ A design with only one kind cannot do both I2C and fast SPI.
 
     instructions-per-bit  must be <=  cycles-per-bit
 
-Each instruction costs one cycle. If a bit period is 5 cycles and the loop takes 4
-instructions, the program gains a cycle of runway per bit and stays ahead forever. Take 6
+**Fetch is two-phase** *(implemented; verified against a registered SRAM)*. The IHP SRAM has a
+1-cycle *registered* output, so the sequencer runs **phase 0 = present PC / phase 1 = decode+execute
+the returned word** -- i.e. **2 cycles per instruction**. This was caught by a full-chip functional
+sim (`rtl/pe_soc_tb.v`): the combinational-fetch version produced `0x00` from a registered SRAM; the
+two-phase version loads over SPI and emits a correct UART `0x55`. Consequence for S6a: the real
+budget is **instructions-per-bit x 2 <= cycles-per-bit** -- UART/SPI/I2C still fit with margin (UART
+2x2=4 << 434; SPI 10 MHz 2x2=4 < 5). A **PC+1 prefetch** (1 instr/cycle, taken-branch bubble) is the
+optimization to recover the full budget if a fast protocol ever needs it. Each instruction then
+costs two cycles, but timing is still data: if a bit period is 5 cycles and the loop takes 2
+instructions (side-set), the program stays ahead forever. Take 6
 instructions and it loses a cycle per bit: the queue drains, and once empty the wire stalls.
 
 | protocol | cycles/bit | instructions/bit | sustainable? |
@@ -625,7 +746,7 @@ both from real hardens. Target is 6x4 -> **~550,000 um2 usable**.
 |---|---|---|---|
 | **program SRAM** | `1P_512x32`, 2 KB -- **measured, not estimated** | **79,720** | **14.5%** |
 | **sequencer** | PC + shifter + 2 counters + `now` + full decoder for all 7 verbs -- **measured: 474 cells, 40 flops** | **6,392** | **1.2%** |
-| edge queue | **16** x 32 bits = 512 flops | 25,088 | 4.6% |
+| edge queue (**PIFO**) | 16-entry priority queue, min-select tree -- **measured (synth, IHP typ): 40,448 um2, closes 50 MHz at +10.6 ns** (`rtl/pifo.ml`) | **40,448** | **7.4%** |
 | capture FIFO | **32** x 32 bits = 1024 flops | 50,176 | 9.1% |
 | time base | 32-bit counter + compare | ~2,000 | 0.4% |
 | transform socket | ~38 flops + gates | ~3,000 | 0.5% |
@@ -636,9 +757,17 @@ both from real hardens. Target is 6x4 -> **~550,000 um2 usable**.
 | routing / CTS margin (+40%) | | ~71,000 | 13% |
 | **total** | | **~248,000** | **~45%** |
 
-**Two of the largest blocks are now measured, not estimated**: the program SRAM (79,720 um2)
+**The queue estimate was low.** The rough 25,088 um2 (512 flops) ignored the parallel
+min-select comparators and the first-free encoder; synthesised to IHP cells the PIFO is
+**40,448 um2** (+61%). A useful correction, and it still fits at 7.4% of the 6x4 budget.
+Timing note: the naive *linear* min-select synthesised to a ~23 ns ripple (missed 50 MHz);
+rebuilding it as a **balanced tree** (`rtl/pifo.ml`) closes 50 MHz with +10.6 ns slack --
+OpenSTA caught the mistake, the fix was verified.
+
+**Three of the largest blocks are now measured, not estimated**: the program SRAM (79,720 um2)
 and the sequencer (6,392 um2), both hardened clean through the real flow on
-`ihp-sg13cmos5l`. The sequencer estimate had been 4,293 um2, so the guess was ~50% low --
+`ihp-sg13cmos5l`, and the PIFO queue (40,448 um2, synth + STA). Their sum is ~126,560 um2 ~
+23% of the 6x4 usable budget. The sequencer estimate had been 4,293 um2, so the guess was ~50% low --
 worth remembering when reading the remaining estimates.
 
 **Timing is validated too.** The sequencer closes with **+9.59 ns of a 20 ns period**, i.e.

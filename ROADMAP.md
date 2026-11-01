@@ -8,6 +8,45 @@ A tiny CPU with an instruction set built for reading pins, writing pins, and hit
 - **HDL:** Hardcaml (OCaml)
 - **Setup:** solo, simulation only
 
+---
+
+## Re-plan — 31 Oct 2026 (supersedes the phase detail below where they conflict)
+
+After a scouting pass over the ~25-entrant field (see memory `competitive-landscape`,
+`pe-chip-differentiation-plan`) and a deep-novelty pass, the strategy is committed:
+
+- **Flexibility is the #1 axis, proven by method.** "Can it be reprogrammed for protocols it
+  wasn't designed for?" is the whole point (the "it's like an FPGA" goal). Breadth of *reachable*
+  protocols is central and NOT traded against verification — method is how we prove the
+  flexibility is real. The verification pyramid in **[`docs/methodology.md`](docs/methodology.md)**
+  (~9.5 of ~11 wks) *is* the build plan. **Layer 0 is a protocol factory** (one ISA record →
+  assembler+emulator), so each protocol is cheap firmware + a test. Demonstrate a
+  capability-spanning library — UART/SPI/I2C (core, airtight) · JTAG/SWD/PS-2/1-Wire/WS2812
+  (nearly free) · USB-LS (transform socket) · CAN (arbitration) — plus **hash-sealed held-out
+  protocols** as the flexibility proof. We don't out-firmware Chanclon's 47 by hand; we out-*reach*
+  the field and prove it.
+- **6x4 is the budget, committed.** The organizer steered entrants to 6x4 and left 8x4
+  unconfirmed. The Phase 1 "architect for 8x4" guidance below is **retired** -- design to 6x4.
+  Our budget already fits (~45%, S10a of architecture.md).
+- **The queue is a PIFO** (rank = absolute fire-time), plain FIFO as the proven fallback. The
+  one property -- *queue never empty at a due appointment* -- is the DAE no-loss-of-decoupling
+  invariant, the PIFO occupancy invariant, and the **no-underrun theorem** (methodology Layer 2),
+  all at once. Architecture frozen; see `docs/architecture.md`.
+- **Mandatory build item:** pipeline the SRAM fetch (issue PC+1 while decoding) -- the IHP macro
+  has a 1-cycle registered output, so an unpipelined fetch silently halves every throughput
+  margin. Re-verify the measured ~96 MHz path includes SRAM access from PC.
+- **cake_lpr** re-checks our SAT UNSATs from day one (don't cede Chanclon's crown jewel; plugs
+  `hardcaml_verify` issue #1). Decide the integration before writing the first `Sec` call.
+
+**Revised phase mapping (Phases 3-8 below are reorganized by the pyramid):** Phase 3 = the ISA
+record (methodology Layer 0, the keystone) + generated assembler/disassembler. Phase 4 = emulator
++ external oracle (Layer 5) + metamorphic props (Layer 6). Phase 5 = RTL (PIFO queue, pipelined
+fetch) + decoder equivalence (Layer 1) + lockstep co-sim (Layer 4). Phase 6 = the no-underrun
+theorem (Layer 2) + netlist equivalence (Layer 3). Phase 7 = harden at 6x4. Phase 8 = sealed
+held-out protocols + writeup + submit.
+
+---
+
 ## Scope
 
 - **In:** UART, SPI, I2C + timestamped edge queue + CRC/encoding layer
@@ -56,6 +95,10 @@ branch `ihp-sg13cmos5l` under `tech/ihp-sg13cmos5l/`.
 CI jobs: `gds` (RTL->GDS + reports) -> `precheck` (submission rules) -> `gl_test`
 (re-runs the testbench on the *synthesised netlist*) -> `viewer` (browsable layout on
 GitHub Pages). Defaults: `CLOCK_PERIOD: 20` ns = 50 MHz, `PL_TARGET_DENSITY_PCT: 60`.
+
+**[RESOLVED 31 Oct 2026: 6x4 is the committed budget -- the organizer steered entrants to 6x4
+and 8x4 is unconfirmed. The analysis below is kept as history; ignore its "architect for 8x4"
+conclusion.]**
 
 **Open issue -- 8x4 is not available on CMOS5L yet.** The challenge mandates 8x4, but
 `tech/ihp-sg13cmos5l/` has def blocks only up to `8x2`, and its `tile_sizes.yaml` has no

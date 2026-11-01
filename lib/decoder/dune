@@ -1,0 +1,3 @@
+(library
+ (name decoder)
+ (libraries hardcaml isa))

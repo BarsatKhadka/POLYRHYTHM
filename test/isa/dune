@@ -1,0 +1,3 @@
+(test
+ (name isa_test)
+ (libraries isa))

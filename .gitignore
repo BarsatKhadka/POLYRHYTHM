@@ -21,3 +21,10 @@ tt_submission/
 
 # yosys schematic output
 phase0/schematic/*.dot
+
+# cocotb / iverilog test build output
+test/sim_build/
+test/__pycache__/
+test/results.xml
+test/tb.fst
+*.fst

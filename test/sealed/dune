@@ -1,0 +1,4 @@
+(test
+ (name sealed_test)
+ (libraries isa emu dsl unix)
+ (deps manchester_spec.md SEALED.sha256))

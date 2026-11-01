@@ -1,0 +1,3 @@
+(test
+ (name bidir_test)
+ (libraries isa emu))

@@ -1,0 +1,3 @@
+(test
+ (name execsim)
+ (libraries hardcaml isa emu seq))

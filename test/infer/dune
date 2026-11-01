@@ -1,0 +1,3 @@
+(test
+ (name infer_test)
+ (libraries isa emu))

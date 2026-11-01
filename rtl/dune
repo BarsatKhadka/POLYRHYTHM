@@ -1,3 +1,3 @@
 (executables
- (names sequencer)
- (libraries hardcaml hardcaml_waveterm))
+ (names sequencer pifo decoder_emit queue_inv minselect)
+ (libraries hardcaml hardcaml_waveterm decoder isa seq))
