@@ -1,0 +1,3 @@
+(test
+ (name vendor_models_test)
+ (libraries isa emu))

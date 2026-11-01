@@ -1,0 +1,23 @@
+i2c_slave_model.v -- INDEPENDENT third-party I2C memory (EEPROM-like) slave model.
+
+NOT written by the PE-Chip authors. Vendored verbatim as the far-end
+device for the E13 vendor-model co-simulation.
+
+  Source : OpenCores "i2c" core (mirrored at github.com/freecores/i2c)
+  URL    : https://raw.githubusercontent.com/freecores/i2c/master/bench/verilog/i2c_slave_model.v
+  Authors: Richard Herveille <richard@asics.ws>, John Sheahan
+           Copyright (C) 2001,2002 Richard Herveille
+  Licence: permissive BSD-like notice -- "This source file may be used and
+           distributed without restriction provided that this copyright
+           statement is not removed from the file and that any derivative
+           work contains the original copyright notice and the associated
+           disclaimer." (no copyleft). See header in the .v file.
+
+Behaviour: 7-bit device address I2C_ADR (default 0x10), 8-bit auto-
+incrementing memory pointer, standard write (addr byte then data) and
+current-address read with ACK/NACK. NOTE: its backing array is declared
+`reg [7:0] mem [3:0]` -> only 4 bytes (addresses 0..3) are real storage;
+that is a property of the model, so the E13 test exercises a 4-byte page.
+
+Untrusted-data handling: this file is only ever passed as a path argument
+to `iverilog`; nothing in this directory is executed as a script.

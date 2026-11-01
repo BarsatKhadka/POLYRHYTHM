@@ -1,0 +1,19 @@
+spiflash.v -- INDEPENDENT third-party SPI flash simulation model.
+
+NOT written by the PE-Chip authors. Vendored verbatim as the far-end
+device for the E13 vendor-model co-simulation.
+
+  Source : YosysHQ / picorv32  (picosoc/spiflash.v)
+  URL    : https://raw.githubusercontent.com/YosysHQ/picorv32/master/picosoc/spiflash.v
+  Author : Claire Xenia Wolf <claire@yosyshq.com>, Copyright (C) 2017
+  Licence: ISC ("Permission to use, copy, modify, and/or distribute this
+           software for any purpose with or without fee is hereby granted
+           ...") -- permissive, redistribution allowed. See header in the
+           .v file.
+
+Supported commands relevant here: 0xAB (release power-down / wake),
+0x03 (normal read). Memory is loaded from a $readmemh image via the
++firmware=<file> plusarg. It does NOT implement 0x9F (RDID/JEDEC-ID).
+
+Untrusted-data handling: this file is only ever passed as a path argument
+to `iverilog`; nothing in this directory is executed as a script.
