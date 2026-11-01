@@ -28,6 +28,7 @@ let create () =
   let level   = bit flags 0 in
   let ctr_sel = bit flags 2 in
   let chain   = bit flags 3 in
+  let setm_kind = select flags 5 4 in  (* A3: 00 OUTPUT, 01 SAMPLE, 10 TSTAMP *)
 
   let pc      = Always.Variable.reg spec ~enable:vdd ~width:9 in
   let shifter = Always.Variable.reg spec ~enable:vdd ~width:32 in
@@ -60,6 +61,13 @@ let create () =
   let q_is_setm = Always.Variable.wire ~default:gnd in
   let q_mask    = Always.Variable.wire ~default:(zero 16) in
   let q_mode    = Always.Variable.wire ~default:(zero 2) in
+  (* A3 input appointments: q_kind tags the queued appointment (00 OUTPUT /
+     01 SAMPLE); TSTAMP does not queue -- it arms the edge-capture unit via
+     q_arm/q_watch/q_edge consumed in pe_soc. *)
+  let q_kind  = Always.Variable.wire ~default:(zero 2) in
+  let q_arm   = Always.Variable.wire ~default:gnd in
+  let q_watch = Always.Variable.wire ~default:(zero 16) in
+  let q_edge  = Always.Variable.wire ~default:gnd in
 
   let sel_ctr = mux2 ctr_sel ctr_b.value ctr_a.value in
   let pin_lvl = mux pin (List.init 16 (fun i -> bit pin_in i)) in
@@ -127,17 +135,28 @@ let create () =
               [ pc <-- pc.value +:. 1 ] ]
           [ stalled <-- vdd ] ]
     @@ elif (opcode ==:. op_setm)
-      (* A2 atomic multi-pin write: a zero-delay appointment (operand is the mask,
-         not a delay), so `now` is unchanged -- the write lands at the current time
-         cursor like a chained SET. Values come from the accumulator (shifter),
-         which is already a port; here we only raise the SETM side-band. *)
-      [ if_ q_ready
-          [ q_write   <-- vdd
-          ; q_is_setm <-- vdd
-          ; q_mask    <-- operand
-          ; q_mode    <-- select flags 1 0
-          ; pc        <-- pc.value +:. 1 ]
-          [ stalled <-- vdd ] ]
+      (* SETM family (A2 OUTPUT + A3 SAMPLE/TSTAMP), kind = flags[5:4].
+         - TSTAMP (10): does not queue; arms the edge-capture unit (watch = operand
+           one-hot pin, edge = flags[0]) and continues. `now` unchanged.
+         - OUTPUT (00): A2 atomic masked write at the current cursor; `now` unchanged.
+         - SAMPLE (01): advance `now` by the staged delay (accumulator low 16) and
+           queue a sample appointment; pe_soc keys it at seq_now + delay and, on fire,
+           captures pin_in & mask into the RX path. *)
+      [ if_ (setm_kind ==:. 2)
+          [ q_arm   <-- vdd
+          ; q_watch <-- operand
+          ; q_edge  <-- level
+          ; pc      <-- pc.value +:. 1 ]
+        @@ [ if_ q_ready
+               [ q_write   <-- vdd
+               ; q_is_setm <-- vdd
+               ; q_mask    <-- operand
+               ; q_mode    <-- value
+               ; q_kind    <-- setm_kind
+               ; if_ (setm_kind ==:. 1)
+                   [ now <-- now.value +: uresize (select shifter.value 15 0) 32 ] []
+               ; pc <-- pc.value +:. 1 ]
+               [ stalled <-- vdd ] ] ]
     @@ elif (opcode ==:. op_waitpin)
       (* Match the emulator (emu.ml WAITPIN): while waiting, advance schedule
          time (`now <- now + 1`) so post-wait appointments are scheduled in the
@@ -167,5 +186,9 @@ let create () =
     ; output "q_is_setm" q_is_setm.value
     ; output "q_mask" q_mask.value
     ; output "q_mode" q_mode.value
+    ; output "q_kind" q_kind.value
+    ; output "q_arm" q_arm.value
+    ; output "q_watch" q_watch.value
+    ; output "q_edge" q_edge.value
     ; output "stalled" stalled.value
     ; output "shifter" shifter.value ]

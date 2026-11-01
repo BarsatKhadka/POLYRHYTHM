@@ -52,6 +52,9 @@ module tt_um_barsat_pe_chip (
   wire        q_is_setm;       // A2: this appointment is an atomic masked write
   wire [15:0] q_mask;          // A2: masked-pin set (SETM)
   wire [1:0]  q_mode;          // A2: drive mode 00 DRIVE / 10 HIZ
+  wire [1:0]  q_kind;          // A3: 00 OUTPUT / 01 SAMPLE
+  wire        q_arm, q_edge;   // A3: arm the edge-capture unit (TSTAMP), edge select
+  wire [15:0] q_watch;         // A3: one-hot watched pin for TSTAMP
   wire [31:0] shifter;
   wire [31:0] instr;
   // PIFO status/outputs (declared before the sequencer so its backpressure
@@ -61,13 +64,25 @@ module tt_um_barsat_pe_chip (
   wire [15:0] head_mask;       // A2: widened appointment payload
   wire [15:0] head_values;
   wire [1:0]  head_mode;
+  wire [1:0]  head_kind;       // A3: OUTPUT vs SAMPLE at the head
+
+  // A6 two-flop input synchronizer on the protocol pins {uio_in, ui_in}. The
+  // sequencer (WAITPIN/BRPIN) and the A3 sample/edge-capture all read the
+  // synchronized value, so a metastable input cannot corrupt a decision; the
+  // 2-cycle latency is the documented input constant.
+  reg [15:0] pin_s1, pin_s2;
+  always @(posedge clk) begin
+    if (reset) begin pin_s1 <= 16'b0; pin_s2 <= 16'b0; end
+    else begin pin_s1 <= {uio_in, ui_in}; pin_s2 <= pin_s1; end
+  end
 
   sequencer seq_i (
       .clock(clk), .clear(seq_clear), .instr(instr),
-      .pin_in({uio_in, ui_in}), .q_ready(free_found), .q_empty(~any_valid),
+      .pin_in(pin_s2), .q_ready(free_found), .q_empty(~any_valid),
       .pc(pc), .now(seq_now), .q_write(q_write), .q_delta(q_delta),
       .q_pin(q_pin), .q_value(q_value), .q_chain(q_chain),
       .q_is_setm(q_is_setm), .q_mask(q_mask), .q_mode(q_mode),
+      .q_kind(q_kind), .q_arm(q_arm), .q_watch(q_watch), .q_edge(q_edge),
       .stalled(stalled), .shifter(shifter));
 
   // ---- program memory: host-written while loading, sequencer-read while running ----
@@ -86,7 +101,10 @@ module tt_um_barsat_pe_chip (
   assign instr = mem_dout;
 
   // ---- PIFO + time base + pin driver ----
-  wire [31:0] ins_key = seq_now;
+  // A3: a SAMPLE appointment fires in the FUTURE (seq_now + staged delay); OUTPUT
+  // fires at the current cursor like today. The sequencer advances `now` by the
+  // delay in both the SAMPLE case and here the key is offset to match.
+  wire [31:0] ins_key = (q_kind == 2'b01) ? (seq_now + {16'b0, shifter[15:0]}) : seq_now;
   reg         started;
   reg [31:0]  tb;
   // Wrap-safe "due or overdue" (A1): fire when (tb - head_key) is non-negative in
@@ -115,8 +133,10 @@ module tt_um_barsat_pe_chip (
       .clock(clk), .clear(seq_clear),
       .insert(q_write), .ins_key(ins_key),
       .ins_mask(ins_mask), .ins_values(ins_values), .ins_mode(ins_mode),
+      .ins_kind(q_kind),
       .pop(fire), .head_valid(head_valid), .head_key(head_key),
       .head_mask(head_mask), .head_values(head_values), .head_mode(head_mode),
+      .head_kind(head_kind),
       .any_valid(any_valid), .free_found(free_found));
 
   always @(posedge clk) begin
@@ -125,22 +145,96 @@ module tt_um_barsat_pe_chip (
     end else begin
       if (!started && head_valid) begin started <= 1'b1; tb <= 32'b0; end
       else if (started)              tb <= tb + 32'b1;
-      if (fire) begin
+      // A2/A3: only an OUTPUT appointment drives pins; a SAMPLE appointment is
+      // captured into the RX path (below), not driven.
+      if (fire && head_kind == 2'b00) begin
         // A2 atomic masked write: every masked pin takes its new value in ONE
         // clocked assignment; unmasked pins are untouched -- no intermediate state.
         pins <= (pins & ~head_mask) | (head_values & head_mask);
         // output-enable for the bidirectional (uio) half, masked by discipline:
         if (head_mode == 2'b10) uio_oe_r <= uio_oe_r & ~head_mask[15:8];  // HIZ: release
         else                    uio_oe_r <= uio_oe_r |  head_mask[15:8];  // DRIVE: own
-        if (tb_diff != 32'b0) late <= 1'b1;   // fired after its deadline (overdue)
       end
+      if (fire && tb_diff != 32'b0) late <= 1'b1;   // fired after its deadline (overdue)
     end
   end
 
-  // ---- pin mapping ----
-  assign uo_out  = pins[7:0];
-  assign uio_out = pins[15:8];
-  assign uio_oe  = uio_oe_r;
+  // ---- A3 edge-capture unit (TSTAMP): one armed watcher latches the time base
+  //      on the chosen edge of the watched (synchronized) pin, then disarms. ----
+  reg        armed;
+  reg [3:0]  watch_idx;
+  reg        edge_sel;        // 1 = rising
+  reg        prev_lvl;
+  wire       cur_lvl   = pin_s2[watch_idx];
+  wire       edge_seen = armed & (edge_sel ? (cur_lvl & ~prev_lvl)
+                                           : (~cur_lvl & prev_lvl));
+  // one-hot watched pin -> index (priority: lowest set bit)
+  function [3:0] oh2idx(input [15:0] oh);
+    integer k; begin oh2idx = 4'd0;
+      for (k = 15; k >= 0; k = k - 1) if (oh[k]) oh2idx = k[3:0];
+    end
+  endfunction
+  always @(posedge clk) begin
+    if (seq_clear) begin armed <= 1'b0; watch_idx <= 4'b0; edge_sel <= 1'b0; prev_lvl <= 1'b0; end
+    else begin
+      if (q_arm) begin
+        armed <= 1'b1; edge_sel <= q_edge;
+        watch_idx <= oh2idx(q_watch);
+        prev_lvl  <= pin_s2[oh2idx(q_watch)];   // seed prev with the current level
+      end else if (edge_seen) begin
+        armed <= 1'b0;                            // fire once, then disarm
+      end
+      if (armed) prev_lvl <= cur_lvl;
+    end
+  end
+
+  // ---- A3/A4 RX FIFO: captured samples and timestamps. 16 x (tag[1:0], data[15:0]).
+  //      tag 01 = SAMPLE (data = pin_in & mask), 10 = TSTAMP (data = tb[15:0]).
+  //      Host read-back path over SPI is A4 (separate item); here the FIFO is
+  //      observable for the whole-chip testbench, with a sticky overflow flag. ----
+  localparam RXN = 16;
+  reg [17:0] rx_mem [0:RXN-1];
+  reg [4:0]  rx_wr, rx_rd;
+  reg        rx_overflow;
+  wire [4:0] rx_count = rx_wr - rx_rd;
+  wire       rx_full  = (rx_count >= RXN);
+  wire        push_s = fire & (head_kind == 2'b01);      // a SAMPLE appointment fired
+  wire [17:0] rx_s   = {2'b01, (pin_s2 & head_mask)};
+  wire        push_t = edge_seen;                          // a watched edge was seen
+  wire [17:0] rx_t   = {2'b10, tb[15:0]};
+  // minimal A4 read-back: spare input ui_in[4] = read-enable (present the FIFO head
+  // word on the pins), ui_in[5] = advance (pop) -- edge-detected. The full SPI
+  // serial read-back is A4; this parallel port gives the FIFO a real RTL reader (so
+  // it is not synthesised away) and lets the whole-chip testbench read it out.
+  wire        rx_rden = run & pin_s2[4];
+  wire [17:0] rx_head = rx_mem[rx_rd[3:0]];
+  reg  [1:0]  rdadv_sync;
+  wire        rx_pop = (rdadv_sync == 2'b01) & rx_rden & (rx_count != 5'b0);
+  wire [3:0]  rx_wr_nxt = rx_wr[3:0] + 4'd1;   // second write slot for a same-cycle double push
+  always @(posedge clk) begin
+    if (seq_clear) begin rx_wr <= 5'b0; rx_rd <= 5'b0; rx_overflow <= 1'b0; rdadv_sync <= 2'b0; end
+    else begin
+      rdadv_sync <= {rdadv_sync[0], pin_s2[5]};
+      case ({push_s, push_t})
+        2'b10: if (!rx_full) begin rx_mem[rx_wr[3:0]] <= rx_s; rx_wr <= rx_wr + 5'd1; end
+               else rx_overflow <= 1'b1;
+        2'b01: if (!rx_full) begin rx_mem[rx_wr[3:0]] <= rx_t; rx_wr <= rx_wr + 5'd1; end
+               else rx_overflow <= 1'b1;
+        2'b11: if (rx_count <= RXN - 2) begin                 // room for both
+                 rx_mem[rx_wr[3:0]]  <= rx_s;                // sample first (it fired this edge)
+                 rx_mem[rx_wr_nxt]   <= rx_t;
+                 rx_wr <= rx_wr + 5'd2;
+               end else rx_overflow <= 1'b1;
+        default: ;
+      endcase
+      if (rx_pop) rx_rd <= rx_rd + 5'd1;
+    end
+  end
+
+  // ---- pin mapping ---- (A4 read-back mux on ui_in[4]; normal protocol drive otherwise)
+  assign uo_out  = rx_rden ? rx_head[7:0]  : pins[7:0];
+  assign uio_out = rx_rden ? rx_head[15:8] : pins[15:8];
+  assign uio_oe  = rx_rden ? 8'hFF         : uio_oe_r;
   wire _unused = &{ena, stalled, q_chain, shifter[31:16], q_delta[15:0],
-                   late, uio_in[7:0], ui_in[7:4], 1'b0};
+                   late, rx_overflow, rx_head[17:16], ui_in[7:6], 1'b0};
 endmodule

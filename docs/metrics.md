@@ -21,7 +21,9 @@ Toolchain: `export PATH=_opam/bin:$PATH` (OCaml) · `source local-flow/env.sh` (
 | Protocols demonstrated | **~41** across 6+ families | measured | core (8) + `test/breadth` (16) + `test/breadth2` (9) + `test/breadth3` (5 hostile) + `test/breadth4` (3 hostile) |
 | Area — sequencer | ~13,500 µm² (grew with MSB-first shift + 32-bit `now` + SETM side-band) | measured | `yosys` synth on `src/sequencer.v` |
 | Area — PIFO (16 entries) | 106,397 µm² (A2: payload widened 6→34 bits for atomic multi-pin) | measured | `yosys` synth on `src/pifo.v` |
-| Area — submission SoC (flop memory) | ~290,000 µm² est. (**4×4 tiles, ~48% density**) after A2 widened the queue; confirmed by the GDS run | measured | `yosys` synth on `src/pe_soc.v` + the GDS run |
+| Area — submission SoC (flop memory) | **306,601 µm²** (**4×4 tiles, ~50% density**) after A2 (wide queue) + A3 (RX FIFO, edge-capture, input synchronizers); GDS-confirmed | measured | `yosys` synth on `src/pe_soc.v` + the GDS run |
+| Input synchronization (A6) | two-flop, **2-cycle** documented latency on all 16 input pins | measured | `src/pe_soc.v` `pin_s1`/`pin_s2`; `docs/input_appointments.md` |
+| Receive path (A3/A4) | 16-entry × 18-bit RX FIFO `(tag, data)` + overflow flag + parallel read-back | measured | `src/pe_soc.v`; `rtl/pe_soc_a3_tb.v` |
 | Area — program SRAM (512×32, Track 2) | 79,720 µm² (~14.5% of 6×4) | measured | prior IHP SRAM harden (`docs/sram-solution.md`) |
 | Setup timing (SoC) | meets 50 MHz, WNS 0.00 (synth estimate; GDS STA clean) | measured | yosys+OpenSTA; LibreLane STA (3 corners) in the gds job |
 | GDS sign-off | 0 routing violations, LVS clean, KLayout+Magic DRC clean | measured | LibreLane / IHP CMOS5L flow |

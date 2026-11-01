@@ -18,26 +18,28 @@
 `timescale 1ns/1ps
 `default_nettype none
 module pifo_diff_tb;
-  localparam N = 16, KW = 32, MW = 16, VW = 16, MDW = 2;
+  localparam N = 16, KW = 32, MW = 16, VW = 16, MDW = 2, KDW = 2;
 
   reg clock = 0, clear = 0, insert = 0, pop = 0;
   reg [KW-1:0]  ins_key = 0;
   reg [MW-1:0]  ins_mask = 0;
   reg [VW-1:0]  ins_values = 0;
   reg [MDW-1:0] ins_mode = 0;
+  reg [KDW-1:0] ins_kind = 0;
 
   wire head_valid, any_valid, free_found;
   wire [KW-1:0]  head_key;
   wire [MW-1:0]  head_mask;
   wire [VW-1:0]  head_values;
   wire [MDW-1:0] head_mode;
+  wire [KDW-1:0] head_kind;
 
   // ---- DUT: the generated RTL ----
   pifo dut (.clock(clock), .clear(clear), .insert(insert), .ins_key(ins_key),
             .ins_mask(ins_mask), .ins_values(ins_values), .ins_mode(ins_mode),
-            .pop(pop), .head_valid(head_valid), .head_key(head_key),
+            .ins_kind(ins_kind), .pop(pop), .head_valid(head_valid), .head_key(head_key),
             .head_mask(head_mask), .head_values(head_values), .head_mode(head_mode),
-            .any_valid(any_valid), .free_found(free_found));
+            .head_kind(head_kind), .any_valid(any_valid), .free_found(free_found));
 
   // ---- independent reference model (spec-first) ----
   reg           rvalid  [0:N-1];
@@ -45,6 +47,7 @@ module pifo_diff_tb;
   reg [MW-1:0]  rmask   [0:N-1];
   reg [VW-1:0]  rvalues [0:N-1];
   reg [MDW-1:0] rmode   [0:N-1];
+  reg [KDW-1:0] rkind   [0:N-1];
   integer i;
 
   // combinational: head = lowest-index slot with the minimum key among valid
@@ -67,6 +70,7 @@ module pifo_diff_tb;
   wire [MW-1:0]  r_head_mask   = rmask[r_head_idx];
   wire [VW-1:0]  r_head_values = rvalues[r_head_idx];
   wire [MDW-1:0] r_head_mode   = rmode[r_head_idx];
+  wire [KDW-1:0] r_head_kind   = rkind[r_head_idx];
 
   always #5 clock = ~clock;
 
@@ -79,7 +83,7 @@ module pifo_diff_tb;
     if (insert && r_free_found) begin
       rvalid[r_free_idx]  = 1'b1; rkey[r_free_idx]    = ins_key;
       rmask[r_free_idx]   = ins_mask; rvalues[r_free_idx] = ins_values;
-      rmode[r_free_idx]   = ins_mode;
+      rmode[r_free_idx]   = ins_mode; rkind[r_free_idx]  = ins_kind;
     end
   end endtask
 
@@ -88,7 +92,8 @@ module pifo_diff_tb;
     if (head_valid !== r_head_valid || any_valid !== r_any_valid ||
         free_found !== r_free_found ||
         (r_head_valid && (head_key !== r_head_key || head_mask !== r_head_mask ||
-                          head_values !== r_head_values || head_mode !== r_head_mode))) begin
+                          head_values !== r_head_values || head_mode !== r_head_mode ||
+                          head_kind !== r_head_kind))) begin
       errors = errors + 1;
       if (errors <= 10)
         $display("MISMATCH cyc=%0d: DUT(hv=%b key=%0d mask=%h val=%h mode=%b ff=%b) REF(hv=%b key=%0d mask=%h val=%h mode=%b ff=%b)",
@@ -109,6 +114,7 @@ module pifo_diff_tb;
       ins_mask   = rnd[49:34];
       ins_values = rnd[33:18];        // overlap in bits is fine -- just random payload
       ins_mode   = rnd[51:50];
+      ins_kind   = rnd[53:52];
       #1 compare;                     // compare combinational outputs for this state/op
       ref_step;                       // advance reference model
       @(negedge clock);               // advance DUT (clocked)
