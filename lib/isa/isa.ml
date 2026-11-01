@@ -53,6 +53,18 @@ let b_is_cfg = 7
 let b_chain = 3
 let b_ctr_sel = 2
 
+(* A3 input appointments reuse the SETM family (op 7) with a 2-bit "kind" in
+   flags[5:4]: 00 OUTPUT (the A2 masked write), 01 SAMPLE (capture pin_in[mask] at
+   the fire time into the RX path), 10 TSTAMP (arm an edge watch; latch the time
+   base on the chosen edge). For TSTAMP, flags[0] selects the edge (1 = rising).
+   See docs/input_appointments.md. *)
+let b_kind_lo = 4   (* flags[5:4] *)
+type setm_kind = Output | Sample | Tstamp
+let setm_kind_to_int = function Output -> 0 | Sample -> 1 | Tstamp -> 2
+let setm_kind_of_int = function 1 -> Sample | 2 -> Tstamp | _ -> Output
+let setm_kind_to_string = function
+  | Output -> "OUT" | Sample -> "SAMPLE" | Tstamp -> "TSTAMP"
+
 (* Field layout as shared constants -- the ONE place the bit positions live, so
    the OCaml decode (below) and the Hardcaml RTL decoder (lib/decoder) select
    the same bits. [lo] is the low bit, [w] the width. *)
@@ -129,8 +141,25 @@ let waitpin ~pin ~level = { op = WAITPIN; pin; flags = level land 1; operand = 0
    schedules at the current time cursor (a zero-delay write), like a chained SET. *)
 let setm ?(chain = false) ~mask ~mode () =
   { op = SETM; pin = 0;
-    flags = drive_mode_to_int mode lor flag b_chain chain;
+    flags = drive_mode_to_int mode lor flag b_chain chain
+            lor (setm_kind_to_int Output lsl b_kind_lo);
     operand = mask land 0xFFFF }
+
+(* A3: SAMPLE -- at the current time cursor, capture pin_in[mask] into the RX path
+   (kind=01). TSTAMP -- arm a watch on the one-hot `pin`; latch the time base on the
+   next [edge] (kind=10, flags[0]=rising?). Both are SETM-family words. *)
+type edge = Rising | Falling
+let sample ~mask () =
+  { op = SETM; pin = 0;
+    flags = setm_kind_to_int Sample lsl b_kind_lo;
+    operand = mask land 0xFFFF }
+let tstamp ~pin ~edge () =
+  { op = SETM; pin = 0;
+    flags = (setm_kind_to_int Tstamp lsl b_kind_lo) lor (match edge with Rising -> 1 | Falling -> 0);
+    operand = (1 lsl (pin land 0xF)) land 0xFFFF }
+
+(* kind accessor for a decoded SETM word *)
+let setm_kind t = setm_kind_of_int ((t.flags lsr b_kind_lo) land 0b11)
 
 (* ---- disassembler ---- *)
 let to_string t =
@@ -148,11 +177,17 @@ let to_string t =
   | BRPIN -> Printf.sprintf "BRPIN p%d, %d, ->%d" t.pin (level t) t.operand
   | WAITPIN -> Printf.sprintf "WAITPIN p%d, %d" t.pin (level t)
   | SETM ->
-    Printf.sprintf "SETM mask=0x%04X %s%s" t.operand
-      (drive_mode_to_string (drive_mode_of_int (t.flags land 0b11)))
-      (if chain t then " {chain}" else "")
+    (match setm_kind t with
+     | Sample -> Printf.sprintf "SAMPLE mask=0x%04X" t.operand
+     | Tstamp -> Printf.sprintf "TSTAMP pin=0x%04X %s" t.operand
+                   (if t.flags land 1 = 1 then "rising" else "falling")
+     | Output ->
+       Printf.sprintf "SETM mask=0x%04X %s%s" t.operand
+         (drive_mode_to_string (drive_mode_of_int (t.flags land 0b11)))
+         (if chain t then " {chain}" else ""))
 
 let _ = all_opcodes
 let _ = mnemonic
 let _ = value_to_string
 let _ = drive_mode_to_string
+let _ = setm_kind_to_string

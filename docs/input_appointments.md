@@ -74,13 +74,20 @@ So `OUTPUT` is exactly today's `SETM` (kind defaults 00 -> zero change to A2
 firmware/tests). New builders in `lib/isa/isa.ml`:
 
 ```
-sample ~mask ()                   (* kind=01: capture pins[mask] at the cursor time *)
+sample ~mask ()                   (* kind=01: WAIT the accumulator's delay, then capture pins[mask] *)
 tstamp ~pin ~edge:Rising ()       (* kind=10: timestamp next edge on pin *)
 ```
 
-Both schedule at the current time cursor like a zero-delay `SETM`; a preceding
-time-advancing verb places the sample at the wanted instant (UART RX: advance half
-a bit, then one bit per sample).
+**SAMPLE carries its delay in the accumulator.** A sample has no values to stage,
+so the accumulator (the `LOAD` target) is free -- SAMPLE reuses it as a *delay*:
+`load delay; sample ~mask` advances `now` by `delay` and then captures at the new
+time. Repeating walks the cursor forward -- UART RX is `load (1.5 bits); sample`
+then `load (1 bit); sample` x7; a 1-Wire read slot is `load (slot offset); sample`.
+This is the one clean non-driving time advance the ISA needed (today only SET/SHIFT
+advance time, and they drive a pin). TSTAMP does not advance `now`: it arms the
+capture unit and the sequencer continues; the edge is latched asynchronously.
+(Implemented and validated on the emulator in `test/a3emu`: UART byte 0xB4 and a
+1-Wire read bit recovered from appointments alone.)
 
 ## 4. Datapath
 

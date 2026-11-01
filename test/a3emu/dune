@@ -1,0 +1,3 @@
+(test
+ (name a3emu_test)
+ (libraries isa emu))

@@ -33,6 +33,10 @@ type event = { t : int; pin : int; v : lvl }
 type result =
   { events : event list
   ; appts : (int * int * int) list
+  ; captures : (int * int) list  (* A3 RX stream: (tag, data). tag 1=SAMPLE (data =
+                                    captured pin_in & mask), 2=TSTAMP (data = time of
+                                    the watched edge). Built in execution order -- the
+                                    golden model for the RTL RX FIFO (A4). *)
   ; final_pc : int
   ; steps : int }
 
@@ -59,6 +63,7 @@ let run ?(input = default_input) ?(max_steps = 100_000) (prog : Isa.t array) =
             msb_first = false; width = 8; events = [] } in
   let emit pin v = s.events <- { t = s.now; pin; v } :: s.events in
   let appts = ref [] in
+  let captures = ref [] in
   let steps = ref 0 in
   let running = ref true in
   while !running && !steps < max_steps do
@@ -109,24 +114,57 @@ let run ?(input = default_input) ?(max_steps = 100_000) (prog : Isa.t array) =
          if hi = want then s.pc <- s.pc + 1
          else s.now <- s.now + 1   (* stall: advance time, re-test *)
        | SETM ->
-         (* A2 atomic multi-pin write: the mask (operand) selects pins; their target
-            levels are the low 16 bits of the accumulator (staged by a prior LOAD);
-            mode = flags[1:0] (Release => all masked pins go HiZ, else drive to the
-            staged bit). Every masked pin gets an edge at the SAME [now] -- the
-            hardware applies them in one clocked assignment, so there is no
-            observable intermediate state. SETM is a zero-delay write: [now] is
-            unchanged, exactly like a chained SET at the current time cursor. *)
-         let mask = i.operand land 0xFFFF in
-         let release = (i.flags land 0b11) = 2 in
-         for p = 0 to 15 do
-           if (mask lsr p) land 1 = 1 then
-             emit p (if release then Lz else lvl_of_bit ((s.shifter lsr p) land 1))
-         done;
+         (* SETM family: kind = flags[5:4]. OUTPUT is the A2 atomic masked write;
+            SAMPLE/TSTAMP are the A3 input appointments. All are zero-delay ([now]
+            unchanged), scheduled at the current time cursor. *)
+         (match setm_kind i with
+          | Output ->
+            (* A2 atomic multi-pin write: mask (operand) selects pins; their target
+               levels are the low 16 bits of the accumulator; mode=flags[1:0]
+               (Release => HiZ). Every masked pin moves at the SAME [now]. *)
+            let mask = i.operand land 0xFFFF in
+            let release = (i.flags land 0b11) = 2 in
+            for p = 0 to 15 do
+              if (mask lsr p) land 1 = 1 then
+                emit p (if release then Lz else lvl_of_bit ((s.shifter lsr p) land 1))
+            done
+          | Sample ->
+            (* A3 timed sample: wait `delay` (staged in the accumulator -- a sample
+               has no values to stage, so the accumulator carries the delay), then
+               capture the (synchronized) input levels on the masked pins at the new
+               fire time into the RX stream. `load delay; sample ~mask` schedules a
+               sample `delay` ticks ahead; repeating walks forward (UART bit centres,
+               1-Wire read slots). This is the one clean non-driving time advance. *)
+            s.now <- s.now + (s.shifter land 0xFFFF);
+            let mask = i.operand land 0xFFFF in
+            let v = ref 0 in
+            for p = 0 to 15 do
+              if (mask lsr p) land 1 = 1 && input p s.now then v := !v lor (1 lsl p)
+            done;
+            captures := (1, !v) :: !captures
+          | Tstamp ->
+            (* A3 edge timestamp: find the next edge (flags[0]=rising) strictly
+               after [now] on the one-hot watched pin, and record its time. Models
+               the armed capture unit; [now] is not advanced (the sequencer does not
+               block -- the capture happens in parallel). *)
+            let rising = (i.flags land 1) = 1 in
+            let pin = ref 0 in
+            for p = 0 to 15 do if (i.operand lsr p) land 1 = 1 then pin := p done;
+            let lvl t = input !pin t in
+            let found = ref (-1) and t = ref (s.now + 1) in
+            let limit = s.now + 1_000_000 in
+            while !found < 0 && !t <= limit do
+              let edge = if rising then (lvl !t && not (lvl (!t - 1)))
+                         else (not (lvl !t) && lvl (!t - 1)) in
+              if edge then found := !t else incr t
+            done;
+            captures := (2, !found) :: !captures);
          s.pc <- s.pc + 1
       )
     end
   done;
-  { events = List.rev s.events; appts = List.rev !appts; final_pc = s.pc; steps = !steps }
+  { events = List.rev s.events; appts = List.rev !appts;
+    captures = List.rev !captures; final_pc = s.pc; steps = !steps }
 
 (* ---- waveform rendering ---- *)
 
