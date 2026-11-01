@@ -166,6 +166,45 @@ let run ?(input = default_input) ?(max_steps = 100_000) (prog : Isa.t array) =
   { events = List.rev s.events; appts = List.rev !appts;
     captures = List.rev !captures; final_pc = s.pc; steps = !steps }
 
+(* ---- A8 hardware-threads model (docs/hardware_threads.md) ----
+
+   run_threads runs N program contexts, each confined to its own pin-ownership
+   mask, and returns, per thread, the events that land on its owned pins, plus a
+   single time-merged event stream. The model's point is the concurrency (C9 --
+   several protocols at once) and the non-interference property (B4 -- a thread's
+   owned-pin waveform is a function of its own program + inputs only).
+
+   Modeling choice and honesty boundary: because the ownership masks are DISJOINT
+   and the shared appointment queue is time-ordered, a thread's owned-pin events
+   are independent of the others -- so the model computes each thread with the
+   single-thread [run] and masks to its owned pins. This faithfully models the
+   firing semantics (fire by time, disjoint pins never collide). What the MODEL
+   does NOT capture is the shared-queue CONTENTION (round-robin issue + per-thread
+   reserved quota): proving that contention cannot starve a thread out of its
+   timing is the RTL + self-composition job (E7). So the model establishes C9 and
+   the spatial half of B4; the RTL/proof establishes the temporal (no-starvation)
+   half. The disjointness precondition is checked here. *)
+type thread = { prog : Isa.t array; own : int }
+
+let run_threads ?(input = default_input) ?(max_steps = 100_000) (threads : thread list) =
+  (* precondition: ownership masks are pairwise disjoint (load-time check in HW) *)
+  let seen = ref 0 in
+  List.iter (fun t ->
+      if t.own land !seen <> 0 then
+        invalid_arg "Emu.run_threads: ownership masks overlap (must be disjoint)";
+      seen := !seen lor t.own) threads;
+  let per_thread =
+    List.map (fun t ->
+        let r = run ~input ~max_steps t.prog in
+        let evs = List.filter (fun e -> (t.own lsr e.pin) land 1 = 1) r.events in
+        (t.own, evs)) threads
+  in
+  let merged =
+    List.concat_map snd per_thread
+    |> List.stable_sort (fun a b -> compare a.t b.t)
+  in
+  (per_thread, merged)
+
 (* ---- waveform rendering ---- *)
 
 (* level of [pin] at time [t]; [idle] is the value before any edge. *)
