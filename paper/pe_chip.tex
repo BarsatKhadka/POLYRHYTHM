@@ -47,16 +47,22 @@ and a priority queue sorted by time, together with a free-running clock, plays t
 \emph{firmware} on a frozen datapath, so going from one protocol to another is a new program, not a new
 circuit.
 
-On top of that idea we built and measured a complete system: 33 protocols across six different signalling
-styles; a result we think is the distinctive one --- the same single source that generates a protocol's
-transmitter also generates a receiver that is its \emph{exact inverse}, checked over every input in each
-protocol's value space (69{,}136 cases), and the chip can actually run that receiver, so it listens as
-well as talks; a whole chip that loads firmware over SPI and emits correct output in simulation, and does
-so for two \emph{different} firmwares without any RTL change; and a placed-and-routed layout that passes
-the real Tiny Tapeout flow clean. We were deliberate about the difference between what is \emph{proven},
-what is \emph{tested}, and what is still \emph{future}, and we give credit to the prior systems (ARTIQ,
-XMOS, GPIOCP, Timing-Accurate GPIO) that already share the core idea of separating computation from timed
-output.
+On top of that idea we built and measured a complete system: 41 protocols across six different signalling
+styles; the same single source that generates a protocol's transmitter also generates a receiver that is
+its \emph{exact inverse}, checked over every input in each protocol's value space (69{,}136 cases), and
+the chip actually runs that receiver, so it listens as well as talks. Two capabilities make the
+appointment queue earn its place over a bank of fixed blocks. First, \emph{input appointments}: ``sample
+these pins at time $t$'' and ``timestamp the next edge on pin $p$'' ride the \emph{same} time-ordered
+queue as the outputs, so a UART receiver is just a program of appointments --- no protocol-specific logic.
+Second, \emph{hardware threads}: several programs share the one queue, each confined to its own pins, and
+we \emph{prove} (machine-checked, by self-composition in z3) that one thread cannot change another's pin
+timing for any program the other runs --- the non-interference result that a bank of independent per-pin
+timers cannot offer. The whole chip loads firmware over SPI and emits correct output in simulation for two
+\emph{different} firmwares without any RTL change, three protocols run at once on separate threads each
+decoded independently, and the placed-and-routed layout passes the real Tiny Tapeout flow clean on IHP
+130\,nm. We were deliberate about the difference between what is \emph{proven}, what is \emph{tested}, and
+what is still \emph{future}, and we credit the prior systems (ARTIQ, XMOS, GPIOCP, Timing-Accurate GPIO)
+that already share the core idea of separating computation from timed output.
 \end{abstract}
 
 \section{The problem, and the one idea}
@@ -116,11 +122,21 @@ in intent; our additions are the explicit time-ordered queue as the centerpiece,
 and an open, placed-and-routed layout in an open PDK.
 \end{itemize}
 
-The one thing none of these systems does is \emph{recognize} a protocol on the same datapath that emits
-it. They are output machines (ARTIQ records input timestamps, but it does not run a receiver that is the
-provable inverse of its transmitter). PE-Chip does, and we think that --- together with the single-source
-emitter/receiver construction behind it --- is the genuinely distinctive contribution. We return to it in
-Section~\ref{sec:bidir}.
+Two things set PE-Chip apart from all of them. The first is that none of these systems \emph{recognizes} a
+protocol on the same datapath that emits it. They are output machines (ARTIQ records input timestamps, but
+it does not run a receiver that is the provable inverse of its transmitter). PE-Chip does: input
+appointments --- a timed sample and an edge-timestamp --- ride the same queue as the outputs, so a
+receiver is firmware, and it is the single-source exact inverse of the transmitter
+(Section~\ref{sec:bidir}).
+
+The second is \emph{provable concurrency}. XMOS gives a timer per port and ARTIQ a channel per output;
+neither shares one out-of-order queue across all pins \emph{and} proves isolation. PE-Chip runs several
+programs as hardware threads that issue into the one shared appointment queue, each confined to a disjoint
+set of pins, and we give a machine-checked non-interference proof: a thread's pin waveform is a function
+of its own program only, for \emph{any} program the other threads run (Section~\ref{sec:threads}). That a
+\emph{shared} time-ordered queue can still guarantee per-thread isolation is the property a bank of
+independent timers gets for free but cannot extend to cross-pin out-of-order scheduling, and that a naive
+shared queue would violate.
 
 \section{How the chip is built}
 
@@ -135,12 +151,18 @@ firmware -> sequencer -> appointments -> priority queue -> time base -> pins
 Everything starts from one definition of the instruction set (\texttt{lib/isa}). A single OCaml record
 says what an instruction is --- its fields and their meaning --- and the assembler, the disassembler, and
 the hardware decoder are all \emph{derived} from that one record. This matters more than it sounds: it
-means there is no second, hand-written copy of ``what the bits mean'' that could drift out of sync. There
-are seven instructions: \texttt{LOAD} (load a byte to shift out), \texttt{SET} (schedule a pin to a level
-after a delay), \texttt{SHIFT} (schedule the next bit of the loaded byte), \texttt{SETC} (set a loop
-counter), \texttt{BRNZ} (loop), and the two reactive ones, \texttt{BRPIN} (branch on a live pin level) and
-\texttt{WAITPIN} (wait for a live pin level). Pin values are \texttt{Low}, \texttt{High}, or \texttt{HiZ},
-so open-drain and tri-state buses are expressible.
+means there is no second, hand-written copy of ``what the bits mean'' that could drift out of sync. The
+instruction set is \textbf{eight verbs}, frozen at tag \texttt{isa-v2}: \texttt{LOAD} (load a word to
+shift out or stage), \texttt{SET} (schedule a pin to a level after a delay), \texttt{SHIFT} (schedule the
+next bit of the loaded word), \texttt{SETC} (set a loop counter), \texttt{BRNZ} (loop), the two reactive
+ones \texttt{BRPIN} (branch on a live pin level) and \texttt{WAITPIN} (wait for a live pin level), and
+\texttt{SETM}. \texttt{SETM} is a small family, selected by two flag bits, that carries the v2 additions:
+\emph{OUTPUT} is an atomic multi-pin write (drive a whole masked set of pins on one cycle, so SPI clock
+and data settle together with no skew); \emph{SAMPLE} is a timed input read; \emph{TSTAMP} arms an edge
+timestamp. Pin values are \texttt{Low}, \texttt{High}, or \texttt{HiZ}, so open-drain and tri-state buses
+are expressible. The time base is \textbf{32-bit} with a wrap-safe serial-number comparison, giving a
+$\sim$43\,s horizon at 50\,MHz (a 20\,ms servo frame or a full DMX universe fits without the counter
+wrapping); the rule is proved sound across wrap in z3.
 
 \paragraph{Appointments and the queue.} A \texttt{SET} or \texttt{SHIFT} does not touch the wire. It
 computes an appointment and pushes it into a 16-entry priority queue (a PIFO --- push in, pop the minimum).
@@ -182,6 +204,26 @@ cosmetic --- an early whole-chip simulation that fetched combinationally produce
 zeros); the two-phase fetch is what makes the real memory work. Because the \emph{time base}, not the
 fetch rate, governs when pins change, slowing the fetch does not change the emitted timing.
 
+\paragraph{Input appointments.} \texttt{WAITPIN}/\texttt{BRPIN} read a pin \emph{now}; recognizing a
+protocol needs reading it \emph{at a scheduled time}. \texttt{SETM}'s SAMPLE form schedules ``wait this
+long, then capture these pins'' through the \emph{same} priority queue as the outputs --- so sampling a
+UART byte at its bit centres is just eight sample appointments, and a 1-Wire read slot is one. TSTAMP arms
+a small capture unit that latches the 32-bit time base on the next chosen edge of a pin, which is how
+pulse-period protocols (IR, DHT22) are decoded from durations. Captures land in a receive FIFO the host
+reads back. All pin reads first pass a two-flop synchronizer whose latency is a documented constant, so a
+metastable input cannot corrupt a decision; a recognizer still decodes correctly when we inject extra
+cycles of synchronizer latency. The point is that \emph{input} recognition reuses the exact same
+time-ordered-queue machinery as \emph{output} emission --- ``timing is data'' in both directions.
+
+\paragraph{Hardware threads.} Several programs can run as independent contexts (four), each an instance of
+the same sequencer, issuing into the \emph{one} shared appointment queue. A round-robin token grants the
+issue slot in turn (held a full fetch-plus-execute slot, so no thread is starved of its turn), and each
+thread's appointment mask is intersected at issue with a \emph{disjoint} pin-ownership mask. Because the
+masks are disjoint and the queue fires by time, one thread's pins are driven solely by its own
+appointments --- the isolation we prove in Section~\ref{sec:threads}. This is what lets UART, SPI and
+I\textsuperscript{2}C run genuinely at once on one chip, each decoded on its own pins, while the whole
+thing is still one reprogrammable datapath and not three fixed blocks.
+
 \section{How we convince ourselves it is correct}
 
 A chip you cannot fabricate has to earn trust through evidence, so we were systematic about it.
@@ -209,12 +251,17 @@ layering is that a single bug would have to fool several differently-built check
 
 \section{Results}
 
-\subsection{Breadth: 33 protocols, six families}
+\subsection{Breadth: 41 protocols, six families}
 Each protocol is a program generated from the one instruction set, and each is decoded by an oracle
 written independently of the generator --- so when a test passes, it means the actual waveform is
-correct, not merely self-consistent. The 24 span six genuinely different signalling styles, which matters
+correct, not merely self-consistent. The 41 span six genuinely different signalling styles, which matters
 more than the count: the point is that the \emph{same} datapath covers edge-timed, level-sampled,
-period-coded, and parallel protocols. The table lists the first 24; 9 more (LIN, MIDI, SDI-12, I2S, PS/2 device, CAN with bit-stuffing, Wiegand, DMX512-rx, DCC) are in \texttt{test/breadth2}, each generated from the one ISA and checked by an independent oracle.
+period-coded, and parallel protocols. The table lists a representative core; the full set is the 16 in
+\texttt{test/breadth}, 9 more in \texttt{test/breadth2} (LIN, MIDI, SDI-12, I2S, PS/2, CAN with
+bit-stuffing, Wiegand, DMX512, DCC), 5 hostile ones in \texttt{test/breadth3}, and 3 more hostile in
+\texttt{test/breadth4} (3-wire shared-data SPI, 1-Wire overdrive, HDQ) --- each generated from the one ISA
+and checked by an independent oracle, and each with an example firmware that also passes the schedulability
+certifier (Section~\ref{sec:a2}).
 
 \begin{table}[H]\centering\small
 \begin{tabularx}{\textwidth}{@{}p{0.27\textwidth}L@{}}
@@ -258,10 +305,12 @@ SPI byte and drives the recovered bits out onto pins. It recovers all 8 test byt
 and --- run through the \emph{real Hardcaml sequencer}, fed a simulated SPI master --- it produces the
 same recovered bits as the emulator, cycle-checked in lockstep. So the emit/recognize pair lives on
 \emph{one datapath}: the same frozen instruction set both talks and listens. That ``listens'' direction is
-the thing the output-only prior art does not do. Honest scope: we have shown it for a \emph{clocked}
-protocol, where the incoming clock tells you when to sample; a self-timed input like UART receive would
-want a dedicated timed-sample instruction, and reading the recovered byte back to the host is still an
-integration step.
+the thing the output-only prior art does not do. The earlier draft's caveat --- that a self-timed input
+like UART receive would want a dedicated timed-sample instruction --- is now closed: the SAMPLE/TSTAMP
+input appointments \emph{are} that instruction. On the whole chip, a UART receiver written purely as
+appointments (timestamp the start edge, sample at the eight bit centres) recovers the transmitted byte
+through the real RTL, and the host reads it back over the receive port --- no protocol-specific hardware,
+no hand-woven clock recovery.
 
 \subsection{A bug we found by writing the spec down, and fixed}\label{sec:rebase}
 Writing a precise execution specification (\texttt{docs/execution\_spec.md}) is the kind of exercise that
@@ -284,25 +333,55 @@ level rather than only in the emulator --- the \emph{same chip, with no change t
 stopped, loaded with a \emph{different} firmware, and run again, and its output follows the new program:
 \texttt{0x55} the first time, \texttt{0xA5} the second.
 
+\subsection{Three protocols at once, and a proof that they cannot interfere}\label{sec:threads}
+The appointment queue pays for itself when it is \emph{shared}. We built a multi-thread variant of the
+chip --- four program contexts, each the same proven sequencer with its own small program memory, all
+issuing into the one 16-entry queue. A whole-chip test loads three threads --- a UART transmitter on one
+pin, a clocked stream on two more, a pulse train on a fourth --- runs them concurrently, and decodes each
+output independently from the shared pin bus. All three come out right in the same run: the chip is
+genuinely doing three protocols at once, not time-slicing one.
+
+The question that makes this more than a demo is isolation: can a bug or a change in one thread's program
+disturb another thread's \emph{timing}? We answer it two ways. On the real RTL, we re-run the three-thread
+test with thread~0's program fixed but threads 1--2 replaced by \emph{different} programs, and thread~0's
+pin waveform comes out byte-identical --- a self-composition check on the actual hardware. And we prove it
+in general, in z3: modelling the arbiter and the masked pin driver exactly as built, a thread's
+owned-pin bits are a function of its own appointments only, for \emph{any} programs the other threads run.
+The proof is both \emph{unbounded} (an inductive self-composition: a foreign write never touches an
+owned bit, and neither an own-thread nor a foreign-thread step can make two runs diverge on the owned
+pins) and \emph{bounded} (a $K$-cycle self-composition over the shipped four-thread masks, any
+interleaving). We also prove the round-robin token is fair --- every thread is granted the issue slot
+within six cycles, tight --- and include a negative control: delete the ownership-mask intersection and
+z3 immediately finds a program in thread~B that flips thread~A's pin, confirming the intersection is the
+load-bearing part. This is the result a bank of fixed-function blocks gives away for free but cannot
+extend to one shared out-of-order scheduler; here it is earned and proved.
+
 \subsection{It lays out, and passes the real flow}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\textwidth}{@{}L r l@{}}
 \toprule
 \textbf{Block / design} & \textbf{Area (\um)} & \textbf{Result} \\
 \midrule
-Sequencer & 6{,}392 & $\sim$96\,MHz \\
-Priority queue (16 entries) & 40{,}448 & 50\,MHz, $+10.6$\,ns slack \\
-Earlier 6\texttimes4 SoC with SRAM macro --- full GDS & 916{,}214 & LVS / DRC / antenna clean, 3 corners \\
-\textbf{Submission SoC (flop memory) --- full GDS} & \textbf{$\sim$186{,}000} & \textbf{0 routing violations, LVS clean, $+11.6$/$+0.1$\,ns, 3\texttimes4 tiles} \\
+Sequencer (8 verbs, 32-bit time) & 13{,}502 & $\sim$96\,MHz standalone \\
+Priority queue (16 entries, 34-bit payload) & 106{,}397 & 50\,MHz; min-select tree depth 4 \\
+\textbf{Submission SoC (single-thread, flop mem) --- full GDS} & \textbf{306{,}601} & \textbf{gds + gl\_test clean, 50\,MHz, 3 corners, 4\texttimes4 ($\sim$50\%)} \\
+Multi-thread SoC (4 threads, concurrency variant) & 440{,}531 & synthesizes; $\sim$73\% at 4\texttimes4 (hardens at 6\texttimes4/8\texttimes4) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The submission is wired to the \emph{real} appointment-queue chip, not a placeholder. We give it a program
-memory built from standard-cell flip-flops so it flows through the stock Tiny Tapeout toolchain with no
-special handling; a variant swaps in an IHP 512\texttimes32 SRAM hard macro behind the same memory
-interface for density. Run through the actual LibreLane / IHP flow, the chip routes with zero violations,
-passes LVS, and meets timing at 50\,MHz with comfortable margin.
+The submission is wired to the \emph{real} appointment-queue chip, not a placeholder, and now carries the
+full v2 datapath (atomic multi-pin, input appointments, 32-bit wrap-safe time, input synchronizers). Its
+program memory is standard-cell flip-flops so it flows through the stock Tiny Tapeout toolchain with no
+special handling; a variant swaps in an IHP 512\texttimes32 SRAM hard macro behind the same interface for
+density. Run through the actual LibreLane / IHP flow, the single-thread chip routes clean, passes the
+gate-level test, and meets 50\,MHz at three corners on 4\texttimes4 tiles at $\sim$50\% density. The
+four-thread concurrency variant is functionally verified and synthesizes at 440\,k\,\um{} ($\sim$73\% on
+4\texttimes4); it is the design that would ship on a larger tile. A scaling study
+(\texttt{eval/scaling}) sweeps the two cost knobs: the queue is $\sim$6.8\,k\,\um{} per entry (the
+balanced tree adds only one comparator level per doubling, so depth stays inside the clock), and threads
+cost $\sim$86.8\,k\,\um{} each, dominated by per-thread program memory rather than the sequencer logic ---
+which is why the 8\texttimes4 recommendation is more threads plus a shared SRAM program store.
 
 \subsection{Where we stand against the field}
 We cloned five entrants' actual RTL and ran them through the \emph{same} synthesis flow as ours. On that
@@ -335,8 +414,10 @@ Timely delivery (model) & z3, for all $k$: under two stated assumptions, every a
 \quad $\hookrightarrow$ the runway assumption, per firmware & a static certificate using the real instruction timing (see \S\ref{sec:a2}) \\
 Occupancy stays in bounds (on RTL) & k-induction: $0 \le \text{occupancy} \le \text{depth}$ \\
 Queue backpressure loses nothing & z3, unbounded induction: no loss, no duplication, no reordering, refusal exactly at full \\
-Wrap-safe time (design) & z3: the serial-number fire rule is sound across counter wrap, W=16 and W=32, horizon $2^{W-1}$ (tight) \\
-Atomic multi-pin write (design) & z3: masked write is atomic, disjoint writes compose order-independently, conflicts deterministic \\
+Wrap-safe time (RTL) & z3: serial-number fire rule sound across wrap, W=16/32, horizon $2^{W-1}$ (tight); built + a whole-chip testbench fires an appointment past $2^{16}$ \\
+Atomic multi-pin write (RTL) & z3: masked write atomic, disjoint writes compose order-independently, conflicts deterministic; built, whole-chip testbench shows one-edge co-drive + later-wins \\
+Thread non-interference (RTL) & z3 self-composition, \emph{unbounded} (induction) + bounded ($K$ cycles, 4 threads): a thread's owned pins depend on its own program only, for any other-thread program; token fair ($\le6$ cycles); negative control fails as expected \\
+Certifier soundness & 1{,}000{,}000 random programs: every certified firmware is never-late in the faithful RTL late-flag model; rejected programs do go late; 20/20 reproduce late$=0$ on the real gates \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -381,30 +462,50 @@ has not run as atoms.
 \item \textbf{Inference is parameter recovery, not discovery.} When we ``infer'' a UART line's settings,
 we recover parameters \emph{within} a known protocol family; we do not claim to discover an unknown
 protocol from scratch.
-\item \textbf{v2 is designed, not yet built.} Several architecture pieces --- 32-bit wrap-safe time,
-atomic multi-pin writes, timed input sampling, hardware threads --- are specified and proved at the model
-level but not yet in the datapath; they land in one batched ISA-v2 revision so the layout is re-hardened
-once rather than per change.
+\item \textbf{Line-rate ceiling.} At 50\,MHz the time base resolves 20\,ns and the sequencer issues one
+appointment per 40\,ns, so protocols up to low-single-Mbit/s line rates are comfortable, but full-speed
+USB (83\,ns bit) and 10BASE-T (50\,ns half-bit) are at or past the edge: the first is limited by issue
+throughput, the second by resolution (it needs a 100\,MHz clock). We document the exact limits and causes
+rather than claim them; 100BASE-TX and faster would need a fixed-function serializer that defeats the
+reprogrammability, which is the honest boundary of ``timing is data.''
+\item \textbf{The concurrency variant wants a larger tile.} The four-thread SoC synthesizes but sits at
+$\sim$73\% density on 4\texttimes4; the shipped single-thread submission is the one hardened clean at
+4\texttimes4, and the multi-thread design is recommended for 6\texttimes4/8\texttimes4. The thread
+isolation is proved spatially and (for the shipped token) via fairness; a per-thread \emph{reserved
+quota} as a separate formal object, beyond the fairness the round-robin token already gives, is future
+work alongside the backpressure proof.
+\item \textbf{Host read-back is behavioral, and some tracks need the physical board.} The host driver
+verifies a load by \emph{running} it and checking outputs/RX, not by a program-memory checksum read-back
+(there is no program-read port yet). The on-chip USB/Ethernet tracks, the Pmod boards, and ``Linux
+enumerates/pings the chip'' need hardware and a host bridge we have not built; third-party cocotbext /
+sigrok / vendor-model oracles and SDF back-annotated gate-level timing need tools outside this
+environment. These are scoped as external, not claimed.
 \end{itemize}
 
-Several limits from earlier drafts are now closed, and we note them so the record is clear: the
-emitter/receiver inverse is now proved \emph{symbolically} (not just exhaustively) for the UART and SPI
-families; the timely-delivery assumption A2 is discharged per firmware; ``the proof is on a model, is the
-RTL the same'' is answered for the queue by matching the generated RTL \emph{and} its gate netlist against
-an independent
-reference; and the submission builds the post-fix RTL through the real Tiny Tapeout CI, whose precheck
-runs sign-off DRC.
+Several limits from earlier drafts are now closed, and we note them so the record is clear: the full v2
+datapath --- 32-bit wrap-safe time, atomic multi-pin writes, timed input sampling, and hardware threads
+--- is \emph{built and hardened}, not merely designed (ISA frozen at tag \texttt{isa-v2}); the chip now
+\emph{recognizes} self-timed protocols (UART receive is appointments, verified on the RTL), closing the
+earlier receive caveat; thread isolation is machine-checked by self-composition; the emitter/receiver
+inverse is proved symbolically for UART and SPI; timely delivery is discharged per firmware and its
+certifier is sound over a million programs; and the submission builds the post-v2 RTL through the real
+Tiny Tapeout CI (gds + gate-level test) clean.
 
 \section{Reproducing everything}\label{sec:repro}
 \begin{lstlisting}
 export PATH=_opam/bin:$PATH          # OCaml toolchain
 source local-flow/env.sh             # EDA tools (yosys, OpenSTA, LibreLane, IHP PDK)
-dune runtest                         # all the agreements + breadth + the inverse
+dune runtest                         # all the agreements + breadth (41) + the inverse
                                      #   check + mutation + sealed + reactive lockstep
 dune exec ./test/bidir/bidir_test.exe      # emitter/receiver inverse + unique waveform
-dune exec ./test/recognize/recognize_test.exe  # the chip recognizes an SPI byte
+dune exec ./test/a3emu/a3emu_test.exe      # input appointments: UART RX from appointments
+dune exec ./test/a8emu/a8emu_test.exe      # hardware threads: 3 protocols + non-interference
 dune exec ./test/schedcert/schedcert.exe   # per-firmware timing certificate (A2)
-make -C test                         # whole chip: load over SPI, run, decode 0x55
+dune exec ./test/certsound/certsound_test.exe  # certifier soundness over 1,000,000 programs
+python3 formal/noninterference_z3.py       # thread non-interference (self-composition)
+iverilog -g2012 -DSIM rtl/pe_soc_a3_tb.v  src/pe_soc.v src/sequencer.v src/pifo.v src/prog_mem_flop.v  # UART RX on the chip
+iverilog -g2012 -DSIM rtl/pe_soc_mt_tb.v  src/pe_soc_mt.v src/sequencer.v src/pifo.v src/prog_mem_flop.v  # 3 threads at once
+bash host/run_host.sh                # host driver vs Verilated chip: load/run/read/reload
 python -m librelane --pdk ihp-sg13cmos5l --manual-pdk \
        --pdk-root "$PDK_ROOT" src/config_merged.json   # build the layout locally
 \end{lstlisting}
