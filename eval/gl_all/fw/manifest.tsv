@@ -1,0 +1,8 @@
+name	pins	bit_ns	tol_ns	rrunticks	scaled	words	note
+uart	0	800.0	400.0	700	0	13	8N1 0x53, 40 tick/bit; tol = half-bit sampling window
+spi	0,1	400.0	200.0	500	0	28	mode-0 0xA5, SCK 20 tick; tol = half SCK (setup/hold)
+i2c	0,1	400.0	250.0	700	0	31	100k-class write 0x53; tol = tSU;DAT 250 ns @100 kHz
+ws2812	0	240.0	150.0	400	0	18	pulse-width 8 bits, 12 tick period; tol = +/-150 ns
+servo	0	5200.0	1000.0	600	1	6	PWM pulse (SCALED); tol ~1 us positioning
+onewire	0	1000.0	100.0	400	1	9	reset+presence+bit slots (SCALED); tol ~5 us real -> scaled
+ir	0	1120.0	200.0	900	1	15	NEC envelope (SCALED, no 38 kHz carrier); tol +/-tens us

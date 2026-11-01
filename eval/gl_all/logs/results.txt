@@ -1,0 +1,59 @@
+reusing eval/gl netlist + SDF (1617 flops, 39894 typ IOPATHs)
+  wrote /Users/barsat/PE-Chip/eval/gl_all/fw/prog_b5_uncal.hex (4 words)
+  wrote /Users/barsat/PE-Chip/eval/gl_all/fw/prog_b5_cal.hex (4 words)
+  wrote /Users/barsat/PE-Chip/eval/gl_all/fw/prog_uart.hex (13 words, pins=[0])
+  wrote /Users/barsat/PE-Chip/eval/gl_all/fw/prog_spi.hex (28 words, pins=[0, 1])
+  wrote /Users/barsat/PE-Chip/eval/gl_all/fw/prog_i2c.hex (31 words, pins=[0, 1])
+  wrote /Users/barsat/PE-Chip/eval/gl_all/fw/prog_ws2812.hex (18 words, pins=[0])
+  wrote /Users/barsat/PE-Chip/eval/gl_all/fw/prog_servo.hex (6 words, pins=[0])
+  wrote /Users/barsat/PE-Chip/eval/gl_all/fw/prog_onewire.hex (9 words, pins=[0])
+  wrote /Users/barsat/PE-Chip/eval/gl_all/fw/prog_ir.hex (15 words, pins=[0])
+manifest -> /Users/barsat/PE-Chip/eval/gl_all/fw/manifest.tsv
+firmware generated -> fw/
+compiled proto_rtl.vvp (functional)
+compiled proto_gl.vvp (gate+SDF)
+
+=== G6 edge-placement + F7 dynamic power (per protocol, typ corner) ===
+proto      pins  max_ps   bit_ns    tol_ns   margin    pwr_mW    sw_uW 
+uart          0     240    800.0     400.0    1667x      4.39      4.8 sdferr=0
+spi         0,1     250    400.0     200.0     800x      4.39      4.8 sdferr=0
+i2c         0,1     250    400.0     250.0    1000x      4.39      5.2 sdferr=0
+ws2812        0     240    240.0     150.0     625x      4.39      4.3 sdferr=0
+servo         0     240   5200.0    1000.0    4167x      4.39      4.5 sdferr=0
+onewire       0     240   1000.0     100.0     417x      4.39      4.2 sdferr=0
+ir            0     240   1120.0     200.0     833x      4.39      5.1 sdferr=0
+
+=== E22 output pad-delay envelope (uniform inject on active pins; inter-edge spacing) ===
+  (uniform pad delay is pure latency -> preserves protocol spacing; the breaking
+   case is per-pin DIFFERENTIAL skew, covered by B5. UART-RX input-sampling
+   envelope is in eval/gl (CAL0 ~+/-380 ns, CAL400 window ~760 ns).)
+  [uart] PASS across 0..600 ns uniform pad (max spacing err 0 ps <= tol 400.0 ns) -- latency only
+  [spi] PASS across 0..600 ns uniform pad (max spacing err 0 ps <= tol 200.0 ns) -- latency only
+  [i2c] PASS across 0..600 ns uniform pad (max spacing err 0 ps <= tol 250.0 ns) -- latency only
+  [ws2812] PASS across 0..600 ns uniform pad (max spacing err 0 ps <= tol 150.0 ns) -- latency only
+  [servo] PASS across 0..600 ns uniform pad (max spacing err 0 ps <= tol 1000.0 ns) -- latency only
+  [onewire] PASS across 0..600 ns uniform pad (max spacing err 0 ps <= tol 100.0 ns) -- latency only
+  [ir] PASS across 0..600 ns uniform pad (max spacing err 0 ps <= tol 200.0 ns) -- latency only
+
+=== B5 per-pin pad skew + firmware calibration (pins 0,1 coordinated edge) ===
+  NOTE: the skew_offset register file (docs/pad_skew_calibration.md) is a DESIGN
+  (RTL deferred). We model the identical correction at the firmware schedule
+  (ins_key = seq_now + skew == schedule the pin earlier), which is what the doc
+  calls the loadable timing number. Inject pad on pin1, measure pin0<->pin1 skew.
+  [b5/uncal pad1=120ns] SKEW bit0@286990240ps vs bit1@287110250ps = 120010 ps (120.0 ns, 6.00 clk)
+  [b5/cal pad1=120ns] SKEW bit0@287070240ps vs bit1@287070250ps = 10 ps (0.0 ns, 0.00 clk)
+  -> uncalibrated: pins misaligned by the injected pad (~6 clk); after the
+     per-pin calibration offset the coordinated edge re-aligns to <= 1 clock.
+
+=== G5 reaction-latency / per-protocol limits (measured where possible) ===
+  max pin edge rate: 1 appointment/clock -> min inter-edge 20 ns (50 MHz). 2-tick
+    (40 ns) square wave emits distinct edges at the pad: paired edges: 7   func=7 gate=7
+  derived per-protocol limits (from the 20 ns tick granularity, STA fmax in eval/gl):
+    SPI target SCK: half-period >= 1 tick -> <= 25 MHz (20 ns half = 25 MHz); our
+      firmware used 10-tick half (2.5 MHz) with >2000x edge margin.
+    I2C clock-stretch: the chip drives SCL from the queue; stretch is tolerated for
+      as long as the appointment horizon (A1 2^31 ticks) -- not a limiting factor.
+    UART turnaround / reaction: WAITPIN/edge-capture reacts within the A6 2-cycle
+      input synchroniser + 1 decode cycle = ~3 ticks (60 ns) measured in eval/gl A3.
+
+DONE. Summary: /Users/barsat/PE-Chip/eval/gl_all/logs/results.txt
