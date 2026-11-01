@@ -1,0 +1,3 @@
+(test
+ (name coverage_test)
+ (libraries isa emu))
