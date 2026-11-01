@@ -98,7 +98,7 @@ hand-written second copy of anything.
 - 🟡 **A13 (P1) Telemetry.** Per-thread counters for late events, queue high-water mark, RX overflow, arbitration loss. *Now: a sticky `late` flag exists.* Done when: readable over the host port and used by a test.
 - ⬜ **A14 (P1) 8×4 upgrade path.** When the 8×4 template ships, decide what the extra area buys, using the scaling study (G3). Done when: the decision and its data are recorded.
 - ⬜ **A15 (P2) Sub-cycle output timing.** DDR or delay-tap output for finer edge placement. Done when: measured resolution improvement in GL sim, or a written reason it is not worth the area.
-- ⬜ **A16 (P0) ISA v2 freeze.** All A-items that change the ISA merged, ISA frozen. Done when: tagged release; later changes need written justification + full regression.
+- ✅ **A16 (P0) ISA v2 freeze.** All A-items that change the ISA merged, ISA frozen. *Done: the ISA-changing items are merged -- A2 (SETM op 7), A3 (SAMPLE/TSTAMP = SETM kinds); A1 (32-bit time) and A6 (synchronizers) are datapath widths, not encoding; A8 reuses the frozen ISA. Frozen at git tag `isa-v2` on a green baseline (`dune build @runtest` all pass + RTL testbenches + formal suite). Change-control policy + the 8-opcode spec in `docs/isa_freeze.md`; `docs/isa_reference.md` is generated and drift-checked (`test/isaref`).*
 
 ## Workstream B: the novelty stack
 
