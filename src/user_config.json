@@ -10,6 +10,5 @@
   "FP_DEF_TEMPLATE": "dir::../tt/tech/ihp-sg13cmos5l/def/tt_block_3x4_pgvdd.def",
   "VDD_PIN": "VPWR",
   "GND_PIN": "VGND",
-  "RT_MAX_LAYER": "Metal4",
-  "RUN_LINTER": false
+  "RT_MAX_LAYER": "Metal4"
 }

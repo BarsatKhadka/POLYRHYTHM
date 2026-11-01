@@ -1,0 +1,3 @@
+(test
+ (name breadth2_test)
+ (libraries isa emu))

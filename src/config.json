@@ -23,11 +23,11 @@
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
 
-  "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",
-  "//": "Disabled: the sequencer/pifo RTL is Yosys-emitted from Hardcaml with non-ANSI",
-  "//": "port declarations that Verilator's lint rejects; yosys/iverilog/librelane all read",
-  "//": "it fine and functional + GL sim cover it. Keeps tt-gds-action from failing on lint.",
-  "RUN_LINTER": 0,
+  "//": "RUN_LINTER must stay 1: the tt-gds-action's 'Linter output' step cats the",
+  "//": "verilator-lint log under set -e, so with the linter off (no log) the GDS job",
+  "//": "fails. The yosys-emitted RTL lints with only benign warnings (no %Error), and",
+  "//": "LibreLane's lint-error checker is disabled, so the flow does not fail on them.",
+  "RUN_LINTER": 1,
   "LINTER_INCLUDE_PDK_MODELS": 1,
 
   "//": "If you need a custom clock configuration, read the following documentation first:",

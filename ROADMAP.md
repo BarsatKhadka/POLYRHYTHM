@@ -1,302 +1,341 @@
-# PE-Chip Roadmap
+# PE-Chip Roadmap — World-Tier Master Plan
 
 Protocol-emulator ASIC for the Jane Street / Tiny Tapeout challenge.
-A tiny CPU with an instruction set built for reading pins, writing pins, and hitting timing exactly.
+A tiny machine whose instruction set is built for reading pins, writing pins, and hitting timing exactly —
+on the principle that **timing is data**.
 
-- **Deadline:** 18 Jan 2027
-- **Process:** IHP 130nm CMOS5L via Tiny Tapeout, **6x4 tiles** (rules changed from 8x4)
-- **HDL:** Hardcaml (OCaml)
-- **Setup:** solo, simulation only
+- **Deadline:** 18 Jan 2027 (submit ~16 Jan)
+- **Process:** IHP 130 nm CMOS5L via Tiny Tapeout, **6×4 tiles** (rules changed from 8×4)
+- **HDL:** Hardcaml (OCaml) · **Setup:** solo + agents, simulation sign-off only
 
----
-
-## Re-plan — 31 Oct 2026 (supersedes the phase detail below where they conflict)
-
-After a scouting pass over the ~25-entrant field (see memory `competitive-landscape`,
-`pe-chip-differentiation-plan`) and a deep-novelty pass, the strategy is committed:
-
-- **Flexibility is the #1 axis, proven by method.** "Can it be reprogrammed for protocols it
-  wasn't designed for?" is the whole point (the "it's like an FPGA" goal). Breadth of *reachable*
-  protocols is central and NOT traded against verification — method is how we prove the
-  flexibility is real. The verification pyramid in **[`docs/methodology.md`](docs/methodology.md)**
-  (~9.5 of ~11 wks) *is* the build plan. **Layer 0 is a protocol factory** (one ISA record →
-  assembler+emulator), so each protocol is cheap firmware + a test. Demonstrate a
-  capability-spanning library — UART/SPI/I2C (core, airtight) · JTAG/SWD/PS-2/1-Wire/WS2812
-  (nearly free) · USB-LS (transform socket) · CAN (arbitration) — plus **hash-sealed held-out
-  protocols** as the flexibility proof. We don't out-firmware Chanclon's 47 by hand; we out-*reach*
-  the field and prove it.
-- **6x4 is the budget, committed.** The organizer steered entrants to 6x4 and left 8x4
-  unconfirmed. The Phase 1 "architect for 8x4" guidance below is **retired** -- design to 6x4.
-  Our budget already fits (~45%, S10a of architecture.md).
-- **The queue is a PIFO** (rank = absolute fire-time), plain FIFO as the proven fallback. The
-  one property -- *queue never empty at a due appointment* -- is the DAE no-loss-of-decoupling
-  invariant, the PIFO occupancy invariant, and the **no-underrun theorem** (methodology Layer 2),
-  all at once. Architecture frozen; see `docs/architecture.md`.
-- **Mandatory build item:** pipeline the SRAM fetch (issue PC+1 while decoding) -- the IHP macro
-  has a 1-cycle registered output, so an unpipelined fetch silently halves every throughput
-  margin. Re-verify the measured ~96 MHz path includes SRAM access from PC.
-- **cake_lpr** re-checks our SAT UNSATs from day one (don't cede Chanclon's crown jewel; plugs
-  `hardcaml_verify` issue #1). Decide the integration before writing the first `Sec` call.
-
-**Revised phase mapping (Phases 3-8 below are reorganized by the pyramid):** Phase 3 = the ISA
-record (methodology Layer 0, the keystone) + generated assembler/disassembler. Phase 4 = emulator
-+ external oracle (Layer 5) + metamorphic props (Layer 6). Phase 5 = RTL (PIFO queue, pipelined
-fetch) + decoder equivalence (Layer 1) + lockstep co-sim (Layer 4). Phase 6 = the no-underrun
-theorem (Layer 2) + netlist equivalence (Layer 3). Phase 7 = harden at 6x4. Phase 8 = sealed
-held-out protocols + writeup + submit.
+> This file merges the phase-based v1 plan with the **World-Tier Master Checklist** (Elissa, 31 Oct 2026).
+> The checklist (Workstreams A–I) is now the authoritative forward tracker. Status marks reflect real
+> evidence: ✅ done (a CI/command proves it) · 🟡 partial (started / weaker form exists) · ⬜ not started.
+> The v1 phase history and hard-won measured facts are preserved in the **Reference** appendix at the end.
 
 ---
 
-## Scope
+## Where we are now (1 Nov 2026)
 
-- **In:** UART, SPI, I2C + timestamped edge queue + CRC/encoding layer
-- **Demo:** one extra protocol (JTAG or PS/2) added in firmware only, architecture frozen
-- **Cut:** 10Mbit Ethernet
-- **Maybe:** low-speed USB, only if ahead of schedule
+The **v1 design is built and functioning** and a real submission is in CI. Against the checklist, that is a
+strong foundation but an early point: the checklist describes a **v2** (hardware threads, input
+appointments, USB/Ethernet, unbounded RTL proofs, blind trials) that we have mostly not started.
+
+Done or in progress this session (details in `docs/evidence.md`):
+- Single-source ISA → emulator → DSL → RTL sequencer + 16-entry PIFO → whole-chip SoC. **24 protocols**
+  across 6 signalling families, each checked by an independent oracle.
+- **Provably-inverse emit/recognize pair + unique-waveform**, exhaustive over 69,136 payloads (→ B2).
+- **Bidirectional on the real datapath**: an on-ISA recognizer recovers an externally-clocked SPI byte,
+  verified through the real sequencer in lockstep (→ B1/B2, but via `WAITPIN`/`BRPIN`, not A3's timed-sample).
+- **Per-firmware schedulability certificate** discharging assumption A2 (→ B3, partial).
+- **Reprogrammability at chip level**: same chip, different firmware, `0x55`→`0xA5` (→ flexibility).
+- PIFO correctness **ported to generated RTL and its gate netlist** via a 20k-op differential (→ E2/E6, partial).
+- Reactive-rebase bug found via the execution spec, fixed, regression-tested.
+- Whole-chip GDS through the real Tiny Tapeout flow: 3×4 tiles, 0 routing violations, LVS/DRC clean,
+  timing met at 50 MHz. CI `test` and `docs` green; `gds` building (KLayout-DRC config fix applied).
+
+The biggest v2 gaps the checklist makes explicit: **input appointments (A3)**, **hardware threads (A8)** and
+the **temporal-isolation** story that depends on them (B4/E7), **unbounded formal proofs on the generated
+RTL (E1–E4)**, the **blind held-out trial (D3)**, and the **USB / 10BASE-T** stretch goals (C5/C6, H3/H4).
+
+---
+
+## How to use this plan
+
+The goal is an entry no judge can fault: maximally flexible, novel because of one idea, and verified more
+rigorously than any other submission. Every item has an ID, a priority, and a **"Done when"** line. An item
+is checked off only when its "Done when" is met **by a command in CI**, not by someone's word.
+
+Priority tiers:
+- **P0 (must win):** without these the entry is not top tier. Finish all P0 before starting P2.
+- **P1 (separates us from strong entrants):** the depth that makes judges remember the entry.
+- **P2 (moonshot):** beyond what anyone expects. Start only with spare capacity.
+
+The calendar is fixed even with unlimited agents: submission closes **18 Jan 2027**. Team size buys
+parallelism, not time. Integration, sign-off runs (GitHub Actions has a 6-hour limit) and review are serial,
+so the last two weeks are frozen for sign-off and documentation (see Rules).
+
+Two organizer facts shape everything: there is **no silicon back** for CMOS5L and **no characterized pad
+data**, so all timing claims must tolerate unknown I/O delays; and **flops do not reset to 0** and the design
+loses state when deselected, so **reset and reload are first-class features**, not afterthoughts.
+
+## Judging criteria mapped to work
+
+Flexibility is the main criterion, so the single strongest evidence is new protocols implemented by people
+who never touched the RTL. Everything else supports that.
+
+| What judges look at (from the FAQ) | How we win it | Workstreams |
+| --- | --- | --- |
+| Flexibility: reprogrammed for protocols it was not designed for | Blind held-out protocols, written by a separate team from datasheets, zero RTL changes; a timing-diagram-to-firmware compiler | D, B |
+| Which protocols are demonstrated | UART, SPI, I2C in every mode and both roles; low-speed USB and 10BASE-T mostly on chip; 30+ more | C |
+| Anything unique the architecture makes possible | Timing as data in both directions; one spec, two firmwares; provable temporal isolation between concurrent protocols; firmware-calibrated pad skew | B |
+| How it was designed and verified | End-to-end formal proofs on the real RTL, third-party oracles, real host stacks talking to the simulated chip | E |
+| Concurrency and controller/target roles (a plus) | Hardware threads sharing one appointment queue, with isolation proofs | A, B, C |
+| USB and Ethernet: more of the protocol on chip is better | Generic programmable primitives for line coding, CRC, bit stuffing and clock recovery | A, C |
+| Required deliverables | Public repo, RTL, tests, passing Tiny Tapeout GDS and precheck, architecture and ISA docs, toolchain, examples, verification write-up, AI-use description | F, D, I |
+
+---
+
+## Workstream A: architecture v2
+
+Architecture v2 fixes every hole a reviewer could find in v1 and adds the primitives USB, Ethernet, target
+roles and concurrency need. All changes still flow from the single ISA definition in `lib/isa`; no
+hand-written second copy of anything.
+
+- ⬜ **A1 (P0) Wrap-safe time.** Pick a timestamp width (32 bits suggested) and use serial-number comparison for "now >= deadline". *Now: 16-bit absolute compare; `execution_spec.md` notes a ~65 k-tick horizon.* Done when: a formal proof shows correct firing across counter wraparound, and a sim runs a 20 ms servo frame plus a run that wraps the counter at least twice.
+- ⬜ **A2 (P0) Atomic multi-pin appointments.** Appointment becomes (time, pin mask, values, drive mode). Done when: SPI clock+data, parallel buses and stepper phases change on the same cycle, proven by a formal property and seen in gate-level sim.
+- ⬜ **A3 (P0) Input appointments.** Add a timed sample ("at time t, capture pins m") and edge timestamp capture ("record the time of the next edge on pin p"), both scheduled through the same queue. *This is the clean form of the recognizer we currently build from `WAITPIN`/`BRPIN`.* Done when: UART RX, 1-Wire read slots and IR-NEC decode work with no protocol-specific logic.
+- ⬜ **A4 (P0) Receive path to host.** A small RX FIFO readable over the host SPI port, with overflow flag. Done when: the host reads back received bytes in the whole-chip testbench.
+- 🟡 **A5 (P0) Backpressure.** Define what a push does when the queue is full (stall the issuing thread) and expose a high-water mark. *Now: `q_ready ← free_found` wired and documented; no formal no-loss proof, not in the certifier.* Done when: specified in `execution_spec.md`, proven no lost/reordered appointments, and modeled by the certifier (E).
+- ⬜ **A6 (P0) Input synchronization.** Two-flop synchronizers on every input, latency a documented constant the compiler and certifier both use. *Now: `execution_spec.md` flags inputs as read combinationally, unsynchronized.* Done when: a CDC check passes clean and the latency appears in the ISA definition.
+- 🟡 **A7 (P0) Reset and reload.** Reach a known state from any initial flop values under `rst_n`; document the reload sequence after deselect. *Now: reload demo works (`0x55`→`0xA5`); no symbolic-init reset proof; flop memory powers up X until loaded.* Done when: formal proof from a fully symbolic initial state, plus X-propagation sim, plus a deselect/reselect/reload test.
+- ⬜ **A8 (P0) Hardware threads.** N program contexts (4 suggested) issuing into one shared queue, each with a pin-ownership mask and a reserved queue quota. Done when: UART, SPI and I2C run at once in the whole-chip testbench, each decoded independently.
+- 🟡 **A9 (P1) Programmable primitives, not protocol blocks.** Generic LFSR/CRC (poly, width ≤32, init, reflect, xor-out), generic bit-stuff/destuff, and a table-driven line coder (NRZI, Manchester, biphase). *Now: a bypassable transform pipeline exists in the architecture; the generic configurable units are not proven across protocols.* Done when: the same units, configured by firmware, serve USB CRC5/16, Ethernet CRC32, CAN CRC15, 1-Wire CRC8, SENT CRC4, nothing named after a protocol in RTL.
+- ⬜ **A10 (P1) Minimal parsing datapath.** A few registers, compare-and-branch on received data, a packet buffer (SRAM if area allows). Done when: firmware can match a USB address and an Ethernet MAC and respond.
+- ⬜ **A11 (P1) Read-while-drive.** Compare driven vs sampled pin every bit. Done when: I2C multi-controller and CAN arbitration work, and contention raises a flag.
+- ⬜ **A12 (P1) Clock target.** Choose a clock that divides the hardest protocol cleanly (10BASE-T has 50 ns half-bits → 100 MHz = 5 cycles). *Now: 50 MHz.* Done when: post-route STA closes at all three corners with ≥15% margin, or the chosen lower clock is documented.
+- 🟡 **A13 (P1) Telemetry.** Per-thread counters for late events, queue high-water mark, RX overflow, arbitration loss. *Now: a sticky `late` flag exists.* Done when: readable over the host port and used by a test.
+- ⬜ **A14 (P1) 8×4 upgrade path.** When the 8×4 template ships, decide what the extra area buys, using the scaling study (G3). Done when: the decision and its data are recorded.
+- ⬜ **A15 (P2) Sub-cycle output timing.** DDR or delay-tap output for finer edge placement. Done when: measured resolution improvement in GL sim, or a written reason it is not worth the area.
+- ⬜ **A16 (P0) ISA v2 freeze.** All A-items that change the ISA merged, ISA frozen. Done when: tagged release; later changes need written justification + full regression.
+
+## Workstream B: the novelty stack
+
+The entry should be remembered for one idea with many consequences: **timing is data, in both directions.**
+Each item is a capability a conventional CPU-plus-peripherals design cannot easily claim.
+
+- 🟡 **B1 (P0) Timing as data, both directions.** Outputs are scheduled appointments (v1); inputs become timestamped events (A3). *Now: UART baud inference + the SPI recognizer run from live reads; 10BASE-T clock recovery not done, and inputs are not yet timestamped through the queue (A3).* Done when: UART RX at unknown baud, IR-NEC and 10BASE-T clock recovery all run from edge timestamps with no dedicated recovery hardware.
+- 🟡 **B2 (P0) One spec, two firmwares, one chip.** The DSL compiles one protocol description into an emitter and a recognizer. *Now: the inverse pair is proven exhaustively (69,136 payloads) and an on-ISA recognizer runs through the real sequencer in lockstep — but as a single context, for a clocked protocol, not yet concurrent threads over looped-back pins across the whole chip + netlist.* Done when: for every protocol in the exhaustive set, one thread emits and another recognizes over looped-back bidirectional pins, exhaustively, in whole-chip RTL and the netlist. No hand-written recognizers remain.
+- 🟡 **B3 (P0) Certified timing in the toolchain.** The assembler runs the certifier and refuses firmware that could miss a deadline, printing worst-case slack and the offending appointment. *Now: the certifier exists (`test/schedcert`, UART 432-clock slack, catches unschedulable) but is not wired into the assembler and does not model threads/quotas.* Done when: certifier models two-phase fetch, queue capacity, backpressure, thread quotas and sync latency, and its soundness is checked (E9).
+- ⬜ **B4 (P1) Provable temporal isolation.** With pin-ownership masks and reserved quotas, one thread cannot change another's pin timing. Done when: a formal non-interference proof on RTL shows thread A's output is identical for any two programs in thread B. *The headline concurrency result.*
+- ⬜ **B5 (P1) Firmware-calibrated pad skew.** A per-pin delay offset table applied when an appointment is pushed, correcting board/pad skew in firmware after fabrication. Done when: GL sim with injected per-pin delays shows edges re-aligned to within one clock after calibration.
+- ⬜ **B6 (P1) Built-in self-test of any protocol.** At boot, an emitter thread drives a recognizer thread through loopback and reports pass/fail over the host port. Done when: BIST runs for ≥5 protocols and catches an injected fault.
+- ⬜ **B7 (P1) Timing diagram in, firmware out.** Accept WaveDrom JSON and compile to emitter + recognizer firmware. Done when: ≥3 held-out protocols (D3) are implemented by drawing their timing diagram, no hand-written assembly.
+- ⬜ **B8 (P1) On-chip protocol bridge.** Receive on one protocol, retransmit on another. Done when: a UART-to-SPI and an I2C-target-to-UART bridge run in the whole-chip testbench with measured latency.
+- ⬜ **B9 (P2) Deterministic replay.** Given firmware + input trace, the output trace is cycle-exact and reproducible. Done when: a record/replay tool reproduces a captured session bit-for-bit in emulator and RTL.
+- ⬜ **B10 (P2) Expressiveness result.** State which class of protocols the ISA can express (e.g. timed automata with bounded counters), with boundary counterexamples. Done when: a written theorem + proof sketch, checked against every implemented protocol and the frontier tests (G8).
+
+## Workstream C: protocols, roles and concurrency
+
+UART, SPI and I2C complete in every standard setting and both roles is the floor. Low-speed USB and 10BASE-T
+mostly on chip are the named stretch goals. Every protocol is checked by an oracle written independently of
+its generator (E).
+
+- 🟡 **C1 (P0) UART, complete.** 1200–921,600 baud; 5–9 data bits; parity none/even/odd/mark/space; 1/1.5/2 stop; TX+RX; RTS/CTS; break + framing errors; auto-baud from edge timestamps. *Now: UART TX+RX in emulator, baud inference; full matrix / flow control not in CI.* Done when: every combination passes a third-party UART model, full matrix in CI.
+- 🟡 **C2 (P0) SPI, complete.** Modes 0–3, MSB/LSB, 8–32 bit words, multiple CS, controller + target. *Now: controller SPI works; full mode matrix + target role not.* Done when: both roles pass a third-party SPI model at every mode, max target clock measured.
+- 🟡 **C3 (P0) I2C, complete.** 100/400 kHz (1 MHz P1), controller + target, 7/10-bit, repeated start, clock stretch both directions, ACK/NACK, general call, 9-clock recovery, multi-controller arbitration (A11). *Now: controller I2C + clock-stretch + ACK/NACK branch; the rest not.* Done when: passes a third-party I2C model with an open-drain pull-up rise-time model, both speeds + roles.
+- ⬜ **C4 (P1) Quad SPI and SMBus.** QSPI flash read; SMBus timeouts + PEC (CRC8 via A9). Done when: reads a modeled quad flash and passes SMBus PEC.
+- ⬜ **C5 (P1, stretch) Low-speed USB device, on chip.** 1.5 Mbit/s, NRZI, bit stuff/destuff, SYNC, EOP, PID, CRC5/16 (A9), reply within turnaround. Pmod: series resistors + 1.5 kΩ pull-up on D-. Done when: a real Linux kernel enumerates the simulated chip as a HID keyboard and receives keystrokes (H3).
+- ⬜ **C6 (P1, stretch) 10BASE-T, on chip.** Manchester TX @10 Mbit/s, link pulses, preamble/SFD, CRC32 (A9), min-frame pad, RX clock recovery from edge timestamps (B1). Pmod: magnetics + differential driver + comparator. Done when: the simulated chip answers ARP and ICMP ping from a real Linux NIC (H4). UDP echo is P2.
+- 🟡 **C7 (P1) Breadth to 40+ protocols in 8+ families.** *Now: **33** — the existing 24 plus `test/breadth2` adds 9 (LIN, MIDI, SDI-12, I2S, PS/2 device, CAN with bit-stuffing, Wiegand, DMX512-rx, DCC), each generated from the one ISA + an independent oracle, in CI.* Remaining to 40+: CAN arbitration, PS/2 host, and ~5 more. Done when: each has an independent oracle and a CI test. Count protocols, not features.
+- ⬜ **C8 (P0) Role matrix.** Every protocol with controller/target supports both. Done when: a generated table shows protocol × role × test status from CI.
+- ⬜ **C9 (P0) Concurrency demonstrations.** UART+SPI+I2C at once on separate threads; then four at max rate. Done when: each stream decodes independently, the certifier signs off the combination, and the isolation proof (B4) covers it.
+- 🟡 **C10 (P0) Pin and Pmod map.** Every protocol fits 8 in / 8 out / 8 bidir, external parts documented per protocol. *Now: pinout in `info.yaml`; no per-protocol external-parts table.* Done when: one table lists pins, Pmod and external parts for every protocol.
+
+## Workstream D: toolchain and the flexibility proof
+
+The main question is whether the chip can be reprogrammed for protocols it was not designed for — answered by
+an experiment, not an argument: a separate team, no RTL access, implements protocols chosen after the freeze.
+
+- 🟡 **D1 (P0) Complete toolchain.** DSL, compiler, assembler, disassembler, multi-thread linker/loader, one tool, clear errors. *Now: ISA assembler/disassembler/emulator + DSL exist separately; no unified tool with certifier + linker.* Done when: one command goes from protocol source to a certified loadable image, and every repo example builds that way.
+- ✅ **D2 (P0) Generated ISA reference.** The ISA manual (encodings, per-instruction timing, semantics) is generated from the single definition. *Done: `tools/isa_doc` generates `docs/isa_reference.md` from the `Isa` module (no hand-copied encodings); `test/isaref` regenerates and asserts byte-equality, so `dune runtest`/CI fails if the manual and the definition drift.*
+- 🟡 **D3 (P0) Blind held-out protocol trial.** After RTL freeze, a third party picks ≥10 protocols (list committed by hash first); a separate team implements them from datasheets with read-only access to public docs + toolchain. *Now: one hash-sealed held-out protocol done; not the 10-protocol separate-team trial.* Done when: each protocol recorded with time-to-first-working, LOC, attempts, limitations hit, zero RTL changes. Publish failures.
+- ⬜ **D4 (P1) Hostile protocol set.** DHT22, N64/GameCube joybus, Sony SIRC, HX711, TM1637, 3-wire shared-data SPI, 1-Wire overdrive, HDQ. Done when: each is implemented or its failure explained against B10.
+- 🟡 **D5 (P0) Certified example library.** Every supported protocol has an example firmware that passes the certifier and its oracle. *Now: examples + oracles exist; certifier not wired per example.* Done when: the library builds in CI with the certificate slack printed per example.
+- 🟡 **D6 (P1) Debugger and trace views.** Single-step emulator, appointment-queue view, VCD aligned to source lines. *Now: VCD output exists.* Done when: a newcomer finds a seeded timing bug with it in a usability test.
+- ⬜ **D7 (P1) Browser playground.** Emulator to JS (js_of_ocaml): write a protocol, see waveform + certificate. Done when: hosted from the repo, linked from README.
+- ⬜ **D8 (P2) Editor support.** DSL syntax highlighting + inline certifier errors. Done when: works in VS Code.
+
+## Workstream E: verification
+
+This is where the entry wins outright. The rule: every important property is **proven on the real generated
+RTL** (not only a model), checked again on the netlists, and attacked by oracles written by strangers. A single
+bug should have to fool a proof, a third-party model and a fuzzer at once.
+
+- ⬜ **E0 (P0) Verification plan and traceability.** A written plan listing every requirement (from the spec + FAQ) and the checks covering it. Done when: a generated requirement × check × status matrix, no requirement uncovered.
+
+**Formal proofs on the generated RTL**
+- 🟡 **E1 (P0) End-to-end timely delivery.** For every appointment with deadline d, pins take its values at cycle d + fixed output latency, or the late flag is set. *Now: proven on a model (z3) + discharged per firmware (certifier); not yet unbounded on generated Verilog.* Done when: an unbounded proof (k-induction/invariants) passes in SymbiYosys on the generated Verilog.
+- 🟡 **E2 (P0) Queue correctness, unbounded.** No appointment lost/duplicated, min popped first, ties by issue order, occupancy exact. *Now: z3 on the model + a 20k-op differential of the generated RTL and its netlist vs an independent reference; not unbounded formal on RTL.* Done when: unbounded proof on RTL at the shipped depth.
+- ⬜ **E3 (P0) Reset from any state.** From fully symbolic initial flops, `rst_n` reaches the defined state in bounded cycles. Done when: proven on RTL (A7).
+- ⬜ **E4 (P0) Progress.** No deadlock: every thread advances, waits on a pin/timeout it asked for, or is stalled by its own quota; the host port always responds. Done when: liveness with fairness proven on RTL.
+- 🟡 **E5 (P0) Decoder equals ISA, v2.** Extend the shared-code equivalence to every v2 instruction. *Now: proven for v1 (functor equivalence, 20k random words); v2 instructions don't exist yet.* Done when: formal equivalence for all v2 instructions.
+- 🟡 **E6 (P0) Formal equivalence through the flow.** RTL = post-synth netlist = post-route netlist. *Now: EQY/induction on `queue_inv`; full PIFO covered by a 20k-op differential, not yet EQY.* Done when: Yosys EQY proves both steps, replacing the random comparison.
+- ⬜ **E7 (P1) Temporal isolation proof.** Self-composition: two copies run the same thread A, different programs in thread B; A's pins must match. Done when: proven on RTL for the shipped thread count/quotas (B4).
+- ✅ **E8 (P1) Symbolic inverse.** Prove decode(emit(x)) = x and emit injective **symbolically** for parametric families (UART all widths/parities/stops; SPI all modes/word sizes), not just finite spaces. *Done: `formal/inverse_symbolic.py` proves it in z3 with the payload a free bit-vector — 164 proofs (UART 50 param combos × round-trip+injectivity, SPI 32 × 4 modes/orders/sizes), with a negative control confirming non-vacuity. Closes the "exhaustive, not symbolic" limit.*
+- ⬜ **E9 (P1) Certifier soundness.** If the certifier accepts a firmware, the RTL never sets the late flag running it. Done when: BMC over all programs up to a stated length/thread count finds no counterexample, plus 1,000,000 random certified programs run late-free. Mechanized proof (Lean/Coq) is P2.
+- 🟡 **E10 (P1) Compiler translation validation.** Each compile emits a proof obligation that the ISA program matches DSL semantics, discharged by SMT. *Now: `compile == interp` tested, not per-compile SMT.* Done when: runs on every example in CI.
+
+**Oracles and models written by others**
+- ⬜ **E11 (P0) Third-party bus models.** cocotb with independently-written extensions (cocotbext UART/SPI/I2C/Ethernet/USB) as checkers. Done when: every protocol is checked by ≥2 independent oracles, one from outside the team.
+- ⬜ **E12 (P0) sigrok decoding in CI.** Every VCD decoded by sigrok and compared with expected transactions. Done when: wired into CI for every protocol sigrok supports.
+- ⬜ **E13 (P0) Vendor device models.** Vendor Verilog models (SPI/QSPI flash, I2C EEPROM) as the far end. Done when: the chip reads a JEDEC ID and an EEPROM page from vendor models.
+- 🟡 **E14 (P0) Electrical behavior models.** Open-drain + pull-up rise time, contention, Hi-Z as X, USB J/K/SE0, differential pairs. *Now: open-drain/Hi-Z modeled in the emulator; not the full set.* Done when: I2C, 1-Wire, USB and Ethernet tests run with these, not ideal wires.
+
+**Adversarial adequacy**
+- 🟡 **E15 (P0) Differential fuzzing.** Grammar-based random programs on emulator, RTL (Verilator) and netlist; every appointment and pin change compared. *Now: differential tests + lockstep exist; not coverage-guided grammar fuzzing nightly.* Done when: coverage-guided fuzzing runs nightly with reported coverage.
+- 🟡 **E16 (P0) Mutation score.** Mutate RTL (Yosys mcy) and oracles. *Now: waveform mutation 17/17 killed; RTL-level mcy not run.* Done when: ≥95% of mutants killed, each survivor explained in a published list.
+- ⬜ **E17 (P0) Coverage closure.** Line, toggle, FSM, functional (queue full, wrap, ties, late events, every instruction in every thread state). Done when: 100% or each gap waived in writing.
+- ⬜ **E18 (P1) Receiver robustness.** Feed recognizers glitches, runts, noise, wrong baud, truncated frames. Done when: no input can wedge a thread past its timeout (proven, E4), every error flagged in fuzzing.
+- ⬜ **E19 (P1) Metastability injection.** Randomly add one cycle of latency at synchronizer outputs. Done when: all protocol tests still pass.
+- 🟡 **E20 (P1) Red team and bug log.** A separate team whose only job is to break the design. *Now: bugs found + fixed this session with regression tests (reactive-rebase, two-phase fetch); no public bug log / separate team.* Done when: a public bug log lists every bug, its root-cause class, the check that should have caught it, and its regression test.
+
+**Gate level with real timing**
+- ⬜ **E21 (P0) SDF gate-level simulation.** Back-annotate timing from the routed design at all three corners, run the whole suite incl. USB/Ethernet. *Now: functional GL differential only, no SDF.* Done when: all pass at every corner.
+- ⬜ **E22 (P0) Pad-delay envelope.** Sweep input/output delays and per-pin skew in GL sim (pads uncharacterized). Done when: a table shows, per protocol, the delay range where it meets spec, before and after calibration (B5).
+
+## Workstream F: physical design and sign-off
+
+Pass the stock Tiny Tapeout flow; treat sign-off as continuous — every merge to main produces a GDS.
+
+- 🟡 **F1 (P0) GDS on every merge.** The TT GDS action runs on each merge to main: precheck, DRC, LVS, antenna clean. *Now: CI gds building; it failed once on a `RUN_KLAYOUT_DRC:0` config gate (design was clean), fix applied + locally re-verified.* Done when: a CI badge shows it and a failing precheck blocks merge.
+- ✅ **F2 (P0) Local hardening.** A pinned, scripted local run of the same flow for when Actions nears its 6-hour limit. *Done: `python -m librelane … src/config_merged.json` reproduces the flow locally (0 violations, LVS/DRC clean).* 
+- 🟡 **F3 (P0) Multi-corner timing, setup and hold.** Post-route STA at all three corners incl. I/O paths. *Now: 3 corners clean locally; I/O paths uncharacterized (no pad data).* Done when: positive setup+hold at every corner with the A12 margin, report committed.
+- 🟡 **F4 (P0) Clean clocking and reset.** One clock domain from the TT clock pin, no gated/generated clocks, synchronized reset release. *Now: single clock; CDC not formally checked.* Done when: lint + CDC report zero violations.
+- 🟡 **F5 (P0) Fits 6×4, ready for 8×4.** Submitted design fits 6×4; an 8×4 config ready to switch. *Now: fits 3×4; 8×4 config not prepared.* Done when: both configs pass precheck.
+- 🟡 **F6 (P1) SRAM variant.** Follow Ken Pettit's IHP SRAM walkthrough for program/packet memory. *Now: `src/prog_mem_sram.v` + a prior 6×4 SRAM GDS exist; not through TT CI.* Done when: the SRAM variant passes precheck, and flop-vs-SRAM is chosen with area/timing data.
+- ⬜ **F7 (P1) Power estimate.** Switching activity from VCDs per protocol into power analysis. Done when: a table of power per protocol and per thread count.
+- 🟡 **F8 (P1) Physical reports.** Utilization, congestion, area by block. *Now: produced locally; not generated in CI.* Done when: generated in CI and used by G3.
+- ✅ **F9 (P0) Repo matches the TT template.** `info.yaml`, pin docs and the docs folder follow the template. *Done: wired to the real SoC; CI `docs` and `test` pass.*
+
+## Workstream G: performance and evaluation
+
+The claim to prove with numbers: the novelty is also why the performance is good. One shared appointment queue
+should cost less area per concurrent protocol than per-pin timers or fixed blocks. Every number from a CI
+command, one synthesis flow.
+
+- 🟡 **G1 (P0) Headline metrics.** Clock freq, timing resolution, max appointments/s, reaction latency, threads, protocol count, area by block. *Now: scattered numbers in `evidence.md`; not one generated table.* Done when: one generated table, each value linked to its command.
+- 🟡 **G2 (P0) Cost of flexibility.** Synthesize open-source fixed-function UART/SPI/I2C/USB-LS/10BASE-T cores in the same flow and sum their area. *Now: a head-to-head vs five entrants' RTL exists; not the summed fixed-function comparison.* Done when: that sum vs PE-Chip (which also does the 40+ others).
+- ⬜ **G3 (P1) Scaling study.** Sweep queue depth (8/16/32/64) and threads (1/2/4/8) vs area/freq; compare the comparator tree, the old linear chain, and ≥1 other queue. Done when: plots exist and the shipped config is justified by them.
+- ⬜ **G4 (P1) Area per concurrent protocol.** How area grows as concurrent protocols are added, vs a per-pin-timer (PIO-style) design. Done when: a curve with both, same flow.
+- ⬜ **G5 (P0) Reaction-latency benchmarks.** USB turnaround, I2C stretch response, max SPI target clock. Done when: measured in GL sim vs each protocol's limit.
+- ⬜ **G6 (P1) Timing accuracy.** Edge-placement error histograms from GL sim per protocol vs tolerance. Done when: every protocol has a histogram + margin number.
+- ⬜ **G7 (P1) PIO baseline.** Core protocols on RP2040 PIO via a public emulator. Done when: a table of program size, resolution and capability, incl. where PIO wins.
+- ⬜ **G8 (P1) Frontier tests.** Attempt full-speed USB (12 Mbit/s) and faster Ethernet. Done when: the exact limit + cause documented, linked to B10.
+- 🟡 **G9 (P1) Ablations.** Remove one choice at a time: `>=` firing, two-phase fetch, early config binding, reactive instructions, queue quotas. *Now: each fix is shown to matter ad hoc; not a systematic ablation.* Done when: each removal breaks a named protocol or proof.
+
+## Workstream H: host, board readiness and demo
+
+No FPGA, so the substitute for "runs on hardware" is "real software stacks talk to the simulated chip." The
+most convincing demo is a real Linux kernel enumerating the chip over USB and pinging it over Ethernet.
+
+- ⬜ **H1 (P0) Demo-board host driver.** Host code for the demo board MCU (TT SDK conventions): select, reset, load firmware over SPI, verify by checksum readback, run, read RX + telemetry, reload after deselect. Done when: the same host code runs against the Verilated chip through a pin-level bridge in CI.
+- 🟡 **H2 (P0) PC host library and CLI.** The same API in Python for a PC host. *Now: SPI load is driven from the cocotb test; no reusable PC CLI/library.* Done when: every example loads and runs from one CLI command in simulation.
+- ⬜ **H3 (P1) Linux enumerates the chip over USB.** Bridge via USB/IP with a translation layer to wire-level packets on D+/D-. Done when: `lsusb` shows the device and keystrokes arrive. Sim speed vs kernel timeouts is the known risk.
+- ⬜ **H4 (P1) Linux pings the chip over Ethernet.** Bridge the 10BASE-T pins to a Linux TAP. Done when: `ping` gets replies and ARP resolves.
+- ⬜ **H5 (P1) Pmod designs.** KiCad schematics for the USB, Ethernet, I2C pull-up and level-shift Pmods. Done when: in the repo, matching the pin map (C10).
+- ⬜ **H6 (P1) Silicon bring-up plan.** The exact first-power-on sequence: reset, loader, BIST (B6), then each protocol. Done when: written and every step runs against the simulated chip.
+- ⬜ **H7 (P1) Captures judges can open.** Convert sim output to sigrok session files for PulseView. Done when: one capture per protocol in the repo.
+- ⬜ **H8 (P1) Demo video.** Under five minutes: the idea, concurrency, Linux enumeration + ping, the blind trial, the verification dashboard. Done when: linked from README.
+
+## Workstream I: evidence, reproducibility and AI disclosure
+
+Judges should verify any claim in minutes. The evidence ledger is generated by CI, never edited by hand.
+
+- 🟡 **I1 (P0) Generated evidence ledger.** Every doc claim maps to a command, its latest result, commit and date. *Now: `docs/evidence.md` is maintained by hand with commands; not CI-generated.* Done when: `docs/evidence.md` is generated in CI, and a claim with no ledger entry fails the docs build.
+- 🟡 **I2 (P0) One-command reproduction.** A Nix flake or Docker image, every tool version pinned. *Now: `dune runtest` + `local-flow` documented; not a single pinned image.* Done when: an outsider on a clean machine reproduces the full suite and the GDS with one command, and reports the time.
+- ⬜ **I3 (P0) Verification dashboard.** One page: proof status, coverage, mutation score, fuzzing hours, oracle results, GDS status. Done when: published from CI, linked from README.
+- ⬜ **I4 (P0) AI-use record.** Log which agents did what, which outputs were human-reviewed, how AI code was verified (same proofs/oracles as everything else). Done when: kept continuously from now, not reconstructed at the end.
+- ✅ **I5 (P0) Claim language rules.** Every claim labeled proven / tested / future, with scope. *Done and enforced throughout `evidence.md`, `comparison.md`, the paper.* Done when: a reviewer pass finds no claim stronger than its ledger entry. *(Keep enforcing on new work.)*
+- ⬜ **I6 (P1) Outside review.** Send the repo to field experts (TT community, ARTIQ/PIO people) to break it. Done when: findings logged and answered in the bug log (E20).
+
+---
+
+## Rules, anti-goals and risks
+
+Four freeze dates keep a large parallel team from colliding at the end. The blind trial (D3) only means
+something after the RTL freeze.
+
+| Freeze | Suggested date | What stops changing |
+| --- | --- | --- |
+| ISA v2 | 22 Nov 2026 | Instruction set and encodings (A16) |
+| RTL features | 13 Dec 2026 | New hardware features; bug fixes only |
+| Blind trial window | 14 Dec 2026 – 3 Jan 2027 | Nothing; held-out protocols implemented in firmware only |
+| Sign-off and docs | 4 Jan – 16 Jan 2027 | Everything except documentation; submit two days before the 18 Jan deadline |
+
+Rules for every team and agent:
+- Nothing is "done" without a passing CI command; "works on my machine" does not count.
+- Every bug found gets a regression test before the fix merges.
+- The ISA definition stays the single source; no hand-written second copy of encodings or timing anywhere.
+- Agents work on branches and merge only through CI, so parallel work cannot silently break the build.
+
+Anti-goals:
+- **No protocol-specific hardware.** Generic primitives (A9) are fine; a block named after a protocol undermines the thesis.
+- **No inflated counts.** Features are not protocols; tests dominated by one protocol are reported as such.
+- **No new protocols after the RTL freeze** except inside the blind trial; breadth is cheap, evidence is scarce.
+
+Risks and fallbacks:
+
+| Risk | Fallback |
+| --- | --- |
+| 100 MHz does not close after routing | Use 80 MHz (10BASE-T half-bit = exactly 4 cycles) and document the change |
+| USB or Ethernet does not fit the area | Ship 8×4 if available; else move packet buffers to an SRAM macro, or demo the stretch goal at reduced scope |
+| USB/IP bridge hits kernel timeouts at sim speed | Raise timeouts in the bridge, or replay a recorded enumeration and check responses |
+| Unbounded formal proofs do not converge | Ship bounded proofs with stated depth + induction on the queue alone, and say so in the write-up |
+| The 6-hour GitHub Actions limit is hit | Local hardening (F2) with the identical flow |
+
+## Definition of done before documentation starts
+
+Documentation and the paper begin when every P0 is checked and these six are true — the story the paper tells:
+
+1. A separate team implemented ≥10 protocols chosen after the RTL freeze, zero RTL changes, results (incl. failures) published.
+2. One protocol description compiles to an emitter and a recognizer that run together on the chip, verified exhaustively or symbolically.
+3. Timely delivery, queue correctness and reset are proven on the generated RTL, and the netlists are formally equivalent to it.
+4. UART, SPI and I2C pass third-party models in every standard setting, both roles, concurrently.
+5. At least one stretch goal works end to end: Linux enumerates the chip over USB, or pings it over Ethernet.
+6. The TT GDS action passes on the final commit, and an outsider reproduced everything with one command.
+
+---
+
+# Reference appendix — v1 facts and history
+
+Hard-won numbers and context the checklist references (clock A12, SRAM F6, area G2). Kept from the original
+phase plan; the phase structure itself is superseded by the workstreams above.
+
+## Committed strategy (31 Oct 2026)
+
+- **Flexibility is the #1 axis, proven by method.** Breadth of *reachable* protocols is central and not traded
+  against verification. Layer 0 is a protocol factory (one ISA record → assembler + emulator), so each protocol
+  is cheap firmware + a test. Hash-sealed held-out protocols are the flexibility proof.
+- **6×4 is the budget, committed.** The organizer steered entrants to 6×4; 8×4 is unconfirmed upside.
+- **The queue is a PIFO** (rank = absolute fire-time), plain FIFO as the proven fallback.
+- **Pipeline the SRAM fetch** — the IHP macro has a 1-cycle registered output; the two-phase fetch handles it.
 
 ## Constraints
 
-- **Pins:** 8 input-only, 8 output-only, 8 bidirectional. Only the 8 bidirectional ones can do
-  open-drain and turnaround, so those are the protocol port. The rest carry host interface and debug.
-- **Area:** **6x4 = 1289.28 x 710.64 um = 916,214 um2** is the current maximum. The rules
-  previously said 8x4 and now say 6x4, with 8x4 (~30% more) "under consideration" --
-  design for 6x4, treat 8x4 as upside. Placement targets 60%
-  density, so **usable cell area is ~550,000 um2**. Flops are expensive, so instruction memory needs an SRAM macro.
-- **Clock:** one clock, up to ~64MHz from the board; template default is 50 MHz (20 ns).
-  Max frequency = timing resolution, since one cycle is the finest expressible time step.
-- **Bidirectional pins:** three 8-bit buses -- `uio_in` (read), `uio_out` (drive),
-  `uio_oe` (per-bit direction, 1=drive). Open-drain I2C = hold `uio_out`=0 and toggle
-  `uio_oe`. `rst_n` is active-low, so invert it for Hardcaml's active-high `~clear`.
+- **Pins:** 8 input-only, 8 output-only, 8 bidirectional. Only the 8 bidirectional can do open-drain and
+  turnaround, so those are the protocol port; the rest carry host interface and debug.
+- **Area:** 6×4 = 1289.28 × 710.64 µm = **916,214 µm²** max. At 60% density, usable cell area ~**550,000 µm²**.
+  Flops are expensive, so instruction memory wants an SRAM macro.
+- **Clock:** one clock, up to ~64 MHz from the board; template default 50 MHz (20 ns). Max frequency = timing
+  resolution, since one cycle is the finest expressible step.
+- **Bidirectional pins:** `uio_in` (read), `uio_out` (drive), `uio_oe` (per-bit direction, 1=drive).
+  Open-drain I2C = hold `uio_out`=0 and toggle `uio_oe`. `rst_n` is active-low.
 
----
+## Measured results
 
-## Phase 0 — Foundations (1 week)
-
-- [x] Read the Tiny Tapeout docs once
-- [x] Install opam, OCaml, dune
-- [x] Install Hardcaml, build a counter, view the waveform with `Hardcaml_waveterm`
-- [x] Emit Verilog from it with `Rtl.print`
-
-**Done when:** a Hardcaml counter simulates, and its Verilog compiles under `iverilog`. ✅
-
-Toolchain: OCaml 5.3.0 in a local opam switch (`_opam/`), Hardcaml v0.17.1, dune 3.24.2.
-Hardcaml v0.17.1 requires OCaml >= 5.3.0. `zarith` needs the brew packages `pkgconf` and `zlib`.
-
-    dune exec ./phase0/counter.exe                 # simulate, print waveform
-    dune exec ./phase0/counter.exe -- --verilog    # emit Verilog
-
-## Phase 1 — Close the flow loop (1 week)
-
-**Template:** `github.com/TinyTapeout/ttihp-verilog-template` branch **`cmos5l`**
-(not a separate repo -- a branch on the IHP template). Uses `pdk: ihp-sg13cmos5l` and
-`TinyTapeout/tt-gds-action@ihp-cmos5l`. PDK support files live in `tt-support-tools`
-branch `ihp-sg13cmos5l` under `tech/ihp-sg13cmos5l/`.
-
-CI jobs: `gds` (RTL->GDS + reports) -> `precheck` (submission rules) -> `gl_test`
-(re-runs the testbench on the *synthesised netlist*) -> `viewer` (browsable layout on
-GitHub Pages). Defaults: `CLOCK_PERIOD: 20` ns = 50 MHz, `PL_TARGET_DENSITY_PCT: 60`.
-
-**[RESOLVED 31 Oct 2026: 6x4 is the committed budget -- the organizer steered entrants to 6x4
-and 8x4 is unconfirmed. The analysis below is kept as history; ignore its "architect for 8x4"
-conclusion.]**
-
-**Open issue -- 8x4 is not available on CMOS5L yet.** The challenge mandates 8x4, but
-`tech/ihp-sg13cmos5l/` has def blocks only up to `8x2`, and its `tile_sizes.yaml` has no
-`8x4` entry. The sg13g2 PDK *does* have `tt_block_8x4_pgvdd.def`, so this looks unfinished
-rather than deliberate (cmos5l support-tools last touched 2026-03-29). Largest four-row
-block on CMOS5L today is **6x4 = 1289.28 x 710.64 um ~ 0.92 mm2**, vs 8x4's
-**1724.16 x 710.64 um ~ 1.23 mm2** -- a 25% difference.
-Writing `tiles: "8x4"` anyway does not work: `project_info.py` validates it against the
-`tile_sizes.yaml` keys and rejects it ("Invalid value for 'tiles'"). Adding it needs two
-files -- a one-line `tile_sizes.yaml` entry (`8x4: "0 0 1724.16 710.64"`, matching sg13g2)
-plus `def/tt_block_8x4_pgvdd.def`, the floorplan/PDN template. The def cannot be copied from
-sg13g2 because the power grid pitch differs (`FP_PDN_VPITCH` 38.87 vs 50.0). And since
-`tt-support-tools` is a pinned submodule, a local patch would only work in our own fork --
-official submissions are hardened with TT's copy, so the fix has to land upstream.
-**How to handle it.** 8x4 is the sanctioned budget -- the rules mandate it twice -- and the
-rules say "*planned* maximum", so the plan precedes the tooling. TT must add the CMOS5L 8x4
-def block for this shuttle to run at all, and the template Jane Street sends via the sign-up
-form may already include it.
--> **Architect for 8x4 / 1.23 mm2.** Do not shrink the design to 0.92; area decides how much
-   of the ISA and how many novel blocks survive.
--> **Harden at 6x4 while learning the flow.** Phase 1 works identically at 6x4; `tiles:` is a
-   one-character change once 8x4 lands.
--> **Keep Phase 6 blocks modular as the fallback.** If 8x4 never arrives, drop the capture
-   FIFO and encoding layer to fit 6x4 -- the core does not get redesigned.
--> **Checkpoint: if 8x4 is unavailable at the end of Phase 2 (~3 weeks), re-plan the area
-   budget then**, while it is still cheap. That is also when the SRAM answer lands.
--> Ask asic-competition@janestreet.com whether 8x4 will be added; consider an issue on
-   TinyTapeout/tt-support-tools.
-
-- [ ] Fill in the Jane Street sign-up form (gates the official template + submission link)
-- [x] Get the `cmos5l` template + PDK working (done locally -- see `local-flow/README.md`)
-- [x] Confirm the flow produces a GDS (**run locally, not in CI** -- minutes, no push needed)
-- [x] Read the area and timing reports, write the numbers down (below)
-- [x] Build a UART transmitter and harden it (`uart/uart_tx.ml`)
-- [ ] Optional: push once to get a CI run as a second opinion
-
-**Done when:** your own UART TX has a GDS and you know your real cell budget as a number. DONE
-
-### Measured results -- UART TX @ 115200 baud, 1x1 tile, ihp-sg13cmos5l
-
-Sign-off clean at all three PVT corners (typ 1.20V/25C, slow 1.08V/125C, fast 1.32V/-40C):
-setup, hold, slew, cap, fanout, power-grid, antenna, magic DRC, routing DRC and LVS all **0**.
+**UART TX @ 115200 baud, 1×1 tile, ihp-sg13cmos5l** — sign-off clean at all three PVT corners:
 
 | metric | value |
 |---|---|
-| worst setup slack | **+13.74 ns** of a 20 ns period (logic path ~6.3 ns -> closes near ~160 MHz) |
-| worst hold slack | +0.167 ns (47 delay cells inserted automatically) |
-| standard cell area | **3,368 um2** |
-| standard cells | 235 |
-| flip-flops | 24 (9-bit baud counter + 8-bit shifter + 3-bit tally + 2-bit state) |
-| utilisation | 11.6% of a 1x1 tile |
+| worst setup slack | +13.74 ns of 20 ns (logic ~6.3 ns → ~160 MHz) |
+| worst hold slack | +0.167 ns |
+| standard cell area | 3,368 µm² |
+| standard cells / flip-flops | 235 / 24 |
+| utilisation | 11.6% of a 1×1 tile |
 
-**Area anchor.** One UART transmitter = 3,368 um2. At the 60% placement density the flow targets:
+Area anchor (60% density): 1×1 → 6 UART TXs; **6×4 → 163**; 8×4 → 218. A fixed-function block costs ~0.5% of
+the budget — **protocols are cheap; the programmable machinery and instruction memory are the real cost.**
 
-| tiles | die area | usable cell area | = UART TXs |
-|---|---|---|---|
-| 1x1 | 31,318 um2 | 18,791 um2 | 6 |
-| **6x4 (current max)** | **916,214 um2** | **549,728 um2** | **163** |
-| 8x4 (possible upside) | 1,225,257 um2 | 735,154 um2 | 218 |
+**Sequencer:** 6,392 µm², 474 cells, ~96 MHz. **PIFO (16 entries):** 40,448 µm², 50 MHz, +10.6 ns slack.
+**Submission SoC (flop memory):** ~186,000 µm², 3×4 tiles, 0 routing violations, LVS clean, +11.6/+0.1 ns.
 
-So a complete fixed-function protocol block costs ~0.5% of the budget. **Protocols are cheap;
-the programmable machinery and the instruction memory are what will actually cost.** That is
-the number Phase 2 (SRAM) and Phase 3 (ISA) should be budgeted against.
+**SRAM — `RM_IHPSG13_1P_512x32_c2_bm_bist`:** 2 KB of program memory for ~14.5% of the 6×4 budget
+(vs 146% for flip-flops). Placed, routed, LVS-clean; in the final netlist wired to the clock tree. Macro power
+needed a two-step PDN fix (`Project.ExtendPowerStripes` draws stripes, `Project.ConnectMacroPower` makes the
+logical hookup) — see `docs/sram-solution.md`.
 
-For comparison, the earlier 8-bit counter was 1,147 um2 / 53 cells / 8 flops.
+## Foundations (done)
 
-## Phase 2 — De-risk instruction memory (DONE)
-
-**2 KB of real SRAM, placed, routed and LVS-clean in an 8x4 tile.**
-Full recipe: **[`docs/sram-solution.md`](docs/sram-solution.md)**.
-
-- [x] Confirm the CMOS5L PDK ships SRAM (30 macros, Apache 2.0, from IHP)
-- [x] Establish the density numbers
-- [x] Get the flow to place and route one
-- [x] Get it DRC/LVS clean
-- [x] Obtain an 8x4 CMOS5L tile template
-
-### Result -- `RM_IHPSG13_1P_512x32_c2_bm_bist` on an 8x4 tile
-
-    all 74 stages, GDS produced (5.8 MB)
-    LVS errors                     0
-    LVS unmatched pins / nets      0
-    critical disconnected pins     0
-    KLayout DRC errors             0
-    routing DRC errors             0
-    antenna violations             0
-    setup / hold violations        0
-    power grid violations          0
-    (24 Magic illegal-overlap warnings, waived -- see the doc)
-
-    die area           1,225,260 um2   (8x4)
-    worst setup slack       +8.67 ns   of 20 ns
-    worst hold slack        +0.13 ns
-
-**The macro is in the final netlist**, wired to the clock tree:
-
-    RM_IHPSG13_1P_512x32_c2_bm_bist \sram_test_i.sram_i (.A_CLK(clknet_1_0__leaf_clk), ...)
-
-### Budget
-
-| | um2/bit | 512 x 32 bits (2 KB) | % of 6x4 usable |
-|---|---|---|---|
-| flip-flops | 49.0 (measured) | 802,816 um2 | 146% -- does not fit |
-| `1P_512x32` SRAM | ~4.9 | 79,720 um2 | **14.5%** |
-
-**2 KB of program memory for ~15% of the budget** (10.8% if 8x4 arrives). PIO gets 32 instructions shared across
-four state machines. **Phase 3 can assume real memory.**
-
-### How it was unblocked
-
-LibreLane gates macro power *logical* connection and pdngen's macro *grid* on the same
-flag, and on a TT tile they conflict: on -> empty grid, PDN-0233 at stage 21; off -> pins
-float. pdngen also deliberately trims stripes around macros, so no placement can help
-(verified: 12 positions, identical failure).
-
-Fix is to split the two jobs across two plugin steps:
-- `Project.ExtendPowerStripes` (from the prism entry, Apache 2.0) draws the physical stripes
-- `Project.ConnectMacroPower` (`odb_connect_macro_power.py`, ours) makes the logical hookup
-
-Also required: the 8x4 tile template from
-`git clone -b cmos-8x4 https://github.com/kdp1965/tt-support-tools tt`.
-
-## Phase 3 — Design the ISA (2 weeks)
-
-**To get architecture proposals** (from another model, a teammate, anyone): hand them
-[`docs/architecture-brief.md`](docs/architecture-brief.md). It is self-contained -- goal,
-verified constraints, measured costs, what the protocols demand, the PIO teardown, the
-standalone asymmetry, novelty candidates, open questions, and what a good answer looks like.
-
-**The design lives in [`docs/architecture.md`](docs/architecture.md)** -- core idea, block
-diagram, the seven verbs, 32-bit encoding, the sync rule, registers, pin budget and open
-questions. Validated against a full I2C transaction in
-[`docs/i2c-test.md`](docs/i2c-test.md).
-
-Two living documents drive this phase:
-- **[`docs/capability-checklist.md`](docs/capability-checklist.md)** -- the acceptance test.
-  Every row is something a protocol demands; the ISA is done when every row a target
-  protocol needs has an answer. Filled in from evidence, not imagination.
-- **[`docs/design-notes.md`](docs/design-notes.md)** -- the research behind it. Not a blank page: It holds the
-cycles-per-bit table, the protocol->feature ladder covering every protocol the challenge names,
-the PIO teardown (what to steal, where the walls are, and why being standalone changes
-everything), the novelty candidates, and the open questions below.
-
-- [ ] Write one page each on what UART, SPI and I2C need: pin ops, timing precision, bit order, turnaround
-- [ ] Draft the instruction set from those pages. Keep control flow constant-time
-- [ ] Define the encoding once as an OCaml record
-- [ ] Generate the assembler and disassembler from it
-
-**Done when:** text goes in, machine code comes out, and adding an instruction means editing one record.
-
-## Phase 4 — Emulator and firmware, before any RTL (2 weeks)
-
-- [ ] Cycle-accurate ISA emulator in OCaml
-- [ ] UART TX firmware, dump the pin waveform to VCD
-- [ ] Check the VCD with an outside decoder:
-      `sigrok-cli -I vcd:file=out.vcd -P uart:rx=D0:baudrate=115200 -A uart`
-- [ ] UART RX, then SPI, then I2C
-- [ ] Fix the ISA whenever a protocol is awkward. Expect several rounds
-
-**Done when:** all three protocols run in the emulator and sigrok reads the waveforms as valid.
-
-## Phase 5 — RTL and verification (4 weeks)
-
-- [ ] Datapath in Hardcaml
-- [ ] Decoder generated from the Phase 3 record, so RTL and emulator can't drift
-- [ ] Co-sim harness: RTL and emulator in one process, compare every pin every cycle
-- [ ] `Base_quickcheck` generating random programs
-- [ ] `Hardcaml_verify` formal proofs on the edge sequencer, clock divider, bit-stuffer
-
-**Done when:** thousands of random programs agree cycle-for-cycle, and the timing-critical blocks are proven.
-
-## Phase 6 — Novel blocks (3 weeks, trim here if short on time)
-
-- [ ] Timestamped edge queue: core writes `(delta_t, pin_state)`, hardware plays it out
-- [ ] Timestamped capture FIFO — a built-in logic analyzer
-- [ ] Encoding layer on the shift path: NRZI, bit-stuffing, Manchester, CRC 5/15/16/32
-- [ ] Host interface: load programs and stream data over the dedicated pins
-- [ ] Per-pin open-drain with glitch-free turnaround
-
-## Phase 7 — Harden for real (2 weeks)
-
-- [ ] Full design through to GDS at 8x4
-- [ ] Timing closure, pick the final clock frequency
-- [ ] Trim area if over budget, leave room for clock tree and routing
-
-## Phase 8 — Demo and submit (1 week)
-
-- [ ] Add JTAG or PS/2 in firmware only, architecture frozen
-- [ ] README, architecture writeup, verification report
-- [ ] Submit by 18 Jan 2027
-
----
-
-## Three rules
-
-1. Phases 1 and 2 come first. They're cheap and they kill the risks that can end the project.
-2. Emulator before RTL. Finding out the ISA is wrong should cost a day, not a month.
-3. One OCaml definition of the instruction encoding generates the assembler, disassembler, emulator,
-   and RTL decoder. That's the core idea of the whole design.
-
-Total is ~16.5 weeks against ~18 available. Almost no slack — Phase 6 is where to cut.
+Phase 0–2 complete: Hardcaml toolchain up; the cmos5l template + PDK work locally; UART TX hardened to GDS;
+SRAM de-risked. OCaml 5.3.0 / Hardcaml 0.17.1 / dune 3.24.2 in a local opam switch (`_opam/`).

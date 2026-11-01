@@ -1,0 +1,9 @@
+; D2 drift guard: the committed ISA manual must equal the generated one.
+; Copy the committed doc into the sandbox so the test reads a local path.
+(rule
+ (copy %{project_root}/docs/isa_reference.md committed_isa_reference.md))
+
+(test
+ (name isaref_test)
+ (libraries isa_ref)
+ (deps committed_isa_reference.md))

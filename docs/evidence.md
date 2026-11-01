@@ -59,8 +59,15 @@ property that output-only timed-I/O engines (ARTIQ RTIO, XMOS timed ports, GPIOC
 GPIO) do **not** establish: they emit; they do not carry a proven recognizer that inverts the emitter.
 Lineage: Nail (OSDI'14), EverParse/Narcissus (round-trip + non-malleability), Boomerang/quotient lenses
 (GetPut/PutGet). Honest scope: this is exhaustive **over the payload domain of each listed protocol**
-(a finite, complete check), not a symbolic proof over an unbounded family; and the inverse is parameter
-recovery within a *known* protocol, not discovery of an unknown one. See `docs/research_landscape.md`.
+(a finite, complete check); the inverse is parameter recovery within a *known* protocol, not discovery of
+an unknown one. See `docs/research_landscape.md`.
+
+**Symbolic (not just exhaustive) for parametric families** — `python3 formal/inverse_symbolic.py`:
+`decode(emit(x)) = x` and injectivity proven in z3 with the **payload a free bit-vector** (so one UNSAT
+covers all 2^w / 2^n values at once), across **UART** (50 combos: width 5–9 × parity none/even/odd/mark/space
+× stop 1–2) and **SPI** (32 combos: word 8/16/24/32 × MSB/LSB × modes 0–3) — **164 proofs, all pass**, with
+a negative control proving the harness is not vacuous. This closes the "exhaustive, not symbolic" limit for
+these families. ✅
 
 ## Bidirectional — the frozen ISA RECOGNIZES, not just emits (the direction prior art lacks)
 

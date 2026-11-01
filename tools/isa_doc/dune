@@ -1,0 +1,11 @@
+; D2: generated ISA reference. isa_ref is the pure generator (shared with the
+; isaref drift test); isa_doc is the thin stdout driver.
+(library
+ (name isa_ref)
+ (modules isa_ref)
+ (libraries isa))
+
+(executable
+ (name isa_doc)
+ (modules isa_doc)
+ (libraries isa_ref))
