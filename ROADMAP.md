@@ -226,7 +226,7 @@ most convincing demo is a real Linux kernel enumerating the chip over USB and pi
 - ⬜ **H4 (P1) Linux pings the chip over Ethernet.** Bridge the 10BASE-T pins to a Linux TAP. Done when: `ping` gets replies and ARP resolves.
 - ⬜ **H5 (P1) Pmod designs.** KiCad schematics for the USB, Ethernet, I2C pull-up and level-shift Pmods. Done when: in the repo, matching the pin map (C10).
 - 🟡 **H6 (P1) Silicon bring-up plan.** *Now: `docs/bringup_plan.md` gives the 6-step first-power-on sequence (power/clock/reset -> loader -> known waveform -> BIST -> core protocols -> reload), each with stimulus/observation/pass-criterion and a status tag citing the sim testbench that pre-validates it (e.g. `rtl/pe_soc_reprog_tb.v`) or the feature it awaits.* Done when: every step runs against the simulated chip.
-- ⬜ **H7 (P1) Captures judges can open.** Convert sim output to sigrok session files for PulseView. Done when: one capture per protocol in the repo.
+- ✅ **H7 (P1) Captures judges can open.** Convert sim output to sigrok session files for PulseView. *Done: `tools/captures/gen_captures.ml` writes one VCD per protocol (`docs/captures/*.vcd` — UART/SPI/WS2812/servo, extensible) from the real firmware's emulated waveform; PulseView imports VCD natively (`File → Import → VCD`) and GTKWave opens it directly — no tooling to install. Native `.sr` would need `sigrok-cli` (absent here); VCD covers the open-in-PulseView goal. `docs/captures/README.md` has the index + regen command.*
 - ⬜ **H8 (P1) Demo video.** Under five minutes: the idea, concurrency, Linux enumeration + ping, the blind trial, the verification dashboard. Done when: linked from README.
 
 ## Workstream I: evidence, reproducibility and AI disclosure

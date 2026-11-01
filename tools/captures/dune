@@ -1,0 +1,3 @@
+(executable
+ (name gen_captures)
+ (libraries isa emu unix))
