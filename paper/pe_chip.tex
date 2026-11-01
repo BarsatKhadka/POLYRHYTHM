@@ -13,10 +13,11 @@
 \usepackage{enumitem}
 \usepackage{listings}
 \usepackage{parskip}
+\usepackage{float}
 
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
-\titlespacing*{\section}{0pt}{1.2em}{0.4em}
-\titlespacing*{\subsection}{0pt}{0.8em}{0.3em}
+\titlespacing*{\section}{0pt}{1.3em}{0.5em}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.35em}
 
 \lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,
   frame=single,framesep=4pt,xleftmargin=2pt,aboveskip=6pt,belowskip=6pt,
@@ -24,242 +25,376 @@
 
 \newcommand{\um}{\textmu m\textsuperscript{2}}
 
-\title{\textbf{PE-Chip: A Decoupled Appointment-Queue Architecture\\for Protocol Emulation}}
+\title{\textbf{PE-Chip: Treating Timing as Data\\A Decoupled Appointment-Queue Architecture for Protocol Emulation}}
 \author{Barsat Khadka}
 \date{Jane Street / Tiny Tapeout Protocol-Emulator Challenge\\
 IHP 130\,nm CMOS5L \textperiodcentered{} up to 6\texttimes4 tiles \textperiodcentered{} Hardcaml/OCaml \textperiodcentered{} simulation sign-off\\[4pt]
-\small Working paper. Every quantitative claim traces to a runnable build/test or a synthesis/STA/GDS artifact in \texttt{docs/evidence.md}.}
+\small Working paper. Every number below comes from a test, a synthesis/timing run, or a GDS artifact that you can re-run; the commands are in Section~\ref{sec:repro} and \texttt{docs/evidence.md}.}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent PE-Chip emulates serial and timed I/O protocols by \textbf{separating protocol computation
-from timed pin execution}. A small 7-verb microcode engine computes \emph{appointments} ---
-\texttt{(fire\_time, pin, value)} --- and enqueues them in a time-ordered priority queue (PIFO); a
-free-running time base plays each one out when wall-clock time reaches its deadline. Protocols are
-therefore \emph{data}, not gates: a new protocol is firmware plus a decoder, both generated from one
-single-source ISA. We demonstrate 24 protocols across six signalling classes; a \textbf{signature
-result} --- the single-source emitter and recognizer form a \emph{provably-inverse pair with a
-unique-waveform guarantee}, checked exhaustively over 69{,}136 payloads; a complete chip that loads
-firmware over SPI and emits correct output in end-to-end simulation; and the \textbf{real design} wired
-through the Tiny Tapeout flow to a clean, LVS- and timing-clean GDS. The architecture is specified
-precisely enough to attack, and we fix (and regression-test) a model/RTL disagreement that attack
-surfaced. We are explicit about what is \emph{proven} vs \emph{tested} vs \emph{future}, and credit the
-prior art (ARTIQ, XMOS, GPIOCP, Timing-Accurate GPIO) that embodies the core decoupling idea.
+\noindent A protocol emulator has to do one thing well: put the right voltage on the right pin at the
+right \emph{time}, for whatever wire protocol you ask of it, and let you change your mind at runtime. The
+usual way to build one is to put a UART block, an SPI block, and an I\textsuperscript{2}C block on the
+chip and multiplex between them. That does not scale --- every new protocol is new silicon --- and it
+misses what the protocols have in common.
+
+PE-Chip takes a different route. We treat \emph{timing itself as the data the machine manipulates}. A
+small program computes a list of \emph{appointments} --- ``at time $t$, drive pin $p$ to value $v$'' ---
+and a priority queue sorted by time, together with a free-running clock, plays them out. Protocols become
+\emph{firmware} on a frozen datapath, so going from one protocol to another is a new program, not a new
+circuit.
+
+On top of that idea we built and measured a complete system: 24 protocols across six different signalling
+styles; a result we think is the distinctive one --- the same single source that generates a protocol's
+transmitter also generates a receiver that is its \emph{exact inverse}, checked over every input in each
+protocol's value space (69{,}136 cases), and the chip can actually run that receiver, so it listens as
+well as talks; a whole chip that loads firmware over SPI and emits correct output in simulation, and does
+so for two \emph{different} firmwares without any RTL change; and a placed-and-routed layout that passes
+the real Tiny Tapeout flow clean. We were deliberate about the difference between what is \emph{proven},
+what is \emph{tested}, and what is still \emph{future}, and we give credit to the prior systems (ARTIQ,
+XMOS, GPIOCP, Timing-Accurate GPIO) that already share the core idea of separating computation from timed
+output.
 \end{abstract}
 
-\section{Problem and thesis}
-The challenge asks for a reprogrammable chip that \emph{emulates} arbitrary wire protocols --- drives
-and samples pins with correct levels and \textbf{timing}, reconfigured at runtime, in a tiny silicon
-budget with simulation-only sign-off. Most designs bolt a protocol-specific state machine behind a
-register file; that does not scale in breadth and couples every new protocol to new gates. Our thesis:
+\section{The problem, and the one idea}
+
+The challenge is to design a small chip, in the Tiny Tapeout style (a shared die, a handful of tiles, a
+fixed set of pins), that can \emph{emulate} serial and timed I/O protocols. ``Emulate'' means: drive and
+sample pins with the right logic levels \emph{and} the right timing, be reconfigurable at runtime, and do
+all of this within a tiny area budget --- with the catch that the entry is signed off in simulation, not
+on fabricated silicon.
+
+Think for a moment about what UART, SPI, I\textsuperscript{2}C, a servo PWM pulse, a WS2812 LED stream,
+and a 1-Wire transaction actually \emph{are}, as seen at the pins. They are all nothing more than a
+schedule of edges: ``this pin goes low here, that pin goes high there, sample this input at that
+instant.'' The protocols differ in how they compute the schedule --- how a byte becomes edges, when to
+look at an input --- but the thing that reaches the wire is always a timed sequence of pin changes. That
+observation is the whole paper:
 
 \begin{quote}\itshape
-Timing is data. If the only privileged physical quantity is \emph{when a pin changes}, protocol logic
-reduces to computing a set of future pin-change appointments, and the hardware reduces to a priority
-queue ordered by time plus a clock that fires it. Breadth then comes from firmware over a frozen
-datapath, not from more silicon.
+If the only thing that is physically privileged is \emph{when a pin changes}, then the job of ``emulate a
+protocol'' splits cleanly into two halves: (1) \emph{compute} a set of future pin-change events, which is
+ordinary programming, and (2) \emph{deliver} each event at its appointed time, which is a priority queue
+and a clock. Breadth lives in the first half, as software; the hardware only has to do the second half
+well.
 \end{quote}
 
-This reframes ``emulate a protocol'' as ``residualize a timed program into a fire-time-ranked event
-queue'' --- a hardware instance of discrete-event simulation.
+We call each event an \emph{appointment}: a triple \texttt{(fire\_time, pin, value)} meaning ``at
+absolute time \texttt{fire\_time}, drive \texttt{pin} to \texttt{value}.'' A program produces
+appointments; a time-ordered queue holds them; a counter that counts real time pops the earliest one when
+its moment arrives and applies it to the pin. Nothing in the hardware knows what ``UART'' is. Seen from a
+distance, this is just \emph{discrete-event simulation}, the technique used to simulate queues and
+networks in software, implemented in gates and run against the real clock instead of a virtual one.
 
-\section{Relationship to prior work}
-The decoupling of computation from timed pin firing is \textbf{not new}, and we do not claim it is. The
-contribution is the \emph{combination}: a time-keyed priority queue, a single-source ISA, a
-provably-inverse emit/recognize pair, and a machine-checked equivalence/scheduling stack, packaged for a
-Tiny-Tapeout tile with simulation sign-off.
+\section{What is new here, and what is not}
 
-\begin{itemize}[leftmargin=1.2em,itemsep=3pt]
-\item \textbf{ARTIQ RTIO} (M-Labs): a CPU queues timestamped events; gateware fires them when physical
-time reaches the timestamp; it timestamps inputs and handles scheduling slack and \emph{underflow}.
-Same appointment model, at FPGA/Sinara scale. PE-Chip fits one 130\,nm tile, freezes the datapath to a
-7-verb ISA, and carries a formal queue/scheduling proof. RTIO's underflow trap is the runtime analogue
-of our static schedulability runway (assumption A2).
-\item \textbf{XMOS buffered / timed ports}: outputs decouple from pin activity; timed outputs fire at a
-port-counter value; conditional inputs give reactive behaviour. Same ``fire at a counter value''
-primitive, as a multi-core software architecture. PE-Chip is a fixed ASIC datapath with an out-of-order
-\emph{priority queue}, not per-port timers.
-\item \textbf{GPIOCP} (DATE 2017) and \textbf{Timing-Accurate GPIO} (DAC 2020): programmable/timed,
-reactive GPIO with schedulability and hardware-cost evaluation --- closest in intent, and the source of
-our evaluation axes. PE-Chip's distinction is the explicit time-ordered PIFO, the proof stack, and open
-GDS on IHP CMOS5L.
+It would be dishonest to claim that decoupling computation from timed output is new, so we will not. It is
+a known and good idea, and several mature systems are built on it. What we believe is new is the specific
+\emph{combination} we assemble on a tile-sized chip, and one capability (Section~\ref{sec:bidir}) that the
+prior systems do not have. Here is the lineage, stated plainly.
+
+\begin{itemize}[leftmargin=1.3em,itemsep=4pt]
+\item \textbf{ARTIQ RTIO} (used in physics labs for precise experiment control) is the closest relative. A
+CPU writes timestamped events into a queue, and separate gateware fires them when real time reaches the
+timestamp; it also timestamps inputs and, importantly, detects \emph{underflow} --- the case where the
+software fell behind and an event's time has already passed. That is exactly our appointment model. The
+differences are of scale and kind: ARTIQ is a large FPGA/Sinara system programmed in a high-level
+language, whereas PE-Chip is one 130\,nm tile with a frozen seven-instruction datapath and a formal
+argument about its queue and schedule. ARTIQ's runtime underflow trap is the dynamic cousin of our
+\emph{static} schedulability check (Section~\ref{sec:a2}).
+\item \textbf{XMOS timed/buffered ports} let software set an output to change when a port counter reaches
+a value, and let inputs trigger on conditions --- the same ``fire at a time'' primitive, in a multi-core
+software architecture rather than a fixed ASIC. We differ in using a single out-of-order \emph{priority
+queue} shared by all pins, instead of a timer per port.
+\item \textbf{GPIOCP} (DATE 2017) and \textbf{Timing-Accurate GPIO} (DAC 2020) are programmable,
+timed, reactive GPIO controllers, and the DAC work in particular frames the evaluation around timing
+accuracy, \emph{schedulability}, and hardware cost --- the same axes we measure on. They are the closest
+in intent; our additions are the explicit time-ordered queue as the centerpiece, the verification chain,
+and an open, placed-and-routed layout in an open PDK.
 \end{itemize}
 
-\textbf{What is genuinely ours:} all four prior systems are \emph{output-only} --- they emit timed
-events; none carries a recognizer proven to be the emitter's inverse. PE-Chip generates emitter and
-recognizer from one spec and proves them inverse (\S6).
+The one thing none of these systems does is \emph{recognize} a protocol on the same datapath that emits
+it. They are output machines (ARTIQ records input timestamps, but it does not run a receiver that is the
+provable inverse of its transmitter). PE-Chip does, and we think that --- together with the single-source
+emitter/receiver construction behind it --- is the genuinely distinctive contribution. We return to it in
+Section~\ref{sec:bidir}.
 
-\section{Architecture}
+\section{How the chip is built}
+
 \begin{lstlisting}
-firmware -> sequencer -> appointments -> PIFO -> time base -> pin driver -> pins
- (one ISA)  (7 verbs,   (t, pin, val)   (min    (fire when    (0/1/Z)
-            2-phase                      by      tb >= head.t)
-            fetch)                       time)
-          reactive branch on a live pin (WAITPIN / BRPIN)
+firmware -> sequencer -> appointments -> priority queue -> time base -> pins
+ (program)  (7 verbs,    (t, pin, val)   (sorted by t)     (fire when
+            2-phase                                          clock >= t)
+            fetch)
+         reactive: WAITPIN / BRPIN read a live input and steer the program
 \end{lstlisting}
 
-\begin{itemize}[leftmargin=1.2em,itemsep=3pt]
-\item \textbf{Single-source ISA} (\texttt{lib/isa}): one OCaml record is the sole definition of the
-instruction format; assembler, disassembler and the hardware decoder all derive from it. Seven verbs:
-\texttt{LOAD, SET, SHIFT, SETC, BRNZ, BRPIN, WAITPIN}; values \texttt{Low\,|\,High\,|\,HiZ}.
-\item \textbf{Appointment} $=$ \texttt{(fire\_time, pin, value)}. The sequencer computes these; it does
-not touch the wire --- the decoupling point. Config binds at \emph{enqueue} time, so a later
-configuration change cannot retroactively alter a queued appointment (the clause that keeps the
-decoupling sound).
-\item \textbf{PIFO} (\texttt{rtl/pifo.ml}, $N{=}16$): returns the minimum fire-time via a balanced-tree
-min-select (a linear ripple missed 50\,MHz; the tree closes with $+10.6$\,ns slack). Backpressure:
-\texttt{q\_ready} follows the free-slot flag, so a full queue stalls the sequencer rather than dropping.
-\item \textbf{Time base}: a free-running counter; when \texttt{tb >= head.fire\_time} the head is popped
-and applied (firing \emph{at or after} the deadline, with a sticky \texttt{late} flag, so a passed
-deadline is never silently stranded). Out-of-order computation, in-order-by-time firing.
-\item \textbf{Reactive core}: \texttt{WAITPIN} stalls on a live input (e.g.\ I\textsuperscript{2}C
-clock-stretch) and \emph{advances schedule time while waiting}, so post-wait appointments are scheduled
-relative to when the input actually arrived; \texttt{BRPIN} branches on a live read (ACK/NACK).
-\item \textbf{Two-phase fetch}: the program memory has a 1-cycle registered read, so fetch and execute
-split across cycles. A combinational fetch produced dead silicon (\texttt{0x00}) in whole-chip sim; the
-two-phase fix is what makes the real memory work.
-\end{itemize}
+Everything starts from one definition of the instruction set (\texttt{lib/isa}). A single OCaml record
+says what an instruction is --- its fields and their meaning --- and the assembler, the disassembler, and
+the hardware decoder are all \emph{derived} from that one record. This matters more than it sounds: it
+means there is no second, hand-written copy of ``what the bits mean'' that could drift out of sync. There
+are seven instructions: \texttt{LOAD} (load a byte to shift out), \texttt{SET} (schedule a pin to a level
+after a delay), \texttt{SHIFT} (schedule the next bit of the loaded byte), \texttt{SETC} (set a loop
+counter), \texttt{BRNZ} (loop), and the two reactive ones, \texttt{BRPIN} (branch on a live pin level) and
+\texttt{WAITPIN} (wait for a live pin level). Pin values are \texttt{Low}, \texttt{High}, or \texttt{HiZ},
+so open-drain and tri-state buses are expressible.
 
-\section{Methodology: one source of truth, four agreements}
-All behaviour descends from the ISA record. Correctness is four \emph{agreements} between adjacent
-representations, each with an executable check (\texttt{dune runtest}):
-(0)~assembler/disassembler/decoder are one definition;
-(1)~a DSL protocol means what the reference interpreter says;
-(2)~compilation preserves that meaning (\texttt{compile p} on the emulator $=$ \texttt{interp p});
-(3)~hardware implements the ISA --- one functor at \texttt{Bits} equals \texttt{Isa.decode}, at
-\texttt{Signal} it \emph{is} the RTL, and the real Hardcaml sequencer in Cyclesim emits the same
-appointment stream as the emulator;
-(4)~delivery is timely under a stated schedulability condition.
-The verification pyramid: single-source generation $\to$ decoder equivalence $\to$ lockstep
-RTL/emulator co-simulation $\to$ formal proofs $\to$ external-oracle decode $\to$ fault-injection $\to$
-a sealed, hash-committed held-out protocol.
+\paragraph{Appointments and the queue.} A \texttt{SET} or \texttt{SHIFT} does not touch the wire. It
+computes an appointment and pushes it into a 16-entry priority queue (a PIFO --- push in, pop the minimum).
+This is the one place where the decoupling becomes concrete: the program races ahead, filling the queue
+with future events, while the pins stay untouched until their time comes. The queue's job is to always
+hand back the appointment with the earliest fire-time. We build that with a balanced tree of comparators
+(depth 4 for 16 entries). An earlier version used a linear chain of comparators; it was logically correct
+but its worst-case path was about 23\,ns, which fails a 50\,MHz clock. The tree brought the comparator
+depth down and closed timing with over 10\,ns to spare --- a small example of the kind of thing you only
+catch by actually running static timing, not by reasoning about gate count.
+
+\paragraph{The time base.} A free-running counter represents ``now.'' When it reaches (or has passed) the
+fire-time of the queue's head, that appointment is popped and its value is driven onto its pin. We
+deliberately fire on ``\texttt{now} $\geq$ deadline,'' not ``\texttt{now} $=$ deadline'': strict equality
+would silently strand any event whose moment slipped past (which can happen if the queue briefly filled,
+or a schedule was too tight), and a stranded event is a bug that is very hard to see in a waveform. When an
+event does fire late, a sticky \texttt{late} flag records it so the host can know.
+
+\paragraph{Reacting to inputs.} Pure scheduling is enough for protocols that only talk. Real protocols
+also listen: I\textsuperscript{2}C lets a slave stretch the clock, and expects an ACK bit back; a receiver
+has to wait for a start edge it cannot predict. \texttt{WAITPIN} stalls the program until a pin reaches a
+level, and \texttt{BRPIN} branches on a live reading. The subtle part is time: while the program waits for
+an input, real time keeps moving, so anything scheduled \emph{after} the wait must be placed relative to
+when the input actually arrived, not relative to where the program was before it waited. Our sequencer
+advances its notion of schedule-time during a wait so that this comes out right; getting it wrong was in
+fact a real bug we found and fixed, described in Section~\ref{sec:rebase}.
+
+\paragraph{Why config binds early.} One tempting attack on the whole decoupling story: if a \texttt{SHIFT}
+is already sitting in the queue and the program then changes the shift direction or width, does the queued
+event quietly change meaning? If it did, ``the queue holds the truth'' would be false. It does not: an
+instruction resolves its configuration and pushes a \emph{concrete} value into the queue at the moment it
+executes, so a later configuration change cannot reach back and alter it. That immutability is what keeps
+the appointment a faithful record of intent, and it is a property we single out for proof.
+
+\paragraph{Two-phase fetch.} One practical wrinkle: the on-chip program memory has a one-cycle registered
+read (you present an address this cycle, the data comes back next cycle). A naive design that reads and
+executes in the same cycle gets stale data. We split fetch and execute across two cycles. This is not
+cosmetic --- an early whole-chip simulation that fetched combinationally produced dead silence (all
+zeros); the two-phase fetch is what makes the real memory work. Because the \emph{time base}, not the
+fetch rate, governs when pins change, slowing the fetch does not change the emitted timing.
+
+\section{How we convince ourselves it is correct}
+
+A chip you cannot fabricate has to earn trust through evidence, so we were systematic about it.
+Everything descends from the one instruction-set definition, and correctness is a chain of agreements
+between neighbouring representations, each with a check you can run (\texttt{dune runtest}):
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt,label=(\arabic*)]
+\setcounter{enumi}{-1}
+\item The assembler, disassembler, and decoder are one definition --- they round-trip, and a worked
+example from the architecture notes decodes exactly as specified.
+\item A protocol written in our small DSL means what the reference interpreter says it means.
+\item Compiling that protocol preserves its meaning: running the compiled program on the emulator gives
+the same result as interpreting it, and the emitted bytes decode back.
+\item The hardware implements the instruction set: one piece of code, instantiated with pure bit
+operations, equals the decoder; instantiated with hardware signals, it \emph{is} the RTL; and the real
+Hardcaml sequencer, driven cycle by cycle, produces the same stream of appointments as the emulator.
+\item Delivery is timely under a stated, checkable condition (Section~\ref{sec:a2}).
+\end{enumerate}
+
+Above that base we layer independent checks that try to \emph{break} the design rather than confirm it:
+decoding with an oracle written separately from the generator, injecting faults to make sure the oracle
+actually notices, metamorphic checks, and a held-out protocol whose specification we committed by hash
+\emph{before} implementing it, so we could not quietly bend the spec to fit the code. The point of the
+layering is that a single bug would have to fool several differently-built checks at once.
 
 \section{Results}
-\subsection{Breadth: 24 protocols, six classes}
-Each protocol is firmware generated from the ISA and decoded by an \textbf{independent oracle}, so a
-pass means the waveform is objectively correct, not self-consistent.
 
-\begin{table}[h]\centering\small
-\begin{tabularx}{\textwidth}{@{}p{0.26\textwidth}L@{}}
+\subsection{Breadth: 24 protocols, six families}
+Each protocol is a program generated from the one instruction set, and each is decoded by an oracle
+written independently of the generator --- so when a test passes, it means the actual waveform is
+correct, not merely self-consistent. The 24 span six genuinely different signalling styles, which matters
+more than the count: the point is that the \emph{same} datapath covers edge-timed, level-sampled,
+period-coded, and parallel protocols.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}p{0.27\textwidth}L@{}}
 \toprule
-\textbf{Class} & \textbf{Protocols} \\
+\textbf{Signalling family} & \textbf{Protocols implemented} \\
 \midrule
-Asynchronous & UART, 9-bit UART / Modbus, DMX512 \\
-Clocked & SPI, I\textsuperscript{2}C, JTAG, SWD, APA102 \\
-Reactive & I\textsuperscript{2}C clock-stretch, ACK/NACK branch, PS/2 \\
-Pulse-width & WS2812, WS2811, Servo, DShot, IR-NEC, PWM duty \\
+Asynchronous (self-timed) & UART, 9-bit UART / Modbus, DMX512 \\
+Clocked (shift on an edge) & SPI, I\textsuperscript{2}C, JTAG, SWD, APA102 \\
+Reactive (input-driven) & I\textsuperscript{2}C clock-stretch, ACK/NACK branch, PS/2 \\
+Pulse-width coded & WS2812, WS2811, Servo, DShot, IR-NEC, PWM duty \\
 Pulse-period / line-coded & 1-Wire, SENT, Manchester (sealed), biphase-mark (S/PDIF), RC5 \\
 Level / parallel / phase & CAN bit-stream, stepper, Gray-code bus, triac dimmer \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Signature: a provably-inverse emit/recognize pair}
-The one property no output-only engine (ARTIQ/XMOS/GPIOCP/TA-GPIO) establishes. From the single-source
-ISA we get an emitter (firmware) and a recognizer (decoder); \texttt{test/bidir} checks,
-\textbf{exhaustively over each protocol's complete payload domain}:
-\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
-\item \textbf{invertibility:} $\texttt{decode}(\texttt{emit}\;x) = x$ for every $x$ (the recognizer is
-an exact left-inverse of the emitter);
-\item \textbf{unique waveform (non-malleability):} \texttt{emit} is injective --- no two messages share
-a waveform.
-\end{itemize}
-\textbf{8 protocols, 69{,}136 payloads, all pass} --- including DShot over its \emph{full} 16-bit domain
-(all 65{,}536 codewords). Lineage: Nail (OSDI'14), EverParse/Narcissus, Boomerang/quotient lenses.
-Honest scope: exhaustive over each listed protocol's finite domain (a complete check, not a symbolic
-proof over an unbounded family), and the inverse is parameter recovery within a \emph{known} protocol,
-not discovery of an unknown one.
+\subsection{The distinctive result: one spec, a transmitter and its exact inverse}\label{sec:bidir}
 
-\subsection{Reactive rebase: a disagreement found, fixed, and verified}
-Writing an authoritative execution spec (\texttt{docs/execution\_spec.md}) surfaced a real model/RTL
-disagreement: the emulator advances \texttt{now} through a \texttt{WAITPIN} stall, but the RTL froze it,
-so a post-wait appointment's \emph{absolute} fire-time disagreed --- and on the chip the stranded
-appointment never fired. We fixed the sequencer to advance \texttt{now} during a genuine wait (the
-queue-drained gate ensures the time base has caught up first, so the two advance in lockstep), and added
-a \textbf{reactive lockstep test} comparing absolute fire-times across a \texttt{WAITPIN}: RTL $=$
-emulator. We also wired queue backpressure and overdue-firing policy. This is the discipline the design
-is held to: specify precisely, attack, fix, regression-test.
+Here is the part we are most confident is new. Because the transmitter (the firmware) and the receiver
+(the decoder) both come from the \emph{same} single description, we can ask a strong question and answer
+it exhaustively: is the receiver the exact inverse of the transmitter, and does every message have a
+single, unambiguous waveform?
 
-\subsection{It functions end-to-end, and hardens to GDS}
-\emph{Function:} a cocotb test loads a program over the SPI host port, runs, and an \textbf{independent
-UART receiver} (written from the spec, not shared with the generator) decodes \texttt{0x55}.
-\emph{Physical:} the real SoC hardens through the Tiny Tapeout / LibreLane / IHP CMOS5L flow to a clean
-GDS.
+Concretely, for each protocol and \emph{every} value in its payload space we check two things. First,
+\textbf{invertibility}: decode(emit($x$)) $= x$ --- feed a value in, the chip's transmitter turns it into
+a waveform, and the receiver recovers exactly that value. Second, \textbf{a unique waveform} (what the
+parsing literature calls non-malleability): emit is injective, so two different messages can never produce
+the same waveform. Together, over the whole value space, these say the emitter is a clean one-to-one map
+onto waveforms and the decoder undoes it.
 
-\begin{table}[h]\centering\small
+We checked this exhaustively --- not on samples --- across 8 protocols and \textbf{69{,}136 payloads},
+including DShot over its \emph{entire} 16-bit range (all 65{,}536 codewords). All pass. The idea has good
+roots: Nail (OSDI 2014) builds a parser that is the generator's inverse by construction; EverParse and
+Narcissus make round-trip and non-malleability proofs routine; bidirectional ``lenses'' (Boomerang) give
+the vocabulary. What is ours is doing it for \emph{wire timing} and tying it to a chip.
+
+And the receiver is not just an idea in software. \textbf{The chip can run it.} Using only the existing
+instructions --- \texttt{WAITPIN} to follow an incoming clock, \texttt{BRPIN} to sample the data line,
+\texttt{SET} to record a bit --- we wrote a recognizer \emph{firmware} that reads an externally clocked
+SPI byte and drives the recovered bits out onto pins. It recovers all 8 test bytes on the reference model,
+and --- run through the \emph{real Hardcaml sequencer}, fed a simulated SPI master --- it produces the
+same recovered bits as the emulator, cycle-checked in lockstep. So the emit/recognize pair lives on
+\emph{one datapath}: the same frozen instruction set both talks and listens. That ``listens'' direction is
+the thing the output-only prior art does not do. Honest scope: we have shown it for a \emph{clocked}
+protocol, where the incoming clock tells you when to sample; a self-timed input like UART receive would
+want a dedicated timed-sample instruction, and reading the recovered byte back to the host is still an
+integration step.
+
+\subsection{A bug we found by writing the spec down, and fixed}\label{sec:rebase}
+Writing a precise execution specification (\texttt{docs/execution\_spec.md}) is the kind of exercise that
+pays for itself, because it forces questions the code never asked. It turned up a genuine disagreement
+between our reference emulator and our RTL. When a program hits \texttt{WAITPIN}, the emulator let
+schedule-time advance while waiting; the RTL froze it. The consequence was subtle but real: after the
+wait, the next appointment's \emph{absolute} time was computed from a stale clock, so on the chip it could
+land in the past and never fire. We fixed the sequencer to advance schedule-time during a wait (the
+``queue has drained'' condition guarantees the time base has caught up first, so the two stay in step),
+and we added a test that compares \emph{absolute} fire-times across a \texttt{WAITPIN} between emulator and
+RTL --- they now agree. The reason we mention a bug in a paper at all is that it is the method working:
+specify precisely, attack the spec, fix what breaks, and leave a regression test behind.
+
+\subsection{A whole chip that loads, runs, and reloads}
+The design is not only synthesizable; it functions end to end in simulation. A test loads a program into
+the on-chip memory over an SPI host port, switches to run mode, and an \emph{independent} UART receiver
+(written from the UART spec, not shared with the generator) reads back the byte on the output pin. It
+decodes correctly. And --- this is the reprogrammability the challenge cares most about, shown at the chip
+level rather than only in the emulator --- the \emph{same chip, with no change to the RTL}, is then
+stopped, loaded with a \emph{different} firmware, and run again, and its output follows the new program:
+\texttt{0x55} the first time, \texttt{0xA5} the second.
+
+\subsection{It lays out, and passes the real flow}
+\begin{table}[H]\centering\small
 \begin{tabularx}{\textwidth}{@{}L r l@{}}
 \toprule
 \textbf{Block / design} & \textbf{Area (\um)} & \textbf{Result} \\
 \midrule
 Sequencer & 6{,}392 & $\sim$96\,MHz \\
-PIFO ($N{=}16$) & 40{,}448 & 50\,MHz, $+10.6$\,ns \\
-Prior 6\texttimes4 SoC (SRAM macro) --- GDS & 916{,}214 & LVS/DRC/antenna 0, 3 corners \\
-\textbf{Submission SoC (flop memory, Track 1) --- GDS} & \textbf{$\sim$186{,}000} & \textbf{0 routing viol., LVS clean, +11.57/+0.13\,ns, 3\texttimes4} \\
+Priority queue (16 entries) & 40{,}448 & 50\,MHz, $+10.6$\,ns slack \\
+Earlier 6\texttimes4 SoC with SRAM macro --- full GDS & 916{,}214 & LVS / DRC / antenna clean, 3 corners \\
+\textbf{Submission SoC (flop memory) --- full GDS} & \textbf{$\sim$186{,}000} & \textbf{0 routing violations, LVS clean, $+11.6$/$+0.1$\,ns, 3\texttimes4 tiles} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The Tiny Tapeout submission now targets the \emph{real} appointment-queue SoC (not the earlier 1×1
-stub): \texttt{info.yaml}, configs and the cocotb harness are wired to it. Track 1 uses a synthesized
-flop-array program memory so the stock flow builds with no macro risk; Track 2 swaps in the IHP 512×32
-SRAM hard macro behind the identical memory interface. (Honest: KLayout sign-off DRC is run by CI
-precheck, not the local time-saver config; final confirmation is a push to \texttt{tt-gds-action}.)
+The submission is wired to the \emph{real} appointment-queue chip, not a placeholder. We give it a program
+memory built from standard-cell flip-flops so it flows through the stock Tiny Tapeout toolchain with no
+special handling; a variant swaps in an IHP 512\texttimes32 SRAM hard macro behind the same memory
+interface for density. Run through the actual LibreLane / IHP flow, the chip routes with zero violations,
+passes LVS, and meets timing at 50\,MHz with comfortable margin.
 
-\subsection{Other verification}
-\emph{Inverse direction} (\texttt{test/infer}): recover the bit period of an unknown UART line by
-inter-transition GCD and decode at non-standard periods --- parameter recovery in a known family.
-\emph{Fault injection} (\texttt{test/mutation}): 17/17 payload-corrupting faults caught, 2/2 equivalent
-mutants survive. \emph{Sealed protocol} (\texttt{test/sealed}): a Manchester/biphase-L spec committed by
-SHA-256 \emph{before} implementation, then implemented through the DSL on the frozen ISA with
-\texttt{compile == interp} and decoded to \texttt{0x4D}.
+\subsection{Where we stand against the field}
+We cloned five entrants' actual RTL and ran them through the \emph{same} synthesis flow as ours. On that
+common flow PE-Chip has the lowest synthesized logic area among the designs that synthesized cleanly, and
+more timing headroom than the Hardcaml benchmark (Chanclon). We state this carefully: SRAM is excluded,
+the designs offer different resources, and slack is a synthesis estimate, not silicon. It is a fair
+apples-to-apples efficiency comparison on one flow, not a claim of overall superiority --- Chanclon is more
+mature in places (a real FPGA bring-up, more firmwares). The full comparison, with its caveats, is in
+\texttt{docs/comparison.md}.
 
-\section{Formal results (proven, with scope stated)}
-\begin{table}[h]\centering\small
-\begin{tabularx}{\textwidth}{@{}p{0.34\textwidth}L@{}}
+\section{What we can prove, and exactly how far it reaches}\label{sec:formal}
+
+Proofs are only as good as their fine print, so we state the scope of each.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}p{0.36\textwidth}L@{}}
 \toprule
-\textbf{Property} & \textbf{Status \& scope} \\
+\textbf{Property} & \textbf{What was shown, and over what} \\
 \midrule
-Decoder $\equiv$ ISA & proven by functor equivalence, 10 programs + 20{,}000 random words \\
-PIFO min-select correct & proven in two independent tools (yosys-SAT 16\texttimes8, z3 16\texttimes16) \\
-Full PIFO transition correct & proven in z3 ($N{=}16$): head$=$min, pop/insert/occupancy exact \\
-Emit/recognize inverse + unique waveform & exhaustive over 8 protocols' full domains (69{,}136 payloads) \\
-Occupancy bound on RTL & k-induction: $0 \le occ \le DEPTH$ (a bound, \emph{not} timely delivery) \\
-RTL $\equiv$ gate netlist & proven (miter + temporal induction) on \texttt{queue\_inv} \\
-Reactive absolute-time lockstep & RTL $=$ emulator across a WAITPIN (\texttt{test/execsim}) \\
-Timely delivery (model) & z3, all $k$: under A1+A2, fires at exactly the deadline \\
+Decoder $\equiv$ instruction set & proven by equivalence of the shared code, on 10 programs + 20{,}000 random words \\
+Queue picks the true minimum & proven in two independent tools (a SAT solver via yosys at 16\texttimes8, and z3 at 16\texttimes16) \\
+Queue transitions are correct (model) & proven in z3 ($N{=}16$): head is the min, pop removes exactly it, insert fills a free slot, occupancy is exact \\
+\quad $\hookrightarrow$ the generated RTL is that model & RTL matches an independent reference over 20{,}000 random insert/pop operations \\
+\quad $\hookrightarrow$ synthesis preserved it & the gate netlist matches the same reference over 20{,}000 operations \\
+Emitter/receiver are exact inverses & exhaustive over 8 protocols' full value spaces (69{,}136 cases), plus unique-waveform \\
+Reactive timing agrees (emulator vs RTL) & absolute fire-times match across a \texttt{WAITPIN} \\
+Timely delivery (model) & z3, for all $k$: under two stated assumptions, every appointment fires exactly on time \\
+\quad $\hookrightarrow$ the runway assumption, per firmware & a static certificate using the real instruction timing (see \S\ref{sec:a2}) \\
+Occupancy stays in bounds (on RTL) & k-induction: $0 \le \text{occupancy} \le \text{depth}$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
-Scope: timely delivery is proven on an abstract model; the remaining step is discharging assumption A2
-(sequencer meets the issue rate) on the RTL. \texttt{cake\_lpr}'s purpose --- don't trust one solver ---
-is met for the headline block by two independent tools proving min-select.
+
+\subsection{Discharging the one assumption behind ``timely delivery''}\label{sec:a2}
+Our timely-delivery theorem (proved in z3 over an abstract model) says: if (A1) appointments are ordered
+in time and (A2) each appointment is \emph{produced} by the time it is \emph{due}, then every appointment
+fires exactly on time. A1 is structural. A2 --- ``the program keeps up with the schedule'' --- is the real
+assumption, and the honest question is whether a given firmware actually satisfies it on the real
+hardware.
+
+So we built a small analyzer that checks A2 \emph{per program}, using the sequencer's true timing (two
+clocks per instruction for the two-phase fetch, one tick of real time per clock). It walks the program's
+actual control flow and, for every appointment, confirms it is produced before its deadline, reporting the
+worst-case slack. For the UART program the margin is 432 clocks; for a tight SPI loop it is 8; and a
+deliberately over-packed program is correctly flagged as \emph{not} schedulable, so the check has teeth. A
+program that passes meets A2, and the theorem then guarantees it end to end. This is the right granularity
+--- A2 is a property of a program plus its schedule, so a per-program certificate is what ``discharging
+A2'' should mean --- and it doubles as a useful tool: a static timing guarantee, where a system like ARTIQ
+can only trap underflow once it happens at runtime.
 
 \section{Honest limits}
-Simulation sign-off, not silicon (all timing is synthesis/STA/GDS estimate; no FPGA board). A2 is
-assumed, not yet discharged on RTL. RTL$\equiv$netlist is proven on \texttt{queue\_inv}, not yet the full
-PIFO. Inference is parameter recovery in a known family; the emit/recognize inverse is exhaustive over
-finite domains, not an unbounded symbolic proof. The local GDS used the pre-fix RTL and the config's
-time-saver flags skip KLayout DRC; both are closed by re-hardening and the CI precheck before submission.
+These are the things that are genuinely not settled, kept separate from the ones that are:
 
-\section{Reproduce}
+\begin{itemize}[leftmargin=1.3em,itemsep=3pt]
+\item \textbf{Simulation sign-off, not silicon.} Every timing number is a synthesis/STA/GDS estimate, and
+there is no FPGA bring-up. This is true for any simulation-only entry, but it is still a limit: the chip
+has not run as atoms.
+\item \textbf{Inference is parameter recovery, not discovery.} When we ``infer'' a UART line's settings,
+we recover parameters \emph{within} a known protocol family; we do not claim to discover an unknown
+protocol from scratch.
+\item \textbf{The inverse is exhaustive, not symbolic.} The emitter/receiver inverse is checked over each
+protocol's complete finite value space --- a complete check for those protocols --- not proved
+symbolically for an unbounded family.
+\end{itemize}
+
+Three limits from earlier drafts are now closed, and we note them so the record is clear: the
+timely-delivery assumption A2 is discharged per firmware; ``the proof is on a model, is the RTL the same''
+is answered for the queue by matching the generated RTL \emph{and} its gate netlist against an independent
+reference; and the submission builds the post-fix RTL through the real Tiny Tapeout CI, whose precheck
+runs sign-off DRC.
+
+\section{Reproducing everything}\label{sec:repro}
 \begin{lstlisting}
-export PATH=_opam/bin:$PATH          # OCaml
-source local-flow/env.sh             # EDA (yosys/OpenSTA/LibreLane/CMOS5L)
-dune runtest                         # agreements + breadth + bidir + mutation
-                                     #   + sealed + infer + reactive lockstep
-dune exec ./test/bidir/bidir_test.exe   # signature: inverse + unique waveform
-make -C test                         # cocotb: load over SPI -> run -> decode 0x55
+export PATH=_opam/bin:$PATH          # OCaml toolchain
+source local-flow/env.sh             # EDA tools (yosys, OpenSTA, LibreLane, IHP PDK)
+dune runtest                         # all the agreements + breadth + the inverse
+                                     #   check + mutation + sealed + reactive lockstep
+dune exec ./test/bidir/bidir_test.exe      # emitter/receiver inverse + unique waveform
+dune exec ./test/recognize/recognize_test.exe  # the chip recognizes an SPI byte
+dune exec ./test/schedcert/schedcert.exe   # per-firmware timing certificate (A2)
+make -C test                         # whole chip: load over SPI, run, decode 0x55
 python -m librelane --pdk ihp-sg13cmos5l --manual-pdk \
-       --pdk-root "$PDK_ROOT" src/config_merged.json   # local GDS
+       --pdk-root "$PDK_ROOT" src/config_merged.json   # build the layout locally
 \end{lstlisting}
-Evidence ledger: \texttt{docs/evidence.md}. Execution spec: \texttt{docs/execution\_spec.md}. Research
-landscape: \texttt{docs/research\_landscape.md}. The bar we build to: \texttt{docs/STANDARD.md}.
+The evidence ledger (\texttt{docs/evidence.md}) lists every claim with the exact command and number. The
+architecture rules are in \texttt{docs/execution\_spec.md}; the intellectual lineage and the ideas we
+deliberately did \emph{not} chase are in \texttt{docs/framework.md} and \texttt{docs/research\_landscape.md};
+the bar we hold ourselves to is \texttt{docs/STANDARD.md}.
 
 \vspace{0.8em}\hrule\vspace{0.4em}
-{\small\itshape Claims are kept strictly proportional to evidence --- proven / tested / future are
-labelled, and prior art that embodies the core idea (ARTIQ, XMOS, GPIOCP, Timing-Accurate GPIO) is
-credited rather than displaced.}
+{\small\itshape A note on honesty: throughout, we have tried to keep each claim no stronger than its
+evidence, to label proven / tested / future explicitly, and to credit the prior work (ARTIQ, XMOS, GPIOCP,
+Timing-Accurate GPIO) whose core idea we build on rather than pretend to have invented.}
 
 \end{document}

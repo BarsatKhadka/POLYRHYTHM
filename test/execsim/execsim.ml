@@ -62,7 +62,7 @@ let run_rtl_react rom ~input =
   let appts = ref [] in
   let pc = ref 0 and now_mirror = ref 0 in
   (try
-     for _ = 1 to 600 do
+     for _ = 1 to 6000 do
        if !pc >= Array.length rom then raise Exit;
        (* drive pin_in = input(pin, now): pre-edge now == previous post-edge *)
        let v = List.fold_left (fun a p -> if input p !now_mirror then a lor (1 lsl p) else a) 0 (List.init 16 Fun.id) in
@@ -85,6 +85,20 @@ let cosim_react name (prog : Isa.t array) ~input =
   let show l = String.concat " " (List.map (fun (t, p, v) -> Printf.sprintf "(t=%d,p=%d,v=%d)" t p v) l) in
   if rtl <> gold then Printf.printf "    RTL:  %s\n    GOLD: %s\n" (show rtl) (show gold);
   check (Printf.sprintf "%s: RTL absolute fire-times = emulator (%d events, across a WAITPIN)" name (List.length gold))
+    (rtl = gold)
+
+(* Bidirectional at the RTL level: run a RECOGNIZER firmware (SPI-slave, built from
+   WAITPIN/BRPIN/SET) through the real Hardcaml sequencer, driven by an SPI-master
+   input, and check the recovered-bit output appointments match the emulator. This
+   shows the recognition direction works on the generated datapath, not just the
+   reference model. *)
+let cosim_recognize name (prog : Isa.t array) ~input =
+  let rom = Array.map Isa.encode prog in
+  let rtl = List.map (fun (_, p, v) -> (p, v)) (run_rtl_react rom ~input) in
+  let gold = List.map (fun (d, p, v) -> ignore d; (p, v land 1)) (Emu.run ~input prog).Emu.appts in
+  let show l = String.concat " " (List.map (fun (p, v) -> Printf.sprintf "(p%d=%d)" p v) l) in
+  if rtl <> gold then Printf.printf "    RTL:  %s\n    GOLD: %s\n" (show rtl) (show gold);
+  check (Printf.sprintf "%s: RTL recognizer output = emulator (%d recovered bits)" name (List.length gold))
     (rtl = gold)
 
 let cosim name (prog : Isa.t array) =
@@ -117,6 +131,21 @@ let () =
   cosim_react "reactive"
     Isa.[| set ~pin:0 ~delay:10 High; waitpin ~pin:8 ~level:1; set ~pin:0 ~delay:10 Low |]
     ~input:(fun pin t -> if pin = 8 then t >= 15 else true);
+  (* bidirectional: an SPI-slave RECOGNIZER (WAITPIN clock + BRPIN data + SET record)
+     recovering byte 0xB4, through the real sequencer, output = emulator. *)
+  let sck = 8 and mosi = 9 and period = 100 in
+  let recognizer =
+    Array.concat (List.init 8 (fun k ->
+        let base = k * 4 in
+        Isa.[| waitpin ~pin:sck ~level:1;
+               brpin ~pin:mosi ~level:0 ~target:(base + 3);
+               set ~pin:k ~delay:5 High;
+               waitpin ~pin:sck ~level:0 |])) in
+  let master byte pin t =
+    if pin = sck then (t mod period) >= period / 2
+    else if pin = mosi then (let k = t / period in k < 8 && ((byte lsr (7 - k)) land 1) = 1)
+    else true in
+  cosim_recognize "recognize" recognizer ~input:(master 0xB4);
   if !fails = 0 then
     Printf.printf "execsim: the Hardcaml sequencer executes the ISA identically to the golden model.\n"
   else (Printf.eprintf "execsim: %d FAILED\n" !fails; exit 1)

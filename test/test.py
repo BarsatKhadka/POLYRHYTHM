@@ -14,8 +14,13 @@ import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, RisingEdge
 
-# UART-0x55 appointment program (same words proven in rtl/pe_soc_tb.v).
-PROG = [0x00000055, 0x30000007, 0x100001B2, 0x200001B2, 0x40000003, 0x100101B2]
+# UART appointment program. Word 0 is `LOAD <byte>`; the rest shifts whatever was
+# loaded, so changing only word 0 re-targets the SAME chip to a different byte --
+# reprogrammability on unchanged hardware (STANDARD.md §1/§4).
+def uart_prog(byte):
+    return [0x00000000 | (byte & 0xFF), 0x30000007, 0x100001B2,
+            0x200001B2, 0x40000003, 0x100101B2]
+
 MEM_WORDS = 64          # fill the whole program memory so every GL fetch is defined
 BIT = 434               # UART bit period in clock cycles (operand 0x1B2 = 434)
 
@@ -36,10 +41,15 @@ async def spi_word(dut, word):
         await ClockCycles(dut.clk, 3)
 
 
-@cocotb.test()
-async def test_uart_load_run(dut):
+_clock_started = False
+
+
+async def load_run_decode(dut, byte):
     dut._log.info("Start PE-Chip load->run->decode test")
-    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())  # 50 MHz
+    global _clock_started
+    if not _clock_started:                 # one clock for the whole sim (tests share it)
+        cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())  # 50 MHz
+        _clock_started = True
 
     # Reset, idle in load mode (run=0), cs high.
     dut.ena.value = 1
@@ -51,8 +61,9 @@ async def test_uart_load_run(dut):
     await ClockCycles(dut.clk, 4)
 
     # Load the program (padded with zeros to fill memory) over SPI.
-    dut._log.info("Loading program over SPI host port")
-    words = PROG + [0] * (MEM_WORDS - len(PROG))
+    dut._log.info(f"Loading UART-0x{byte:02X} program over SPI host port")
+    prog = uart_prog(byte)
+    words = prog + [0] * (MEM_WORDS - len(prog))
     dut.ui_in.value = ui(cs_n=0)           # select
     for w in words:
         await spi_word(dut, w)
@@ -85,10 +96,19 @@ async def test_uart_load_run(dut):
 
     # sample 8 data bits at their centres (LSB first)
     await ClockCycles(dut.clk, BIT + BIT // 2)   # move to centre of data bit 0
-    byte = 0
+    rx = 0
     for k in range(8):
-        byte |= tx() << k
+        rx |= tx() << k
         await ClockCycles(dut.clk, BIT)
 
-    dut._log.info(f"received byte = 0x{byte:02X}")
-    assert byte == 0x55, f"expected 0x55, got 0x{byte:02X}"
+    dut._log.info(f"received byte = 0x{rx:02X} (expected 0x{byte:02X})")
+    assert rx == byte, f"expected 0x{byte:02X}, got 0x{rx:02X}"
+
+
+@cocotb.test()
+async def test_uart_load_run(dut):
+    """Load UART firmware over SPI, run, and decode with an independent receiver.
+    (Reprogrammability -- same chip, different firmware byte -- is shown at the
+    chip level by rtl/pe_soc_reprog_tb.v, which iverilog runs cleanly across two
+    load/run cycles; cocotb+iverilog does not support multiple tests in one sim.)"""
+    await load_run_decode(dut, 0x55)
