@@ -1,0 +1,33 @@
+# PE-Chip Pmod flat netlist -- level_shift
+# derived by matching global-label anchors to component pin coords
+# (schematic capture only; not a laid-out PCB, not fabricated)
+
+components:
+  J1     TT_Pmod(uio)
+  J2     HV_side
+  J3     HV_pwr
+  Q1     BSS138
+  Q2     BSS138
+  Q3     BSS138
+  Q4     BSS138
+  R1     10k
+  R2     10k
+  R3     10k
+  R4     10k
+  R5     10k
+  R6     10k
+  R7     10k
+  R8     10k
+
+nets:
+  GND          : J1.11, J1.5, J3.2, J3.4
+  HV0          : J2.1, Q1.3, R2.2
+  HV1          : J2.2, Q2.3, R4.2
+  HV2          : J2.3, Q3.3, R6.2
+  HV3          : J2.4, Q4.3, R8.2
+  HV5V         : J3.1, J3.3, R2.1, R4.1, R6.1, R8.1
+  LV3V3        : J1.12, J1.6, Q1.1, Q2.1, Q3.1, Q4.1, R1.1, R3.1, R5.1, R7.1
+  uio0_LV      : J1.1, Q1.2, R1.2
+  uio1_LV      : J1.2, Q2.2, R3.2
+  uio2_LV      : J1.3, Q3.2, R5.2
+  uio3_LV      : J1.4, Q4.2, R7.2

@@ -1,0 +1,30 @@
+# PE-Chip Pmod flat netlist -- eth_10baset
+# derived by matching global-label anchors to component pin coords
+# (schematic capture only; not a laid-out PCB, not fabricated)
+
+components:
+  J1     TT_Pmod(uio)
+  J2     RJ45_MagJack
+  R1     49.9
+  R2     49.9
+  R3     100
+  T1     Pulse_H1102
+  U1     DiffDriver
+  U2     LMV7219
+
+nets:
+  GND          : J1.11, J1.5, U1.5, U2.4
+  P3V3         : J1.12, J1.6, U1.3, U1.4, U2.3
+  RD_N         : J2.6, T1.8
+  RD_P         : J2.3, T1.7
+  RXS_N        : R3.2, T1.4, U2.2
+  RXS_P        : R3.1, T1.3, U2.1
+  TD_N         : J2.2, T1.6
+  TD_P         : J2.1, T1.5
+  TXM_N        : R2.2, T1.2
+  TXM_P        : R1.2, T1.1
+  TXO_N        : R2.1, U1.7
+  TXO_P        : R1.1, U1.6
+  uio0_TXP     : J1.1, U1.1
+  uio1_TXN     : J1.2, U1.2
+  uio2_RXIN    : J1.3, U2.5

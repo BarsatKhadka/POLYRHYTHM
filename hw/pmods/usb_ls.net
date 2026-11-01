@@ -1,0 +1,21 @@
+# PE-Chip Pmod flat netlist -- usb_ls
+# derived by matching global-label anchors to component pin coords
+# (schematic capture only; not a laid-out PCB, not fabricated)
+
+components:
+  D1     ESD9B5
+  D2     ESD9B5
+  J1     TT_Pmod(uio)
+  J2     USB_micro
+  R1     27
+  R2     27
+  R3     1.5k
+
+nets:
+  GND          : D1.2, D2.2, J1.11, J1.5, J2.4
+  P3V3         : J1.12, J1.6, R3.1
+  USB_DM       : D2.1, J2.2, R2.2, R3.2
+  USB_DP       : D1.1, J2.3, R1.2
+  VBUS         : J2.1
+  uio0_DP      : J1.1, R1.1
+  uio1_DM      : J1.2, R2.1
