@@ -50,6 +50,48 @@ them before quoting the number.
 (For reference, PE-Chip's existing `src/uart_tx.v` measures ~3,368 µm² but is
 **TX-only**; we use a TX+RX UART above for fairness — a complete dedicated UART.)
 
+## Two hardware-front-end protocols: USB-LS and 10BASE-T (estimates)
+
+The three cores above are the buses PE-Chip proves in-flow (UART C1, SPI C2, I2C
+C3). PE-Chip also does the two **hardware-front-end** protocols that need a Pmod
+(`hw/pmods/usb_ls`, `hw/pmods/eth_10baset`): **low-speed USB** (C5, `test/usb_ls`:
+NRZI, bit-stuffing, CRC5/CRC16, SYNC/PID/EOP, GET_DESCRIPTOR enumeration) and
+**10BASE-T** (C6: Manchester encode/decode, CRC32/FCS, preamble/SFD framing,
+edge-timestamp clock recovery, ARP). A dedicated core for each of these is
+*larger* than a UART, so adding them makes the fixed-function side bigger — i.e.
+it only strengthens the "generality is not expensive at breadth" conclusion.
+
+We do **not** have in-flow-synthesizable RTL for these two, so unlike the three
+cores above these are **estimates, not measured**, derived two honest ways:
+
+1. **Scaled from this flow's own anchor.** This flow synthesizes a complete UART
+   (TX+RX, sync, baud divider) at **8,231 µm²**. A fixed-function **USB-LS SIE**
+   is a UART-class serialiser *plus* an NRZI codec, a bit-stuffer/de-stuffer, a
+   CRC5 (token) + CRC16 (data) generator/checker, and a SYNC/PID/EOP packet FSM —
+   roughly 1.3–1.7× a UART → **~11,000–14,000 µm² (estimate)**. A fixed-function
+   **10BASE-T** block adds a Manchester codec, a **CRC32** FCS (32 flops + XOR
+   tree), preamble/SFD framing and a link/clock-recovery FSM — roughly 2.5–3× a
+   UART → **~20,000–25,000 µm² (estimate)**.
+2. **Cross-check vs published open-source gate counts.** An OpenCores USB function
+   core (`usbf` + `usb_phy`, the classic low-/full-speed SIE) is commonly reported
+   around ~2–3k equivalent gates; a minimal 10 Mb Ethernet MAC/PCS (Manchester +
+   CRC32 + framing, i.e. the `ethmac` core stripped of its 100 Mb path and DMA) in
+   the ~5–10k gate range. At this flow's observed std-cell area scale those map
+   into the same ~10–25k µm² envelope as the scaled estimate — consistent.
+
+| Fixed-function core | Chip area (µm²) | Basis |
+|---|---:|---|
+| USB low-speed SIE | ~12,000 | **estimate** (1.3–1.7× the measured UART; cross-checked vs `usbf`/`usb_phy` gate counts) |
+| 10BASE-T MAC/PCS | ~22,000 | **estimate** (2.5–3× the measured UART; cross-checked vs a stripped `ethmac` 10 Mb path) |
+| **Sum of 5 cores** (UART+SPI+I2C measured, USB-LS+Eth estimated) | **~52,000** | 3 measured + 2 estimated |
+
+So five dedicated single-protocol cores — three measured, two estimated —
+sum to **~52,000 µm²** with **zero** reprogrammability, versus PE-Chip's
+~222,000 µm² that does **all five plus ~36 more** and stays reprogrammable. The
+per-protocol amortized cost (~5,800 µm²) still sits in the single-dedicated-core
+ballpark, now including two front-end protocols that are *more* expensive than the
+cheap three — which is the honest direction for the comparison to move.
+
 ## Analysis — honest reading
 
 **The headline.** Three dedicated single-protocol cores, with **zero**

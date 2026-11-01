@@ -1,0 +1,3 @@
+(test
+ (name edge_recognize_test)
+ (libraries isa emu))

@@ -1,0 +1,3 @@
+(test
+ (name compile_smt)
+ (libraries isa emu dsl))

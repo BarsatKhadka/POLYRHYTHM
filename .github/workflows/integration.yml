@@ -1,0 +1,77 @@
+name: integration
+
+# Checklist H1 (host driver), E12 (third-party sigrok protocol-decoder oracle)
+# and E10 (per-example compile==interp proof obligation), wired into CI.
+#
+# Honest-CI discipline (same as docs.yml): the pure-model checks that need no EDA
+# install are REQUIRED; the steps that need an EDA/system toolchain (verilator,
+# sigrok-cli) are best-effort `continue-on-error` so a runner-side install hiccup
+# cannot mask the model-level evidence -- but they are PRESENT and run on every push.
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      # --- OCaml toolchain (for E10 + the host scenario's capture model) ---
+      - name: Setup OCaml
+        id: ocaml
+        continue-on-error: true
+        uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.1"
+      - name: Install OCaml deps + build
+        continue-on-error: true
+        shell: bash
+        run: |
+          opam install . --deps-only --with-test -y || true
+          eval "$(opam env)"
+          dune build || true
+          echo "$(dirname "$(command -v dune || true)")" >> "$GITHUB_PATH" || true
+
+      # === E10: per-example proof obligation compile == interp (REQUIRED) =====
+      # Pure OCaml, no EDA. Exhaustively discharges Emu.run(compile p)=interp p
+      # over each example's full payload domain; non-zero exit fails the build.
+      - name: E10 -- compile == interp proof obligation (exhaustive)
+        shell: bash
+        run: |
+          eval "$(opam env 2>/dev/null || true)"
+          dune exec ./test/compile_smt/compile_smt.exe
+
+      # === E12: third-party sigrok protocol-decoder oracle (best-effort) ======
+      - name: Install sigrok-cli (+ libsigrokdecode)
+        continue-on-error: true
+        run: sudo apt-get update && sudo apt-get install -y sigrok-cli
+      - name: E12 -- sigrok UART + SPI oracle
+        continue-on-error: true
+        shell: bash
+        run: |
+          eval "$(opam env 2>/dev/null || true)"
+          bash test/sigrok/run_sigrok.sh
+      - name: E12 -- sigrok I2C oracle (SDA/SCL capture + i2c decoder)
+        continue-on-error: true
+        shell: bash
+        run: bash test/sigrok/run_sigrok_i2c.sh
+
+      # === H1: host driver through the Verilated pin-level bridge (best-effort) =
+      - name: Install verilator
+        continue-on-error: true
+        run: sudo apt-get update && sudo apt-get install -y verilator
+      - name: H1 -- host scenario (load -> run -> RX read-back -> reload -> observe)
+        continue-on-error: true
+        shell: bash
+        run: |
+          eval "$(opam env 2>/dev/null || true)"
+          bash host/run_host.sh

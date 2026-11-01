@@ -1,0 +1,3 @@
+(test
+ (name generic_units_test)
+ (libraries isa emu))

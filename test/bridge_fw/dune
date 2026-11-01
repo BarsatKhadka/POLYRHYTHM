@@ -1,0 +1,3 @@
+(test
+ (name bridge_fw_test)
+ (libraries isa emu))
