@@ -1,0 +1,3 @@
+(test
+ (name eth_10baset_test)
+ (libraries isa emu))
