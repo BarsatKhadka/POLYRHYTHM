@@ -29,6 +29,12 @@ generated from it and the `test/isaref` drift test fails CI on divergence).
   `pin_in & operand` into the RX path.
 - `kind=10` **TSTAMP** (A3): arm the edge-capture unit on the one-hot `operand` pin;
   `flags[0]`=rising?; latches the time base on that edge.
+- `kind=11` **RXLD** (v2.1, A10/B8): pop the RX FIFO head into the accumulator, so
+  received data re-enters the datapath — to retransmit (an on-chip bridge) or
+  compare-and-branch on it. This was the last reserved SETM kind; it is a post-freeze
+  v2.1 addition made under the change-control policy below (written rationale here +
+  full regression green: fuzz 3000 / execsim / v2equiv 0-mismatch / isaref drift /
+  A1-A13 testbenches, plus `test/bridge` + `rtl/pe_soc_bridge_tb.v`). Retag `isa-v2.1`.
 
 The 32-bit time base (A1) and the two-flop input synchronizers (A6) are datapath
 widths/structure, not ISA encoding changes, so they do not alter the word layout.

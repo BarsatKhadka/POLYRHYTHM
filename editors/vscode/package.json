@@ -1,0 +1,61 @@
+{
+  "name": "pechip-pasm",
+  "displayName": "PE-Chip Assembly (.pasm)",
+  "description": "Syntax highlighting + inline schedulability (A2 certifier) diagnostics for PE-Chip .pasm protocol programs.",
+  "version": "0.1.0",
+  "publisher": "pechip",
+  "license": "SEE LICENSE IN ../../LICENSE",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:pasm"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "pasm",
+        "aliases": [
+          "PE-Chip Assembly",
+          "pasm"
+        ],
+        "extensions": [
+          ".pasm"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "pasm",
+        "scopeName": "source.pasm",
+        "path": "./syntaxes/pasm.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "PE-Chip pasm",
+      "properties": {
+        "pechipPasm.pecPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional absolute path to a prebuilt pec executable (pec.exe). If empty, the server auto-detects _build/default/tools/pec/pec.exe under the workspace root, then falls back to `dune exec`."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node test/tokenize.test.js && node test/diagnostics.test.js"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1",
+    "vscode-languageserver": "^9.0.1",
+    "vscode-languageserver-textdocument": "^1.0.11",
+    "vscode-textmate": "^9.1.0",
+    "vscode-oniguruma": "^2.0.1"
+  }
+}

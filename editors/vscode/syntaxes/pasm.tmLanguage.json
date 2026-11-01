@@ -1,0 +1,87 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "PE-Chip Assembly",
+  "scopeName": "source.pasm",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#labels" },
+    { "include": "#keywords" },
+    { "include": "#modifiers" },
+    { "include": "#constants" },
+    { "include": "#registers" },
+    { "include": "#numbers" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.pasm",
+          "match": "#.*$"
+        }
+      ]
+    },
+    "labels": {
+      "patterns": [
+        {
+          "match": "^\\s*([A-Za-z_][A-Za-z0-9_]*)(:)",
+          "captures": {
+            "1": { "name": "entity.name.function.label.pasm" },
+            "2": { "name": "punctuation.separator.label.pasm" }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.pasm",
+          "match": "(?i)\\b(LOAD|SET|SHIFT|SETC|BRNZ|BRPIN|WAITPIN|SETM|SAMPLE|TSTAMP)\\b"
+        }
+      ]
+    },
+    "modifiers": {
+      "patterns": [
+        {
+          "name": "storage.modifier.pasm",
+          "match": "(?i)\\b(chain)\\b"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.pasm",
+          "match": "(?i)\\b(DRIVE|HIZ|RELEASE|HIGH|LOW|rising|rise|falling|fall|Z)\\b"
+        }
+      ]
+    },
+    "registers": {
+      "patterns": [
+        {
+          "name": "support.type.register.cfg.pasm",
+          "match": "(?i)\\bcfg\\d+\\b"
+        },
+        {
+          "name": "variable.other.register.pin.pasm",
+          "match": "(?i)\\bp\\d+\\b"
+        },
+        {
+          "name": "variable.other.register.counter.pasm",
+          "match": "(?i)\\bc\\d+\\b"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.pasm",
+          "match": "(?i)\\b0x[0-9a-f]+\\b"
+        },
+        {
+          "name": "constant.numeric.decimal.pasm",
+          "match": "\\b\\d+\\b"
+        }
+      ]
+    }
+  }
+}

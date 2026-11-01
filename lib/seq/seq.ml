@@ -17,6 +17,7 @@ let create () =
   let pin_in = input "pin_in" 16 in    (* sampled pin levels *)
   let q_ready = input "q_ready" 1 in   (* queue can accept an entry *)
   let q_empty = input "q_empty" 1 in   (* queue has drained (for SYNC) *)
+  let rx_data = input "rx_data" 16 in  (* RXLD: RX FIFO head, popped into the accumulator *)
   let spec = Reg_spec.create ~clear () ~clock in
 
   let opcode  = select instr 31 28 in
@@ -68,6 +69,9 @@ let create () =
   let q_arm   = Always.Variable.wire ~default:gnd in
   let q_watch = Always.Variable.wire ~default:(zero 16) in
   let q_edge  = Always.Variable.wire ~default:gnd in
+  (* RXLD (SETM kind=11): pop the RX FIFO head (rx_data) into the accumulator, so
+     firmware can re-emit received data (bridge, B8) or branch on it (A10). *)
+  let rx_pop_req = Always.Variable.wire ~default:gnd in
 
   let sel_ctr = mux2 ctr_sel ctr_b.value ctr_a.value in
   let pin_lvl = mux pin (List.init 16 (fun i -> bit pin_in i)) in
@@ -147,6 +151,10 @@ let create () =
           ; q_watch <-- operand
           ; q_edge  <-- level
           ; pc      <-- pc.value +:. 1 ]
+        @@ elif (setm_kind ==:. 3)       (* RXLD: RX head -> accumulator, pop the FIFO *)
+          [ shifter    <-- uresize rx_data 32
+          ; rx_pop_req <-- vdd
+          ; pc         <-- pc.value +:. 1 ]
         @@ [ if_ q_ready
                [ q_write   <-- vdd
                ; q_is_setm <-- vdd
@@ -190,5 +198,6 @@ let create () =
     ; output "q_arm" q_arm.value
     ; output "q_watch" q_watch.value
     ; output "q_edge" q_edge.value
+    ; output "rx_pop_req" rx_pop_req.value
     ; output "stalled" stalled.value
     ; output "shifter" shifter.value ]

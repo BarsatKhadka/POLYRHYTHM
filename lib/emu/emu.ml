@@ -64,6 +64,7 @@ let run ?(input = default_input) ?(max_steps = 100_000) (prog : Isa.t array) =
   let emit pin v = s.events <- { t = s.now; pin; v } :: s.events in
   let appts = ref [] in
   let captures = ref [] in
+  let rx_fifo = ref [] in   (* RXLD queue: SAMPLE enqueues, RXLD dequeues into the accumulator *)
   let steps = ref 0 in
   let running = ref true in
   while !running && !steps < max_steps do
@@ -141,7 +142,14 @@ let run ?(input = default_input) ?(max_steps = 100_000) (prog : Isa.t array) =
             for p = 0 to 15 do
               if (mask lsr p) land 1 = 1 && input p s.now then v := !v lor (1 lsl p)
             done;
-            captures := (1, !v) :: !captures
+            captures := (1, !v) :: !captures;
+            rx_fifo := !rx_fifo @ [ !v ]   (* enqueue for a later RXLD (bridge/parse) *)
+          | RxLoad ->
+            (* pop the RX FIFO head into the accumulator so firmware can re-emit it
+               (bridge, B8) or compare-and-branch on it (A10). Empty -> 0. *)
+            (match !rx_fifo with
+             | x :: rest -> s.shifter <- x; rx_fifo := rest
+             | [] -> s.shifter <- 0)
           | Tstamp ->
             (* A3 edge timestamp: find the next edge (flags[0]=rising) strictly
                after [now] on the one-hot watched pin, and record its time. Models

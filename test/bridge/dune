@@ -1,0 +1,3 @@
+(test
+ (name bridge_test)
+ (libraries isa emu))

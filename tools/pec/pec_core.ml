@@ -234,7 +234,8 @@ let trace prog =
            now := !now + (!acc land 0xFFFF);        (* LOAD-staged delay (emu.ml) *)
            emits := (!steps, !now) :: !emits;
            incr pc
-         | Tstamp -> incr pc)                        (* parallel watcher; no deadline *)
+         | Tstamp -> incr pc                          (* parallel watcher; no deadline *)
+         | RxLoad -> incr pc)                         (* pop RX->acc; no appointment/deadline *)
        | WAITPIN -> reactive := true; raise Exit
      done
    with Exit -> ());
@@ -283,6 +284,7 @@ let dis_line t =
       let pin = ref 0 in
       for p = 0 to 15 do if (t.operand lsr p) land 1 = 1 then pin := p done;
       Printf.sprintf "TSTAMP p%d %s" !pin (if t.flags land 1 = 1 then "rising" else "falling")
+    | RxLoad -> "RXLD"
     | Output ->
       Printf.sprintf "SETM 0x%04X %s%s" t.operand
         (if t.flags land 0b11 = 2 then "HIZ" else "DRIVE")

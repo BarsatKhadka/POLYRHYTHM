@@ -65,6 +65,8 @@ module tt_um_barsat_pe_chip (
   wire [15:0] head_values;
   wire [1:0]  head_mode;
   wire [1:0]  head_kind;       // A3: OUTPUT vs SAMPLE at the head
+  wire [15:0] rx_data_to_seq;  // RXLD: RX FIFO head fed back into the accumulator
+  wire        seq_rx_pop;      // RXLD: sequencer popped the RX FIFO this cycle
 
   // A6 two-flop input synchronizer on the protocol pins {uio_in, ui_in}. The
   // sequencer (WAITPIN/BRPIN) and the A3 sample/edge-capture all read the
@@ -83,6 +85,7 @@ module tt_um_barsat_pe_chip (
       .q_pin(q_pin), .q_value(q_value), .q_chain(q_chain),
       .q_is_setm(q_is_setm), .q_mask(q_mask), .q_mode(q_mode),
       .q_kind(q_kind), .q_arm(q_arm), .q_watch(q_watch), .q_edge(q_edge),
+      .rx_data(rx_data_to_seq), .rx_pop_req(seq_rx_pop),
       .stalled(stalled), .shifter(shifter));
 
   // ---- program memory: host-written while loading, sequencer-read while running ----
@@ -226,6 +229,7 @@ module tt_um_barsat_pe_chip (
   // it is not synthesised away) and lets the whole-chip testbench read it out.
   wire        rx_rden = run & pin_s2[4];
   wire [17:0] rx_head = rx_mem[rx_rd[3:0]];
+  assign rx_data_to_seq = rx_head[15:0];   // RXLD: feed the RX head data back to the sequencer
   reg  [1:0]  rdadv_sync;
   wire        rx_pop = (rdadv_sync == 2'b01) & rx_rden & (rx_count != 5'b0);
   wire [3:0]  rx_wr_nxt = rx_wr[3:0] + 4'd1;   // second write slot for a same-cycle double push
@@ -245,7 +249,7 @@ module tt_um_barsat_pe_chip (
                end else rx_overflow <= 1'b1;
         default: ;
       endcase
-      if (rx_pop) rx_rd <= rx_rd + 5'd1;
+      if (rx_pop | seq_rx_pop) rx_rd <= rx_rd + 5'd1;   // host read OR sequencer RXLD
     end
   end
 

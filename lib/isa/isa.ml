@@ -59,11 +59,14 @@ let b_ctr_sel = 2
    base on the chosen edge). For TSTAMP, flags[0] selects the edge (1 = rising).
    See docs/input_appointments.md. *)
 let b_kind_lo = 4   (* flags[5:4] *)
-type setm_kind = Output | Sample | Tstamp
-let setm_kind_to_int = function Output -> 0 | Sample -> 1 | Tstamp -> 2
-let setm_kind_of_int = function 1 -> Sample | 2 -> Tstamp | _ -> Output
+(* RxLoad (kind=11, A-item bridge/parse): pop the RX FIFO head into the accumulator
+   so firmware can re-emit received data (an on-chip protocol bridge, B8) or
+   compare-and-branch on it (A10). Closes the receive->datapath feedback loop. *)
+type setm_kind = Output | Sample | Tstamp | RxLoad
+let setm_kind_to_int = function Output -> 0 | Sample -> 1 | Tstamp -> 2 | RxLoad -> 3
+let setm_kind_of_int = function 1 -> Sample | 2 -> Tstamp | 3 -> RxLoad | _ -> Output
 let setm_kind_to_string = function
-  | Output -> "OUT" | Sample -> "SAMPLE" | Tstamp -> "TSTAMP"
+  | Output -> "OUT" | Sample -> "SAMPLE" | Tstamp -> "TSTAMP" | RxLoad -> "RXLD"
 
 (* Field layout as shared constants -- the ONE place the bit positions live, so
    the OCaml decode (below) and the Hardcaml RTL decoder (lib/decoder) select
@@ -157,6 +160,9 @@ let tstamp ~pin ~edge () =
   { op = SETM; pin = 0;
     flags = (setm_kind_to_int Tstamp lsl b_kind_lo) lor (match edge with Rising -> 1 | Falling -> 0);
     operand = (1 lsl (pin land 0xF)) land 0xFFFF }
+(* RXLD: pop the RX FIFO head into the accumulator (for bridge/parse). *)
+let rxld () =
+  { op = SETM; pin = 0; flags = setm_kind_to_int RxLoad lsl b_kind_lo; operand = 0 }
 
 (* kind accessor for a decoded SETM word *)
 let setm_kind t = setm_kind_of_int ((t.flags lsr b_kind_lo) land 0b11)
@@ -181,6 +187,7 @@ let to_string t =
      | Sample -> Printf.sprintf "SAMPLE mask=0x%04X" t.operand
      | Tstamp -> Printf.sprintf "TSTAMP pin=0x%04X %s" t.operand
                    (if t.flags land 1 = 1 then "rising" else "falling")
+     | RxLoad -> "RXLD"
      | Output ->
        Printf.sprintf "SETM mask=0x%04X %s%s" t.operand
          (drive_mode_to_string (drive_mode_of_int (t.flags land 0b11)))
