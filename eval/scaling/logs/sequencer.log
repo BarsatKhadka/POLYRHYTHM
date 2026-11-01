@@ -1,0 +1,1152 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
+
+-- Running command `read_verilog src/sequencer.v; synth -top sequencer -flatten; dfflibmap -liberty /Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib; abc -liberty /Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib; stat -liberty /Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib' --
+
+1. Executing Verilog-2005 frontend: src/sequencer.v
+Parsing Verilog input from `src/sequencer.v' to AST representation.
+Warning: Encountered `parallel_case' comment! Such legacy hot comments are supported by Yosys, but are not part of any formal language specification. Using the Verilog `parallel_case' attribute or the SystemVerilog `unique' or `priority' keywords is recommended!
+Generating RTLIL representation for module `\sequencer'.
+Successfully finished Verilog frontend.
+
+2. Executing SYNTH pass.
+
+2.1. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1.1. Analyzing design hierarchy..
+Top module:  \sequencer
+
+2.1.2. Analyzing design hierarchy..
+Top module:  \sequencer
+Removed 0 unused modules.
+
+2.2. Executing PROC pass (convert processes to netlists).
+
+2.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+2.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$src/sequencer.v:754$344 in module sequencer.
+Marked 1 switch rules as full_case in process $proc$src/sequencer.v:661$337 in module sequencer.
+Removed a total of 0 dead cases.
+
+2.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 19 assignments to connections.
+
+2.2.4. Executing PROC_INIT pass (extract init attributes).
+
+2.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+2.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~2 debug messages>
+
+2.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:754$344'.
+     1/1: $1\_650_$func$src/sequencer.v:754$4.$result[0:0]$350
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:661$337'.
+     1/1: $1\_628_$func$src/sequencer.v:661$3.$result[0:0]$343
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:618$80'.
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:616$79'.
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:614$78'.
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:612$77'.
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:610$76'.
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:608$75'.
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:606$74'.
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:604$73'.
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:602$72'.
+
+2.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\sequencer.\_650_$func$src/sequencer.v:754$2.$result' from process `\sequencer.$proc$src/sequencer.v:754$344'.
+No latch inferred for signal `\sequencer.\_650_$func$src/sequencer.v:754$4.$result' from process `\sequencer.$proc$src/sequencer.v:754$344'.
+No latch inferred for signal `\sequencer.\_650_$func$src/sequencer.v:754$4.a' from process `\sequencer.$proc$src/sequencer.v:754$344'.
+No latch inferred for signal `\sequencer.\_650_$func$src/sequencer.v:754$4.b' from process `\sequencer.$proc$src/sequencer.v:754$344'.
+No latch inferred for signal `\sequencer.\_650_$func$src/sequencer.v:754$4.s' from process `\sequencer.$proc$src/sequencer.v:754$344'.
+No latch inferred for signal `\sequencer.\_628_$func$src/sequencer.v:661$1.$result' from process `\sequencer.$proc$src/sequencer.v:661$337'.
+No latch inferred for signal `\sequencer.\_628_$func$src/sequencer.v:661$3.$result' from process `\sequencer.$proc$src/sequencer.v:661$337'.
+No latch inferred for signal `\sequencer.\_628_$func$src/sequencer.v:661$3.a' from process `\sequencer.$proc$src/sequencer.v:661$337'.
+No latch inferred for signal `\sequencer.\_628_$func$src/sequencer.v:661$3.b' from process `\sequencer.$proc$src/sequencer.v:661$337'.
+No latch inferred for signal `\sequencer.\_628_$func$src/sequencer.v:661$3.s' from process `\sequencer.$proc$src/sequencer.v:661$337'.
+
+2.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\sequencer.\_115' using process `\sequencer.$proc$src/sequencer.v:618$80'.
+  created $dff cell `$procdff$401' with positive edge clock.
+Creating register for signal `\sequencer.\_204' using process `\sequencer.$proc$src/sequencer.v:616$79'.
+  created $dff cell `$procdff$402' with positive edge clock.
+Creating register for signal `\sequencer.\_200' using process `\sequencer.$proc$src/sequencer.v:614$78'.
+  created $dff cell `$procdff$403' with positive edge clock.
+Creating register for signal `\sequencer.\_47' using process `\sequencer.$proc$src/sequencer.v:612$77'.
+  created $dff cell `$procdff$404' with positive edge clock.
+Creating register for signal `\sequencer.\_381' using process `\sequencer.$proc$src/sequencer.v:610$76'.
+  created $dff cell `$procdff$405' with positive edge clock.
+Creating register for signal `\sequencer.\_415' using process `\sequencer.$proc$src/sequencer.v:608$75'.
+  created $dff cell `$procdff$406' with positive edge clock.
+Creating register for signal `\sequencer.\_419' using process `\sequencer.$proc$src/sequencer.v:606$74'.
+  created $dff cell `$procdff$407' with positive edge clock.
+Creating register for signal `\sequencer.\_50' using process `\sequencer.$proc$src/sequencer.v:604$73'.
+  created $dff cell `$procdff$408' with positive edge clock.
+Creating register for signal `\sequencer.\_450' using process `\sequencer.$proc$src/sequencer.v:602$72'.
+  created $dff cell `$procdff$409' with positive edge clock.
+
+2.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+2.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\sequencer.$proc$src/sequencer.v:754$344'.
+Removing empty process `sequencer.$proc$src/sequencer.v:754$344'.
+Found and cleaned up 1 empty switch in `\sequencer.$proc$src/sequencer.v:661$337'.
+Removing empty process `sequencer.$proc$src/sequencer.v:661$337'.
+Removing empty process `sequencer.$proc$src/sequencer.v:618$80'.
+Removing empty process `sequencer.$proc$src/sequencer.v:616$79'.
+Removing empty process `sequencer.$proc$src/sequencer.v:614$78'.
+Removing empty process `sequencer.$proc$src/sequencer.v:612$77'.
+Removing empty process `sequencer.$proc$src/sequencer.v:610$76'.
+Removing empty process `sequencer.$proc$src/sequencer.v:608$75'.
+Removing empty process `sequencer.$proc$src/sequencer.v:606$74'.
+Removing empty process `sequencer.$proc$src/sequencer.v:604$73'.
+Removing empty process `sequencer.$proc$src/sequencer.v:602$72'.
+Cleaned up 2 empty switches.
+
+2.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+
+2.3. Executing FLATTEN pass (flatten design).
+
+2.4. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+
+2.5. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+Removed 0 unused cells and 396 unused wires.
+<suppressed ~1 debug messages>
+
+2.6. Executing CHECK pass (checking for obvious problems).
+Checking module sequencer...
+Found and reported 0 problems.
+
+2.7. Executing OPT pass (performing simple optimizations).
+
+2.7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+
+2.7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sequencer'.
+Computing hashes of 334 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Computing hashes of 320 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+<suppressed ~42 debug messages>
+Removed a total of 14 cells.
+
+2.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \sequencer..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~233 debug messages>
+
+2.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \sequencer.
+Performed a total of 0 changes.
+
+2.7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sequencer'.
+Computing hashes of 320 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Computing hashes of 307 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Computing hashes of 306 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Computing hashes of 305 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Computing hashes of 304 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Computing hashes of 303 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Computing hashes of 302 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+<suppressed ~54 debug messages>
+Removed a total of 18 cells.
+
+2.7.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.7.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+Removed 0 unused cells and 2 unused wires.
+<suppressed ~1 debug messages>
+
+2.7.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+
+2.7.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.7.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \sequencer..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~256 debug messages>
+
+2.7.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \sequencer.
+Performed a total of 0 changes.
+
+2.7.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sequencer'.
+Computing hashes of 302 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Removed a total of 0 cells.
+
+2.7.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.7.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+
+2.7.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+
+2.7.16. Finished fast OPT passes. (There is nothing left to do.)
+
+2.8. Executing FSM pass (extract and optimize FSM).
+
+2.8.1. Executing FSM_DETECT pass (finding FSMs in design).
+
+2.8.2. Executing FSM_EXTRACT pass (extracting FSM from design).
+
+2.8.3. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+2.8.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+
+2.8.5. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+2.8.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
+
+2.8.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
+
+2.8.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
+
+2.9. Executing OPT pass (performing simple optimizations).
+
+2.9.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+
+2.9.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sequencer'.
+Computing hashes of 302 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Removed a total of 0 cells.
+
+2.9.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \sequencer..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~256 debug messages>
+
+2.9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \sequencer.
+Performed a total of 0 changes.
+
+2.9.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sequencer'.
+Computing hashes of 302 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Removed a total of 0 cells.
+
+2.9.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $procdff$409 ($dff) from module sequencer (D = \_42, Q = \_450, rval = 9'000000000).
+Adding EN signal on $auto$ff.cc:337:slice$410 ($sdff) from module sequencer (D = \_493, Q = \_450).
+Adding SRST signal on $procdff$408 ($dff) from module sequencer (D = \_41, Q = \_50, rval = 1'0).
+Adding SRST signal on $procdff$407 ($dff) from module sequencer (D = \_34, Q = \_419, rval = 8'00000000).
+Adding EN signal on $auto$ff.cc:337:slice$421 ($sdff) from module sequencer (D = \_442, Q = \_419).
+Adding SRST signal on $procdff$406 ($dff) from module sequencer (D = \_33, Q = \_415, rval = 8'00000000).
+Adding EN signal on $auto$ff.cc:337:slice$439 ($sdff) from module sequencer (D = \_430, Q = \_415).
+Adding SRST signal on $procdff$405 ($dff) from module sequencer (D = \_31, Q = \_381, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$457 ($sdff) from module sequencer (D = \_410, Q = \_381).
+Adding SRST signal on $procdff$404 ($dff) from module sequencer (D = \_30, Q = \_47, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$483 ($sdff) from module sequencer (D = \_377, Q = \_47).
+Adding SRST signal on $procdff$403 ($dff) from module sequencer (D = \_29, Q = \_200, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$493 ($sdff) from module sequencer (D = \_295, Q = \_200).
+Adding SRST signal on $procdff$402 ($dff) from module sequencer (D = \_28, Q = \_204, rval = 6'000000).
+Adding EN signal on $auto$ff.cc:337:slice$499 ($sdff) from module sequencer (D = \instr [5:0], Q = \_204).
+Adding SRST signal on $procdff$401 ($dff) from module sequencer (D = \_110, Q = \_115, rval = 1'0).
+
+2.9.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+Removed 33 unused cells and 41 unused wires.
+<suppressed ~66 debug messages>
+
+2.9.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+<suppressed ~6 debug messages>
+
+2.9.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.9.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \sequencer..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~220 debug messages>
+
+2.9.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \sequencer.
+Performed a total of 0 changes.
+
+2.9.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sequencer'.
+Computing hashes of 311 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Computing hashes of 302 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+<suppressed ~27 debug messages>
+Removed a total of 9 cells.
+
+2.9.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.9.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+Removed 0 unused cells and 9 unused wires.
+<suppressed ~1 debug messages>
+
+2.9.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+
+2.9.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.9.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \sequencer..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~220 debug messages>
+
+2.9.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \sequencer.
+Performed a total of 0 changes.
+
+2.9.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sequencer'.
+Computing hashes of 302 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Removed a total of 0 cells.
+
+2.9.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.9.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+
+2.9.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+
+2.9.23. Finished fast OPT passes. (There is nothing left to do.)
+
+2.10. Executing WREDUCE pass (reducing word size of cells).
+Removed top 3 bits (of 4) from port B of cell sequencer.$auto$opt_dff.cc:235:make_patterns_logic$468 ($ne).
+Removed top 1 bits (of 2) from port B of cell sequencer.$auto$opt_dff.cc:235:make_patterns_logic$428 ($ne).
+Removed top 8 bits (of 9) from port B of cell sequencer.$add$src/sequencer.v:535$5 ($add).
+Removed top 16 bits (of 32) from port B of cell sequencer.$add$src/sequencer.v:536$6 ($add).
+Removed top 16 bits (of 32) from port B of cell sequencer.$add$src/sequencer.v:538$8 ($add).
+Removed top 31 bits (of 32) from port B of cell sequencer.$add$src/sequencer.v:539$9 ($add).
+Removed top 1 bits (of 4) from port B of cell sequencer.$eq$src/sequencer.v:552$22 ($eq).
+Removed top 1 bits (of 4) from port B of cell sequencer.$eq$src/sequencer.v:553$23 ($eq).
+Removed top 1 bits (of 4) from port B of cell sequencer.$eq$src/sequencer.v:554$24 ($eq).
+Removed top 1 bits (of 4) from port B of cell sequencer.$eq$src/sequencer.v:555$25 ($eq).
+Removed top 2 bits (of 4) from port B of cell sequencer.$eq$src/sequencer.v:556$26 ($eq).
+Removed top 2 bits (of 4) from port B of cell sequencer.$eq$src/sequencer.v:557$27 ($eq).
+Removed top 3 bits (of 4) from port B of cell sequencer.$eq$src/sequencer.v:558$28 ($eq).
+Removed top 3 bits (of 4) from port B of cell sequencer.$eq$src/sequencer.v:560$30 ($eq).
+Removed top 1 bits (of 2) from port B of cell sequencer.$eq$src/sequencer.v:564$34 ($eq).
+Removed top 5 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:568$38 ($lt).
+Removed top 5 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:569$39 ($lt).
+Removed top 4 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:570$40 ($lt).
+Removed top 4 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:571$41 ($lt).
+Removed top 3 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:572$42 ($lt).
+Removed top 3 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:573$43 ($lt).
+Removed top 3 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:574$44 ($lt).
+Removed top 3 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:575$45 ($lt).
+Removed top 2 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:576$46 ($lt).
+Removed top 2 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:577$47 ($lt).
+Removed top 2 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:578$48 ($lt).
+Removed top 2 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:579$49 ($lt).
+Removed top 2 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:580$50 ($lt).
+Removed top 2 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:581$51 ($lt).
+Removed top 2 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:582$52 ($lt).
+Removed top 2 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:583$53 ($lt).
+Removed top 1 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:584$54 ($lt).
+Removed top 1 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:585$55 ($lt).
+Removed top 1 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:586$56 ($lt).
+Removed top 1 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:587$57 ($lt).
+Removed top 1 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:588$58 ($lt).
+Removed top 1 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:589$59 ($lt).
+Removed top 1 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:590$60 ($lt).
+Removed top 1 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:591$61 ($lt).
+Removed top 1 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:592$62 ($lt).
+Removed top 1 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:593$63 ($lt).
+Removed top 1 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:594$64 ($lt).
+Removed top 1 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:595$65 ($lt).
+Removed top 1 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:596$66 ($lt).
+Removed top 1 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:597$67 ($lt).
+Removed top 1 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:598$68 ($lt).
+Removed top 1 bits (of 6) from port A of cell sequencer.$lt$src/sequencer.v:599$69 ($lt).
+Removed top 1 bits (of 4) from port B of cell sequencer.$eq$src/sequencer.v:669$90 ($eq).
+Removed top 1 bits (of 4) from port B of cell sequencer.$eq$src/sequencer.v:670$91 ($eq).
+Removed top 1 bits (of 4) from port B of cell sequencer.$eq$src/sequencer.v:671$92 ($eq).
+Removed top 1 bits (of 4) from port B of cell sequencer.$eq$src/sequencer.v:672$93 ($eq).
+Removed top 2 bits (of 4) from port B of cell sequencer.$eq$src/sequencer.v:673$94 ($eq).
+Removed top 2 bits (of 4) from port B of cell sequencer.$eq$src/sequencer.v:674$95 ($eq).
+Removed top 1 bits (of 5) from port B of cell sequencer.$eq$src/sequencer.v:770$119 ($eq).
+Removed top 1 bits (of 5) from port B of cell sequencer.$eq$src/sequencer.v:771$120 ($eq).
+Removed top 1 bits (of 5) from port B of cell sequencer.$eq$src/sequencer.v:772$121 ($eq).
+Removed top 1 bits (of 5) from port B of cell sequencer.$eq$src/sequencer.v:773$122 ($eq).
+Removed top 1 bits (of 5) from port B of cell sequencer.$eq$src/sequencer.v:774$123 ($eq).
+Removed top 1 bits (of 5) from port B of cell sequencer.$eq$src/sequencer.v:775$124 ($eq).
+Removed top 1 bits (of 5) from port B of cell sequencer.$eq$src/sequencer.v:776$125 ($eq).
+Removed top 1 bits (of 5) from port B of cell sequencer.$eq$src/sequencer.v:777$126 ($eq).
+Removed top 2 bits (of 5) from port B of cell sequencer.$eq$src/sequencer.v:778$127 ($eq).
+Removed top 2 bits (of 5) from port B of cell sequencer.$eq$src/sequencer.v:779$128 ($eq).
+Removed top 2 bits (of 5) from port B of cell sequencer.$eq$src/sequencer.v:780$129 ($eq).
+Removed top 2 bits (of 5) from port B of cell sequencer.$eq$src/sequencer.v:781$130 ($eq).
+Removed top 3 bits (of 5) from port B of cell sequencer.$eq$src/sequencer.v:782$131 ($eq).
+Removed top 3 bits (of 5) from port B of cell sequencer.$eq$src/sequencer.v:783$132 ($eq).
+Removed top 4 bits (of 5) from port B of cell sequencer.$eq$src/sequencer.v:784$133 ($eq).
+Removed top 5 bits (of 6) from port B of cell sequencer.$sub$src/sequencer.v:787$136 ($sub).
+Removed top 1 bits (of 6) from port Y of cell sequencer.$sub$src/sequencer.v:787$136 ($sub).
+Removed top 1 bits (of 6) from port A of cell sequencer.$sub$src/sequencer.v:787$136 ($sub).
+Removed top 7 bits (of 8) from port B of cell sequencer.$sub$src/sequencer.v:788$137 ($sub).
+Removed top 7 bits (of 8) from port B of cell sequencer.$sub$src/sequencer.v:789$138 ($sub).
+Removed top 1 bits (of 2) from mux cell sequencer.$ternary$src/sequencer.v:895$244 ($mux).
+Removed top 1 bits (of 2) from mux cell sequencer.$ternary$src/sequencer.v:896$245 ($mux).
+Removed top 1 bits (of 2) from wire sequencer._247.
+Removed top 1 bits (of 2) from wire sequencer._248.
+
+2.11. Executing PEEPOPT pass (run peephole optimizers).
+
+2.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+Removed 0 unused cells and 2 unused wires.
+<suppressed ~1 debug messages>
+
+2.13. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module sequencer:
+  creating $macc model for $add$src/sequencer.v:535$5 ($add).
+  creating $macc model for $add$src/sequencer.v:536$6 ($add).
+  creating $macc model for $add$src/sequencer.v:538$8 ($add).
+  creating $macc model for $add$src/sequencer.v:539$9 ($add).
+  creating $macc model for $sub$src/sequencer.v:787$136 ($sub).
+  creating $macc model for $sub$src/sequencer.v:788$137 ($sub).
+  creating $macc model for $sub$src/sequencer.v:789$138 ($sub).
+  creating $alu model for $macc $sub$src/sequencer.v:789$138.
+  creating $alu model for $macc $sub$src/sequencer.v:788$137.
+  creating $alu model for $macc $sub$src/sequencer.v:787$136.
+  creating $alu model for $macc $add$src/sequencer.v:539$9.
+  creating $alu model for $macc $add$src/sequencer.v:538$8.
+  creating $alu model for $macc $add$src/sequencer.v:536$6.
+  creating $alu model for $macc $add$src/sequencer.v:535$5.
+  creating $alu model for $lt$src/sequencer.v:568$38 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:569$39 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:570$40 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:571$41 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:572$42 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:573$43 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:574$44 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:575$45 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:576$46 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:577$47 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:578$48 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:579$49 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:580$50 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:581$51 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:582$52 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:583$53 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:584$54 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:585$55 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:586$56 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:587$57 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:588$58 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:589$59 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:590$60 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:591$61 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:592$62 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:593$63 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:594$64 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:595$65 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:596$66 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:597$67 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:598$68 ($lt): new $alu
+  creating $alu model for $lt$src/sequencer.v:599$69 ($lt): new $alu
+  creating $alu cell for $lt$src/sequencer.v:599$69: $auto$alumacc.cc:512:replace_alu$544
+  creating $alu cell for $lt$src/sequencer.v:598$68: $auto$alumacc.cc:512:replace_alu$549
+  creating $alu cell for $lt$src/sequencer.v:597$67: $auto$alumacc.cc:512:replace_alu$554
+  creating $alu cell for $lt$src/sequencer.v:596$66: $auto$alumacc.cc:512:replace_alu$559
+  creating $alu cell for $lt$src/sequencer.v:595$65: $auto$alumacc.cc:512:replace_alu$564
+  creating $alu cell for $lt$src/sequencer.v:594$64: $auto$alumacc.cc:512:replace_alu$569
+  creating $alu cell for $lt$src/sequencer.v:593$63: $auto$alumacc.cc:512:replace_alu$574
+  creating $alu cell for $lt$src/sequencer.v:592$62: $auto$alumacc.cc:512:replace_alu$579
+  creating $alu cell for $lt$src/sequencer.v:591$61: $auto$alumacc.cc:512:replace_alu$584
+  creating $alu cell for $lt$src/sequencer.v:590$60: $auto$alumacc.cc:512:replace_alu$589
+  creating $alu cell for $lt$src/sequencer.v:589$59: $auto$alumacc.cc:512:replace_alu$594
+  creating $alu cell for $lt$src/sequencer.v:588$58: $auto$alumacc.cc:512:replace_alu$599
+  creating $alu cell for $lt$src/sequencer.v:587$57: $auto$alumacc.cc:512:replace_alu$604
+  creating $alu cell for $lt$src/sequencer.v:586$56: $auto$alumacc.cc:512:replace_alu$609
+  creating $alu cell for $lt$src/sequencer.v:585$55: $auto$alumacc.cc:512:replace_alu$614
+  creating $alu cell for $lt$src/sequencer.v:584$54: $auto$alumacc.cc:512:replace_alu$619
+  creating $alu cell for $lt$src/sequencer.v:583$53: $auto$alumacc.cc:512:replace_alu$624
+  creating $alu cell for $lt$src/sequencer.v:582$52: $auto$alumacc.cc:512:replace_alu$629
+  creating $alu cell for $lt$src/sequencer.v:581$51: $auto$alumacc.cc:512:replace_alu$634
+  creating $alu cell for $lt$src/sequencer.v:580$50: $auto$alumacc.cc:512:replace_alu$639
+  creating $alu cell for $lt$src/sequencer.v:579$49: $auto$alumacc.cc:512:replace_alu$644
+  creating $alu cell for $lt$src/sequencer.v:578$48: $auto$alumacc.cc:512:replace_alu$649
+  creating $alu cell for $lt$src/sequencer.v:577$47: $auto$alumacc.cc:512:replace_alu$654
+  creating $alu cell for $lt$src/sequencer.v:576$46: $auto$alumacc.cc:512:replace_alu$659
+  creating $alu cell for $lt$src/sequencer.v:575$45: $auto$alumacc.cc:512:replace_alu$664
+  creating $alu cell for $lt$src/sequencer.v:574$44: $auto$alumacc.cc:512:replace_alu$669
+  creating $alu cell for $lt$src/sequencer.v:573$43: $auto$alumacc.cc:512:replace_alu$674
+  creating $alu cell for $lt$src/sequencer.v:572$42: $auto$alumacc.cc:512:replace_alu$679
+  creating $alu cell for $lt$src/sequencer.v:571$41: $auto$alumacc.cc:512:replace_alu$684
+  creating $alu cell for $lt$src/sequencer.v:570$40: $auto$alumacc.cc:512:replace_alu$689
+  creating $alu cell for $lt$src/sequencer.v:569$39: $auto$alumacc.cc:512:replace_alu$694
+  creating $alu cell for $lt$src/sequencer.v:568$38: $auto$alumacc.cc:512:replace_alu$699
+  creating $alu cell for $add$src/sequencer.v:535$5: $auto$alumacc.cc:512:replace_alu$704
+  creating $alu cell for $add$src/sequencer.v:536$6: $auto$alumacc.cc:512:replace_alu$707
+  creating $alu cell for $add$src/sequencer.v:538$8: $auto$alumacc.cc:512:replace_alu$710
+  creating $alu cell for $add$src/sequencer.v:539$9: $auto$alumacc.cc:512:replace_alu$713
+  creating $alu cell for $sub$src/sequencer.v:787$136: $auto$alumacc.cc:512:replace_alu$716
+  creating $alu cell for $sub$src/sequencer.v:788$137: $auto$alumacc.cc:512:replace_alu$719
+  creating $alu cell for $sub$src/sequencer.v:789$138: $auto$alumacc.cc:512:replace_alu$722
+  created 39 $alu and 0 $macc cells.
+
+2.14. Executing SHARE pass (SAT-based resource sharing).
+
+2.15. Executing OPT pass (performing simple optimizations).
+
+2.15.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+
+2.15.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sequencer'.
+Computing hashes of 334 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Removed a total of 0 cells.
+
+2.15.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \sequencer..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~220 debug messages>
+
+2.15.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \sequencer.
+Performed a total of 0 changes.
+
+2.15.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sequencer'.
+Computing hashes of 334 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Removed a total of 0 cells.
+
+2.15.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.15.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+Removed 0 unused cells and 32 unused wires.
+<suppressed ~1 debug messages>
+
+2.15.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+
+2.15.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.15.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \sequencer..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~220 debug messages>
+
+2.15.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \sequencer.
+Performed a total of 0 changes.
+
+2.15.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sequencer'.
+Computing hashes of 334 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Removed a total of 0 cells.
+
+2.15.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.15.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+
+2.15.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+
+2.15.16. Finished fast OPT passes. (There is nothing left to do.)
+
+2.16. Executing MEMORY pass.
+
+2.16.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+2.16.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+2.16.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+2.16.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+2.16.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+
+2.16.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+
+2.16.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+2.16.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+2.16.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+
+2.16.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+2.17. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+
+2.18. Executing OPT pass (performing simple optimizations).
+
+2.18.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+<suppressed ~69 debug messages>
+
+2.18.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sequencer'.
+Computing hashes of 338 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Computing hashes of 312 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+<suppressed ~78 debug messages>
+Removed a total of 26 cells.
+
+2.18.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.18.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+Removed 7 unused cells and 37 unused wires.
+<suppressed ~9 debug messages>
+
+2.18.5. Finished fast OPT passes.
+
+2.19. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+2.20. Executing OPT pass (performing simple optimizations).
+
+2.20.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+<suppressed ~1 debug messages>
+
+2.20.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sequencer'.
+Computing hashes of 305 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Removed a total of 0 cells.
+
+2.20.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \sequencer..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~162 debug messages>
+
+2.20.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \sequencer.
+Performed a total of 0 changes.
+
+2.20.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sequencer'.
+Computing hashes of 305 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Removed a total of 0 cells.
+
+2.20.6. Executing OPT_SHARE pass.
+    Found cells that share an operand and can be merged by moving the $mux $ternary$src/sequencer.v:953$302 in front of them:
+        $auto$alumacc.cc:512:replace_alu$710
+        $auto$alumacc.cc:512:replace_alu$713
+
+2.20.7. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.20.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+Removed 0 unused cells and 12 unused wires.
+<suppressed ~9 debug messages>
+
+2.20.9. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+<suppressed ~1 debug messages>
+
+2.20.10. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.20.11. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \sequencer..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~163 debug messages>
+
+2.20.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \sequencer.
+Performed a total of 0 changes.
+
+2.20.13. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sequencer'.
+Computing hashes of 304 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Removed a total of 0 cells.
+
+2.20.14. Executing OPT_SHARE pass.
+
+2.20.15. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.20.16. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+Removed 0 unused cells and 1 unused wires.
+<suppressed ~1 debug messages>
+
+2.20.17. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+
+2.20.18. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.20.19. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \sequencer..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~163 debug messages>
+
+2.20.20. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \sequencer.
+Performed a total of 0 changes.
+
+2.20.21. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sequencer'.
+Computing hashes of 304 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Removed a total of 0 cells.
+
+2.20.22. Executing OPT_SHARE pass.
+
+2.20.23. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.20.24. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+
+2.20.25. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+
+2.20.26. Finished fast OPT passes. (There is nothing left to do.)
+
+2.21. Executing TECHMAP pass (map to technology primitives).
+
+2.21.1. Executing Verilog-2005 frontend: /nix/store/6s5yppv17pwkdm7m8rsrm6hvpf255c5a-yosys-with-plugins-0.62/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/nix/store/6s5yppv17pwkdm7m8rsrm6hvpf255c5a-yosys-with-plugins-0.62/bin/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `$__div_mod_u'.
+Generating RTLIL representation for module `$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_pmux'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Generating RTLIL representation for module `$connect'.
+Generating RTLIL representation for module `$input_port'.
+Successfully finished Verilog frontend.
+
+2.21.2. Continuing TECHMAP pass.
+Using extmapper simplemap for cells of type $mux.
+Using extmapper simplemap for cells of type $and.
+Using template $paramod$403a3c2fa431a154c52a6a5429d7a6260b5d144f\_90_alu for cells of type $alu.
+Using template $paramod$dc04b7d98e503a7bab16fce2df70e6e2c5ca34d6\_90_alu for cells of type $alu.
+Using template $paramod$2bd81f420048247ff6903399c560fe0f8bd48ccc\_90_alu for cells of type $alu.
+Using template $paramod$53700bbee849b2010ad0b60a61ccd204a10e24ca\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $not.
+Using template $paramod$3e96e356bb68fcbd4f9c12f6d97ec8513d1af8c6\_90_alu for cells of type $alu.
+Using template $paramod$9970e6a829a899c1fae39c88305c3c80d98a6bfd\_90_alu for cells of type $alu.
+Using template $paramod$6b90a16b6f3b57b9c9d958838204f952a01dc262\_90_alu for cells of type $alu.
+Using template $paramod$4f7462fd7944a40ab328577064922bdf555975a5\_90_alu for cells of type $alu.
+Using template $paramod$3ac6e4268d0279df14823f25676acf685165517e\_90_alu for cells of type $alu.
+Using template $paramod$7af24cf7f572852703f08ef7a936c59efa2c57af\_90_alu for cells of type $alu.
+Using template $paramod$5bb6c3f3e4a5303115f41a182fad517280ea0b25\_90_alu for cells of type $alu.
+Using template $paramod$03eba0cdd46566f6651a3011e0b5671fa6b5e494\_90_alu for cells of type $alu.
+Using template $paramod$f85408ed1aa3d09e465edae8a7bf590332ae9f7b\_90_alu for cells of type $alu.
+Using template $paramod$d1615bf4e5e328245ffd1550e5fe105901cda77b\_90_alu for cells of type $alu.
+Using template $paramod$e04283ca12514baf3d204c6994bec8f178dd89f8\_90_alu for cells of type $alu.
+Using template $paramod$83dd457849c736323edf2edb15923eb27f99c683\_90_alu for cells of type $alu.
+Using template $paramod$1a3a0c35c4a4896fbfd612699525c057298e72d2\_90_alu for cells of type $alu.
+Using template $paramod$79fc7abbb3333dbd5736999d565fd903198fb1eb\_90_alu for cells of type $alu.
+Using template $paramod$adbaf76fa5a3091a329503792521395f8ff4d1a4\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $reduce_or.
+Using extmapper simplemap for cells of type $sdff.
+Using extmapper simplemap for cells of type $reduce_and.
+Using extmapper simplemap for cells of type $sdffe.
+Using extmapper simplemap for cells of type $reduce_bool.
+Using extmapper simplemap for cells of type $ne.
+Using extmapper simplemap for cells of type $eq.
+Using extmapper simplemap for cells of type $logic_not.
+Using template $paramod$c73f1a384746b39e2a76d33680c52eaf05a62e02\_90_pmux for cells of type $pmux.
+Using template $paramod$556548cb7038fa09465db9fdc5b10cb4e4ea85e6\_90_pmux for cells of type $pmux.
+Using extmapper simplemap for cells of type $pos.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000110 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000110 for cells of type $lcu.
+Using extmapper simplemap for cells of type $xor.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000101 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000101 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000100 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000100 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000001001 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000001001 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000100000 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000100000 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000001000 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000001000 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000011 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000011 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000010 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000010 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000001 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000001 for cells of type $lcu.
+Using extmapper simplemap for cells of type $or.
+No more expansions possible.
+<suppressed ~3215 debug messages>
+
+2.22. Executing OPT pass (performing simple optimizations).
+
+2.22.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+<suppressed ~2851 debug messages>
+
+2.22.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sequencer'.
+Computing hashes of 2652 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Computing hashes of 2316 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Computing hashes of 2155 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Computing hashes of 2106 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Computing hashes of 2077 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Computing hashes of 2066 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Computing hashes of 2064 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+<suppressed ~1764 debug messages>
+Removed a total of 588 cells.
+
+2.22.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.22.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+Removed 189 unused cells and 2410 unused wires.
+<suppressed ~192 debug messages>
+
+2.22.5. Finished fast OPT passes.
+
+2.23. Executing ABC pass (technology mapping using ABC).
+
+2.23.1. Extracting gate netlist of module `\sequencer' to `<abc-temp-dir>/input.blif'..
+
+2.23.1.1. Executed ABC.
+Extracted 1777 gates and 1926 wires to a netlist network with 147 inputs and 163 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library /var/folders/33/sq2g130s74d_0hzntc08k7cw0000gp/T/yosys-abc-IKGYlN/stdcells.genlib 
+ABC: + strash 
+ABC: + dretime 
+ABC: + map 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.23.1.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:       44
+ABC RESULTS:            ANDNOT cells:      309
+ABC RESULTS:               MUX cells:      305
+ABC RESULTS:              NAND cells:       96
+ABC RESULTS:               NOR cells:      108
+ABC RESULTS:               NOT cells:       28
+ABC RESULTS:                OR cells:      561
+ABC RESULTS:             ORNOT cells:       77
+ABC RESULTS:              XNOR cells:       36
+ABC RESULTS:               XOR cells:       87
+ABC RESULTS:        internal signals:     1616
+ABC RESULTS:           input signals:      147
+ABC RESULTS:          output signals:      163
+Removing temp directory.
+Removing global temp directory.
+
+2.24. Executing OPT pass (performing simple optimizations).
+
+2.24.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sequencer.
+<suppressed ~71 debug messages>
+
+2.24.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sequencer'.
+Computing hashes of 1749 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+Computing hashes of 1741 cells of `\sequencer'.
+Finding duplicate cells in `\sequencer'.
+<suppressed ~24 debug messages>
+Removed a total of 8 cells.
+
+2.24.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.24.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sequencer..
+Removed 0 unused cells and 966 unused wires.
+<suppressed ~208 debug messages>
+
+2.24.5. Finished fast OPT passes.
+
+2.25. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `sequencer'. Setting top module to sequencer.
+
+2.25.1. Analyzing design hierarchy..
+Top module:  \sequencer
+
+2.25.2. Analyzing design hierarchy..
+Top module:  \sequencer
+Removed 0 unused modules.
+
+2.26. Printing statistics.
+
+=== sequencer ===
+
+        +----------Local Count, excluding submodules.
+        | 
+     1697 wires
+     2933 wire bits
+      209 public wires
+     1445 public wire bits
+       22 ports
+      189 port bits
+     1741 cells
+      309   $_ANDNOT_
+       44   $_AND_
+      305   $_MUX_
+       96   $_NAND_
+      101   $_NOR_
+       28   $_NOT_
+       77   $_ORNOT_
+      560   $_OR_
+       96   $_SDFFE_PP0P_
+        2   $_SDFF_PP0_
+       36   $_XNOR_
+       87   $_XOR_
+
+2.27. Executing CHECK pass (checking for obvious problems).
+Checking module sequencer...
+Found and reported 0 problems.
+
+3. Executing DFFLIBMAP pass (mapping DFF cells to sequential cells from liberty file).
+  cell sg13g2_dfrbpq_1 (noninv, pins=4, area=48.99) is a direct match for cell type $_DFF_PN0_.
+  final dff cell mappings:
+    unmapped dff cell: $_DFF_N_
+    unmapped dff cell: $_DFF_P_
+    unmapped dff cell: $_DFF_NN0_
+    unmapped dff cell: $_DFF_NN1_
+    unmapped dff cell: $_DFF_NP0_
+    unmapped dff cell: $_DFF_NP1_
+    \sg13g2_dfrbpq_1 _DFF_PN0_ (.CLK( C), .D( D), .Q( Q), .RESET_B( R));
+    unmapped dff cell: $_DFF_PN1_
+    unmapped dff cell: $_DFF_PP0_
+    unmapped dff cell: $_DFF_PP1_
+    unmapped dff cell: $_DFFE_NN_
+    unmapped dff cell: $_DFFE_NP_
+    unmapped dff cell: $_DFFE_PN_
+    unmapped dff cell: $_DFFE_PP_
+    unmapped dff cell: $_DFFSR_NNN_
+    unmapped dff cell: $_DFFSR_NNP_
+    unmapped dff cell: $_DFFSR_NPN_
+    unmapped dff cell: $_DFFSR_NPP_
+    unmapped dff cell: $_DFFSR_PNN_
+    unmapped dff cell: $_DFFSR_PNP_
+    unmapped dff cell: $_DFFSR_PPN_
+    unmapped dff cell: $_DFFSR_PPP_
+
+3.1. Executing DFFLEGALIZE pass (convert FFs to types supported by the target).
+<suppressed ~4 debug messages>
+Mapping DFF cells in module `\sequencer':
+  mapped 98 $_DFF_PN0_ cells to \sg13g2_dfrbpq_1 cells.
+
+4. Executing ABC pass (technology mapping using ABC).
+
+4.1. Extracting gate netlist of module `\sequencer' to `<abc-temp-dir>/input.blif'..
+
+4.1.1. Executed ABC.
+Extracted 1837 gates and 1985 wires to a netlist network with 147 inputs and 161 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_lib -w /Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib 
+ABC: Parsing finished successfully.  Parsing time =     0.00 sec
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_antennanp" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_decap_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_decap_8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dfrbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dfrbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dfrbpq_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dfrbpq_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dlhq_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dlhr_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dlhrq_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dllr_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dllrq_1".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_ebufn_2".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_ebufn_4".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_ebufn_8".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_einvn_2".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_einvn_4".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_einvn_8".
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_fill_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_fill_2" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_fill_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_fill_8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_lgcp_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfbbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfrbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfrbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfrbpq_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfrbpq_2".
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_sighold" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_slgcp_1" due to dont_use attribute.
+ABC: Library "sg13g2_stdcell_typ_1p20V_25C" from "/Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib" has 54 cells (30 skipped: 14 seq; 6 tri-state; 0 no func; 10 dont_use; 0 with 2 outputs; 0 with 3+ outputs).  Time =     0.01 sec
+ABC: Memory =    2.86 MB. Time =     0.01 sec
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+4.1.2. Re-integrating ABC results.
+ABC RESULTS:     sg13g2_a21o_1 cells:       23
+ABC RESULTS:    sg13g2_a21oi_1 cells:      191
+ABC RESULTS:   sg13g2_a221oi_1 cells:       46
+ABC RESULTS:    sg13g2_a22oi_1 cells:       35
+ABC RESULTS:     sg13g2_and2_1 cells:       71
+ABC RESULTS:     sg13g2_and3_1 cells:       32
+ABC RESULTS:     sg13g2_and4_1 cells:        2
+ABC RESULTS:      sg13g2_inv_1 cells:       49
+ABC RESULTS:     sg13g2_mux2_1 cells:        2
+ABC RESULTS:    sg13g2_nand2_1 cells:      112
+ABC RESULTS:   sg13g2_nand2b_1 cells:       23
+ABC RESULTS:    sg13g2_nand3_1 cells:       72
+ABC RESULTS:   sg13g2_nand3b_1 cells:        3
+ABC RESULTS:    sg13g2_nand4_1 cells:       22
+ABC RESULTS:     sg13g2_nor2_1 cells:      123
+ABC RESULTS:    sg13g2_nor2b_1 cells:       17
+ABC RESULTS:     sg13g2_nor3_1 cells:       31
+ABC RESULTS:     sg13g2_nor4_1 cells:       10
+ABC RESULTS:    sg13g2_o21ai_1 cells:      139
+ABC RESULTS:      sg13g2_or2_1 cells:       14
+ABC RESULTS:      sg13g2_or3_1 cells:        3
+ABC RESULTS:      sg13g2_or4_1 cells:        1
+ABC RESULTS:    sg13g2_xnor2_1 cells:       44
+ABC RESULTS:     sg13g2_xor2_1 cells:       24
+ABC RESULTS:        internal signals:     1677
+ABC RESULTS:           input signals:      147
+ABC RESULTS:          output signals:      161
+Removing temp directory.
+Removing global temp directory.
+
+5. Printing statistics.
+
+=== sequencer ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+     3127        - wires
+     4363        - wire bits
+      209        - public wires
+     1445        - public wire bits
+       22        - ports
+      189        - port bits
+     1187 1.51E+04 cells
+       23  292.118   sg13g2_a21o_1
+      191 1.73E+03   sg13g2_a21oi_1
+       46  667.699   sg13g2_a221oi_1
+       35  379.701   sg13g2_a22oi_1
+       71  644.112   sg13g2_and2_1
+       32  406.426   sg13g2_and3_1
+        2    29.03   sg13g2_and4_1
+       98  4.8E+03   sg13g2_dfrbpq_1
+       49  266.717   sg13g2_inv_1
+        2   36.288   sg13g2_mux2_1
+      112  812.851   sg13g2_nand2_1
+       23  208.656   sg13g2_nand2b_1
+       72  653.184   sg13g2_nand3_1
+        3   38.102   sg13g2_nand3b_1
+       22  239.501   sg13g2_nand4_1
+      123  892.685   sg13g2_nor2_1
+       17  154.224   sg13g2_nor2b_1
+       31  281.232   sg13g2_nor3_1
+       10  108.864   sg13g2_nor4_1
+      139 1.26E+03   sg13g2_o21ai_1
+       14  127.008   sg13g2_or2_1
+        3   38.102   sg13g2_or3_1
+        1   14.515   sg13g2_or4_1
+       44  638.669   sg13g2_xnor2_1
+       24  348.365   sg13g2_xor2_1
+
+   Chip area for module '\sequencer': 15072.712200
+     of which used for sequential elements: 4800.902400 (31.85%)
+
+Warnings: 1 unique messages, 1 total
+End of script. Logfile hash: af52494895, CPU: user 0.36s system 0.02s, MEM: 65.27 MB peak
+Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
+Time spent: 41% 2x abc (0 sec), 13% 28x opt_clean (0 sec), ...

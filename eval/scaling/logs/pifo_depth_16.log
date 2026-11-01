@@ -1,0 +1,1744 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
+
+-- Running command `read_verilog /tmp/scaling.L6Puf5/pifo_16.v; synth -top pifo -flatten; dfflibmap -liberty /Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib; abc -liberty /Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib; stat -liberty /Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib' --
+
+1. Executing Verilog-2005 frontend: /tmp/scaling.L6Puf5/pifo_16.v
+Parsing Verilog input from `/tmp/scaling.L6Puf5/pifo_16.v' to AST representation.
+Generating RTLIL representation for module `\pifo'.
+Successfully finished Verilog frontend.
+
+2. Executing SYNTH pass.
+
+2.1. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1.1. Analyzing design hierarchy..
+Top module:  \pifo
+
+2.1.2. Analyzing design hierarchy..
+Top module:  \pifo
+Removed 0 unused modules.
+
+2.2. Executing PROC pass (convert processes to netlists).
+
+2.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+2.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1891$497 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1864$476 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1850$468 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1828$452 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1809$441 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1792$430 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1784$428 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1772$422 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1755$411 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1738$400 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1730$398 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1712$386 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1695$375 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1678$364 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1670$362 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1658$356 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1639$343 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1631$341 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1604$320 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1587$309 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1570$298 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1562$296 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1550$290 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1533$279 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1516$268 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1508$266 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1491$255 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1474$244 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1457$233 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1449$231 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1368$173 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1360$171 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1299$147 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1293$146 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1285$144 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1277$142 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1269$140 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1261$138 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1253$136 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1245$134 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1237$132 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1229$130 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1221$128 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1213$126 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1205$124 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1197$122 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1189$120 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1181$118 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1173$116 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1135$114 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1129$113 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1121$111 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1113$109 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1105$107 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1097$105 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1089$103 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1081$101 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1073$99 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1065$97 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1057$95 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1049$93 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1041$91 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1033$89 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1025$87 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1017$85 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:1009$83 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:970$81 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:964$80 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:956$78 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:948$76 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:940$74 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:932$72 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:924$70 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:916$68 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:908$66 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:900$64 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:892$62 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:884$60 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:876$58 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:868$56 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:860$54 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:852$52 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:844$50 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:806$48 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:800$47 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:792$45 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:784$43 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:776$41 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:768$39 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:760$37 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:752$35 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:744$33 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:736$31 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:728$29 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:720$27 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:712$25 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:704$23 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:696$21 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:688$19 in module pifo.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pifo_16.v:680$17 in module pifo.
+Removed a total of 0 dead cases.
+
+2.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 100 redundant assignments.
+Promoted 0 assignments to connections.
+
+2.2.4. Executing PROC_INIT pass (extract init attributes).
+
+2.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+2.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~100 debug messages>
+
+2.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1891$497'.
+     1/1: $0\_117[0:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1864$476'.
+     1/1: $0\_121[0:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1850$468'.
+     1/1: $0\_191[0:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1828$452'.
+     1/1: $0\_156[0:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1809$441'.
+     1/1: $0\_161[0:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1792$430'.
+     1/1: $0\_460[31:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1784$428'.
+     1/1: $0\_463[31:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1772$422'.
+     1/1: $0\_166[0:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1755$411'.
+     1/1: $0\_171[0:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1738$400'.
+     1/1: $0\_472[31:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1730$398'.
+     1/1: $0\_475[31:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1712$386'.
+     1/1: $0\_176[0:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1695$375'.
+     1/1: $0\_181[0:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1678$364'.
+     1/1: $0\_492[31:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1670$362'.
+     1/1: $0\_495[31:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1658$356'.
+     1/1: $0\_186[0:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1639$343'.
+     1/1: $0\_504[31:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1631$341'.
+     1/1: $0\_507[31:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1604$320'.
+     1/1: $0\_136[0:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1587$309'.
+     1/1: $0\_141[0:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1570$298'.
+     1/1: $0\_420[31:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1562$296'.
+     1/1: $0\_423[31:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1550$290'.
+     1/1: $0\_146[0:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1533$279'.
+     1/1: $0\_151[0:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1516$268'.
+     1/1: $0\_432[31:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1508$266'.
+     1/1: $0\_435[31:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1491$255'.
+     1/1: $0\_126[0:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1474$244'.
+     1/1: $0\_131[0:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1457$233'.
+     1/1: $0\_400[31:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1449$231'.
+     1/1: $0\_403[31:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1368$173'.
+     1/1: $0\_388[31:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1360$171'.
+     1/1: $0\_391[31:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1299$147'.
+     1/1: $0\_762[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1293$146'.
+     1/1: $0\_760[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1285$144'.
+     1/1: $0\_756[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1277$142'.
+     1/1: $0\_752[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1269$140'.
+     1/1: $0\_748[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1261$138'.
+     1/1: $0\_744[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1253$136'.
+     1/1: $0\_740[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1245$134'.
+     1/1: $0\_736[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1237$132'.
+     1/1: $0\_732[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1229$130'.
+     1/1: $0\_728[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1221$128'.
+     1/1: $0\_724[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1213$126'.
+     1/1: $0\_720[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1205$124'.
+     1/1: $0\_716[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1197$122'.
+     1/1: $0\_712[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1189$120'.
+     1/1: $0\_708[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1181$118'.
+     1/1: $0\_704[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1173$116'.
+     1/1: $0\_700[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1135$114'.
+     1/1: $0\_697[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1129$113'.
+     1/1: $0\_695[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1121$111'.
+     1/1: $0\_691[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1113$109'.
+     1/1: $0\_687[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1105$107'.
+     1/1: $0\_683[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1097$105'.
+     1/1: $0\_679[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1089$103'.
+     1/1: $0\_675[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1081$101'.
+     1/1: $0\_671[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1073$99'.
+     1/1: $0\_667[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1065$97'.
+     1/1: $0\_663[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1057$95'.
+     1/1: $0\_659[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1049$93'.
+     1/1: $0\_655[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1041$91'.
+     1/1: $0\_651[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1033$89'.
+     1/1: $0\_647[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1025$87'.
+     1/1: $0\_643[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1017$85'.
+     1/1: $0\_639[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1009$83'.
+     1/1: $0\_635[15:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:970$81'.
+     1/1: $0\_632[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:964$80'.
+     1/1: $0\_630[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:956$78'.
+     1/1: $0\_626[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:948$76'.
+     1/1: $0\_622[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:940$74'.
+     1/1: $0\_618[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:932$72'.
+     1/1: $0\_614[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:924$70'.
+     1/1: $0\_610[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:916$68'.
+     1/1: $0\_606[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:908$66'.
+     1/1: $0\_602[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:900$64'.
+     1/1: $0\_598[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:892$62'.
+     1/1: $0\_594[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:884$60'.
+     1/1: $0\_590[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:876$58'.
+     1/1: $0\_586[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:868$56'.
+     1/1: $0\_582[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:860$54'.
+     1/1: $0\_578[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:852$52'.
+     1/1: $0\_574[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:844$50'.
+     1/1: $0\_570[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:806$48'.
+     1/1: $0\_567[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:800$47'.
+     1/1: $0\_383[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:792$45'.
+     1/1: $0\_375[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:784$43'.
+     1/1: $0\_367[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:776$41'.
+     1/1: $0\_359[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:768$39'.
+     1/1: $0\_351[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:760$37'.
+     1/1: $0\_343[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:752$35'.
+     1/1: $0\_335[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:744$33'.
+     1/1: $0\_327[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:736$31'.
+     1/1: $0\_319[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:728$29'.
+     1/1: $0\_311[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:720$27'.
+     1/1: $0\_303[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:712$25'.
+     1/1: $0\_295[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:704$23'.
+     1/1: $0\_287[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:696$21'.
+     1/1: $0\_279[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:688$19'.
+     1/1: $0\_271[1:0]
+Creating decoders for process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:680$17'.
+     1/1: $0\_263[1:0]
+
+2.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\pifo.\_762' from process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1299$147'.
+No latch inferred for signal `\pifo.\_697' from process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1135$114'.
+No latch inferred for signal `\pifo.\_632' from process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:970$81'.
+No latch inferred for signal `\pifo.\_567' from process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:806$48'.
+
+2.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\pifo.\_117' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1891$497'.
+  created $dff cell `$procdff$862' with positive edge clock.
+Creating register for signal `\pifo.\_121' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1864$476'.
+  created $dff cell `$procdff$863' with positive edge clock.
+Creating register for signal `\pifo.\_191' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1850$468'.
+  created $dff cell `$procdff$864' with positive edge clock.
+Creating register for signal `\pifo.\_156' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1828$452'.
+  created $dff cell `$procdff$865' with positive edge clock.
+Creating register for signal `\pifo.\_161' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1809$441'.
+  created $dff cell `$procdff$866' with positive edge clock.
+Creating register for signal `\pifo.\_460' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1792$430'.
+  created $dff cell `$procdff$867' with positive edge clock.
+Creating register for signal `\pifo.\_463' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1784$428'.
+  created $dff cell `$procdff$868' with positive edge clock.
+Creating register for signal `\pifo.\_166' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1772$422'.
+  created $dff cell `$procdff$869' with positive edge clock.
+Creating register for signal `\pifo.\_171' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1755$411'.
+  created $dff cell `$procdff$870' with positive edge clock.
+Creating register for signal `\pifo.\_472' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1738$400'.
+  created $dff cell `$procdff$871' with positive edge clock.
+Creating register for signal `\pifo.\_475' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1730$398'.
+  created $dff cell `$procdff$872' with positive edge clock.
+Creating register for signal `\pifo.\_176' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1712$386'.
+  created $dff cell `$procdff$873' with positive edge clock.
+Creating register for signal `\pifo.\_181' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1695$375'.
+  created $dff cell `$procdff$874' with positive edge clock.
+Creating register for signal `\pifo.\_492' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1678$364'.
+  created $dff cell `$procdff$875' with positive edge clock.
+Creating register for signal `\pifo.\_495' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1670$362'.
+  created $dff cell `$procdff$876' with positive edge clock.
+Creating register for signal `\pifo.\_186' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1658$356'.
+  created $dff cell `$procdff$877' with positive edge clock.
+Creating register for signal `\pifo.\_504' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1639$343'.
+  created $dff cell `$procdff$878' with positive edge clock.
+Creating register for signal `\pifo.\_507' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1631$341'.
+  created $dff cell `$procdff$879' with positive edge clock.
+Creating register for signal `\pifo.\_136' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1604$320'.
+  created $dff cell `$procdff$880' with positive edge clock.
+Creating register for signal `\pifo.\_141' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1587$309'.
+  created $dff cell `$procdff$881' with positive edge clock.
+Creating register for signal `\pifo.\_420' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1570$298'.
+  created $dff cell `$procdff$882' with positive edge clock.
+Creating register for signal `\pifo.\_423' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1562$296'.
+  created $dff cell `$procdff$883' with positive edge clock.
+Creating register for signal `\pifo.\_146' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1550$290'.
+  created $dff cell `$procdff$884' with positive edge clock.
+Creating register for signal `\pifo.\_151' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1533$279'.
+  created $dff cell `$procdff$885' with positive edge clock.
+Creating register for signal `\pifo.\_432' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1516$268'.
+  created $dff cell `$procdff$886' with positive edge clock.
+Creating register for signal `\pifo.\_435' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1508$266'.
+  created $dff cell `$procdff$887' with positive edge clock.
+Creating register for signal `\pifo.\_126' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1491$255'.
+  created $dff cell `$procdff$888' with positive edge clock.
+Creating register for signal `\pifo.\_131' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1474$244'.
+  created $dff cell `$procdff$889' with positive edge clock.
+Creating register for signal `\pifo.\_400' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1457$233'.
+  created $dff cell `$procdff$890' with positive edge clock.
+Creating register for signal `\pifo.\_403' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1449$231'.
+  created $dff cell `$procdff$891' with positive edge clock.
+Creating register for signal `\pifo.\_388' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1368$173'.
+  created $dff cell `$procdff$892' with positive edge clock.
+Creating register for signal `\pifo.\_391' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1360$171'.
+  created $dff cell `$procdff$893' with positive edge clock.
+Creating register for signal `\pifo.\_760' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1293$146'.
+  created $dff cell `$procdff$894' with positive edge clock.
+Creating register for signal `\pifo.\_756' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1285$144'.
+  created $dff cell `$procdff$895' with positive edge clock.
+Creating register for signal `\pifo.\_752' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1277$142'.
+  created $dff cell `$procdff$896' with positive edge clock.
+Creating register for signal `\pifo.\_748' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1269$140'.
+  created $dff cell `$procdff$897' with positive edge clock.
+Creating register for signal `\pifo.\_744' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1261$138'.
+  created $dff cell `$procdff$898' with positive edge clock.
+Creating register for signal `\pifo.\_740' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1253$136'.
+  created $dff cell `$procdff$899' with positive edge clock.
+Creating register for signal `\pifo.\_736' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1245$134'.
+  created $dff cell `$procdff$900' with positive edge clock.
+Creating register for signal `\pifo.\_732' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1237$132'.
+  created $dff cell `$procdff$901' with positive edge clock.
+Creating register for signal `\pifo.\_728' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1229$130'.
+  created $dff cell `$procdff$902' with positive edge clock.
+Creating register for signal `\pifo.\_724' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1221$128'.
+  created $dff cell `$procdff$903' with positive edge clock.
+Creating register for signal `\pifo.\_720' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1213$126'.
+  created $dff cell `$procdff$904' with positive edge clock.
+Creating register for signal `\pifo.\_716' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1205$124'.
+  created $dff cell `$procdff$905' with positive edge clock.
+Creating register for signal `\pifo.\_712' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1197$122'.
+  created $dff cell `$procdff$906' with positive edge clock.
+Creating register for signal `\pifo.\_708' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1189$120'.
+  created $dff cell `$procdff$907' with positive edge clock.
+Creating register for signal `\pifo.\_704' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1181$118'.
+  created $dff cell `$procdff$908' with positive edge clock.
+Creating register for signal `\pifo.\_700' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1173$116'.
+  created $dff cell `$procdff$909' with positive edge clock.
+Creating register for signal `\pifo.\_695' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1129$113'.
+  created $dff cell `$procdff$910' with positive edge clock.
+Creating register for signal `\pifo.\_691' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1121$111'.
+  created $dff cell `$procdff$911' with positive edge clock.
+Creating register for signal `\pifo.\_687' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1113$109'.
+  created $dff cell `$procdff$912' with positive edge clock.
+Creating register for signal `\pifo.\_683' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1105$107'.
+  created $dff cell `$procdff$913' with positive edge clock.
+Creating register for signal `\pifo.\_679' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1097$105'.
+  created $dff cell `$procdff$914' with positive edge clock.
+Creating register for signal `\pifo.\_675' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1089$103'.
+  created $dff cell `$procdff$915' with positive edge clock.
+Creating register for signal `\pifo.\_671' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1081$101'.
+  created $dff cell `$procdff$916' with positive edge clock.
+Creating register for signal `\pifo.\_667' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1073$99'.
+  created $dff cell `$procdff$917' with positive edge clock.
+Creating register for signal `\pifo.\_663' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1065$97'.
+  created $dff cell `$procdff$918' with positive edge clock.
+Creating register for signal `\pifo.\_659' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1057$95'.
+  created $dff cell `$procdff$919' with positive edge clock.
+Creating register for signal `\pifo.\_655' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1049$93'.
+  created $dff cell `$procdff$920' with positive edge clock.
+Creating register for signal `\pifo.\_651' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1041$91'.
+  created $dff cell `$procdff$921' with positive edge clock.
+Creating register for signal `\pifo.\_647' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1033$89'.
+  created $dff cell `$procdff$922' with positive edge clock.
+Creating register for signal `\pifo.\_643' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1025$87'.
+  created $dff cell `$procdff$923' with positive edge clock.
+Creating register for signal `\pifo.\_639' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1017$85'.
+  created $dff cell `$procdff$924' with positive edge clock.
+Creating register for signal `\pifo.\_635' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1009$83'.
+  created $dff cell `$procdff$925' with positive edge clock.
+Creating register for signal `\pifo.\_630' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:964$80'.
+  created $dff cell `$procdff$926' with positive edge clock.
+Creating register for signal `\pifo.\_626' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:956$78'.
+  created $dff cell `$procdff$927' with positive edge clock.
+Creating register for signal `\pifo.\_622' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:948$76'.
+  created $dff cell `$procdff$928' with positive edge clock.
+Creating register for signal `\pifo.\_618' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:940$74'.
+  created $dff cell `$procdff$929' with positive edge clock.
+Creating register for signal `\pifo.\_614' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:932$72'.
+  created $dff cell `$procdff$930' with positive edge clock.
+Creating register for signal `\pifo.\_610' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:924$70'.
+  created $dff cell `$procdff$931' with positive edge clock.
+Creating register for signal `\pifo.\_606' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:916$68'.
+  created $dff cell `$procdff$932' with positive edge clock.
+Creating register for signal `\pifo.\_602' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:908$66'.
+  created $dff cell `$procdff$933' with positive edge clock.
+Creating register for signal `\pifo.\_598' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:900$64'.
+  created $dff cell `$procdff$934' with positive edge clock.
+Creating register for signal `\pifo.\_594' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:892$62'.
+  created $dff cell `$procdff$935' with positive edge clock.
+Creating register for signal `\pifo.\_590' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:884$60'.
+  created $dff cell `$procdff$936' with positive edge clock.
+Creating register for signal `\pifo.\_586' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:876$58'.
+  created $dff cell `$procdff$937' with positive edge clock.
+Creating register for signal `\pifo.\_582' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:868$56'.
+  created $dff cell `$procdff$938' with positive edge clock.
+Creating register for signal `\pifo.\_578' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:860$54'.
+  created $dff cell `$procdff$939' with positive edge clock.
+Creating register for signal `\pifo.\_574' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:852$52'.
+  created $dff cell `$procdff$940' with positive edge clock.
+Creating register for signal `\pifo.\_570' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:844$50'.
+  created $dff cell `$procdff$941' with positive edge clock.
+Creating register for signal `\pifo.\_383' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:800$47'.
+  created $dff cell `$procdff$942' with positive edge clock.
+Creating register for signal `\pifo.\_375' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:792$45'.
+  created $dff cell `$procdff$943' with positive edge clock.
+Creating register for signal `\pifo.\_367' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:784$43'.
+  created $dff cell `$procdff$944' with positive edge clock.
+Creating register for signal `\pifo.\_359' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:776$41'.
+  created $dff cell `$procdff$945' with positive edge clock.
+Creating register for signal `\pifo.\_351' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:768$39'.
+  created $dff cell `$procdff$946' with positive edge clock.
+Creating register for signal `\pifo.\_343' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:760$37'.
+  created $dff cell `$procdff$947' with positive edge clock.
+Creating register for signal `\pifo.\_335' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:752$35'.
+  created $dff cell `$procdff$948' with positive edge clock.
+Creating register for signal `\pifo.\_327' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:744$33'.
+  created $dff cell `$procdff$949' with positive edge clock.
+Creating register for signal `\pifo.\_319' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:736$31'.
+  created $dff cell `$procdff$950' with positive edge clock.
+Creating register for signal `\pifo.\_311' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:728$29'.
+  created $dff cell `$procdff$951' with positive edge clock.
+Creating register for signal `\pifo.\_303' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:720$27'.
+  created $dff cell `$procdff$952' with positive edge clock.
+Creating register for signal `\pifo.\_295' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:712$25'.
+  created $dff cell `$procdff$953' with positive edge clock.
+Creating register for signal `\pifo.\_287' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:704$23'.
+  created $dff cell `$procdff$954' with positive edge clock.
+Creating register for signal `\pifo.\_279' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:696$21'.
+  created $dff cell `$procdff$955' with positive edge clock.
+Creating register for signal `\pifo.\_271' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:688$19'.
+  created $dff cell `$procdff$956' with positive edge clock.
+Creating register for signal `\pifo.\_263' using process `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:680$17'.
+  created $dff cell `$procdff$957' with positive edge clock.
+
+2.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+2.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1891$497'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1891$497'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1864$476'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1864$476'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1850$468'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1850$468'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1828$452'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1828$452'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1809$441'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1809$441'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1792$430'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1792$430'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1784$428'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1784$428'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1772$422'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1772$422'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1755$411'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1755$411'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1738$400'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1738$400'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1730$398'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1730$398'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1712$386'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1712$386'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1695$375'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1695$375'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1678$364'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1678$364'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1670$362'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1670$362'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1658$356'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1658$356'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1639$343'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1639$343'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1631$341'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1631$341'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1604$320'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1604$320'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1587$309'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1587$309'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1570$298'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1570$298'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1562$296'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1562$296'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1550$290'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1550$290'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1533$279'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1533$279'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1516$268'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1516$268'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1508$266'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1508$266'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1491$255'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1491$255'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1474$244'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1474$244'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1457$233'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1457$233'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1449$231'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1449$231'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1368$173'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1368$173'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1360$171'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1360$171'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1299$147'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1299$147'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1293$146'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1293$146'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1285$144'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1285$144'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1277$142'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1277$142'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1269$140'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1269$140'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1261$138'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1261$138'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1253$136'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1253$136'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1245$134'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1245$134'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1237$132'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1237$132'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1229$130'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1229$130'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1221$128'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1221$128'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1213$126'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1213$126'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1205$124'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1205$124'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1197$122'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1197$122'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1189$120'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1189$120'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1181$118'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1181$118'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1173$116'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1173$116'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1135$114'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1135$114'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1129$113'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1129$113'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1121$111'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1121$111'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1113$109'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1113$109'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1105$107'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1105$107'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1097$105'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1097$105'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1089$103'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1089$103'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1081$101'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1081$101'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1073$99'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1073$99'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1065$97'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1065$97'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1057$95'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1057$95'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1049$93'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1049$93'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1041$91'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1041$91'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1033$89'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1033$89'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1025$87'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1025$87'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1017$85'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1017$85'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1009$83'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:1009$83'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:970$81'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:970$81'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:964$80'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:964$80'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:956$78'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:956$78'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:948$76'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:948$76'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:940$74'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:940$74'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:932$72'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:932$72'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:924$70'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:924$70'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:916$68'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:916$68'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:908$66'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:908$66'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:900$64'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:900$64'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:892$62'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:892$62'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:884$60'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:884$60'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:876$58'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:876$58'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:868$56'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:868$56'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:860$54'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:860$54'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:852$52'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:852$52'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:844$50'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:844$50'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:806$48'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:806$48'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:800$47'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:800$47'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:792$45'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:792$45'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:784$43'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:784$43'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:776$41'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:776$41'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:768$39'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:768$39'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:760$37'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:760$37'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:752$35'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:752$35'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:744$33'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:744$33'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:736$31'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:736$31'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:728$29'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:728$29'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:720$27'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:720$27'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:712$25'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:712$25'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:704$23'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:704$23'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:696$21'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:696$21'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:688$19'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:688$19'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:680$17'.
+Removing empty process `pifo.$proc$/tmp/scaling.L6Puf5/pifo_16.v:680$17'.
+Cleaned up 100 empty switches.
+
+2.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo.
+<suppressed ~24 debug messages>
+
+2.3. Executing FLATTEN pass (flatten design).
+
+2.4. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo.
+
+2.5. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo..
+Removed 0 unused cells and 605 unused wires.
+<suppressed ~1 debug messages>
+
+2.6. Executing CHECK pass (checking for obvious problems).
+Checking module pifo...
+Found and reported 0 problems.
+
+2.7. Executing OPT pass (performing simple optimizations).
+
+2.7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo.
+
+2.7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo'.
+Computing hashes of 660 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+Computing hashes of 562 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+<suppressed ~294 debug messages>
+Removed a total of 98 cells.
+
+2.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \pifo..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~829 debug messages>
+
+2.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \pifo.
+Performed a total of 0 changes.
+
+2.7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo'.
+Computing hashes of 562 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+Removed a total of 0 cells.
+
+2.7.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.7.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo..
+Removed 0 unused cells and 60 unused wires.
+<suppressed ~1 debug messages>
+
+2.7.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo.
+
+2.7.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.7.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \pifo..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~829 debug messages>
+
+2.7.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \pifo.
+Performed a total of 0 changes.
+
+2.7.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo'.
+Computing hashes of 562 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+Removed a total of 0 cells.
+
+2.7.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.7.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo..
+
+2.7.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo.
+
+2.7.16. Finished fast OPT passes. (There is nothing left to do.)
+
+2.8. Executing FSM pass (extract and optimize FSM).
+
+2.8.1. Executing FSM_DETECT pass (finding FSMs in design).
+
+2.8.2. Executing FSM_EXTRACT pass (extracting FSM from design).
+
+2.8.3. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+2.8.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo..
+
+2.8.5. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+2.8.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
+
+2.8.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
+
+2.8.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
+
+2.9. Executing OPT pass (performing simple optimizations).
+
+2.9.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo.
+
+2.9.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo'.
+Computing hashes of 562 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+Removed a total of 0 cells.
+
+2.9.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \pifo..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~829 debug messages>
+
+2.9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \pifo.
+Performed a total of 0 changes.
+
+2.9.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo'.
+Computing hashes of 562 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+Removed a total of 0 cells.
+
+2.9.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $procdff$957 ($dff) from module pifo (D = \_264, Q = \_263, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$958 ($sdff) from module pifo (D = \ins_kind, Q = \_263).
+Adding SRST signal on $procdff$956 ($dff) from module pifo (D = \_272, Q = \_271, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$960 ($sdff) from module pifo (D = \ins_kind, Q = \_271).
+Adding SRST signal on $procdff$955 ($dff) from module pifo (D = \_280, Q = \_279, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$962 ($sdff) from module pifo (D = \ins_kind, Q = \_279).
+Adding SRST signal on $procdff$954 ($dff) from module pifo (D = \_288, Q = \_287, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$964 ($sdff) from module pifo (D = \ins_kind, Q = \_287).
+Adding SRST signal on $procdff$953 ($dff) from module pifo (D = \_296, Q = \_295, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$966 ($sdff) from module pifo (D = \ins_kind, Q = \_295).
+Adding SRST signal on $procdff$952 ($dff) from module pifo (D = \_304, Q = \_303, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$968 ($sdff) from module pifo (D = \ins_kind, Q = \_303).
+Adding SRST signal on $procdff$951 ($dff) from module pifo (D = \_312, Q = \_311, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$970 ($sdff) from module pifo (D = \ins_kind, Q = \_311).
+Adding SRST signal on $procdff$950 ($dff) from module pifo (D = \_10, Q = \_319, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$972 ($sdff) from module pifo (D = \ins_kind, Q = \_319).
+Adding SRST signal on $procdff$949 ($dff) from module pifo (D = \_11, Q = \_327, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$974 ($sdff) from module pifo (D = \ins_kind, Q = \_327).
+Adding SRST signal on $procdff$948 ($dff) from module pifo (D = \_12, Q = \_335, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$976 ($sdff) from module pifo (D = \ins_kind, Q = \_335).
+Adding SRST signal on $procdff$947 ($dff) from module pifo (D = \_13, Q = \_343, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$978 ($sdff) from module pifo (D = \ins_kind, Q = \_343).
+Adding SRST signal on $procdff$946 ($dff) from module pifo (D = \_14, Q = \_351, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$980 ($sdff) from module pifo (D = \ins_kind, Q = \_351).
+Adding SRST signal on $procdff$945 ($dff) from module pifo (D = \_15, Q = \_359, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$982 ($sdff) from module pifo (D = \ins_kind, Q = \_359).
+Adding SRST signal on $procdff$944 ($dff) from module pifo (D = \_16, Q = \_367, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$984 ($sdff) from module pifo (D = \ins_kind, Q = \_367).
+Adding SRST signal on $procdff$943 ($dff) from module pifo (D = \_17, Q = \_375, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$986 ($sdff) from module pifo (D = \ins_kind, Q = \_375).
+Adding SRST signal on $procdff$942 ($dff) from module pifo (D = \_19, Q = \_383, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$988 ($sdff) from module pifo (D = \ins_kind, Q = \_383).
+Adding SRST signal on $procdff$941 ($dff) from module pifo (D = \_21, Q = \_570, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$990 ($sdff) from module pifo (D = \ins_mode, Q = \_570).
+Adding SRST signal on $procdff$940 ($dff) from module pifo (D = \_22, Q = \_574, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$992 ($sdff) from module pifo (D = \ins_mode, Q = \_574).
+Adding SRST signal on $procdff$939 ($dff) from module pifo (D = \_23, Q = \_578, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$994 ($sdff) from module pifo (D = \ins_mode, Q = \_578).
+Adding SRST signal on $procdff$938 ($dff) from module pifo (D = \_24, Q = \_582, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$996 ($sdff) from module pifo (D = \ins_mode, Q = \_582).
+Adding SRST signal on $procdff$937 ($dff) from module pifo (D = \_25, Q = \_586, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$998 ($sdff) from module pifo (D = \ins_mode, Q = \_586).
+Adding SRST signal on $procdff$936 ($dff) from module pifo (D = \_26, Q = \_590, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1000 ($sdff) from module pifo (D = \ins_mode, Q = \_590).
+Adding SRST signal on $procdff$935 ($dff) from module pifo (D = \_27, Q = \_594, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1002 ($sdff) from module pifo (D = \ins_mode, Q = \_594).
+Adding SRST signal on $procdff$934 ($dff) from module pifo (D = \_28, Q = \_598, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1004 ($sdff) from module pifo (D = \ins_mode, Q = \_598).
+Adding SRST signal on $procdff$933 ($dff) from module pifo (D = \_29, Q = \_602, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1006 ($sdff) from module pifo (D = \ins_mode, Q = \_602).
+Adding SRST signal on $procdff$932 ($dff) from module pifo (D = \_30, Q = \_606, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1008 ($sdff) from module pifo (D = \ins_mode, Q = \_606).
+Adding SRST signal on $procdff$931 ($dff) from module pifo (D = \_31, Q = \_610, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1010 ($sdff) from module pifo (D = \ins_mode, Q = \_610).
+Adding SRST signal on $procdff$930 ($dff) from module pifo (D = \_32, Q = \_614, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1012 ($sdff) from module pifo (D = \ins_mode, Q = \_614).
+Adding SRST signal on $procdff$929 ($dff) from module pifo (D = \_33, Q = \_618, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1014 ($sdff) from module pifo (D = \ins_mode, Q = \_618).
+Adding SRST signal on $procdff$928 ($dff) from module pifo (D = \_34, Q = \_622, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1016 ($sdff) from module pifo (D = \ins_mode, Q = \_622).
+Adding SRST signal on $procdff$927 ($dff) from module pifo (D = \_35, Q = \_626, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1018 ($sdff) from module pifo (D = \ins_mode, Q = \_626).
+Adding SRST signal on $procdff$926 ($dff) from module pifo (D = \_37, Q = \_630, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1020 ($sdff) from module pifo (D = \ins_mode, Q = \_630).
+Adding SRST signal on $procdff$925 ($dff) from module pifo (D = \_39, Q = \_635, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1022 ($sdff) from module pifo (D = \ins_values, Q = \_635).
+Adding SRST signal on $procdff$924 ($dff) from module pifo (D = \_40, Q = \_639, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1024 ($sdff) from module pifo (D = \ins_values, Q = \_639).
+Adding SRST signal on $procdff$923 ($dff) from module pifo (D = \_41, Q = \_643, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1026 ($sdff) from module pifo (D = \ins_values, Q = \_643).
+Adding SRST signal on $procdff$922 ($dff) from module pifo (D = \_42, Q = \_647, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1028 ($sdff) from module pifo (D = \ins_values, Q = \_647).
+Adding SRST signal on $procdff$921 ($dff) from module pifo (D = \_43, Q = \_651, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1030 ($sdff) from module pifo (D = \ins_values, Q = \_651).
+Adding SRST signal on $procdff$920 ($dff) from module pifo (D = \_44, Q = \_655, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1032 ($sdff) from module pifo (D = \ins_values, Q = \_655).
+Adding SRST signal on $procdff$919 ($dff) from module pifo (D = \_45, Q = \_659, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1034 ($sdff) from module pifo (D = \ins_values, Q = \_659).
+Adding SRST signal on $procdff$918 ($dff) from module pifo (D = \_46, Q = \_663, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1036 ($sdff) from module pifo (D = \ins_values, Q = \_663).
+Adding SRST signal on $procdff$917 ($dff) from module pifo (D = \_47, Q = \_667, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1038 ($sdff) from module pifo (D = \ins_values, Q = \_667).
+Adding SRST signal on $procdff$916 ($dff) from module pifo (D = \_48, Q = \_671, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1040 ($sdff) from module pifo (D = \ins_values, Q = \_671).
+Adding SRST signal on $procdff$915 ($dff) from module pifo (D = \_49, Q = \_675, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1042 ($sdff) from module pifo (D = \ins_values, Q = \_675).
+Adding SRST signal on $procdff$914 ($dff) from module pifo (D = \_50, Q = \_679, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1044 ($sdff) from module pifo (D = \ins_values, Q = \_679).
+Adding SRST signal on $procdff$913 ($dff) from module pifo (D = \_51, Q = \_683, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1046 ($sdff) from module pifo (D = \ins_values, Q = \_683).
+Adding SRST signal on $procdff$912 ($dff) from module pifo (D = \_52, Q = \_687, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1048 ($sdff) from module pifo (D = \ins_values, Q = \_687).
+Adding SRST signal on $procdff$911 ($dff) from module pifo (D = \_53, Q = \_691, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1050 ($sdff) from module pifo (D = \ins_values, Q = \_691).
+Adding SRST signal on $procdff$910 ($dff) from module pifo (D = \_55, Q = \_695, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1052 ($sdff) from module pifo (D = \ins_values, Q = \_695).
+Adding SRST signal on $procdff$909 ($dff) from module pifo (D = \_57, Q = \_700, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1054 ($sdff) from module pifo (D = \ins_mask, Q = \_700).
+Adding SRST signal on $procdff$908 ($dff) from module pifo (D = \_58, Q = \_704, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1056 ($sdff) from module pifo (D = \ins_mask, Q = \_704).
+Adding SRST signal on $procdff$907 ($dff) from module pifo (D = \_59, Q = \_708, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1058 ($sdff) from module pifo (D = \ins_mask, Q = \_708).
+Adding SRST signal on $procdff$906 ($dff) from module pifo (D = \_60, Q = \_712, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1060 ($sdff) from module pifo (D = \ins_mask, Q = \_712).
+Adding SRST signal on $procdff$905 ($dff) from module pifo (D = \_61, Q = \_716, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1062 ($sdff) from module pifo (D = \ins_mask, Q = \_716).
+Adding SRST signal on $procdff$904 ($dff) from module pifo (D = \_62, Q = \_720, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1064 ($sdff) from module pifo (D = \ins_mask, Q = \_720).
+Adding SRST signal on $procdff$903 ($dff) from module pifo (D = \_63, Q = \_724, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1066 ($sdff) from module pifo (D = \ins_mask, Q = \_724).
+Adding SRST signal on $procdff$902 ($dff) from module pifo (D = \_64, Q = \_728, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1068 ($sdff) from module pifo (D = \ins_mask, Q = \_728).
+Adding SRST signal on $procdff$901 ($dff) from module pifo (D = \_65, Q = \_732, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1070 ($sdff) from module pifo (D = \ins_mask, Q = \_732).
+Adding SRST signal on $procdff$900 ($dff) from module pifo (D = \_66, Q = \_736, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1072 ($sdff) from module pifo (D = \ins_mask, Q = \_736).
+Adding SRST signal on $procdff$899 ($dff) from module pifo (D = \_67, Q = \_740, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1074 ($sdff) from module pifo (D = \ins_mask, Q = \_740).
+Adding SRST signal on $procdff$898 ($dff) from module pifo (D = \_68, Q = \_744, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1076 ($sdff) from module pifo (D = \ins_mask, Q = \_744).
+Adding SRST signal on $procdff$897 ($dff) from module pifo (D = \_69, Q = \_748, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1078 ($sdff) from module pifo (D = \ins_mask, Q = \_748).
+Adding SRST signal on $procdff$896 ($dff) from module pifo (D = \_70, Q = \_752, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1080 ($sdff) from module pifo (D = \ins_mask, Q = \_752).
+Adding SRST signal on $procdff$895 ($dff) from module pifo (D = \_71, Q = \_756, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1082 ($sdff) from module pifo (D = \ins_mask, Q = \_756).
+Adding SRST signal on $procdff$894 ($dff) from module pifo (D = \_73, Q = \_760, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1084 ($sdff) from module pifo (D = \ins_mask, Q = \_760).
+Adding SRST signal on $procdff$893 ($dff) from module pifo (D = \_76, Q = \_391, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1086 ($sdff) from module pifo (D = \ins_key, Q = \_391).
+Adding SRST signal on $procdff$892 ($dff) from module pifo (D = \_765, Q = \_388, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1088 ($sdff) from module pifo (D = \ins_key, Q = \_388).
+Adding SRST signal on $procdff$891 ($dff) from module pifo (D = \_766, Q = \_403, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1090 ($sdff) from module pifo (D = \ins_key, Q = \_403).
+Adding SRST signal on $procdff$890 ($dff) from module pifo (D = \_767, Q = \_400, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1092 ($sdff) from module pifo (D = \ins_key, Q = \_400).
+Adding SRST signal on $procdff$889 ($dff) from module pifo (D = \_775, Q = \_131, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1094 ($sdff) from module pifo (D = \_775, Q = \_131).
+Adding SRST signal on $procdff$888 ($dff) from module pifo (D = \_781, Q = \_126, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1098 ($sdff) from module pifo (D = \_781, Q = \_126).
+Adding SRST signal on $procdff$887 ($dff) from module pifo (D = \_782, Q = \_435, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1102 ($sdff) from module pifo (D = \ins_key, Q = \_435).
+Adding SRST signal on $procdff$886 ($dff) from module pifo (D = \_783, Q = \_432, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1104 ($sdff) from module pifo (D = \ins_key, Q = \_432).
+Adding SRST signal on $procdff$885 ($dff) from module pifo (D = \_789, Q = \_151, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1106 ($sdff) from module pifo (D = \_789, Q = \_151).
+Adding SRST signal on $procdff$884 ($dff) from module pifo (D = \_795, Q = \_146, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1110 ($sdff) from module pifo (D = \_795, Q = \_146).
+Adding SRST signal on $procdff$883 ($dff) from module pifo (D = \_796, Q = \_423, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1114 ($sdff) from module pifo (D = \ins_key, Q = \_423).
+Adding SRST signal on $procdff$882 ($dff) from module pifo (D = \_797, Q = \_420, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1116 ($sdff) from module pifo (D = \ins_key, Q = \_420).
+Adding SRST signal on $procdff$881 ($dff) from module pifo (D = \_803, Q = \_141, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1118 ($sdff) from module pifo (D = \_803, Q = \_141).
+Adding SRST signal on $procdff$880 ($dff) from module pifo (D = \_809, Q = \_136, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1122 ($sdff) from module pifo (D = \_809, Q = \_136).
+Adding SRST signal on $procdff$879 ($dff) from module pifo (D = \_810, Q = \_507, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1126 ($sdff) from module pifo (D = \ins_key, Q = \_507).
+Adding SRST signal on $procdff$878 ($dff) from module pifo (D = \_811, Q = \_504, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1128 ($sdff) from module pifo (D = \ins_key, Q = \_504).
+Adding SRST signal on $procdff$877 ($dff) from module pifo (D = \_817, Q = \_186, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1130 ($sdff) from module pifo (D = \_817, Q = \_186).
+Adding SRST signal on $procdff$876 ($dff) from module pifo (D = \_818, Q = \_495, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1134 ($sdff) from module pifo (D = \ins_key, Q = \_495).
+Adding SRST signal on $procdff$875 ($dff) from module pifo (D = \_819, Q = \_492, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1136 ($sdff) from module pifo (D = \ins_key, Q = \_492).
+Adding SRST signal on $procdff$874 ($dff) from module pifo (D = \_825, Q = \_181, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1138 ($sdff) from module pifo (D = \_825, Q = \_181).
+Adding SRST signal on $procdff$873 ($dff) from module pifo (D = \_831, Q = \_176, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1142 ($sdff) from module pifo (D = \_831, Q = \_176).
+Adding SRST signal on $procdff$872 ($dff) from module pifo (D = \_832, Q = \_475, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1146 ($sdff) from module pifo (D = \ins_key, Q = \_475).
+Adding SRST signal on $procdff$871 ($dff) from module pifo (D = \_833, Q = \_472, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1148 ($sdff) from module pifo (D = \ins_key, Q = \_472).
+Adding SRST signal on $procdff$870 ($dff) from module pifo (D = \_839, Q = \_171, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1150 ($sdff) from module pifo (D = \_839, Q = \_171).
+Adding SRST signal on $procdff$869 ($dff) from module pifo (D = \_100, Q = \_166, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1154 ($sdff) from module pifo (D = \_100, Q = \_166).
+Adding SRST signal on $procdff$868 ($dff) from module pifo (D = \_101, Q = \_463, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1158 ($sdff) from module pifo (D = \ins_key, Q = \_463).
+Adding SRST signal on $procdff$867 ($dff) from module pifo (D = \_103, Q = \_460, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1160 ($sdff) from module pifo (D = \ins_key, Q = \_460).
+Adding SRST signal on $procdff$866 ($dff) from module pifo (D = \_104, Q = \_161, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1162 ($sdff) from module pifo (D = \_104, Q = \_161).
+Adding SRST signal on $procdff$865 ($dff) from module pifo (D = \_107, Q = \_156, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1166 ($sdff) from module pifo (D = \_107, Q = \_156).
+Adding SRST signal on $procdff$864 ($dff) from module pifo (D = \_109, Q = \_191, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1170 ($sdff) from module pifo (D = \_109, Q = \_191).
+Adding SRST signal on $procdff$863 ($dff) from module pifo (D = \_110, Q = \_121, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1174 ($sdff) from module pifo (D = \_110, Q = \_121).
+Adding SRST signal on $procdff$862 ($dff) from module pifo (D = \_112, Q = \_117, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1178 ($sdff) from module pifo (D = \_112, Q = \_117).
+
+2.9.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo..
+Removed 176 unused cells and 256 unused wires.
+<suppressed ~337 debug messages>
+
+2.9.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo.
+<suppressed ~16 debug messages>
+
+2.9.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.9.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \pifo..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~573 debug messages>
+
+2.9.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \pifo.
+Performed a total of 0 changes.
+
+2.9.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo'.
+Computing hashes of 402 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+Removed a total of 0 cells.
+
+2.9.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.9.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo..
+
+2.9.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo.
+
+2.9.16. Finished fast OPT passes. (There is nothing left to do.)
+
+2.10. Executing WREDUCE pass (reducing word size of cells).
+Removed top 3 bits (of 4) from port B of cell pifo.$eq$/tmp/scaling.L6Puf5/pifo_16.v:1386$183 ($eq).
+Removed top 3 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1405$188 ($mux).
+Removed top 3 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1406$189 ($mux).
+Removed top 2 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1408$191 ($mux).
+Removed top 2 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1409$192 ($mux).
+Removed top 2 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1411$194 ($mux).
+Removed top 2 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1412$195 ($mux).
+Removed top 1 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1414$197 ($mux).
+Removed top 1 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1415$198 ($mux).
+Removed top 1 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1417$200 ($mux).
+Removed top 1 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1418$201 ($mux).
+Removed top 1 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1420$203 ($mux).
+Removed top 1 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1421$204 ($mux).
+Removed top 1 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1423$206 ($mux).
+Removed top 1 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1424$207 ($mux).
+Removed top 3 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1446$229 ($mux).
+Removed top 2 bits (of 4) from port B of cell pifo.$eq$/tmp/scaling.L6Puf5/pifo_16.v:1465$236 ($eq).
+Removed top 2 bits (of 4) from port B of cell pifo.$eq$/tmp/scaling.L6Puf5/pifo_16.v:1469$240 ($eq).
+Removed top 2 bits (of 4) from port B of cell pifo.$eq$/tmp/scaling.L6Puf5/pifo_16.v:1482$247 ($eq).
+Removed top 2 bits (of 4) from port B of cell pifo.$eq$/tmp/scaling.L6Puf5/pifo_16.v:1486$251 ($eq).
+Removed top 3 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1498$257 ($mux).
+Removed top 2 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1499$258 ($mux).
+Removed top 3 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1500$259 ($mux).
+Removed top 3 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1501$260 ($mux).
+Removed top 1 bits (of 4) from port B of cell pifo.$eq$/tmp/scaling.L6Puf5/pifo_16.v:1524$271 ($eq).
+Removed top 1 bits (of 4) from port B of cell pifo.$eq$/tmp/scaling.L6Puf5/pifo_16.v:1528$275 ($eq).
+Removed top 1 bits (of 4) from port B of cell pifo.$eq$/tmp/scaling.L6Puf5/pifo_16.v:1541$282 ($eq).
+Removed top 1 bits (of 4) from port B of cell pifo.$eq$/tmp/scaling.L6Puf5/pifo_16.v:1545$286 ($eq).
+Removed top 1 bits (of 4) from port B of cell pifo.$eq$/tmp/scaling.L6Puf5/pifo_16.v:1578$301 ($eq).
+Removed top 1 bits (of 4) from port B of cell pifo.$eq$/tmp/scaling.L6Puf5/pifo_16.v:1582$305 ($eq).
+Removed top 1 bits (of 4) from port B of cell pifo.$eq$/tmp/scaling.L6Puf5/pifo_16.v:1595$312 ($eq).
+Removed top 1 bits (of 4) from port B of cell pifo.$eq$/tmp/scaling.L6Puf5/pifo_16.v:1599$316 ($eq).
+Removed top 2 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1613$324 ($mux).
+Removed top 1 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1614$325 ($mux).
+Removed top 3 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1615$326 ($mux).
+Removed top 3 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1616$327 ($mux).
+Removed top 2 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1617$328 ($mux).
+Removed top 3 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1618$329 ($mux).
+Removed top 3 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1619$330 ($mux).
+Removed top 2 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1620$331 ($mux).
+Removed top 1 bits (of 4) from mux cell pifo.$ternary$/tmp/scaling.L6Puf5/pifo_16.v:1839$458 ($mux).
+Removed top 3 bits (of 4) from port B of cell pifo.$eq$/tmp/scaling.L6Puf5/pifo_16.v:1859$472 ($eq).
+Removed top 3 bits (of 4) from wire pifo._214.
+Removed top 3 bits (of 4) from wire pifo._215.
+Removed top 2 bits (of 4) from wire pifo._217.
+Removed top 2 bits (of 4) from wire pifo._218.
+Removed top 2 bits (of 4) from wire pifo._220.
+Removed top 2 bits (of 4) from wire pifo._221.
+Removed top 1 bits (of 4) from wire pifo._223.
+Removed top 1 bits (of 4) from wire pifo._224.
+Removed top 1 bits (of 4) from wire pifo._226.
+Removed top 1 bits (of 4) from wire pifo._227.
+Removed top 1 bits (of 4) from wire pifo._229.
+Removed top 1 bits (of 4) from wire pifo._230.
+Removed top 1 bits (of 4) from wire pifo._232.
+Removed top 1 bits (of 4) from wire pifo._233.
+Removed top 3 bits (of 4) from wire pifo._538.
+Removed top 3 bits (of 4) from wire pifo._541.
+Removed top 2 bits (of 4) from wire pifo._542.
+Removed top 3 bits (of 4) from wire pifo._545.
+Removed top 3 bits (of 4) from wire pifo._548.
+Removed top 3 bits (of 4) from wire pifo._549.
+Removed top 1 bits (of 4) from wire pifo._550.
+Removed top 3 bits (of 4) from wire pifo._553.
+Removed top 3 bits (of 4) from wire pifo._556.
+Removed top 3 bits (of 4) from wire pifo._560.
+Removed top 3 bits (of 4) from wire pifo._563.
+Removed top 3 bits (of 4) from wire pifo._564.
+
+2.11. Executing PEEPOPT pass (run peephole optimizers).
+
+2.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo..
+Removed 0 unused cells and 24 unused wires.
+<suppressed ~1 debug messages>
+
+2.13. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module pifo:
+  creating $alu model for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1338$151 ($lt): new $alu
+  creating $alu model for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1345$158 ($lt): new $alu
+  creating $alu model for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1352$165 ($lt): new $alu
+  creating $alu model for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1374$174 ($lt): new $alu
+  creating $alu model for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1463$234 ($lt): new $alu
+  creating $alu model for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1504$263 ($lt): new $alu
+  creating $alu model for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1522$269 ($lt): new $alu
+  creating $alu model for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1576$299 ($lt): new $alu
+  creating $alu model for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1623$334 ($lt): new $alu
+  creating $alu model for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1627$338 ($lt): new $alu
+  creating $alu model for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1645$344 ($lt): new $alu
+  creating $alu model for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1684$365 ($lt): new $alu
+  creating $alu model for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1726$395 ($lt): new $alu
+  creating $alu model for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1744$401 ($lt): new $alu
+  creating $alu model for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1798$431 ($lt): new $alu
+  creating $alu cell for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1798$431: $auto$alumacc.cc:512:replace_alu$1223
+  creating $alu cell for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1744$401: $auto$alumacc.cc:512:replace_alu$1228
+  creating $alu cell for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1726$395: $auto$alumacc.cc:512:replace_alu$1233
+  creating $alu cell for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1684$365: $auto$alumacc.cc:512:replace_alu$1238
+  creating $alu cell for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1645$344: $auto$alumacc.cc:512:replace_alu$1243
+  creating $alu cell for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1627$338: $auto$alumacc.cc:512:replace_alu$1248
+  creating $alu cell for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1623$334: $auto$alumacc.cc:512:replace_alu$1253
+  creating $alu cell for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1576$299: $auto$alumacc.cc:512:replace_alu$1258
+  creating $alu cell for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1522$269: $auto$alumacc.cc:512:replace_alu$1263
+  creating $alu cell for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1504$263: $auto$alumacc.cc:512:replace_alu$1268
+  creating $alu cell for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1463$234: $auto$alumacc.cc:512:replace_alu$1273
+  creating $alu cell for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1374$174: $auto$alumacc.cc:512:replace_alu$1278
+  creating $alu cell for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1352$165: $auto$alumacc.cc:512:replace_alu$1283
+  creating $alu cell for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1345$158: $auto$alumacc.cc:512:replace_alu$1288
+  creating $alu cell for $lt$/tmp/scaling.L6Puf5/pifo_16.v:1338$151: $auto$alumacc.cc:512:replace_alu$1293
+  created 15 $alu and 0 $macc cells.
+
+2.14. Executing SHARE pass (SAT-based resource sharing).
+
+2.15. Executing OPT pass (performing simple optimizations).
+
+2.15.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo.
+<suppressed ~15 debug messages>
+
+2.15.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo'.
+Computing hashes of 402 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+Removed a total of 0 cells.
+
+2.15.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \pifo..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~573 debug messages>
+
+2.15.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \pifo.
+Performed a total of 0 changes.
+
+2.15.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo'.
+Computing hashes of 402 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+Removed a total of 0 cells.
+
+2.15.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.15.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo..
+Removed 15 unused cells and 30 unused wires.
+<suppressed ~31 debug messages>
+
+2.15.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo.
+
+2.15.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.15.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \pifo..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~573 debug messages>
+
+2.15.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \pifo.
+Performed a total of 0 changes.
+
+2.15.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo'.
+Computing hashes of 387 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+Removed a total of 0 cells.
+
+2.15.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.15.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo..
+
+2.15.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo.
+
+2.15.16. Finished fast OPT passes. (There is nothing left to do.)
+
+2.16. Executing MEMORY pass.
+
+2.16.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+2.16.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+2.16.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+2.16.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+2.16.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+
+2.16.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo..
+
+2.16.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+2.16.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+2.16.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo..
+
+2.16.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+2.17. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo..
+
+2.18. Executing OPT pass (performing simple optimizations).
+
+2.18.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo.
+<suppressed ~58 debug messages>
+
+2.18.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo'.
+Computing hashes of 355 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+Computing hashes of 354 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+<suppressed ~3 debug messages>
+Removed a total of 1 cells.
+
+2.18.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.18.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo..
+
+2.18.5. Finished fast OPT passes.
+
+2.19. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+2.20. Executing OPT pass (performing simple optimizations).
+
+2.20.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo.
+
+2.20.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo'.
+Computing hashes of 354 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+Removed a total of 0 cells.
+
+2.20.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \pifo..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~482 debug messages>
+
+2.20.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \pifo.
+Performed a total of 0 changes.
+
+2.20.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo'.
+Computing hashes of 354 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+Removed a total of 0 cells.
+
+2.20.6. Executing OPT_SHARE pass.
+
+2.20.7. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.20.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo..
+
+2.20.9. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo.
+
+2.20.10. Finished fast OPT passes. (There is nothing left to do.)
+
+2.21. Executing TECHMAP pass (map to technology primitives).
+
+2.21.1. Executing Verilog-2005 frontend: /nix/store/6s5yppv17pwkdm7m8rsrm6hvpf255c5a-yosys-with-plugins-0.62/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/nix/store/6s5yppv17pwkdm7m8rsrm6hvpf255c5a-yosys-with-plugins-0.62/bin/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `$__div_mod_u'.
+Generating RTLIL representation for module `$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_pmux'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Generating RTLIL representation for module `$connect'.
+Generating RTLIL representation for module `$input_port'.
+Successfully finished Verilog frontend.
+
+2.21.2. Continuing TECHMAP pass.
+Using template $paramod$fbc7873bff55778c0b3173955b7e4bce1d9d6834\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $reduce_bool.
+Using extmapper simplemap for cells of type $sdffe.
+Using extmapper simplemap for cells of type $or.
+Using extmapper simplemap for cells of type $mux.
+Using extmapper simplemap for cells of type $not.
+Using extmapper simplemap for cells of type $logic_not.
+Using extmapper simplemap for cells of type $and.
+Using extmapper simplemap for cells of type $eq.
+Using template $paramod$e85bcdd999a9f7e1064fcb77207041270947b77a\_90_pmux for cells of type $pmux.
+Using template $paramod$0527bd31598f45e3570b8d820612753f6716c8a4\_90_pmux for cells of type $pmux.
+Using extmapper simplemap for cells of type $pos.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000100000 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000100000 for cells of type $lcu.
+Using extmapper simplemap for cells of type $xor.
+Using extmapper simplemap for cells of type $reduce_or.
+No more expansions possible.
+<suppressed ~3040 debug messages>
+
+2.22. Executing OPT pass (performing simple optimizations).
+
+2.22.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo.
+<suppressed ~2093 debug messages>
+
+2.22.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo'.
+Computing hashes of 7210 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+Computing hashes of 7122 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+Computing hashes of 7077 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+Computing hashes of 7071 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+Computing hashes of 7068 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+<suppressed ~426 debug messages>
+Removed a total of 142 cells.
+
+2.22.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.22.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo..
+Removed 1260 unused cells and 1345 unused wires.
+<suppressed ~1261 debug messages>
+
+2.22.5. Finished fast OPT passes.
+
+2.23. Executing ABC pass (technology mapping using ABC).
+
+2.23.1. Extracting gate netlist of module `\pifo' to `<abc-temp-dir>/input.blif'..
+
+2.23.1.1. Executed ABC.
+Extracted 4704 gates and 5812 wires to a netlist network with 1106 inputs and 103 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library /var/folders/33/sq2g130s74d_0hzntc08k7cw0000gp/T/yosys-abc-MAzh2m/stdcells.genlib 
+ABC: + strash 
+ABC: + dretime 
+ABC: + map 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.23.1.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        2
+ABC RESULTS:            ANDNOT cells:     1754
+ABC RESULTS:               MUX cells:      577
+ABC RESULTS:              NAND cells:       22
+ABC RESULTS:               NOR cells:        7
+ABC RESULTS:               NOT cells:      534
+ABC RESULTS:                OR cells:      829
+ABC RESULTS:             ORNOT cells:      465
+ABC RESULTS:              XNOR cells:      166
+ABC RESULTS:               XOR cells:      299
+ABC RESULTS:        internal signals:     4603
+ABC RESULTS:           input signals:     1106
+ABC RESULTS:          output signals:      103
+Removing temp directory.
+Removing global temp directory.
+
+2.24. Executing OPT pass (performing simple optimizations).
+
+2.24.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo.
+
+2.24.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo'.
+Computing hashes of 5759 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+Computing hashes of 5758 cells of `\pifo'.
+Finding duplicate cells in `\pifo'.
+<suppressed ~3 debug messages>
+Removed a total of 1 cells.
+
+2.24.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.24.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo..
+Removed 0 unused cells and 2945 unused wires.
+<suppressed ~256 debug messages>
+
+2.24.5. Finished fast OPT passes.
+
+2.25. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `pifo'. Setting top module to pifo.
+
+2.25.1. Analyzing design hierarchy..
+Top module:  \pifo
+
+2.25.2. Analyzing design hierarchy..
+Top module:  \pifo
+Removed 0 unused modules.
+
+2.26. Printing statistics.
+
+=== pifo ===
+
+        +----------Local Count, excluding submodules.
+        | 
+     4777 wires
+     6078 wire bits
+      210 public wires
+     1511 public wire bits
+       17 ports
+      143 port bits
+     5758 cells
+     1754   $_ANDNOT_
+        2   $_AND_
+      577   $_MUX_
+       22   $_NAND_
+        7   $_NOR_
+      534   $_NOT_
+      465   $_ORNOT_
+      828   $_OR_
+     1104   $_SDFFE_PP0P_
+      166   $_XNOR_
+      299   $_XOR_
+
+2.27. Executing CHECK pass (checking for obvious problems).
+Checking module pifo...
+Found and reported 0 problems.
+
+3. Executing DFFLIBMAP pass (mapping DFF cells to sequential cells from liberty file).
+  cell sg13g2_dfrbpq_1 (noninv, pins=4, area=48.99) is a direct match for cell type $_DFF_PN0_.
+  final dff cell mappings:
+    unmapped dff cell: $_DFF_N_
+    unmapped dff cell: $_DFF_P_
+    unmapped dff cell: $_DFF_NN0_
+    unmapped dff cell: $_DFF_NN1_
+    unmapped dff cell: $_DFF_NP0_
+    unmapped dff cell: $_DFF_NP1_
+    \sg13g2_dfrbpq_1 _DFF_PN0_ (.CLK( C), .D( D), .Q( Q), .RESET_B( R));
+    unmapped dff cell: $_DFF_PN1_
+    unmapped dff cell: $_DFF_PP0_
+    unmapped dff cell: $_DFF_PP1_
+    unmapped dff cell: $_DFFE_NN_
+    unmapped dff cell: $_DFFE_NP_
+    unmapped dff cell: $_DFFE_PN_
+    unmapped dff cell: $_DFFE_PP_
+    unmapped dff cell: $_DFFSR_NNN_
+    unmapped dff cell: $_DFFSR_NNP_
+    unmapped dff cell: $_DFFSR_NPN_
+    unmapped dff cell: $_DFFSR_NPP_
+    unmapped dff cell: $_DFFSR_PNN_
+    unmapped dff cell: $_DFFSR_PNP_
+    unmapped dff cell: $_DFFSR_PPN_
+    unmapped dff cell: $_DFFSR_PPP_
+
+3.1. Executing DFFLEGALIZE pass (convert FFs to types supported by the target).
+<suppressed ~4 debug messages>
+Mapping DFF cells in module `\pifo':
+  mapped 1104 $_DFF_PN0_ cells to \sg13g2_dfrbpq_1 cells.
+
+4. Executing ABC pass (technology mapping using ABC).
+
+4.1. Extracting gate netlist of module `\pifo' to `<abc-temp-dir>/input.blif'..
+
+4.1.1. Executed ABC.
+Extracted 6862 gates and 8038 wires to a netlist network with 1175 inputs and 1175 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_lib -w /Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib 
+ABC: Parsing finished successfully.  Parsing time =     0.00 sec
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_antennanp" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_decap_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_decap_8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dfrbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dfrbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dfrbpq_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dfrbpq_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dlhq_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dlhr_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dlhrq_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dllr_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dllrq_1".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_ebufn_2".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_ebufn_4".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_ebufn_8".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_einvn_2".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_einvn_4".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_einvn_8".
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_fill_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_fill_2" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_fill_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_fill_8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_lgcp_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfbbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfrbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfrbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfrbpq_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfrbpq_2".
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_sighold" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_slgcp_1" due to dont_use attribute.
+ABC: Library "sg13g2_stdcell_typ_1p20V_25C" from "/Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib" has 54 cells (30 skipped: 14 seq; 6 tri-state; 0 no func; 10 dont_use; 0 with 2 outputs; 0 with 3+ outputs).  Time =     0.01 sec
+ABC: Memory =    2.86 MB. Time =     0.01 sec
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+4.1.2. Re-integrating ABC results.
+ABC RESULTS:     sg13g2_a21o_1 cells:       55
+ABC RESULTS:    sg13g2_a21oi_1 cells:     1364
+ABC RESULTS:   sg13g2_a221oi_1 cells:       67
+ABC RESULTS:    sg13g2_a22oi_1 cells:      436
+ABC RESULTS:     sg13g2_and2_1 cells:       32
+ABC RESULTS:     sg13g2_and3_1 cells:       15
+ABC RESULTS:     sg13g2_and4_1 cells:       15
+ABC RESULTS:      sg13g2_inv_1 cells:     1178
+ABC RESULTS:     sg13g2_mux2_1 cells:      181
+ABC RESULTS:    sg13g2_nand2_1 cells:      284
+ABC RESULTS:   sg13g2_nand2b_1 cells:      196
+ABC RESULTS:    sg13g2_nand3_1 cells:       76
+ABC RESULTS:   sg13g2_nand3b_1 cells:       21
+ABC RESULTS:    sg13g2_nand4_1 cells:      117
+ABC RESULTS:     sg13g2_nor2_1 cells:      353
+ABC RESULTS:    sg13g2_nor2b_1 cells:      118
+ABC RESULTS:     sg13g2_nor3_1 cells:       70
+ABC RESULTS:     sg13g2_nor4_1 cells:       33
+ABC RESULTS:    sg13g2_o21ai_1 cells:     1417
+ABC RESULTS:      sg13g2_or2_1 cells:       79
+ABC RESULTS:      sg13g2_or3_1 cells:        5
+ABC RESULTS:      sg13g2_or4_1 cells:        7
+ABC RESULTS:    sg13g2_xnor2_1 cells:       23
+ABC RESULTS:     sg13g2_xor2_1 cells:       27
+ABC RESULTS:        internal signals:     5688
+ABC RESULTS:           input signals:     1175
+ABC RESULTS:          output signals:     1175
+Removing temp directory.
+Removing global temp directory.
+
+5. Printing statistics.
+
+=== pifo ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+    14329        - wires
+    15630        - wire bits
+      210        - public wires
+     1511        - public wire bits
+       17        - ports
+      143        - port bits
+     7273 1.08E+05 cells
+       55  698.544   sg13g2_a21o_1
+     1364 1.24E+04   sg13g2_a21oi_1
+       67  972.518   sg13g2_a221oi_1
+      436  4729.99   sg13g2_a22oi_1
+       32  290.304   sg13g2_and2_1
+       15  190.512   sg13g2_and3_1
+       15  217.728   sg13g2_and4_1
+     1104 5.41E+04   sg13g2_dfrbpq_1
+     1178  6412.09   sg13g2_inv_1
+      181 3.28E+03   sg13g2_mux2_1
+      284 2.06E+03   sg13g2_nand2_1
+      196 1.78E+03   sg13g2_nand2b_1
+       76  689.472   sg13g2_nand3_1
+       21  266.717   sg13g2_nand3b_1
+      117 1.27E+03   sg13g2_nand4_1
+      353 2.56E+03   sg13g2_nor2_1
+      118 1.07E+03   sg13g2_nor2b_1
+       70   635.04   sg13g2_nor3_1
+       33  359.251   sg13g2_nor4_1
+     1417 1.29E+04   sg13g2_o21ai_1
+       79  716.688   sg13g2_or2_1
+        5   63.504   sg13g2_or3_1
+        7  101.606   sg13g2_or4_1
+       23   333.85   sg13g2_xnor2_1
+       27   391.91   sg13g2_xor2_1
+
+   Chip area for module '\pifo': 108412.063200
+     of which used for sequential elements: 54083.635200 (49.89%)
+
+End of script. Logfile hash: 2b19f5176c, CPU: user 0.50s system 0.03s, MEM: 67.83 MB peak
+Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
+Time spent: 67% 2x abc (0 sec), 7% 17x opt_clean (0 sec), ...

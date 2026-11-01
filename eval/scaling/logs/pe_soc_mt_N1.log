@@ -1,0 +1,2475 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
+
+-- Running command `read_verilog src/pifo.v src/sequencer.v src/prog_mem_flop.v /tmp/scaling.L6Puf5/pe_soc_mt_N1.v; synth -top tt_um_barsat_pe_chip_mt -flatten; dfflibmap -liberty /Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib; abc -liberty /Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib; stat -liberty /Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib' --
+
+1. Executing Verilog-2005 frontend: src/pifo.v
+Parsing Verilog input from `src/pifo.v' to AST representation.
+Warning: Encountered `parallel_case' comment! Such legacy hot comments are supported by Yosys, but are not part of any formal language specification. Using the Verilog `parallel_case' attribute or the SystemVerilog `unique' or `priority' keywords is recommended!
+Generating RTLIL representation for module `\pifo'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: src/sequencer.v
+Parsing Verilog input from `src/sequencer.v' to AST representation.
+Generating RTLIL representation for module `\sequencer'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: src/prog_mem_flop.v
+Parsing Verilog input from `src/prog_mem_flop.v' to AST representation.
+Generating RTLIL representation for module `\prog_mem'.
+Successfully finished Verilog frontend.
+
+4. Executing Verilog-2005 frontend: /tmp/scaling.L6Puf5/pe_soc_mt_N1.v
+Parsing Verilog input from `/tmp/scaling.L6Puf5/pe_soc_mt_N1.v' to AST representation.
+Generating RTLIL representation for module `\tt_um_barsat_pe_chip_mt'.
+Successfully finished Verilog frontend.
+
+5. Executing SYNTH pass.
+
+5.1. Executing HIERARCHY pass (managing design hierarchy).
+
+5.1.1. Analyzing design hierarchy..
+Top module:  \tt_um_barsat_pe_chip_mt
+Used module:     \sequencer
+Used module:     \prog_mem
+Used module:     \pifo
+Parameter \AW = 5
+Parameter \WORDS = 32
+
+5.1.2. Executing AST frontend in derive mode using pre-parsed AST for module `\prog_mem'.
+Parameter \AW = 5
+Parameter \WORDS = 32
+Generating RTLIL representation for module `$paramod$392496dc5a932be6b8c2043b249010ae0c2e9379\prog_mem'.
+
+5.1.3. Analyzing design hierarchy..
+Top module:  \tt_um_barsat_pe_chip_mt
+Used module:     \sequencer
+Used module:     $paramod$392496dc5a932be6b8c2043b249010ae0c2e9379\prog_mem
+Used module:     \pifo
+
+5.1.4. Analyzing design hierarchy..
+Top module:  \tt_um_barsat_pe_chip_mt
+Used module:     \sequencer
+Used module:     $paramod$392496dc5a932be6b8c2043b249010ae0c2e9379\prog_mem
+Used module:     \pifo
+Removing unused module `\prog_mem'.
+Removed 1 unused modules.
+
+5.2. Executing PROC pass (convert processes to netlists).
+
+5.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+5.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:125$1160 in module tt_um_barsat_pe_chip_mt.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:124$1157 in module tt_um_barsat_pe_chip_mt.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:123$1154 in module tt_um_barsat_pe_chip_mt.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:122$1151 in module tt_um_barsat_pe_chip_mt.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:121$1148 in module tt_um_barsat_pe_chip_mt.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:120$1145 in module tt_um_barsat_pe_chip_mt.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:119$1142 in module tt_um_barsat_pe_chip_mt.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:118$1139 in module tt_um_barsat_pe_chip_mt.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:117$1136 in module tt_um_barsat_pe_chip_mt.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1131 in module tt_um_barsat_pe_chip_mt.
+Marked 3 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:153$1106 in module tt_um_barsat_pe_chip_mt.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:71$1089 in module tt_um_barsat_pe_chip_mt.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:62$1086 in module tt_um_barsat_pe_chip_mt.
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:44$1078 in module tt_um_barsat_pe_chip_mt.
+Marked 1 switch rules as full_case in process $proc$src/prog_mem_flop.v:23$1175 in module $paramod$392496dc5a932be6b8c2043b249010ae0c2e9379\prog_mem.
+Marked 1 switch rules as full_case in process $proc$src/sequencer.v:754$1036 in module sequencer.
+Marked 1 switch rules as full_case in process $proc$src/sequencer.v:661$1029 in module sequencer.
+Marked 1 switch rules as full_case in process $proc$src/pifo.v:1510$686 in module pifo.
+Marked 1 switch rules as full_case in process $proc$src/pifo.v:1439$679 in module pifo.
+Marked 1 switch rules as full_case in process $proc$src/pifo.v:1368$672 in module pifo.
+Marked 1 switch rules as full_case in process $proc$src/pifo.v:1297$665 in module pifo.
+Removed a total of 0 dead cases.
+
+5.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 5 redundant assignments.
+Promoted 161 assignments to connections.
+
+5.2.4. Executing PROC_INIT pass (extract init attributes).
+
+5.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+5.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~30 debug messages>
+
+5.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:113$1173'.
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:111$1172'.
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:111$1171'.
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:111$1170'.
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:110$1169'.
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:110$1168'.
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:109$1167'.
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:109$1166'.
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:109$1165'.
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:108$1164'.
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:105$1163'.
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:125$1160'.
+     1/1: $1$mem2reg_rd$\seq_now$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:125$1075_DATA[31:0]$1162
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:124$1157'.
+     1/1: $1$mem2reg_rd$\shifter$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:124$1074_DATA[31:0]$1159
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:123$1154'.
+     1/1: $1$mem2reg_rd$\q_kind$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:123$1073_DATA[1:0]$1156
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:122$1151'.
+     1/1: $1$mem2reg_rd$\q_mode$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:122$1072_DATA[1:0]$1153
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:121$1148'.
+     1/1: $1$mem2reg_rd$\q_mask$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:121$1071_DATA[15:0]$1150
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:120$1145'.
+     1/1: $1$mem2reg_rd$\q_is_setm$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:120$1070_DATA[0:0]$1147
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:119$1142'.
+     1/1: $1$mem2reg_rd$\q_value$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:119$1069_DATA[1:0]$1144
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:118$1139'.
+     1/1: $1$mem2reg_rd$\q_pin$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:118$1068_DATA[3:0]$1141
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:117$1136'.
+     1/1: $1$mem2reg_rd$\q_write$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:117$1067_DATA[0:0]$1138
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1131'.
+     1/1: $1\own$func$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1066.$result[15:0]$1135
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:153$1106'.
+     1/5: $0\uio_oe_r[7:0]
+     2/5: $0\pins[15:0]
+     3/5: $0\late[0:0]
+     4/5: $0\tb[31:0]
+     5/5: $0\started[0:0]
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:71$1089'.
+     1/1: $0\sched[2:0]
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:62$1086'.
+     1/2: $0\pin_s2[15:0]
+     2/2: $0\pin_s1[15:0]
+Creating decoders for process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:44$1078'.
+     1/5: $0\wr[0:0]
+     2/5: $0\sck_sync[1:0]
+     3/5: $0\load_addr[6:0]
+     4/5: $0\cnt[5:0]
+     5/5: $0\sh[31:0]
+Creating decoders for process `$paramod$392496dc5a932be6b8c2043b249010ae0c2e9379\prog_mem.$proc$src/prog_mem_flop.v:23$1175'.
+     1/4: $1$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1181
+     2/4: $1$memwr$\mem$src/prog_mem_flop.v:24$1174_DATA[31:0]$1180
+     3/4: $1$memwr$\mem$src/prog_mem_flop.v:24$1174_ADDR[4:0]$1179
+     4/4: $0\dout[31:0]
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:754$1036'.
+     1/1: $1\_650_$func$src/sequencer.v:754$696.$result[0:0]$1042
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:661$1029'.
+     1/1: $1\_628_$func$src/sequencer.v:661$695.$result[0:0]$1035
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:618$772'.
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:616$771'.
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:614$770'.
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:612$769'.
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:610$768'.
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:608$767'.
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:606$766'.
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:604$765'.
+Creating decoders for process `\sequencer.$proc$src/sequencer.v:602$764'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1510$686'.
+     1/1: $1\_1475_$func$src/pifo.v:1510$8.$result[1:0]$692
+Creating decoders for process `\pifo.$proc$src/pifo.v:1439$679'.
+     1/1: $1\_1443_$func$src/pifo.v:1439$7.$result[1:0]$685
+Creating decoders for process `\pifo.$proc$src/pifo.v:1368$672'.
+     1/1: $1\_1411_$func$src/pifo.v:1368$6.$result[15:0]$678
+Creating decoders for process `\pifo.$proc$src/pifo.v:1297$665'.
+     1/1: $1\_1379_$func$src/pifo.v:1297$5.$result[15:0]$671
+Creating decoders for process `\pifo.$proc$src/pifo.v:1224$321'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1222$320'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1220$319'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1218$318'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1216$317'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1214$316'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1212$315'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1210$314'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1208$313'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1206$312'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1204$311'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1202$310'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1200$309'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1198$308'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1196$307'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1194$306'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1192$305'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1190$304'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1188$303'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1186$302'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1184$301'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1182$300'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1180$299'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1178$298'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1176$297'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1174$296'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1172$295'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1170$294'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1168$293'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1166$292'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1164$291'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1162$290'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1160$289'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1158$288'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1156$287'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1154$286'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1152$285'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1150$284'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1148$283'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1146$282'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1144$281'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1142$280'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1140$279'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1138$278'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1136$277'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1134$276'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1132$275'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1130$274'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1128$273'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1126$272'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1124$271'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1122$270'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1120$269'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1118$268'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1116$267'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1114$266'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1112$265'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1110$264'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1108$263'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1106$262'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1104$261'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1102$260'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1100$259'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1098$258'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1096$257'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1094$256'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1092$255'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1090$254'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1088$253'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1086$252'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1084$251'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1082$250'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1080$249'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1078$248'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1076$247'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1074$246'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1072$245'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1070$244'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1068$243'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1066$242'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1064$241'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1062$240'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1060$239'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1058$238'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1056$237'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1054$236'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1052$235'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1050$234'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1048$233'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1046$232'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1044$231'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1042$230'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1040$229'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1038$228'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1036$227'.
+Creating decoders for process `\pifo.$proc$src/pifo.v:1034$226'.
+
+5.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.\shifter[0]' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:113$1173'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.\q_kind[0]' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:111$1172'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.\q_mode[0]' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:111$1171'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.\q_mask[0]' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:111$1170'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.\q_is_setm[0]' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:110$1169'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.\q_value[0]' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:110$1168'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.\q_pin[0]' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:109$1167'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.\q_write[0]' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:109$1166'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.\seq_now[0]' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:109$1165'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.\pc[0]' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:108$1164'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.\instr[0]' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:105$1163'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.$mem2reg_rd$\seq_now$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:125$1075_DATA' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:125$1160'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.$mem2reg_rd$\shifter$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:124$1074_DATA' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:124$1157'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.$mem2reg_rd$\q_kind$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:123$1073_DATA' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:123$1154'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.$mem2reg_rd$\q_mode$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:122$1072_DATA' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:122$1151'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.$mem2reg_rd$\q_mask$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:121$1071_DATA' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:121$1148'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.$mem2reg_rd$\q_is_setm$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:120$1070_DATA' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:120$1145'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.$mem2reg_rd$\q_value$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:119$1069_DATA' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:119$1142'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.$mem2reg_rd$\q_pin$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:118$1068_DATA' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:118$1139'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.$mem2reg_rd$\q_write$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:117$1067_DATA' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:117$1136'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.\own$func$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1065.$result' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1131'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.\own$func$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1066.$result' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1131'.
+No latch inferred for signal `\tt_um_barsat_pe_chip_mt.\own$func$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1066.t' from process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1131'.
+No latch inferred for signal `\sequencer.\_650_$func$src/sequencer.v:754$694.$result' from process `\sequencer.$proc$src/sequencer.v:754$1036'.
+No latch inferred for signal `\sequencer.\_650_$func$src/sequencer.v:754$696.$result' from process `\sequencer.$proc$src/sequencer.v:754$1036'.
+No latch inferred for signal `\sequencer.\_650_$func$src/sequencer.v:754$696.a' from process `\sequencer.$proc$src/sequencer.v:754$1036'.
+No latch inferred for signal `\sequencer.\_650_$func$src/sequencer.v:754$696.b' from process `\sequencer.$proc$src/sequencer.v:754$1036'.
+No latch inferred for signal `\sequencer.\_650_$func$src/sequencer.v:754$696.s' from process `\sequencer.$proc$src/sequencer.v:754$1036'.
+No latch inferred for signal `\sequencer.\_628_$func$src/sequencer.v:661$693.$result' from process `\sequencer.$proc$src/sequencer.v:661$1029'.
+No latch inferred for signal `\sequencer.\_628_$func$src/sequencer.v:661$695.$result' from process `\sequencer.$proc$src/sequencer.v:661$1029'.
+No latch inferred for signal `\sequencer.\_628_$func$src/sequencer.v:661$695.a' from process `\sequencer.$proc$src/sequencer.v:661$1029'.
+No latch inferred for signal `\sequencer.\_628_$func$src/sequencer.v:661$695.b' from process `\sequencer.$proc$src/sequencer.v:661$1029'.
+No latch inferred for signal `\sequencer.\_628_$func$src/sequencer.v:661$695.s' from process `\sequencer.$proc$src/sequencer.v:661$1029'.
+No latch inferred for signal `\pifo.\_1475_$func$src/pifo.v:1510$4.$result' from process `\pifo.$proc$src/pifo.v:1510$686'.
+No latch inferred for signal `\pifo.\_1475_$func$src/pifo.v:1510$8.$result' from process `\pifo.$proc$src/pifo.v:1510$686'.
+No latch inferred for signal `\pifo.\_1475_$func$src/pifo.v:1510$8.a' from process `\pifo.$proc$src/pifo.v:1510$686'.
+No latch inferred for signal `\pifo.\_1475_$func$src/pifo.v:1510$8.b' from process `\pifo.$proc$src/pifo.v:1510$686'.
+No latch inferred for signal `\pifo.\_1475_$func$src/pifo.v:1510$8.s' from process `\pifo.$proc$src/pifo.v:1510$686'.
+No latch inferred for signal `\pifo.\_1443_$func$src/pifo.v:1439$3.$result' from process `\pifo.$proc$src/pifo.v:1439$679'.
+No latch inferred for signal `\pifo.\_1443_$func$src/pifo.v:1439$7.$result' from process `\pifo.$proc$src/pifo.v:1439$679'.
+No latch inferred for signal `\pifo.\_1443_$func$src/pifo.v:1439$7.a' from process `\pifo.$proc$src/pifo.v:1439$679'.
+No latch inferred for signal `\pifo.\_1443_$func$src/pifo.v:1439$7.b' from process `\pifo.$proc$src/pifo.v:1439$679'.
+No latch inferred for signal `\pifo.\_1443_$func$src/pifo.v:1439$7.s' from process `\pifo.$proc$src/pifo.v:1439$679'.
+No latch inferred for signal `\pifo.\_1411_$func$src/pifo.v:1368$2.$result' from process `\pifo.$proc$src/pifo.v:1368$672'.
+No latch inferred for signal `\pifo.\_1411_$func$src/pifo.v:1368$6.$result' from process `\pifo.$proc$src/pifo.v:1368$672'.
+No latch inferred for signal `\pifo.\_1411_$func$src/pifo.v:1368$6.a' from process `\pifo.$proc$src/pifo.v:1368$672'.
+No latch inferred for signal `\pifo.\_1411_$func$src/pifo.v:1368$6.b' from process `\pifo.$proc$src/pifo.v:1368$672'.
+No latch inferred for signal `\pifo.\_1411_$func$src/pifo.v:1368$6.s' from process `\pifo.$proc$src/pifo.v:1368$672'.
+No latch inferred for signal `\pifo.\_1379_$func$src/pifo.v:1297$1.$result' from process `\pifo.$proc$src/pifo.v:1297$665'.
+No latch inferred for signal `\pifo.\_1379_$func$src/pifo.v:1297$5.$result' from process `\pifo.$proc$src/pifo.v:1297$665'.
+No latch inferred for signal `\pifo.\_1379_$func$src/pifo.v:1297$5.a' from process `\pifo.$proc$src/pifo.v:1297$665'.
+No latch inferred for signal `\pifo.\_1379_$func$src/pifo.v:1297$5.b' from process `\pifo.$proc$src/pifo.v:1297$665'.
+No latch inferred for signal `\pifo.\_1379_$func$src/pifo.v:1297$5.s' from process `\pifo.$proc$src/pifo.v:1297$665'.
+
+5.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\tt_um_barsat_pe_chip_mt.\started' using process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:153$1106'.
+  created $dff cell `$procdff$1413' with positive edge clock.
+Creating register for signal `\tt_um_barsat_pe_chip_mt.\tb' using process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:153$1106'.
+  created $dff cell `$procdff$1414' with positive edge clock.
+Creating register for signal `\tt_um_barsat_pe_chip_mt.\late' using process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:153$1106'.
+  created $dff cell `$procdff$1415' with positive edge clock.
+Creating register for signal `\tt_um_barsat_pe_chip_mt.\pins' using process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:153$1106'.
+  created $dff cell `$procdff$1416' with positive edge clock.
+Creating register for signal `\tt_um_barsat_pe_chip_mt.\uio_oe_r' using process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:153$1106'.
+  created $dff cell `$procdff$1417' with positive edge clock.
+Creating register for signal `\tt_um_barsat_pe_chip_mt.\sched' using process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:71$1089'.
+  created $dff cell `$procdff$1418' with positive edge clock.
+Creating register for signal `\tt_um_barsat_pe_chip_mt.\pin_s1' using process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:62$1086'.
+  created $dff cell `$procdff$1419' with positive edge clock.
+Creating register for signal `\tt_um_barsat_pe_chip_mt.\pin_s2' using process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:62$1086'.
+  created $dff cell `$procdff$1420' with positive edge clock.
+Creating register for signal `\tt_um_barsat_pe_chip_mt.\sck_sync' using process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:44$1078'.
+  created $dff cell `$procdff$1421' with positive edge clock.
+Creating register for signal `\tt_um_barsat_pe_chip_mt.\sh' using process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:44$1078'.
+  created $dff cell `$procdff$1422' with positive edge clock.
+Creating register for signal `\tt_um_barsat_pe_chip_mt.\cnt' using process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:44$1078'.
+  created $dff cell `$procdff$1423' with positive edge clock.
+Creating register for signal `\tt_um_barsat_pe_chip_mt.\load_addr' using process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:44$1078'.
+  created $dff cell `$procdff$1424' with positive edge clock.
+Creating register for signal `\tt_um_barsat_pe_chip_mt.\wr' using process `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:44$1078'.
+  created $dff cell `$procdff$1425' with positive edge clock.
+Creating register for signal `$paramod$392496dc5a932be6b8c2043b249010ae0c2e9379\prog_mem.\dout' using process `$paramod$392496dc5a932be6b8c2043b249010ae0c2e9379\prog_mem.$proc$src/prog_mem_flop.v:23$1175'.
+  created $dff cell `$procdff$1426' with positive edge clock.
+Creating register for signal `$paramod$392496dc5a932be6b8c2043b249010ae0c2e9379\prog_mem.$memwr$\mem$src/prog_mem_flop.v:24$1174_ADDR' using process `$paramod$392496dc5a932be6b8c2043b249010ae0c2e9379\prog_mem.$proc$src/prog_mem_flop.v:23$1175'.
+  created $dff cell `$procdff$1427' with positive edge clock.
+Creating register for signal `$paramod$392496dc5a932be6b8c2043b249010ae0c2e9379\prog_mem.$memwr$\mem$src/prog_mem_flop.v:24$1174_DATA' using process `$paramod$392496dc5a932be6b8c2043b249010ae0c2e9379\prog_mem.$proc$src/prog_mem_flop.v:23$1175'.
+  created $dff cell `$procdff$1428' with positive edge clock.
+Creating register for signal `$paramod$392496dc5a932be6b8c2043b249010ae0c2e9379\prog_mem.$memwr$\mem$src/prog_mem_flop.v:24$1174_EN' using process `$paramod$392496dc5a932be6b8c2043b249010ae0c2e9379\prog_mem.$proc$src/prog_mem_flop.v:23$1175'.
+  created $dff cell `$procdff$1429' with positive edge clock.
+Creating register for signal `\sequencer.\_115' using process `\sequencer.$proc$src/sequencer.v:618$772'.
+  created $dff cell `$procdff$1430' with positive edge clock.
+Creating register for signal `\sequencer.\_204' using process `\sequencer.$proc$src/sequencer.v:616$771'.
+  created $dff cell `$procdff$1431' with positive edge clock.
+Creating register for signal `\sequencer.\_200' using process `\sequencer.$proc$src/sequencer.v:614$770'.
+  created $dff cell `$procdff$1432' with positive edge clock.
+Creating register for signal `\sequencer.\_47' using process `\sequencer.$proc$src/sequencer.v:612$769'.
+  created $dff cell `$procdff$1433' with positive edge clock.
+Creating register for signal `\sequencer.\_381' using process `\sequencer.$proc$src/sequencer.v:610$768'.
+  created $dff cell `$procdff$1434' with positive edge clock.
+Creating register for signal `\sequencer.\_415' using process `\sequencer.$proc$src/sequencer.v:608$767'.
+  created $dff cell `$procdff$1435' with positive edge clock.
+Creating register for signal `\sequencer.\_419' using process `\sequencer.$proc$src/sequencer.v:606$766'.
+  created $dff cell `$procdff$1436' with positive edge clock.
+Creating register for signal `\sequencer.\_50' using process `\sequencer.$proc$src/sequencer.v:604$765'.
+  created $dff cell `$procdff$1437' with positive edge clock.
+Creating register for signal `\sequencer.\_450' using process `\sequencer.$proc$src/sequencer.v:602$764'.
+  created $dff cell `$procdff$1438' with positive edge clock.
+Creating register for signal `\pifo.\_263' using process `\pifo.$proc$src/pifo.v:1224$321'.
+  created $dff cell `$procdff$1439' with positive edge clock.
+Creating register for signal `\pifo.\_271' using process `\pifo.$proc$src/pifo.v:1222$320'.
+  created $dff cell `$procdff$1440' with positive edge clock.
+Creating register for signal `\pifo.\_279' using process `\pifo.$proc$src/pifo.v:1220$319'.
+  created $dff cell `$procdff$1441' with positive edge clock.
+Creating register for signal `\pifo.\_287' using process `\pifo.$proc$src/pifo.v:1218$318'.
+  created $dff cell `$procdff$1442' with positive edge clock.
+Creating register for signal `\pifo.\_295' using process `\pifo.$proc$src/pifo.v:1216$317'.
+  created $dff cell `$procdff$1443' with positive edge clock.
+Creating register for signal `\pifo.\_303' using process `\pifo.$proc$src/pifo.v:1214$316'.
+  created $dff cell `$procdff$1444' with positive edge clock.
+Creating register for signal `\pifo.\_311' using process `\pifo.$proc$src/pifo.v:1212$315'.
+  created $dff cell `$procdff$1445' with positive edge clock.
+Creating register for signal `\pifo.\_319' using process `\pifo.$proc$src/pifo.v:1210$314'.
+  created $dff cell `$procdff$1446' with positive edge clock.
+Creating register for signal `\pifo.\_327' using process `\pifo.$proc$src/pifo.v:1208$313'.
+  created $dff cell `$procdff$1447' with positive edge clock.
+Creating register for signal `\pifo.\_335' using process `\pifo.$proc$src/pifo.v:1206$312'.
+  created $dff cell `$procdff$1448' with positive edge clock.
+Creating register for signal `\pifo.\_343' using process `\pifo.$proc$src/pifo.v:1204$311'.
+  created $dff cell `$procdff$1449' with positive edge clock.
+Creating register for signal `\pifo.\_351' using process `\pifo.$proc$src/pifo.v:1202$310'.
+  created $dff cell `$procdff$1450' with positive edge clock.
+Creating register for signal `\pifo.\_359' using process `\pifo.$proc$src/pifo.v:1200$309'.
+  created $dff cell `$procdff$1451' with positive edge clock.
+Creating register for signal `\pifo.\_367' using process `\pifo.$proc$src/pifo.v:1198$308'.
+  created $dff cell `$procdff$1452' with positive edge clock.
+Creating register for signal `\pifo.\_375' using process `\pifo.$proc$src/pifo.v:1196$307'.
+  created $dff cell `$procdff$1453' with positive edge clock.
+Creating register for signal `\pifo.\_383' using process `\pifo.$proc$src/pifo.v:1194$306'.
+  created $dff cell `$procdff$1454' with positive edge clock.
+Creating register for signal `\pifo.\_570' using process `\pifo.$proc$src/pifo.v:1192$305'.
+  created $dff cell `$procdff$1455' with positive edge clock.
+Creating register for signal `\pifo.\_574' using process `\pifo.$proc$src/pifo.v:1190$304'.
+  created $dff cell `$procdff$1456' with positive edge clock.
+Creating register for signal `\pifo.\_578' using process `\pifo.$proc$src/pifo.v:1188$303'.
+  created $dff cell `$procdff$1457' with positive edge clock.
+Creating register for signal `\pifo.\_582' using process `\pifo.$proc$src/pifo.v:1186$302'.
+  created $dff cell `$procdff$1458' with positive edge clock.
+Creating register for signal `\pifo.\_586' using process `\pifo.$proc$src/pifo.v:1184$301'.
+  created $dff cell `$procdff$1459' with positive edge clock.
+Creating register for signal `\pifo.\_590' using process `\pifo.$proc$src/pifo.v:1182$300'.
+  created $dff cell `$procdff$1460' with positive edge clock.
+Creating register for signal `\pifo.\_594' using process `\pifo.$proc$src/pifo.v:1180$299'.
+  created $dff cell `$procdff$1461' with positive edge clock.
+Creating register for signal `\pifo.\_598' using process `\pifo.$proc$src/pifo.v:1178$298'.
+  created $dff cell `$procdff$1462' with positive edge clock.
+Creating register for signal `\pifo.\_602' using process `\pifo.$proc$src/pifo.v:1176$297'.
+  created $dff cell `$procdff$1463' with positive edge clock.
+Creating register for signal `\pifo.\_606' using process `\pifo.$proc$src/pifo.v:1174$296'.
+  created $dff cell `$procdff$1464' with positive edge clock.
+Creating register for signal `\pifo.\_610' using process `\pifo.$proc$src/pifo.v:1172$295'.
+  created $dff cell `$procdff$1465' with positive edge clock.
+Creating register for signal `\pifo.\_614' using process `\pifo.$proc$src/pifo.v:1170$294'.
+  created $dff cell `$procdff$1466' with positive edge clock.
+Creating register for signal `\pifo.\_618' using process `\pifo.$proc$src/pifo.v:1168$293'.
+  created $dff cell `$procdff$1467' with positive edge clock.
+Creating register for signal `\pifo.\_622' using process `\pifo.$proc$src/pifo.v:1166$292'.
+  created $dff cell `$procdff$1468' with positive edge clock.
+Creating register for signal `\pifo.\_626' using process `\pifo.$proc$src/pifo.v:1164$291'.
+  created $dff cell `$procdff$1469' with positive edge clock.
+Creating register for signal `\pifo.\_630' using process `\pifo.$proc$src/pifo.v:1162$290'.
+  created $dff cell `$procdff$1470' with positive edge clock.
+Creating register for signal `\pifo.\_635' using process `\pifo.$proc$src/pifo.v:1160$289'.
+  created $dff cell `$procdff$1471' with positive edge clock.
+Creating register for signal `\pifo.\_639' using process `\pifo.$proc$src/pifo.v:1158$288'.
+  created $dff cell `$procdff$1472' with positive edge clock.
+Creating register for signal `\pifo.\_643' using process `\pifo.$proc$src/pifo.v:1156$287'.
+  created $dff cell `$procdff$1473' with positive edge clock.
+Creating register for signal `\pifo.\_647' using process `\pifo.$proc$src/pifo.v:1154$286'.
+  created $dff cell `$procdff$1474' with positive edge clock.
+Creating register for signal `\pifo.\_651' using process `\pifo.$proc$src/pifo.v:1152$285'.
+  created $dff cell `$procdff$1475' with positive edge clock.
+Creating register for signal `\pifo.\_655' using process `\pifo.$proc$src/pifo.v:1150$284'.
+  created $dff cell `$procdff$1476' with positive edge clock.
+Creating register for signal `\pifo.\_659' using process `\pifo.$proc$src/pifo.v:1148$283'.
+  created $dff cell `$procdff$1477' with positive edge clock.
+Creating register for signal `\pifo.\_663' using process `\pifo.$proc$src/pifo.v:1146$282'.
+  created $dff cell `$procdff$1478' with positive edge clock.
+Creating register for signal `\pifo.\_667' using process `\pifo.$proc$src/pifo.v:1144$281'.
+  created $dff cell `$procdff$1479' with positive edge clock.
+Creating register for signal `\pifo.\_671' using process `\pifo.$proc$src/pifo.v:1142$280'.
+  created $dff cell `$procdff$1480' with positive edge clock.
+Creating register for signal `\pifo.\_675' using process `\pifo.$proc$src/pifo.v:1140$279'.
+  created $dff cell `$procdff$1481' with positive edge clock.
+Creating register for signal `\pifo.\_679' using process `\pifo.$proc$src/pifo.v:1138$278'.
+  created $dff cell `$procdff$1482' with positive edge clock.
+Creating register for signal `\pifo.\_683' using process `\pifo.$proc$src/pifo.v:1136$277'.
+  created $dff cell `$procdff$1483' with positive edge clock.
+Creating register for signal `\pifo.\_687' using process `\pifo.$proc$src/pifo.v:1134$276'.
+  created $dff cell `$procdff$1484' with positive edge clock.
+Creating register for signal `\pifo.\_691' using process `\pifo.$proc$src/pifo.v:1132$275'.
+  created $dff cell `$procdff$1485' with positive edge clock.
+Creating register for signal `\pifo.\_695' using process `\pifo.$proc$src/pifo.v:1130$274'.
+  created $dff cell `$procdff$1486' with positive edge clock.
+Creating register for signal `\pifo.\_700' using process `\pifo.$proc$src/pifo.v:1128$273'.
+  created $dff cell `$procdff$1487' with positive edge clock.
+Creating register for signal `\pifo.\_704' using process `\pifo.$proc$src/pifo.v:1126$272'.
+  created $dff cell `$procdff$1488' with positive edge clock.
+Creating register for signal `\pifo.\_708' using process `\pifo.$proc$src/pifo.v:1124$271'.
+  created $dff cell `$procdff$1489' with positive edge clock.
+Creating register for signal `\pifo.\_712' using process `\pifo.$proc$src/pifo.v:1122$270'.
+  created $dff cell `$procdff$1490' with positive edge clock.
+Creating register for signal `\pifo.\_716' using process `\pifo.$proc$src/pifo.v:1120$269'.
+  created $dff cell `$procdff$1491' with positive edge clock.
+Creating register for signal `\pifo.\_720' using process `\pifo.$proc$src/pifo.v:1118$268'.
+  created $dff cell `$procdff$1492' with positive edge clock.
+Creating register for signal `\pifo.\_724' using process `\pifo.$proc$src/pifo.v:1116$267'.
+  created $dff cell `$procdff$1493' with positive edge clock.
+Creating register for signal `\pifo.\_728' using process `\pifo.$proc$src/pifo.v:1114$266'.
+  created $dff cell `$procdff$1494' with positive edge clock.
+Creating register for signal `\pifo.\_732' using process `\pifo.$proc$src/pifo.v:1112$265'.
+  created $dff cell `$procdff$1495' with positive edge clock.
+Creating register for signal `\pifo.\_736' using process `\pifo.$proc$src/pifo.v:1110$264'.
+  created $dff cell `$procdff$1496' with positive edge clock.
+Creating register for signal `\pifo.\_740' using process `\pifo.$proc$src/pifo.v:1108$263'.
+  created $dff cell `$procdff$1497' with positive edge clock.
+Creating register for signal `\pifo.\_744' using process `\pifo.$proc$src/pifo.v:1106$262'.
+  created $dff cell `$procdff$1498' with positive edge clock.
+Creating register for signal `\pifo.\_748' using process `\pifo.$proc$src/pifo.v:1104$261'.
+  created $dff cell `$procdff$1499' with positive edge clock.
+Creating register for signal `\pifo.\_752' using process `\pifo.$proc$src/pifo.v:1102$260'.
+  created $dff cell `$procdff$1500' with positive edge clock.
+Creating register for signal `\pifo.\_756' using process `\pifo.$proc$src/pifo.v:1100$259'.
+  created $dff cell `$procdff$1501' with positive edge clock.
+Creating register for signal `\pifo.\_760' using process `\pifo.$proc$src/pifo.v:1098$258'.
+  created $dff cell `$procdff$1502' with positive edge clock.
+Creating register for signal `\pifo.\_391' using process `\pifo.$proc$src/pifo.v:1096$257'.
+  created $dff cell `$procdff$1503' with positive edge clock.
+Creating register for signal `\pifo.\_388' using process `\pifo.$proc$src/pifo.v:1094$256'.
+  created $dff cell `$procdff$1504' with positive edge clock.
+Creating register for signal `\pifo.\_403' using process `\pifo.$proc$src/pifo.v:1092$255'.
+  created $dff cell `$procdff$1505' with positive edge clock.
+Creating register for signal `\pifo.\_400' using process `\pifo.$proc$src/pifo.v:1090$254'.
+  created $dff cell `$procdff$1506' with positive edge clock.
+Creating register for signal `\pifo.\_131' using process `\pifo.$proc$src/pifo.v:1088$253'.
+  created $dff cell `$procdff$1507' with positive edge clock.
+Creating register for signal `\pifo.\_126' using process `\pifo.$proc$src/pifo.v:1086$252'.
+  created $dff cell `$procdff$1508' with positive edge clock.
+Creating register for signal `\pifo.\_435' using process `\pifo.$proc$src/pifo.v:1084$251'.
+  created $dff cell `$procdff$1509' with positive edge clock.
+Creating register for signal `\pifo.\_432' using process `\pifo.$proc$src/pifo.v:1082$250'.
+  created $dff cell `$procdff$1510' with positive edge clock.
+Creating register for signal `\pifo.\_151' using process `\pifo.$proc$src/pifo.v:1080$249'.
+  created $dff cell `$procdff$1511' with positive edge clock.
+Creating register for signal `\pifo.\_146' using process `\pifo.$proc$src/pifo.v:1078$248'.
+  created $dff cell `$procdff$1512' with positive edge clock.
+Creating register for signal `\pifo.\_423' using process `\pifo.$proc$src/pifo.v:1076$247'.
+  created $dff cell `$procdff$1513' with positive edge clock.
+Creating register for signal `\pifo.\_420' using process `\pifo.$proc$src/pifo.v:1074$246'.
+  created $dff cell `$procdff$1514' with positive edge clock.
+Creating register for signal `\pifo.\_141' using process `\pifo.$proc$src/pifo.v:1072$245'.
+  created $dff cell `$procdff$1515' with positive edge clock.
+Creating register for signal `\pifo.\_136' using process `\pifo.$proc$src/pifo.v:1070$244'.
+  created $dff cell `$procdff$1516' with positive edge clock.
+Creating register for signal `\pifo.\_507' using process `\pifo.$proc$src/pifo.v:1068$243'.
+  created $dff cell `$procdff$1517' with positive edge clock.
+Creating register for signal `\pifo.\_504' using process `\pifo.$proc$src/pifo.v:1066$242'.
+  created $dff cell `$procdff$1518' with positive edge clock.
+Creating register for signal `\pifo.\_186' using process `\pifo.$proc$src/pifo.v:1064$241'.
+  created $dff cell `$procdff$1519' with positive edge clock.
+Creating register for signal `\pifo.\_495' using process `\pifo.$proc$src/pifo.v:1062$240'.
+  created $dff cell `$procdff$1520' with positive edge clock.
+Creating register for signal `\pifo.\_492' using process `\pifo.$proc$src/pifo.v:1060$239'.
+  created $dff cell `$procdff$1521' with positive edge clock.
+Creating register for signal `\pifo.\_181' using process `\pifo.$proc$src/pifo.v:1058$238'.
+  created $dff cell `$procdff$1522' with positive edge clock.
+Creating register for signal `\pifo.\_176' using process `\pifo.$proc$src/pifo.v:1056$237'.
+  created $dff cell `$procdff$1523' with positive edge clock.
+Creating register for signal `\pifo.\_475' using process `\pifo.$proc$src/pifo.v:1054$236'.
+  created $dff cell `$procdff$1524' with positive edge clock.
+Creating register for signal `\pifo.\_472' using process `\pifo.$proc$src/pifo.v:1052$235'.
+  created $dff cell `$procdff$1525' with positive edge clock.
+Creating register for signal `\pifo.\_171' using process `\pifo.$proc$src/pifo.v:1050$234'.
+  created $dff cell `$procdff$1526' with positive edge clock.
+Creating register for signal `\pifo.\_166' using process `\pifo.$proc$src/pifo.v:1048$233'.
+  created $dff cell `$procdff$1527' with positive edge clock.
+Creating register for signal `\pifo.\_463' using process `\pifo.$proc$src/pifo.v:1046$232'.
+  created $dff cell `$procdff$1528' with positive edge clock.
+Creating register for signal `\pifo.\_460' using process `\pifo.$proc$src/pifo.v:1044$231'.
+  created $dff cell `$procdff$1529' with positive edge clock.
+Creating register for signal `\pifo.\_161' using process `\pifo.$proc$src/pifo.v:1042$230'.
+  created $dff cell `$procdff$1530' with positive edge clock.
+Creating register for signal `\pifo.\_156' using process `\pifo.$proc$src/pifo.v:1040$229'.
+  created $dff cell `$procdff$1531' with positive edge clock.
+Creating register for signal `\pifo.\_191' using process `\pifo.$proc$src/pifo.v:1038$228'.
+  created $dff cell `$procdff$1532' with positive edge clock.
+Creating register for signal `\pifo.\_121' using process `\pifo.$proc$src/pifo.v:1036$227'.
+  created $dff cell `$procdff$1533' with positive edge clock.
+Creating register for signal `\pifo.\_117' using process `\pifo.$proc$src/pifo.v:1034$226'.
+  created $dff cell `$procdff$1534' with positive edge clock.
+
+5.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+5.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:113$1173'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:111$1172'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:111$1171'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:111$1170'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:110$1169'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:110$1168'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:109$1167'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:109$1166'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:109$1165'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:108$1164'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:105$1163'.
+Found and cleaned up 1 empty switch in `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:125$1160'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:125$1160'.
+Found and cleaned up 1 empty switch in `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:124$1157'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:124$1157'.
+Found and cleaned up 1 empty switch in `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:123$1154'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:123$1154'.
+Found and cleaned up 1 empty switch in `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:122$1151'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:122$1151'.
+Found and cleaned up 1 empty switch in `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:121$1148'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:121$1148'.
+Found and cleaned up 1 empty switch in `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:120$1145'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:120$1145'.
+Found and cleaned up 1 empty switch in `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:119$1142'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:119$1142'.
+Found and cleaned up 1 empty switch in `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:118$1139'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:118$1139'.
+Found and cleaned up 1 empty switch in `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:117$1136'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:117$1136'.
+Found and cleaned up 1 empty switch in `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1131'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1131'.
+Found and cleaned up 6 empty switches in `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:153$1106'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:153$1106'.
+Found and cleaned up 1 empty switch in `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:71$1089'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:71$1089'.
+Found and cleaned up 1 empty switch in `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:62$1086'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:62$1086'.
+Found and cleaned up 4 empty switches in `\tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:44$1078'.
+Removing empty process `tt_um_barsat_pe_chip_mt.$proc$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:44$1078'.
+Found and cleaned up 2 empty switches in `$paramod$392496dc5a932be6b8c2043b249010ae0c2e9379\prog_mem.$proc$src/prog_mem_flop.v:23$1175'.
+Removing empty process `$paramod$392496dc5a932be6b8c2043b249010ae0c2e9379\prog_mem.$proc$src/prog_mem_flop.v:23$1175'.
+Found and cleaned up 1 empty switch in `\sequencer.$proc$src/sequencer.v:754$1036'.
+Removing empty process `sequencer.$proc$src/sequencer.v:754$1036'.
+Found and cleaned up 1 empty switch in `\sequencer.$proc$src/sequencer.v:661$1029'.
+Removing empty process `sequencer.$proc$src/sequencer.v:661$1029'.
+Removing empty process `sequencer.$proc$src/sequencer.v:618$772'.
+Removing empty process `sequencer.$proc$src/sequencer.v:616$771'.
+Removing empty process `sequencer.$proc$src/sequencer.v:614$770'.
+Removing empty process `sequencer.$proc$src/sequencer.v:612$769'.
+Removing empty process `sequencer.$proc$src/sequencer.v:610$768'.
+Removing empty process `sequencer.$proc$src/sequencer.v:608$767'.
+Removing empty process `sequencer.$proc$src/sequencer.v:606$766'.
+Removing empty process `sequencer.$proc$src/sequencer.v:604$765'.
+Removing empty process `sequencer.$proc$src/sequencer.v:602$764'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$src/pifo.v:1510$686'.
+Removing empty process `pifo.$proc$src/pifo.v:1510$686'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$src/pifo.v:1439$679'.
+Removing empty process `pifo.$proc$src/pifo.v:1439$679'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$src/pifo.v:1368$672'.
+Removing empty process `pifo.$proc$src/pifo.v:1368$672'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$src/pifo.v:1297$665'.
+Removing empty process `pifo.$proc$src/pifo.v:1297$665'.
+Removing empty process `pifo.$proc$src/pifo.v:1224$321'.
+Removing empty process `pifo.$proc$src/pifo.v:1222$320'.
+Removing empty process `pifo.$proc$src/pifo.v:1220$319'.
+Removing empty process `pifo.$proc$src/pifo.v:1218$318'.
+Removing empty process `pifo.$proc$src/pifo.v:1216$317'.
+Removing empty process `pifo.$proc$src/pifo.v:1214$316'.
+Removing empty process `pifo.$proc$src/pifo.v:1212$315'.
+Removing empty process `pifo.$proc$src/pifo.v:1210$314'.
+Removing empty process `pifo.$proc$src/pifo.v:1208$313'.
+Removing empty process `pifo.$proc$src/pifo.v:1206$312'.
+Removing empty process `pifo.$proc$src/pifo.v:1204$311'.
+Removing empty process `pifo.$proc$src/pifo.v:1202$310'.
+Removing empty process `pifo.$proc$src/pifo.v:1200$309'.
+Removing empty process `pifo.$proc$src/pifo.v:1198$308'.
+Removing empty process `pifo.$proc$src/pifo.v:1196$307'.
+Removing empty process `pifo.$proc$src/pifo.v:1194$306'.
+Removing empty process `pifo.$proc$src/pifo.v:1192$305'.
+Removing empty process `pifo.$proc$src/pifo.v:1190$304'.
+Removing empty process `pifo.$proc$src/pifo.v:1188$303'.
+Removing empty process `pifo.$proc$src/pifo.v:1186$302'.
+Removing empty process `pifo.$proc$src/pifo.v:1184$301'.
+Removing empty process `pifo.$proc$src/pifo.v:1182$300'.
+Removing empty process `pifo.$proc$src/pifo.v:1180$299'.
+Removing empty process `pifo.$proc$src/pifo.v:1178$298'.
+Removing empty process `pifo.$proc$src/pifo.v:1176$297'.
+Removing empty process `pifo.$proc$src/pifo.v:1174$296'.
+Removing empty process `pifo.$proc$src/pifo.v:1172$295'.
+Removing empty process `pifo.$proc$src/pifo.v:1170$294'.
+Removing empty process `pifo.$proc$src/pifo.v:1168$293'.
+Removing empty process `pifo.$proc$src/pifo.v:1166$292'.
+Removing empty process `pifo.$proc$src/pifo.v:1164$291'.
+Removing empty process `pifo.$proc$src/pifo.v:1162$290'.
+Removing empty process `pifo.$proc$src/pifo.v:1160$289'.
+Removing empty process `pifo.$proc$src/pifo.v:1158$288'.
+Removing empty process `pifo.$proc$src/pifo.v:1156$287'.
+Removing empty process `pifo.$proc$src/pifo.v:1154$286'.
+Removing empty process `pifo.$proc$src/pifo.v:1152$285'.
+Removing empty process `pifo.$proc$src/pifo.v:1150$284'.
+Removing empty process `pifo.$proc$src/pifo.v:1148$283'.
+Removing empty process `pifo.$proc$src/pifo.v:1146$282'.
+Removing empty process `pifo.$proc$src/pifo.v:1144$281'.
+Removing empty process `pifo.$proc$src/pifo.v:1142$280'.
+Removing empty process `pifo.$proc$src/pifo.v:1140$279'.
+Removing empty process `pifo.$proc$src/pifo.v:1138$278'.
+Removing empty process `pifo.$proc$src/pifo.v:1136$277'.
+Removing empty process `pifo.$proc$src/pifo.v:1134$276'.
+Removing empty process `pifo.$proc$src/pifo.v:1132$275'.
+Removing empty process `pifo.$proc$src/pifo.v:1130$274'.
+Removing empty process `pifo.$proc$src/pifo.v:1128$273'.
+Removing empty process `pifo.$proc$src/pifo.v:1126$272'.
+Removing empty process `pifo.$proc$src/pifo.v:1124$271'.
+Removing empty process `pifo.$proc$src/pifo.v:1122$270'.
+Removing empty process `pifo.$proc$src/pifo.v:1120$269'.
+Removing empty process `pifo.$proc$src/pifo.v:1118$268'.
+Removing empty process `pifo.$proc$src/pifo.v:1116$267'.
+Removing empty process `pifo.$proc$src/pifo.v:1114$266'.
+Removing empty process `pifo.$proc$src/pifo.v:1112$265'.
+Removing empty process `pifo.$proc$src/pifo.v:1110$264'.
+Removing empty process `pifo.$proc$src/pifo.v:1108$263'.
+Removing empty process `pifo.$proc$src/pifo.v:1106$262'.
+Removing empty process `pifo.$proc$src/pifo.v:1104$261'.
+Removing empty process `pifo.$proc$src/pifo.v:1102$260'.
+Removing empty process `pifo.$proc$src/pifo.v:1100$259'.
+Removing empty process `pifo.$proc$src/pifo.v:1098$258'.
+Removing empty process `pifo.$proc$src/pifo.v:1096$257'.
+Removing empty process `pifo.$proc$src/pifo.v:1094$256'.
+Removing empty process `pifo.$proc$src/pifo.v:1092$255'.
+Removing empty process `pifo.$proc$src/pifo.v:1090$254'.
+Removing empty process `pifo.$proc$src/pifo.v:1088$253'.
+Removing empty process `pifo.$proc$src/pifo.v:1086$252'.
+Removing empty process `pifo.$proc$src/pifo.v:1084$251'.
+Removing empty process `pifo.$proc$src/pifo.v:1082$250'.
+Removing empty process `pifo.$proc$src/pifo.v:1080$249'.
+Removing empty process `pifo.$proc$src/pifo.v:1078$248'.
+Removing empty process `pifo.$proc$src/pifo.v:1076$247'.
+Removing empty process `pifo.$proc$src/pifo.v:1074$246'.
+Removing empty process `pifo.$proc$src/pifo.v:1072$245'.
+Removing empty process `pifo.$proc$src/pifo.v:1070$244'.
+Removing empty process `pifo.$proc$src/pifo.v:1068$243'.
+Removing empty process `pifo.$proc$src/pifo.v:1066$242'.
+Removing empty process `pifo.$proc$src/pifo.v:1064$241'.
+Removing empty process `pifo.$proc$src/pifo.v:1062$240'.
+Removing empty process `pifo.$proc$src/pifo.v:1060$239'.
+Removing empty process `pifo.$proc$src/pifo.v:1058$238'.
+Removing empty process `pifo.$proc$src/pifo.v:1056$237'.
+Removing empty process `pifo.$proc$src/pifo.v:1054$236'.
+Removing empty process `pifo.$proc$src/pifo.v:1052$235'.
+Removing empty process `pifo.$proc$src/pifo.v:1050$234'.
+Removing empty process `pifo.$proc$src/pifo.v:1048$233'.
+Removing empty process `pifo.$proc$src/pifo.v:1046$232'.
+Removing empty process `pifo.$proc$src/pifo.v:1044$231'.
+Removing empty process `pifo.$proc$src/pifo.v:1042$230'.
+Removing empty process `pifo.$proc$src/pifo.v:1040$229'.
+Removing empty process `pifo.$proc$src/pifo.v:1038$228'.
+Removing empty process `pifo.$proc$src/pifo.v:1036$227'.
+Removing empty process `pifo.$proc$src/pifo.v:1034$226'.
+Cleaned up 30 empty switches.
+
+5.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+<suppressed ~31 debug messages>
+Optimizing module $paramod$392496dc5a932be6b8c2043b249010ae0c2e9379\prog_mem.
+<suppressed ~1 debug messages>
+Optimizing module sequencer.
+Optimizing module pifo.
+
+5.3. Executing FLATTEN pass (flatten design).
+Deleting now unused module $paramod$392496dc5a932be6b8c2043b249010ae0c2e9379\prog_mem.
+Deleting now unused module sequencer.
+Deleting now unused module pifo.
+<suppressed ~3 debug messages>
+
+5.4. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+<suppressed ~5 debug messages>
+
+5.5. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+Removed 78 unused cells and 1380 unused wires.
+<suppressed ~153 debug messages>
+
+5.6. Executing CHECK pass (checking for obvious problems).
+Checking module tt_um_barsat_pe_chip_mt...
+Found and reported 0 problems.
+
+5.7. Executing OPT pass (performing simple optimizations).
+
+5.7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+
+5.7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 1040 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 926 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+<suppressed ~342 debug messages>
+Removed a total of 114 cells.
+
+5.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tt_um_barsat_pe_chip_mt..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~1320 debug messages>
+
+5.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+    Consolidated identical input bits for $mux cell $flatten\threads[0].u_mem.$procmux$1285:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178
+      New ports: A=1'0, B=1'1, Y=$flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0]
+      New connections: $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [31:1] = { $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] $flatten\threads[0].u_mem.$0$memwr$\mem$src/prog_mem_flop.v:24$1174_EN[31:0]$1178 [0] }
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+Performed a total of 1 changes.
+
+5.7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 926 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 918 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 917 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 916 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 915 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 914 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 913 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+<suppressed ~39 debug messages>
+Removed a total of 13 cells.
+
+5.7.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.7.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+Removed 0 unused cells and 2 unused wires.
+<suppressed ~1 debug messages>
+
+5.7.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+
+5.7.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.7.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tt_um_barsat_pe_chip_mt..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~1337 debug messages>
+
+5.7.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+Performed a total of 0 changes.
+
+5.7.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 913 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Removed a total of 0 cells.
+
+5.7.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.7.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+
+5.7.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+
+5.7.16. Finished fast OPT passes. (There is nothing left to do.)
+
+5.8. Executing FSM pass (extract and optimize FSM).
+
+5.8.1. Executing FSM_DETECT pass (finding FSMs in design).
+
+5.8.2. Executing FSM_EXTRACT pass (extracting FSM from design).
+
+5.8.3. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+5.8.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+
+5.8.5. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+5.8.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
+
+5.8.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
+
+5.8.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
+
+5.9. Executing OPT pass (performing simple optimizations).
+
+5.9.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+
+5.9.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 913 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Removed a total of 0 cells.
+
+5.9.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tt_um_barsat_pe_chip_mt..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~1337 debug messages>
+
+5.9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+Performed a total of 0 changes.
+
+5.9.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 913 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Removed a total of 0 cells.
+
+5.9.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $procdff$1425 ($dff) from module tt_um_barsat_pe_chip_mt (D = $procmux$1257_Y, Q = \wr, rval = 1'0).
+Adding SRST signal on $procdff$1424 ($dff) from module tt_um_barsat_pe_chip_mt (D = $procmux$1267_Y, Q = \load_addr, rval = 7'0000000).
+Adding EN signal on $auto$ff.cc:337:slice$1542 ($sdff) from module tt_um_barsat_pe_chip_mt (D = $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:54$1085_Y, Q = \load_addr).
+Adding SRST signal on $procdff$1423 ($dff) from module tt_um_barsat_pe_chip_mt (D = $procmux$1274_Y, Q = \cnt, rval = 6'000000).
+Adding EN signal on $auto$ff.cc:337:slice$1544 ($sdff) from module tt_um_barsat_pe_chip_mt (D = $procmux$1272_Y, Q = \cnt).
+Adding EN signal on $procdff$1422 ($dff) from module tt_um_barsat_pe_chip_mt (D = { \sh [30:0] \ui_in [1] }, Q = \sh).
+Adding SRST signal on $procdff$1421 ($dff) from module tt_um_barsat_pe_chip_mt (D = { \sck_sync [0] \ui_in [0] }, Q = \sck_sync, rval = 2'00).
+Adding SRST signal on $procdff$1420 ($dff) from module tt_um_barsat_pe_chip_mt (D = \pin_s1, Q = \pin_s2, rval = 16'0000000000000000).
+Adding SRST signal on $procdff$1419 ($dff) from module tt_um_barsat_pe_chip_mt (D = { \uio_in \ui_in }, Q = \pin_s1, rval = 16'0000000000000000).
+Adding SRST signal on $procdff$1418 ($dff) from module tt_um_barsat_pe_chip_mt (D = $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:72$1090_Y, Q = \sched, rval = 3'000).
+Adding SRST signal on $procdff$1417 ($dff) from module tt_um_barsat_pe_chip_mt (D = $procmux$1219_Y, Q = \uio_oe_r, rval = 8'11111111).
+Adding EN signal on $auto$ff.cc:337:slice$1553 ($sdff) from module tt_um_barsat_pe_chip_mt (D = $procmux$1217_Y, Q = \uio_oe_r).
+Adding SRST signal on $procdff$1416 ($dff) from module tt_um_barsat_pe_chip_mt (D = $procmux$1224_Y, Q = \pins, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1555 ($sdff) from module tt_um_barsat_pe_chip_mt (D = $or$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:160$1115_Y, Q = \pins).
+Adding SRST signal on $procdff$1414 ($dff) from module tt_um_barsat_pe_chip_mt (D = $procmux$1234_Y, Q = \tb, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1557 ($sdff) from module tt_um_barsat_pe_chip_mt (D = $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:158$1109_Y, Q = \tb).
+Adding SRST signal on $procdff$1413 ($dff) from module tt_um_barsat_pe_chip_mt (D = $procmux$1243_Y, Q = \started, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1561 ($sdff) from module tt_um_barsat_pe_chip_mt (D = 1'1, Q = \started).
+Adding SRST signal on $flatten\u_q.$procdff$1534 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._112, Q = \u_q._117, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1563 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q._112, Q = \u_q._117).
+Adding SRST signal on $flatten\u_q.$procdff$1533 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._110, Q = \u_q._121, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1567 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q._110, Q = \u_q._121).
+Adding SRST signal on $flatten\u_q.$procdff$1532 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._109, Q = \u_q._191, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1571 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q._109, Q = \u_q._191).
+Adding SRST signal on $flatten\u_q.$procdff$1531 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._107, Q = \u_q._156, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1575 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q._107, Q = \u_q._156).
+Adding SRST signal on $flatten\u_q.$procdff$1530 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._104, Q = \u_q._161, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1579 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q._104, Q = \u_q._161).
+Adding SRST signal on $flatten\u_q.$procdff$1529 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._103, Q = \u_q._460, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1583 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_key, Q = \u_q._460).
+Adding SRST signal on $flatten\u_q.$procdff$1528 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._101, Q = \u_q._463, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1585 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_key, Q = \u_q._463).
+Adding SRST signal on $flatten\u_q.$procdff$1527 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._100, Q = \u_q._166, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1587 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q._100, Q = \u_q._166).
+Adding SRST signal on $flatten\u_q.$procdff$1526 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._839, Q = \u_q._171, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1591 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q._839, Q = \u_q._171).
+Adding SRST signal on $flatten\u_q.$procdff$1525 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._833, Q = \u_q._472, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1595 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_key, Q = \u_q._472).
+Adding SRST signal on $flatten\u_q.$procdff$1524 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._832, Q = \u_q._475, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1597 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_key, Q = \u_q._475).
+Adding SRST signal on $flatten\u_q.$procdff$1523 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._831, Q = \u_q._176, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1599 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q._831, Q = \u_q._176).
+Adding SRST signal on $flatten\u_q.$procdff$1522 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._825, Q = \u_q._181, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1603 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q._825, Q = \u_q._181).
+Adding SRST signal on $flatten\u_q.$procdff$1521 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._819, Q = \u_q._492, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1607 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_key, Q = \u_q._492).
+Adding SRST signal on $flatten\u_q.$procdff$1520 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._818, Q = \u_q._495, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1609 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_key, Q = \u_q._495).
+Adding SRST signal on $flatten\u_q.$procdff$1519 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._817, Q = \u_q._186, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1611 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q._817, Q = \u_q._186).
+Adding SRST signal on $flatten\u_q.$procdff$1518 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._811, Q = \u_q._504, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1615 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_key, Q = \u_q._504).
+Adding SRST signal on $flatten\u_q.$procdff$1517 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._810, Q = \u_q._507, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1617 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_key, Q = \u_q._507).
+Adding SRST signal on $flatten\u_q.$procdff$1516 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._809, Q = \u_q._136, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1619 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q._809, Q = \u_q._136).
+Adding SRST signal on $flatten\u_q.$procdff$1515 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._803, Q = \u_q._141, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1623 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q._803, Q = \u_q._141).
+Adding SRST signal on $flatten\u_q.$procdff$1514 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._797, Q = \u_q._420, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1627 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_key, Q = \u_q._420).
+Adding SRST signal on $flatten\u_q.$procdff$1513 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._796, Q = \u_q._423, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1629 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_key, Q = \u_q._423).
+Adding SRST signal on $flatten\u_q.$procdff$1512 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._795, Q = \u_q._146, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1631 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q._795, Q = \u_q._146).
+Adding SRST signal on $flatten\u_q.$procdff$1511 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._789, Q = \u_q._151, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1635 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q._789, Q = \u_q._151).
+Adding SRST signal on $flatten\u_q.$procdff$1510 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._783, Q = \u_q._432, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1639 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_key, Q = \u_q._432).
+Adding SRST signal on $flatten\u_q.$procdff$1509 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._782, Q = \u_q._435, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1641 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_key, Q = \u_q._435).
+Adding SRST signal on $flatten\u_q.$procdff$1508 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._781, Q = \u_q._126, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1643 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q._781, Q = \u_q._126).
+Adding SRST signal on $flatten\u_q.$procdff$1507 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._775, Q = \u_q._131, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1647 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q._775, Q = \u_q._131).
+Adding SRST signal on $flatten\u_q.$procdff$1506 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._767, Q = \u_q._400, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1651 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_key, Q = \u_q._400).
+Adding SRST signal on $flatten\u_q.$procdff$1505 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._766, Q = \u_q._403, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1653 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_key, Q = \u_q._403).
+Adding SRST signal on $flatten\u_q.$procdff$1504 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._765, Q = \u_q._388, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1655 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_key, Q = \u_q._388).
+Adding SRST signal on $flatten\u_q.$procdff$1503 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._76, Q = \u_q._391, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1657 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_key, Q = \u_q._391).
+Adding SRST signal on $flatten\u_q.$procdff$1502 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._73, Q = \u_q._760, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1659 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mask, Q = \u_q._760).
+Adding SRST signal on $flatten\u_q.$procdff$1501 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._71, Q = \u_q._756, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1661 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mask, Q = \u_q._756).
+Adding SRST signal on $flatten\u_q.$procdff$1500 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._70, Q = \u_q._752, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1663 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mask, Q = \u_q._752).
+Adding SRST signal on $flatten\u_q.$procdff$1499 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._69, Q = \u_q._748, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1665 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mask, Q = \u_q._748).
+Adding SRST signal on $flatten\u_q.$procdff$1498 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._68, Q = \u_q._744, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1667 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mask, Q = \u_q._744).
+Adding SRST signal on $flatten\u_q.$procdff$1497 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._67, Q = \u_q._740, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1669 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mask, Q = \u_q._740).
+Adding SRST signal on $flatten\u_q.$procdff$1496 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._66, Q = \u_q._736, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1671 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mask, Q = \u_q._736).
+Adding SRST signal on $flatten\u_q.$procdff$1495 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._65, Q = \u_q._732, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1673 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mask, Q = \u_q._732).
+Adding SRST signal on $flatten\u_q.$procdff$1494 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._64, Q = \u_q._728, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1675 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mask, Q = \u_q._728).
+Adding SRST signal on $flatten\u_q.$procdff$1493 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._63, Q = \u_q._724, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1677 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mask, Q = \u_q._724).
+Adding SRST signal on $flatten\u_q.$procdff$1492 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._62, Q = \u_q._720, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1679 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mask, Q = \u_q._720).
+Adding SRST signal on $flatten\u_q.$procdff$1491 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._61, Q = \u_q._716, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1681 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mask, Q = \u_q._716).
+Adding SRST signal on $flatten\u_q.$procdff$1490 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._60, Q = \u_q._712, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1683 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mask, Q = \u_q._712).
+Adding SRST signal on $flatten\u_q.$procdff$1489 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._59, Q = \u_q._708, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1685 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mask, Q = \u_q._708).
+Adding SRST signal on $flatten\u_q.$procdff$1488 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._58, Q = \u_q._704, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1687 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mask, Q = \u_q._704).
+Adding SRST signal on $flatten\u_q.$procdff$1487 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._57, Q = \u_q._700, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1689 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mask, Q = \u_q._700).
+Adding SRST signal on $flatten\u_q.$procdff$1486 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._55, Q = \u_q._695, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1691 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_values, Q = \u_q._695).
+Adding SRST signal on $flatten\u_q.$procdff$1485 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._53, Q = \u_q._691, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1693 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_values, Q = \u_q._691).
+Adding SRST signal on $flatten\u_q.$procdff$1484 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._52, Q = \u_q._687, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1695 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_values, Q = \u_q._687).
+Adding SRST signal on $flatten\u_q.$procdff$1483 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._51, Q = \u_q._683, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1697 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_values, Q = \u_q._683).
+Adding SRST signal on $flatten\u_q.$procdff$1482 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._50, Q = \u_q._679, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1699 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_values, Q = \u_q._679).
+Adding SRST signal on $flatten\u_q.$procdff$1481 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._49, Q = \u_q._675, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1701 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_values, Q = \u_q._675).
+Adding SRST signal on $flatten\u_q.$procdff$1480 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._48, Q = \u_q._671, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1703 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_values, Q = \u_q._671).
+Adding SRST signal on $flatten\u_q.$procdff$1479 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._47, Q = \u_q._667, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1705 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_values, Q = \u_q._667).
+Adding SRST signal on $flatten\u_q.$procdff$1478 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._46, Q = \u_q._663, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1707 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_values, Q = \u_q._663).
+Adding SRST signal on $flatten\u_q.$procdff$1477 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._45, Q = \u_q._659, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1709 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_values, Q = \u_q._659).
+Adding SRST signal on $flatten\u_q.$procdff$1476 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._44, Q = \u_q._655, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1711 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_values, Q = \u_q._655).
+Adding SRST signal on $flatten\u_q.$procdff$1475 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._43, Q = \u_q._651, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1713 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_values, Q = \u_q._651).
+Adding SRST signal on $flatten\u_q.$procdff$1474 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._42, Q = \u_q._647, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1715 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_values, Q = \u_q._647).
+Adding SRST signal on $flatten\u_q.$procdff$1473 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._41, Q = \u_q._643, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1717 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_values, Q = \u_q._643).
+Adding SRST signal on $flatten\u_q.$procdff$1472 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._40, Q = \u_q._639, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1719 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_values, Q = \u_q._639).
+Adding SRST signal on $flatten\u_q.$procdff$1471 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._39, Q = \u_q._635, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1721 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_values, Q = \u_q._635).
+Adding SRST signal on $flatten\u_q.$procdff$1470 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._37, Q = \u_q._630, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1723 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mode, Q = \u_q._630).
+Adding SRST signal on $flatten\u_q.$procdff$1469 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._35, Q = \u_q._626, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1725 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mode, Q = \u_q._626).
+Adding SRST signal on $flatten\u_q.$procdff$1468 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._34, Q = \u_q._622, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1727 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mode, Q = \u_q._622).
+Adding SRST signal on $flatten\u_q.$procdff$1467 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._33, Q = \u_q._618, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1729 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mode, Q = \u_q._618).
+Adding SRST signal on $flatten\u_q.$procdff$1466 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._32, Q = \u_q._614, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1731 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mode, Q = \u_q._614).
+Adding SRST signal on $flatten\u_q.$procdff$1465 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._31, Q = \u_q._610, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1733 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mode, Q = \u_q._610).
+Adding SRST signal on $flatten\u_q.$procdff$1464 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._30, Q = \u_q._606, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1735 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mode, Q = \u_q._606).
+Adding SRST signal on $flatten\u_q.$procdff$1463 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._29, Q = \u_q._602, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1737 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mode, Q = \u_q._602).
+Adding SRST signal on $flatten\u_q.$procdff$1462 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._28, Q = \u_q._598, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1739 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mode, Q = \u_q._598).
+Adding SRST signal on $flatten\u_q.$procdff$1461 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._27, Q = \u_q._594, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1741 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mode, Q = \u_q._594).
+Adding SRST signal on $flatten\u_q.$procdff$1460 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._26, Q = \u_q._590, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1743 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mode, Q = \u_q._590).
+Adding SRST signal on $flatten\u_q.$procdff$1459 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._25, Q = \u_q._586, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1745 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mode, Q = \u_q._586).
+Adding SRST signal on $flatten\u_q.$procdff$1458 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._24, Q = \u_q._582, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1747 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mode, Q = \u_q._582).
+Adding SRST signal on $flatten\u_q.$procdff$1457 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._23, Q = \u_q._578, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1749 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mode, Q = \u_q._578).
+Adding SRST signal on $flatten\u_q.$procdff$1456 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._22, Q = \u_q._574, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1751 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mode, Q = \u_q._574).
+Adding SRST signal on $flatten\u_q.$procdff$1455 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._21, Q = \u_q._570, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1753 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \u_q.ins_mode, Q = \u_q._570).
+Adding SRST signal on $flatten\u_q.$procdff$1454 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._19, Q = \u_q._383, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1755 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \c_kind, Q = \u_q._383).
+Adding SRST signal on $flatten\u_q.$procdff$1453 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._17, Q = \u_q._375, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1757 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \c_kind, Q = \u_q._375).
+Adding SRST signal on $flatten\u_q.$procdff$1452 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._16, Q = \u_q._367, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1759 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \c_kind, Q = \u_q._367).
+Adding SRST signal on $flatten\u_q.$procdff$1451 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._15, Q = \u_q._359, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1761 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \c_kind, Q = \u_q._359).
+Adding SRST signal on $flatten\u_q.$procdff$1450 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._14, Q = \u_q._351, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1763 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \c_kind, Q = \u_q._351).
+Adding SRST signal on $flatten\u_q.$procdff$1449 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._13, Q = \u_q._343, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1765 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \c_kind, Q = \u_q._343).
+Adding SRST signal on $flatten\u_q.$procdff$1448 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._12, Q = \u_q._335, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1767 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \c_kind, Q = \u_q._335).
+Adding SRST signal on $flatten\u_q.$procdff$1447 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._11, Q = \u_q._327, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1769 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \c_kind, Q = \u_q._327).
+Adding SRST signal on $flatten\u_q.$procdff$1446 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._10, Q = \u_q._319, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1771 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \c_kind, Q = \u_q._319).
+Adding SRST signal on $flatten\u_q.$procdff$1445 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._312, Q = \u_q._311, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1773 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \c_kind, Q = \u_q._311).
+Adding SRST signal on $flatten\u_q.$procdff$1444 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._304, Q = \u_q._303, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1775 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \c_kind, Q = \u_q._303).
+Adding SRST signal on $flatten\u_q.$procdff$1443 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._296, Q = \u_q._295, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1777 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \c_kind, Q = \u_q._295).
+Adding SRST signal on $flatten\u_q.$procdff$1442 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._288, Q = \u_q._287, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1779 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \c_kind, Q = \u_q._287).
+Adding SRST signal on $flatten\u_q.$procdff$1441 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._280, Q = \u_q._279, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1781 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \c_kind, Q = \u_q._279).
+Adding SRST signal on $flatten\u_q.$procdff$1440 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._272, Q = \u_q._271, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1783 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \c_kind, Q = \u_q._271).
+Adding SRST signal on $flatten\u_q.$procdff$1439 ($dff) from module tt_um_barsat_pe_chip_mt (D = \u_q._264, Q = \u_q._263, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1785 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \c_kind, Q = \u_q._263).
+Adding EN signal on $flatten\threads[0].u_mem.$procdff$1426 ($dff) from module tt_um_barsat_pe_chip_mt (D = $flatten\threads[0].u_mem.$memrd$\mem$src/prog_mem_flop.v:25$1182_DATA, Q = \threads[0].u_mem.dout).
+Adding SRST signal on $flatten\threads[0].seq_i.$procdff$1438 ($dff) from module tt_um_barsat_pe_chip_mt (D = \threads[0].seq_i._42, Q = \threads[0].seq_i._450, rval = 9'000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1788 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \threads[0].seq_i._493, Q = \threads[0].seq_i._450).
+Adding SRST signal on $flatten\threads[0].seq_i.$procdff$1437 ($dff) from module tt_um_barsat_pe_chip_mt (D = \threads[0].seq_i._41, Q = \threads[0].seq_i._50, rval = 1'0).
+Adding SRST signal on $flatten\threads[0].seq_i.$procdff$1436 ($dff) from module tt_um_barsat_pe_chip_mt (D = \threads[0].seq_i._34, Q = \threads[0].seq_i._419, rval = 8'00000000).
+Adding EN signal on $auto$ff.cc:337:slice$1799 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \threads[0].seq_i._442, Q = \threads[0].seq_i._419).
+Adding SRST signal on $flatten\threads[0].seq_i.$procdff$1435 ($dff) from module tt_um_barsat_pe_chip_mt (D = \threads[0].seq_i._33, Q = \threads[0].seq_i._415, rval = 8'00000000).
+Adding EN signal on $auto$ff.cc:337:slice$1817 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \threads[0].seq_i._430, Q = \threads[0].seq_i._415).
+Adding SRST signal on $flatten\threads[0].seq_i.$procdff$1434 ($dff) from module tt_um_barsat_pe_chip_mt (D = \threads[0].seq_i._31, Q = \threads[0].seq_i._381, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1835 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \threads[0].seq_i._410, Q = \threads[0].seq_i._381).
+Adding SRST signal on $flatten\threads[0].seq_i.$procdff$1433 ($dff) from module tt_um_barsat_pe_chip_mt (D = \threads[0].seq_i._30, Q = \threads[0].seq_i._47, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$1861 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \threads[0].seq_i._377, Q = \threads[0].seq_i._47).
+Adding SRST signal on $flatten\threads[0].seq_i.$procdff$1432 ($dff) from module tt_um_barsat_pe_chip_mt (D = \threads[0].seq_i._29, Q = \threads[0].seq_i._200, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1871 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \threads[0].seq_i._295, Q = \threads[0].seq_i._200).
+Adding SRST signal on $flatten\threads[0].seq_i.$procdff$1431 ($dff) from module tt_um_barsat_pe_chip_mt (D = \threads[0].seq_i._28, Q = \threads[0].seq_i._204, rval = 6'000000).
+Adding EN signal on $auto$ff.cc:337:slice$1877 ($sdff) from module tt_um_barsat_pe_chip_mt (D = \threads[0].u_mem.dout [5:0], Q = \threads[0].seq_i._204).
+
+5.9.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+Removed 228 unused cells and 315 unused wires.
+<suppressed ~522 debug messages>
+
+5.9.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+<suppressed ~21 debug messages>
+
+5.9.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.9.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tt_um_barsat_pe_chip_mt..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~760 debug messages>
+
+5.9.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+Performed a total of 0 changes.
+
+5.9.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 744 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 735 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+<suppressed ~27 debug messages>
+Removed a total of 9 cells.
+
+5.9.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.9.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+Removed 0 unused cells and 9 unused wires.
+<suppressed ~1 debug messages>
+
+5.9.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+
+5.9.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.9.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tt_um_barsat_pe_chip_mt..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~760 debug messages>
+
+5.9.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+Performed a total of 0 changes.
+
+5.9.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 735 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Removed a total of 0 cells.
+
+5.9.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.9.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+
+5.9.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+
+5.9.23. Finished fast OPT passes. (There is nothing left to do.)
+
+5.10. Executing WREDUCE pass (reducing word size of cells).
+Removed top 1 bits (of 2) from port B of cell tt_um_barsat_pe_chip_mt.$auto$opt_dff.cc:235:make_patterns_logic$1866 ($ne).
+Removed top 2 bits (of 3) from port B of cell tt_um_barsat_pe_chip_mt.$auto$opt_dff.cc:235:make_patterns_logic$1856 ($ne).
+Removed top 2 bits (of 3) from port B of cell tt_um_barsat_pe_chip_mt.$auto$opt_dff.cc:235:make_patterns_logic$1854 ($ne).
+Removed top 2 bits (of 3) from port B of cell tt_um_barsat_pe_chip_mt.$auto$opt_dff.cc:235:make_patterns_logic$1852 ($ne).
+Removed top 3 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$auto$opt_dff.cc:235:make_patterns_logic$1850 ($ne).
+Removed top 3 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$auto$opt_dff.cc:235:make_patterns_logic$1848 ($ne).
+Removed top 2 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$auto$opt_dff.cc:235:make_patterns_logic$1842 ($ne).
+Removed top 3 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$auto$opt_dff.cc:235:make_patterns_logic$1838 ($ne).
+Removed top 1 bits (of 3) from port B of cell tt_um_barsat_pe_chip_mt.$auto$opt_dff.cc:235:make_patterns_logic$1820 ($ne).
+Removed top 1 bits (of 3) from port B of cell tt_um_barsat_pe_chip_mt.$auto$opt_dff.cc:235:make_patterns_logic$1802 ($ne).
+Removed top 8 bits (of 9) from port B of cell tt_um_barsat_pe_chip_mt.$auto$opt_dff.cc:235:make_patterns_logic$1795 ($ne).
+Removed top 5 bits (of 7) from port B of cell tt_um_barsat_pe_chip_mt.$auto$opt_dff.cc:235:make_patterns_logic$1793 ($ne).
+Removed top 6 bits (of 8) from port B of cell tt_um_barsat_pe_chip_mt.$auto$opt_dff.cc:235:make_patterns_logic$1791 ($ne).
+Removed top 1 bits (of 2) from port B of cell tt_um_barsat_pe_chip_mt.$eq$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:43$1077 ($eq).
+Removed top 5 bits (of 6) from port B of cell tt_um_barsat_pe_chip_mt.$add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:51$1083 ($add).
+Removed top 1 bits (of 6) from port B of cell tt_um_barsat_pe_chip_mt.$eq$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:52$1084 ($eq).
+Removed top 6 bits (of 7) from port B of cell tt_um_barsat_pe_chip_mt.$add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:54$1085 ($add).
+Removed top 2 bits (of 3) from port B of cell tt_um_barsat_pe_chip_mt.$add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:72$1090 ($add).
+Removed top 15 bits (of 16) from port A of cell tt_um_barsat_pe_chip_mt.$shl$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:127$1091 ($shl).
+Removed top 1 bits (of 2) from port B of cell tt_um_barsat_pe_chip_mt.$eq$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:133$1099 ($eq).
+Removed top 16 bits (of 32) from port B of cell tt_um_barsat_pe_chip_mt.$add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:133$1100 ($add).
+Removed top 31 bits (of 32) from port B of cell tt_um_barsat_pe_chip_mt.$add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:158$1109 ($add).
+Removed top 16 bits (of 32) from mux cell tt_um_barsat_pe_chip_mt.$procmux$1188 ($mux).
+Removed top 8 bits (of 16) from mux cell tt_um_barsat_pe_chip_mt.$procmux$1212 ($pmux).
+Removed top 1 bits (of 2) from port B of cell tt_um_barsat_pe_chip_mt.$procmux$1214_CMP0 ($eq).
+Removed top 3 bits (of 4) from mux cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$ternary$src/pifo.v:1649$585 ($mux).
+Removed top 3 bits (of 4) from mux cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$ternary$src/pifo.v:1648$584 ($mux).
+Removed top 3 bits (of 4) from mux cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$ternary$src/pifo.v:1646$582 ($mux).
+Removed top 3 bits (of 4) from mux cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$ternary$src/pifo.v:1645$581 ($mux).
+Removed top 3 bits (of 4) from mux cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$ternary$src/pifo.v:1626$562 ($mux).
+Removed top 3 bits (of 4) from mux cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$ternary$src/pifo.v:1625$561 ($mux).
+Removed top 3 bits (of 4) from mux cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$ternary$src/pifo.v:1623$559 ($mux).
+Removed top 3 bits (of 4) from mux cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$ternary$src/pifo.v:1616$552 ($mux).
+Removed top 3 bits (of 4) from mux cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$ternary$src/pifo.v:1588$524 ($mux).
+Removed top 3 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$eq$src/pifo.v:1311$367 ($eq).
+Removed top 2 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$eq$src/pifo.v:1310$366 ($eq).
+Removed top 2 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$eq$src/pifo.v:1309$365 ($eq).
+Removed top 1 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$eq$src/pifo.v:1308$364 ($eq).
+Removed top 1 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$eq$src/pifo.v:1307$363 ($eq).
+Removed top 1 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$eq$src/pifo.v:1306$362 ($eq).
+Removed top 1 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$eq$src/pifo.v:1305$361 ($eq).
+Removed top 3 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$eq$src/pifo.v:927$119 ($eq).
+Removed top 1 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$eq$src/pifo.v:910$102 ($eq).
+Removed top 1 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$eq$src/pifo.v:908$100 ($eq).
+Removed top 1 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$eq$src/pifo.v:906$98 ($eq).
+Removed top 1 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$eq$src/pifo.v:904$96 ($eq).
+Removed top 2 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$eq$src/pifo.v:902$94 ($eq).
+Removed top 2 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\u_q.$eq$src/pifo.v:900$92 ($eq).
+Removed top 1 bits (of 2) from mux cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$ternary$src/sequencer.v:895$936 ($mux).
+Removed top 7 bits (of 8) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$sub$src/sequencer.v:789$830 ($sub).
+Removed top 7 bits (of 8) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$sub$src/sequencer.v:788$829 ($sub).
+Removed top 5 bits (of 6) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$sub$src/sequencer.v:787$828 ($sub).
+Removed top 1 bits (of 6) from port Y of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$sub$src/sequencer.v:787$828 ($sub).
+Removed top 1 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$sub$src/sequencer.v:787$828 ($sub).
+Removed top 4 bits (of 5) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:784$825 ($eq).
+Removed top 3 bits (of 5) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:783$824 ($eq).
+Removed top 3 bits (of 5) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:782$823 ($eq).
+Removed top 2 bits (of 5) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:781$822 ($eq).
+Removed top 2 bits (of 5) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:780$821 ($eq).
+Removed top 2 bits (of 5) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:779$820 ($eq).
+Removed top 2 bits (of 5) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:778$819 ($eq).
+Removed top 1 bits (of 5) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:777$818 ($eq).
+Removed top 1 bits (of 5) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:776$817 ($eq).
+Removed top 1 bits (of 5) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:775$816 ($eq).
+Removed top 1 bits (of 5) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:774$815 ($eq).
+Removed top 1 bits (of 5) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:773$814 ($eq).
+Removed top 1 bits (of 5) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:772$813 ($eq).
+Removed top 1 bits (of 5) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:771$812 ($eq).
+Removed top 1 bits (of 5) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:770$811 ($eq).
+Removed top 2 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:674$787 ($eq).
+Removed top 2 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:673$786 ($eq).
+Removed top 1 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:672$785 ($eq).
+Removed top 1 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:671$784 ($eq).
+Removed top 1 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:670$783 ($eq).
+Removed top 1 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:669$782 ($eq).
+Removed top 1 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:599$761 ($lt).
+Removed top 1 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:598$760 ($lt).
+Removed top 1 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:597$759 ($lt).
+Removed top 1 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:596$758 ($lt).
+Removed top 1 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:595$757 ($lt).
+Removed top 1 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:594$756 ($lt).
+Removed top 1 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:593$755 ($lt).
+Removed top 1 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:592$754 ($lt).
+Removed top 1 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:591$753 ($lt).
+Removed top 1 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:590$752 ($lt).
+Removed top 1 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:589$751 ($lt).
+Removed top 1 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:588$750 ($lt).
+Removed top 1 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:587$749 ($lt).
+Removed top 1 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:586$748 ($lt).
+Removed top 1 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:585$747 ($lt).
+Removed top 1 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:584$746 ($lt).
+Removed top 2 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:583$745 ($lt).
+Removed top 2 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:582$744 ($lt).
+Removed top 2 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:581$743 ($lt).
+Removed top 2 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:580$742 ($lt).
+Removed top 2 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:579$741 ($lt).
+Removed top 2 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:578$740 ($lt).
+Removed top 2 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:577$739 ($lt).
+Removed top 2 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:576$738 ($lt).
+Removed top 3 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:575$737 ($lt).
+Removed top 3 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:574$736 ($lt).
+Removed top 3 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:573$735 ($lt).
+Removed top 3 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:572$734 ($lt).
+Removed top 4 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:571$733 ($lt).
+Removed top 4 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:570$732 ($lt).
+Removed top 5 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:569$731 ($lt).
+Removed top 5 bits (of 6) from port A of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$lt$src/sequencer.v:568$730 ($lt).
+Removed top 1 bits (of 2) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:564$726 ($eq).
+Removed top 3 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:560$722 ($eq).
+Removed top 3 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:558$720 ($eq).
+Removed top 2 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:557$719 ($eq).
+Removed top 2 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:556$718 ($eq).
+Removed top 1 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:555$717 ($eq).
+Removed top 1 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:554$716 ($eq).
+Removed top 1 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:553$715 ($eq).
+Removed top 1 bits (of 4) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$eq$src/sequencer.v:552$714 ($eq).
+Removed top 31 bits (of 32) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$add$src/sequencer.v:539$701 ($add).
+Removed top 16 bits (of 32) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$add$src/sequencer.v:538$700 ($add).
+Removed top 16 bits (of 32) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$add$src/sequencer.v:536$698 ($add).
+Removed top 8 bits (of 9) from port B of cell tt_um_barsat_pe_chip_mt.$flatten\threads[0].seq_i.$add$src/sequencer.v:535$697 ($add).
+Removed top 16 bits (of 32) from wire tt_um_barsat_pe_chip_mt.c_shifter.
+Removed top 8 bits (of 16) from wire tt_um_barsat_pe_chip_mt.own$func$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1065.$result.
+Removed top 1 bits (of 8) from wire tt_um_barsat_pe_chip_mt.uio_oe_r.
+
+5.11. Executing PEEPOPT pass (run peephole optimizers).
+
+5.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+Removed 0 unused cells and 3 unused wires.
+<suppressed ~1 debug messages>
+
+5.13. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module tt_um_barsat_pe_chip_mt:
+  creating $macc model for $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:133$1100 ($add).
+  creating $macc model for $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:158$1109 ($add).
+  creating $macc model for $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:51$1083 ($add).
+  creating $macc model for $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:54$1085 ($add).
+  creating $macc model for $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:72$1090 ($add).
+  creating $macc model for $flatten\threads[0].seq_i.$add$src/sequencer.v:535$697 ($add).
+  creating $macc model for $flatten\threads[0].seq_i.$add$src/sequencer.v:536$698 ($add).
+  creating $macc model for $flatten\threads[0].seq_i.$add$src/sequencer.v:538$700 ($add).
+  creating $macc model for $flatten\threads[0].seq_i.$add$src/sequencer.v:539$701 ($add).
+  creating $macc model for $flatten\threads[0].seq_i.$sub$src/sequencer.v:787$828 ($sub).
+  creating $macc model for $flatten\threads[0].seq_i.$sub$src/sequencer.v:788$829 ($sub).
+  creating $macc model for $flatten\threads[0].seq_i.$sub$src/sequencer.v:789$830 ($sub).
+  creating $macc model for $sub$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:138$1102 ($sub).
+  creating $alu model for $macc $sub$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:138$1102.
+  creating $alu model for $macc $flatten\threads[0].seq_i.$sub$src/sequencer.v:789$830.
+  creating $alu model for $macc $flatten\threads[0].seq_i.$sub$src/sequencer.v:788$829.
+  creating $alu model for $macc $flatten\threads[0].seq_i.$sub$src/sequencer.v:787$828.
+  creating $alu model for $macc $flatten\threads[0].seq_i.$add$src/sequencer.v:539$701.
+  creating $alu model for $macc $flatten\threads[0].seq_i.$add$src/sequencer.v:538$700.
+  creating $alu model for $macc $flatten\threads[0].seq_i.$add$src/sequencer.v:536$698.
+  creating $alu model for $macc $flatten\threads[0].seq_i.$add$src/sequencer.v:535$697.
+  creating $alu model for $macc $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:72$1090.
+  creating $alu model for $macc $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:54$1085.
+  creating $alu model for $macc $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:51$1083.
+  creating $alu model for $macc $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:158$1109.
+  creating $alu model for $macc $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:133$1100.
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:568$730 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:569$731 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:570$732 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:571$733 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:572$734 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:573$735 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:574$736 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:575$737 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:576$738 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:577$739 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:578$740 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:579$741 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:580$742 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:581$743 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:582$744 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:583$745 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:584$746 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:585$747 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:586$748 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:587$749 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:588$750 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:589$751 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:590$752 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:591$753 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:592$754 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:593$755 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:594$756 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:595$757 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:596$758 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:597$759 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:598$760 ($lt): new $alu
+  creating $alu model for $flatten\threads[0].seq_i.$lt$src/sequencer.v:599$761 ($lt): new $alu
+  creating $alu model for $flatten\u_q.$lt$src/pifo.v:928$120 ($lt): new $alu
+  creating $alu model for $flatten\u_q.$lt$src/pifo.v:929$121 ($lt): new $alu
+  creating $alu model for $flatten\u_q.$lt$src/pifo.v:930$122 ($lt): new $alu
+  creating $alu model for $flatten\u_q.$lt$src/pifo.v:931$123 ($lt): new $alu
+  creating $alu model for $flatten\u_q.$lt$src/pifo.v:932$124 ($lt): new $alu
+  creating $alu model for $flatten\u_q.$lt$src/pifo.v:933$125 ($lt): new $alu
+  creating $alu model for $flatten\u_q.$lt$src/pifo.v:934$126 ($lt): new $alu
+  creating $alu model for $flatten\u_q.$lt$src/pifo.v:935$127 ($lt): new $alu
+  creating $alu model for $flatten\u_q.$lt$src/pifo.v:936$128 ($lt): new $alu
+  creating $alu model for $flatten\u_q.$lt$src/pifo.v:937$129 ($lt): new $alu
+  creating $alu model for $flatten\u_q.$lt$src/pifo.v:938$130 ($lt): new $alu
+  creating $alu model for $flatten\u_q.$lt$src/pifo.v:939$131 ($lt): new $alu
+  creating $alu model for $flatten\u_q.$lt$src/pifo.v:940$132 ($lt): new $alu
+  creating $alu model for $flatten\u_q.$lt$src/pifo.v:941$133 ($lt): new $alu
+  creating $alu model for $flatten\u_q.$lt$src/pifo.v:942$134 ($lt): new $alu
+  creating $alu cell for $flatten\u_q.$lt$src/pifo.v:942$134: $auto$alumacc.cc:512:replace_alu$1933
+  creating $alu cell for $flatten\u_q.$lt$src/pifo.v:941$133: $auto$alumacc.cc:512:replace_alu$1938
+  creating $alu cell for $flatten\u_q.$lt$src/pifo.v:940$132: $auto$alumacc.cc:512:replace_alu$1943
+  creating $alu cell for $flatten\u_q.$lt$src/pifo.v:939$131: $auto$alumacc.cc:512:replace_alu$1948
+  creating $alu cell for $flatten\u_q.$lt$src/pifo.v:938$130: $auto$alumacc.cc:512:replace_alu$1953
+  creating $alu cell for $flatten\u_q.$lt$src/pifo.v:937$129: $auto$alumacc.cc:512:replace_alu$1958
+  creating $alu cell for $flatten\u_q.$lt$src/pifo.v:936$128: $auto$alumacc.cc:512:replace_alu$1963
+  creating $alu cell for $flatten\u_q.$lt$src/pifo.v:935$127: $auto$alumacc.cc:512:replace_alu$1968
+  creating $alu cell for $flatten\u_q.$lt$src/pifo.v:934$126: $auto$alumacc.cc:512:replace_alu$1973
+  creating $alu cell for $flatten\u_q.$lt$src/pifo.v:933$125: $auto$alumacc.cc:512:replace_alu$1978
+  creating $alu cell for $flatten\u_q.$lt$src/pifo.v:932$124: $auto$alumacc.cc:512:replace_alu$1983
+  creating $alu cell for $flatten\u_q.$lt$src/pifo.v:931$123: $auto$alumacc.cc:512:replace_alu$1988
+  creating $alu cell for $flatten\u_q.$lt$src/pifo.v:930$122: $auto$alumacc.cc:512:replace_alu$1993
+  creating $alu cell for $flatten\u_q.$lt$src/pifo.v:929$121: $auto$alumacc.cc:512:replace_alu$1998
+  creating $alu cell for $flatten\u_q.$lt$src/pifo.v:928$120: $auto$alumacc.cc:512:replace_alu$2003
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:599$761: $auto$alumacc.cc:512:replace_alu$2008
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:598$760: $auto$alumacc.cc:512:replace_alu$2013
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:597$759: $auto$alumacc.cc:512:replace_alu$2018
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:596$758: $auto$alumacc.cc:512:replace_alu$2023
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:595$757: $auto$alumacc.cc:512:replace_alu$2028
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:594$756: $auto$alumacc.cc:512:replace_alu$2033
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:593$755: $auto$alumacc.cc:512:replace_alu$2038
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:592$754: $auto$alumacc.cc:512:replace_alu$2043
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:591$753: $auto$alumacc.cc:512:replace_alu$2048
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:590$752: $auto$alumacc.cc:512:replace_alu$2053
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:589$751: $auto$alumacc.cc:512:replace_alu$2058
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:588$750: $auto$alumacc.cc:512:replace_alu$2063
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:587$749: $auto$alumacc.cc:512:replace_alu$2068
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:586$748: $auto$alumacc.cc:512:replace_alu$2073
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:585$747: $auto$alumacc.cc:512:replace_alu$2078
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:584$746: $auto$alumacc.cc:512:replace_alu$2083
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:583$745: $auto$alumacc.cc:512:replace_alu$2088
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:582$744: $auto$alumacc.cc:512:replace_alu$2093
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:581$743: $auto$alumacc.cc:512:replace_alu$2098
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:580$742: $auto$alumacc.cc:512:replace_alu$2103
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:579$741: $auto$alumacc.cc:512:replace_alu$2108
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:578$740: $auto$alumacc.cc:512:replace_alu$2113
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:577$739: $auto$alumacc.cc:512:replace_alu$2118
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:576$738: $auto$alumacc.cc:512:replace_alu$2123
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:575$737: $auto$alumacc.cc:512:replace_alu$2128
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:574$736: $auto$alumacc.cc:512:replace_alu$2133
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:573$735: $auto$alumacc.cc:512:replace_alu$2138
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:572$734: $auto$alumacc.cc:512:replace_alu$2143
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:571$733: $auto$alumacc.cc:512:replace_alu$2148
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:570$732: $auto$alumacc.cc:512:replace_alu$2153
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:569$731: $auto$alumacc.cc:512:replace_alu$2158
+  creating $alu cell for $flatten\threads[0].seq_i.$lt$src/sequencer.v:568$730: $auto$alumacc.cc:512:replace_alu$2163
+  creating $alu cell for $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:133$1100: $auto$alumacc.cc:512:replace_alu$2168
+  creating $alu cell for $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:158$1109: $auto$alumacc.cc:512:replace_alu$2171
+  creating $alu cell for $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:51$1083: $auto$alumacc.cc:512:replace_alu$2174
+  creating $alu cell for $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:54$1085: $auto$alumacc.cc:512:replace_alu$2177
+  creating $alu cell for $add$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:72$1090: $auto$alumacc.cc:512:replace_alu$2180
+  creating $alu cell for $flatten\threads[0].seq_i.$add$src/sequencer.v:535$697: $auto$alumacc.cc:512:replace_alu$2183
+  creating $alu cell for $flatten\threads[0].seq_i.$add$src/sequencer.v:536$698: $auto$alumacc.cc:512:replace_alu$2186
+  creating $alu cell for $flatten\threads[0].seq_i.$add$src/sequencer.v:538$700: $auto$alumacc.cc:512:replace_alu$2189
+  creating $alu cell for $flatten\threads[0].seq_i.$add$src/sequencer.v:539$701: $auto$alumacc.cc:512:replace_alu$2192
+  creating $alu cell for $flatten\threads[0].seq_i.$sub$src/sequencer.v:787$828: $auto$alumacc.cc:512:replace_alu$2195
+  creating $alu cell for $flatten\threads[0].seq_i.$sub$src/sequencer.v:788$829: $auto$alumacc.cc:512:replace_alu$2198
+  creating $alu cell for $flatten\threads[0].seq_i.$sub$src/sequencer.v:789$830: $auto$alumacc.cc:512:replace_alu$2201
+  creating $alu cell for $sub$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:138$1102: $auto$alumacc.cc:512:replace_alu$2204
+  created 60 $alu and 0 $macc cells.
+
+5.14. Executing SHARE pass (SAT-based resource sharing).
+
+5.15. Executing OPT pass (performing simple optimizations).
+
+5.15.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+<suppressed ~15 debug messages>
+
+5.15.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 767 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Removed a total of 0 cells.
+
+5.15.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tt_um_barsat_pe_chip_mt..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~760 debug messages>
+
+5.15.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+Performed a total of 0 changes.
+
+5.15.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 767 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Removed a total of 0 cells.
+
+5.15.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.15.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+Removed 15 unused cells and 62 unused wires.
+<suppressed ~31 debug messages>
+
+5.15.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+
+5.15.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.15.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tt_um_barsat_pe_chip_mt..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~760 debug messages>
+
+5.15.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+Performed a total of 0 changes.
+
+5.15.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 752 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Removed a total of 0 cells.
+
+5.15.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.15.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+
+5.15.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+
+5.15.16. Finished fast OPT passes. (There is nothing left to do.)
+
+5.16. Executing MEMORY pass.
+
+5.16.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+5.16.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+5.16.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+  Analyzing tt_um_barsat_pe_chip_mt.threads[0].u_mem.mem write port 0.
+
+5.16.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+5.16.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+Checking read port `\threads[0].u_mem.mem'[0] in module `\tt_um_barsat_pe_chip_mt': merging output FF to cell.
+    Write port 0: don't care on collision.
+
+5.16.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+Removed 1 unused cells and 33 unused wires.
+<suppressed ~2 debug messages>
+
+5.16.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+5.16.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+5.16.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+
+5.16.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+5.17. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+
+5.18. Executing OPT pass (performing simple optimizations).
+
+5.18.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+<suppressed ~133 debug messages>
+
+5.18.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 710 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 682 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+<suppressed ~86 debug messages>
+Removed a total of 28 cells.
+
+5.18.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.18.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+Removed 7 unused cells and 46 unused wires.
+<suppressed ~9 debug messages>
+
+5.18.5. Finished fast OPT passes.
+
+5.19. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+Mapping memory \threads[0].u_mem.mem in module \tt_um_barsat_pe_chip_mt:
+  created 32 $dff cells and 0 static cells of width 32.
+Extracted data FF from read port 0 of tt_um_barsat_pe_chip_mt.threads[0].u_mem.mem: $\threads[0].u_mem.mem$rdreg[0]
+  read interface: 1 $dff and 31 $mux cells.
+  write interface: 32 write mux blocks.
+
+5.20. Executing OPT pass (performing simple optimizations).
+
+5.20.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+<suppressed ~12 debug messages>
+
+5.20.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 855 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Removed a total of 0 cells.
+
+5.20.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tt_um_barsat_pe_chip_mt..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~727 debug messages>
+
+5.20.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+    Consolidated identical input bits for $mux cell $flatten\threads[0].seq_i.$ternary$src/sequencer.v:896$937:
+      Old ports: A=2'00, B={ 1'0 \threads[0].seq_i._247 [0] }, Y=\threads[0].seq_i._248
+      New ports: A=1'0, B=\threads[0].seq_i._247 [0], Y=\threads[0].seq_i._248 [0]
+      New connections: \threads[0].seq_i._248 [1] = 1'0
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1589$525:
+      Old ports: A=4'0000, B={ 3'000 \u_q._122 }, Y=\u_q._215
+      New ports: A=1'0, B=\u_q._122, Y=\u_q._215 [0]
+      New connections: \u_q._215 [3:1] = 3'000
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1624$560:
+      Old ports: A={ 3'001 \u_q._560 [0] }, B={ 3'000 \u_q._563 [0] }, Y=\u_q._564
+      New ports: A={ 1'1 \u_q._560 [0] }, B={ 1'0 \u_q._563 [0] }, Y=\u_q._564 [1:0]
+      New connections: \u_q._564 [3:2] = 2'00
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1643$579:
+      Old ports: A={ 3'011 \u_q._553 [0] }, B={ 3'010 \u_q._556 [0] }, Y=\u_q._557
+      New ports: A={ 1'1 \u_q._553 [0] }, B={ 1'0 \u_q._556 [0] }, Y=\u_q._557 [1:0]
+      New connections: \u_q._557 [3:2] = 2'01
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1647$583:
+      Old ports: A={ 3'101 \u_q._545 [0] }, B={ 3'100 \u_q._548 [0] }, Y=\u_q._549
+      New ports: A={ 1'1 \u_q._545 [0] }, B={ 1'0 \u_q._548 [0] }, Y=\u_q._549 [1:0]
+      New connections: \u_q._549 [3:2] = 2'10
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1650$586:
+      Old ports: A={ 3'111 \u_q._538 [0] }, B={ 3'110 \u_q._541 [0] }, Y=\u_q._542
+      New ports: A={ 1'1 \u_q._538 [0] }, B={ 1'0 \u_q._541 [0] }, Y=\u_q._542 [1:0]
+      New connections: \u_q._542 [3:2] = 2'11
+    Consolidated identical input bits for $pmux cell $procmux$1212:
+      Old ports: A=8'11100000, B=24'000000010000011000011000, Y=\own$func$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1065.$result
+      New ports: A=4'1000, B=12'000100100100, Y={ \own$func$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1065.$result [5] \own$func$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1065.$result [3] \own$func$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1065.$result [1:0] }
+      New connections: { \own$func$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1065.$result [7:6] \own$func$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1065.$result [4] \own$func$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1065.$result [2] } = { \own$func$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1065.$result [5] \own$func$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1065.$result [5] \own$func$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1065.$result [3] \own$func$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:129$1065.$result [1] }
+    Consolidated identical input bits for $mux cell $ternary$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:132$1097:
+      Old ports: A=2'00, B=2'10, Y=$ternary$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:132$1097_Y
+      New ports: A=1'0, B=1'1, Y=$ternary$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:132$1097_Y [1]
+      New connections: $ternary$/tmp/scaling.L6Puf5/pe_soc_mt_N1.v:132$1097_Y [0] = 1'0
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1590$526:
+      Old ports: A=4'0010, B=\u_q._215, Y=\u_q._217
+      New ports: A=2'10, B={ 1'0 \u_q._215 [0] }, Y=\u_q._217 [1:0]
+      New connections: \u_q._217 [3:2] = 2'00
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1644$580:
+      Old ports: A=\u_q._557, B=\u_q._564, Y=\u_q._565
+      New ports: A={ 1'1 \u_q._557 [1:0] }, B={ 1'0 \u_q._564 [1:0] }, Y=\u_q._565 [2:0]
+      New connections: \u_q._565 [3] = 1'0
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1685$621:
+      Old ports: A=\u_q._542, B=\u_q._549, Y=\u_q._550
+      New ports: A={ 1'1 \u_q._542 [1:0] }, B={ 1'0 \u_q._549 [1:0] }, Y=\u_q._550 [2:0]
+      New connections: \u_q._550 [3] = 1'1
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1591$527:
+      Old ports: A=\u_q._217, B=\u_q._215, Y=\u_q._218
+      New ports: A=\u_q._217 [1:0], B={ 1'0 \u_q._215 [0] }, Y=\u_q._218 [1:0]
+      New connections: \u_q._218 [3:2] = 2'00
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1592$528:
+      Old ports: A=4'0011, B=\u_q._218, Y=\u_q._220
+      New ports: A=2'11, B=\u_q._218 [1:0], Y=\u_q._220 [1:0]
+      New connections: \u_q._220 [3:2] = 2'00
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1593$529:
+      Old ports: A=\u_q._220, B=\u_q._218, Y=\u_q._221
+      New ports: A=\u_q._220 [1:0], B=\u_q._218 [1:0], Y=\u_q._221 [1:0]
+      New connections: \u_q._221 [3:2] = 2'00
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1594$530:
+      Old ports: A=4'0100, B=\u_q._221, Y=\u_q._223
+      New ports: A=3'100, B={ 1'0 \u_q._221 [1:0] }, Y=\u_q._223 [2:0]
+      New connections: \u_q._223 [3] = 1'0
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1595$531:
+      Old ports: A=\u_q._223, B=\u_q._221, Y=\u_q._224
+      New ports: A=\u_q._223 [2:0], B={ 1'0 \u_q._221 [1:0] }, Y=\u_q._224 [2:0]
+      New connections: \u_q._224 [3] = 1'0
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1596$532:
+      Old ports: A=4'0101, B=\u_q._224, Y=\u_q._226
+      New ports: A=3'101, B=\u_q._224 [2:0], Y=\u_q._226 [2:0]
+      New connections: \u_q._226 [3] = 1'0
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1597$533:
+      Old ports: A=\u_q._226, B=\u_q._224, Y=\u_q._227
+      New ports: A=\u_q._226 [2:0], B=\u_q._224 [2:0], Y=\u_q._227 [2:0]
+      New connections: \u_q._227 [3] = 1'0
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1598$534:
+      Old ports: A=4'0110, B=\u_q._227, Y=\u_q._229
+      New ports: A=3'110, B=\u_q._227 [2:0], Y=\u_q._229 [2:0]
+      New connections: \u_q._229 [3] = 1'0
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1599$535:
+      Old ports: A=\u_q._229, B=\u_q._227, Y=\u_q._230
+      New ports: A=\u_q._229 [2:0], B=\u_q._227 [2:0], Y=\u_q._230 [2:0]
+      New connections: \u_q._230 [3] = 1'0
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1600$536:
+      Old ports: A=4'0111, B=\u_q._230, Y=\u_q._232
+      New ports: A=3'111, B=\u_q._230 [2:0], Y=\u_q._232 [2:0]
+      New connections: \u_q._232 [3] = 1'0
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+    Consolidated identical input bits for $mux cell $flatten\u_q.$ternary$src/pifo.v:1601$537:
+      Old ports: A=\u_q._232, B=\u_q._230, Y=\u_q._233
+      New ports: A=\u_q._232 [2:0], B=\u_q._230 [2:0], Y=\u_q._233 [2:0]
+      New connections: \u_q._233 [3] = 1'0
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+Performed a total of 22 changes.
+
+5.20.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 855 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Removed a total of 0 cells.
+
+5.20.6. Executing OPT_SHARE pass.
+
+5.20.7. Executing OPT_DFF pass (perform DFF optimizations).
+Setting constant 0-bit at position 8 on $auto$ff.cc:337:slice$1660 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 9 on $auto$ff.cc:337:slice$1660 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 10 on $auto$ff.cc:337:slice$1660 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 11 on $auto$ff.cc:337:slice$1660 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 12 on $auto$ff.cc:337:slice$1660 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 13 on $auto$ff.cc:337:slice$1660 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 14 on $auto$ff.cc:337:slice$1660 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 15 on $auto$ff.cc:337:slice$1660 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 8 on $auto$ff.cc:337:slice$1662 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 9 on $auto$ff.cc:337:slice$1662 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 10 on $auto$ff.cc:337:slice$1662 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 11 on $auto$ff.cc:337:slice$1662 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 12 on $auto$ff.cc:337:slice$1662 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 13 on $auto$ff.cc:337:slice$1662 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 14 on $auto$ff.cc:337:slice$1662 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 15 on $auto$ff.cc:337:slice$1662 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 8 on $auto$ff.cc:337:slice$1664 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 9 on $auto$ff.cc:337:slice$1664 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 10 on $auto$ff.cc:337:slice$1664 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 11 on $auto$ff.cc:337:slice$1664 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 12 on $auto$ff.cc:337:slice$1664 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 13 on $auto$ff.cc:337:slice$1664 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 14 on $auto$ff.cc:337:slice$1664 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 15 on $auto$ff.cc:337:slice$1664 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 8 on $auto$ff.cc:337:slice$1666 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 9 on $auto$ff.cc:337:slice$1666 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 10 on $auto$ff.cc:337:slice$1666 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 11 on $auto$ff.cc:337:slice$1666 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 12 on $auto$ff.cc:337:slice$1666 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 13 on $auto$ff.cc:337:slice$1666 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 14 on $auto$ff.cc:337:slice$1666 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 15 on $auto$ff.cc:337:slice$1666 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 8 on $auto$ff.cc:337:slice$1668 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 9 on $auto$ff.cc:337:slice$1668 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 10 on $auto$ff.cc:337:slice$1668 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 11 on $auto$ff.cc:337:slice$1668 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 12 on $auto$ff.cc:337:slice$1668 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 13 on $auto$ff.cc:337:slice$1668 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 14 on $auto$ff.cc:337:slice$1668 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 15 on $auto$ff.cc:337:slice$1668 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 8 on $auto$ff.cc:337:slice$1670 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 9 on $auto$ff.cc:337:slice$1670 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 10 on $auto$ff.cc:337:slice$1670 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 11 on $auto$ff.cc:337:slice$1670 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 12 on $auto$ff.cc:337:slice$1670 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 13 on $auto$ff.cc:337:slice$1670 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 14 on $auto$ff.cc:337:slice$1670 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 15 on $auto$ff.cc:337:slice$1670 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 8 on $auto$ff.cc:337:slice$1672 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 9 on $auto$ff.cc:337:slice$1672 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 10 on $auto$ff.cc:337:slice$1672 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 11 on $auto$ff.cc:337:slice$1672 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 12 on $auto$ff.cc:337:slice$1672 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 13 on $auto$ff.cc:337:slice$1672 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 14 on $auto$ff.cc:337:slice$1672 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 15 on $auto$ff.cc:337:slice$1672 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 8 on $auto$ff.cc:337:slice$1674 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 9 on $auto$ff.cc:337:slice$1674 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 10 on $auto$ff.cc:337:slice$1674 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 11 on $auto$ff.cc:337:slice$1674 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 12 on $auto$ff.cc:337:slice$1674 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 13 on $auto$ff.cc:337:slice$1674 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 14 on $auto$ff.cc:337:slice$1674 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 15 on $auto$ff.cc:337:slice$1674 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 8 on $auto$ff.cc:337:slice$1676 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 9 on $auto$ff.cc:337:slice$1676 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 10 on $auto$ff.cc:337:slice$1676 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 11 on $auto$ff.cc:337:slice$1676 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 12 on $auto$ff.cc:337:slice$1676 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 13 on $auto$ff.cc:337:slice$1676 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 14 on $auto$ff.cc:337:slice$1676 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 15 on $auto$ff.cc:337:slice$1676 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 8 on $auto$ff.cc:337:slice$1678 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 9 on $auto$ff.cc:337:slice$1678 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 10 on $auto$ff.cc:337:slice$1678 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 11 on $auto$ff.cc:337:slice$1678 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 12 on $auto$ff.cc:337:slice$1678 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 13 on $auto$ff.cc:337:slice$1678 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 14 on $auto$ff.cc:337:slice$1678 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 15 on $auto$ff.cc:337:slice$1678 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 8 on $auto$ff.cc:337:slice$1680 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 9 on $auto$ff.cc:337:slice$1680 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 10 on $auto$ff.cc:337:slice$1680 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 11 on $auto$ff.cc:337:slice$1680 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 12 on $auto$ff.cc:337:slice$1680 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 13 on $auto$ff.cc:337:slice$1680 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 14 on $auto$ff.cc:337:slice$1680 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 15 on $auto$ff.cc:337:slice$1680 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 8 on $auto$ff.cc:337:slice$1682 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 9 on $auto$ff.cc:337:slice$1682 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 10 on $auto$ff.cc:337:slice$1682 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 11 on $auto$ff.cc:337:slice$1682 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 12 on $auto$ff.cc:337:slice$1682 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 13 on $auto$ff.cc:337:slice$1682 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 14 on $auto$ff.cc:337:slice$1682 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 15 on $auto$ff.cc:337:slice$1682 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 8 on $auto$ff.cc:337:slice$1684 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 9 on $auto$ff.cc:337:slice$1684 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 10 on $auto$ff.cc:337:slice$1684 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 11 on $auto$ff.cc:337:slice$1684 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 12 on $auto$ff.cc:337:slice$1684 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 13 on $auto$ff.cc:337:slice$1684 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 14 on $auto$ff.cc:337:slice$1684 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 15 on $auto$ff.cc:337:slice$1684 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 8 on $auto$ff.cc:337:slice$1686 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 9 on $auto$ff.cc:337:slice$1686 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 10 on $auto$ff.cc:337:slice$1686 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 11 on $auto$ff.cc:337:slice$1686 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 12 on $auto$ff.cc:337:slice$1686 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 13 on $auto$ff.cc:337:slice$1686 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 14 on $auto$ff.cc:337:slice$1686 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 15 on $auto$ff.cc:337:slice$1686 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 8 on $auto$ff.cc:337:slice$1688 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 9 on $auto$ff.cc:337:slice$1688 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 10 on $auto$ff.cc:337:slice$1688 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 11 on $auto$ff.cc:337:slice$1688 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 12 on $auto$ff.cc:337:slice$1688 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 13 on $auto$ff.cc:337:slice$1688 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 14 on $auto$ff.cc:337:slice$1688 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 15 on $auto$ff.cc:337:slice$1688 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 8 on $auto$ff.cc:337:slice$1690 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 9 on $auto$ff.cc:337:slice$1690 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 10 on $auto$ff.cc:337:slice$1690 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 11 on $auto$ff.cc:337:slice$1690 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 12 on $auto$ff.cc:337:slice$1690 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 13 on $auto$ff.cc:337:slice$1690 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 14 on $auto$ff.cc:337:slice$1690 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 15 on $auto$ff.cc:337:slice$1690 ($sdffe) from module tt_um_barsat_pe_chip_mt.
+
+5.20.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+Removed 0 unused cells and 70 unused wires.
+<suppressed ~1 debug messages>
+
+5.20.9. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+<suppressed ~3 debug messages>
+
+5.20.10. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.20.11. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tt_um_barsat_pe_chip_mt..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~706 debug messages>
+
+5.20.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+    Consolidated identical input bits for $pmux cell $flatten\u_q.$procmux$1397:
+      Old ports: A={ 8'00000000 \u_q._700 [7:0] }, B={ 8'00000000 \u_q._704 [7:0] 8'00000000 \u_q._708 [7:0] 8'00000000 \u_q._712 [7:0] 8'00000000 \u_q._716 [7:0] 8'00000000 \u_q._720 [7:0] 8'00000000 \u_q._724 [7:0] 8'00000000 \u_q._728 [7:0] 8'00000000 \u_q._732 [7:0] 8'00000000 \u_q._736 [7:0] 8'00000000 \u_q._740 [7:0] 8'00000000 \u_q._744 [7:0] 8'00000000 \u_q._748 [7:0] 8'00000000 \u_q._752 [7:0] 8'00000000 \u_q._756 [7:0] 8'00000000 \u_q._760 [7:0] }, Y=\head_mask
+      New ports: A=\u_q._700 [7:0], B={ \u_q._704 [7:0] \u_q._708 [7:0] \u_q._712 [7:0] \u_q._716 [7:0] \u_q._720 [7:0] \u_q._724 [7:0] \u_q._728 [7:0] \u_q._732 [7:0] \u_q._736 [7:0] \u_q._740 [7:0] \u_q._744 [7:0] \u_q._748 [7:0] \u_q._752 [7:0] \u_q._756 [7:0] \u_q._760 [7:0] }, Y=\head_mask [7:0]
+      New connections: \head_mask [15:8] = 8'00000000
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+Performed a total of 1 changes.
+
+5.20.13. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 854 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Removed a total of 0 cells.
+
+5.20.14. Executing OPT_SHARE pass.
+
+5.20.15. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $memory\threads[0].u_mem.mem[9]$2328 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[9]).
+Adding EN signal on $memory\threads[0].u_mem.mem[8]$2326 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[8]).
+Adding EN signal on $memory\threads[0].u_mem.mem[7]$2324 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[7]).
+Adding EN signal on $memory\threads[0].u_mem.mem[6]$2322 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[6]).
+Adding EN signal on $memory\threads[0].u_mem.mem[5]$2320 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[5]).
+Adding EN signal on $memory\threads[0].u_mem.mem[4]$2318 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[4]).
+Adding EN signal on $memory\threads[0].u_mem.mem[3]$2316 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[3]).
+Adding EN signal on $memory\threads[0].u_mem.mem[31]$2372 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[31]).
+Adding EN signal on $memory\threads[0].u_mem.mem[30]$2370 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[30]).
+Adding EN signal on $memory\threads[0].u_mem.mem[2]$2314 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[2]).
+Adding EN signal on $memory\threads[0].u_mem.mem[29]$2368 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[29]).
+Adding EN signal on $memory\threads[0].u_mem.mem[28]$2366 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[28]).
+Adding EN signal on $memory\threads[0].u_mem.mem[27]$2364 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[27]).
+Adding EN signal on $memory\threads[0].u_mem.mem[26]$2362 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[26]).
+Adding EN signal on $memory\threads[0].u_mem.mem[25]$2360 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[25]).
+Adding EN signal on $memory\threads[0].u_mem.mem[24]$2358 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[24]).
+Adding EN signal on $memory\threads[0].u_mem.mem[23]$2356 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[23]).
+Adding EN signal on $memory\threads[0].u_mem.mem[22]$2354 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[22]).
+Adding EN signal on $memory\threads[0].u_mem.mem[21]$2352 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[21]).
+Adding EN signal on $memory\threads[0].u_mem.mem[20]$2350 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[20]).
+Adding EN signal on $memory\threads[0].u_mem.mem[1]$2312 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[1]).
+Adding EN signal on $memory\threads[0].u_mem.mem[19]$2348 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[19]).
+Adding EN signal on $memory\threads[0].u_mem.mem[18]$2346 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[18]).
+Adding EN signal on $memory\threads[0].u_mem.mem[17]$2344 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[17]).
+Adding EN signal on $memory\threads[0].u_mem.mem[16]$2342 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[16]).
+Adding EN signal on $memory\threads[0].u_mem.mem[15]$2340 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[15]).
+Adding EN signal on $memory\threads[0].u_mem.mem[14]$2338 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[14]).
+Adding EN signal on $memory\threads[0].u_mem.mem[13]$2336 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[13]).
+Adding EN signal on $memory\threads[0].u_mem.mem[12]$2334 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[12]).
+Adding EN signal on $memory\threads[0].u_mem.mem[11]$2332 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[11]).
+Adding EN signal on $memory\threads[0].u_mem.mem[10]$2330 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[10]).
+Adding EN signal on $memory\threads[0].u_mem.mem[0]$2310 ($dff) from module tt_um_barsat_pe_chip_mt (D = \sh, Q = \threads[0].u_mem.mem[0]).
+
+5.20.16. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+Removed 32 unused cells and 33 unused wires.
+<suppressed ~33 debug messages>
+
+5.20.17. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+<suppressed ~31 debug messages>
+
+5.20.18. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.20.19. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tt_um_barsat_pe_chip_mt..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~640 debug messages>
+
+5.20.20. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+Performed a total of 0 changes.
+
+5.20.21. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 818 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Removed a total of 0 cells.
+
+5.20.22. Executing OPT_SHARE pass.
+
+5.20.23. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.20.24. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+Removed 29 unused cells and 49 unused wires.
+<suppressed ~64 debug messages>
+
+5.20.25. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+
+5.20.26. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.20.27. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tt_um_barsat_pe_chip_mt..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~624 debug messages>
+
+5.20.28. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+Performed a total of 0 changes.
+
+5.20.29. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 789 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Removed a total of 0 cells.
+
+5.20.30. Executing OPT_SHARE pass.
+
+5.20.31. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $auto$ff.cc:337:slice$1556 ($sdffe) from module tt_um_barsat_pe_chip_mt (D = \pins [15:8], Q = \pins [15:8]).
+Handling D = Q on $auto$ff.cc:337:slice$2776 ($sdffe) from module tt_um_barsat_pe_chip_mt (conecting SRST instead).
+Handling D = Q on $auto$ff.cc:337:slice$1554 ($sdffe) from module tt_um_barsat_pe_chip_mt (conecting SRST instead).
+Setting constant 1-bit at position 0 on $auto$ff.cc:337:slice$1554 ($dffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 1-bit at position 1 on $auto$ff.cc:337:slice$1554 ($dffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 1-bit at position 2 on $auto$ff.cc:337:slice$1554 ($dffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 1-bit at position 3 on $auto$ff.cc:337:slice$1554 ($dffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 1-bit at position 4 on $auto$ff.cc:337:slice$1554 ($dffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 1-bit at position 5 on $auto$ff.cc:337:slice$1554 ($dffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 1-bit at position 6 on $auto$ff.cc:337:slice$1554 ($dffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 1-bit at position 7 on $auto$ff.cc:337:slice$1554 ($dffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 0 on $auto$ff.cc:337:slice$2776 ($dffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 1 on $auto$ff.cc:337:slice$2776 ($dffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 2 on $auto$ff.cc:337:slice$2776 ($dffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 3 on $auto$ff.cc:337:slice$2776 ($dffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 4 on $auto$ff.cc:337:slice$2776 ($dffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 5 on $auto$ff.cc:337:slice$2776 ($dffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 6 on $auto$ff.cc:337:slice$2776 ($dffe) from module tt_um_barsat_pe_chip_mt.
+Setting constant 0-bit at position 7 on $auto$ff.cc:337:slice$2776 ($dffe) from module tt_um_barsat_pe_chip_mt.
+
+5.20.32. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+Removed 2 unused cells and 2 unused wires.
+<suppressed ~3 debug messages>
+
+5.20.33. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+
+5.20.34. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.20.35. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tt_um_barsat_pe_chip_mt..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~624 debug messages>
+
+5.20.36. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tt_um_barsat_pe_chip_mt.
+Performed a total of 0 changes.
+
+5.20.37. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 788 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Removed a total of 0 cells.
+
+5.20.38. Executing OPT_SHARE pass.
+
+5.20.39. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.20.40. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+
+5.20.41. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+
+5.20.42. Finished fast OPT passes. (There is nothing left to do.)
+
+5.21. Executing TECHMAP pass (map to technology primitives).
+
+5.21.1. Executing Verilog-2005 frontend: /nix/store/6s5yppv17pwkdm7m8rsrm6hvpf255c5a-yosys-with-plugins-0.62/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/nix/store/6s5yppv17pwkdm7m8rsrm6hvpf255c5a-yosys-with-plugins-0.62/bin/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `$__div_mod_u'.
+Generating RTLIL representation for module `$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_pmux'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Generating RTLIL representation for module `$connect'.
+Generating RTLIL representation for module `$input_port'.
+Successfully finished Verilog frontend.
+
+5.21.2. Continuing TECHMAP pass.
+Using extmapper simplemap for cells of type $sdffe.
+Using extmapper simplemap for cells of type $or.
+Using extmapper simplemap for cells of type $and.
+Using extmapper simplemap for cells of type $not.
+Using extmapper simplemap for cells of type $dffe.
+Using template $paramod$fbc7873bff55778c0b3173955b7e4bce1d9d6834\_90_alu for cells of type $alu.
+Using template $paramod$403a3c2fa431a154c52a6a5429d7a6260b5d144f\_90_alu for cells of type $alu.
+Using template $paramod$dc04b7d98e503a7bab16fce2df70e6e2c5ca34d6\_90_alu for cells of type $alu.
+Using template $paramod$6a42b6fefed750f8a1c58eab59479d960557103c\_90_alu for cells of type $alu.
+Using template $paramod$2bd81f420048247ff6903399c560fe0f8bd48ccc\_90_alu for cells of type $alu.
+Using template $paramod$53700bbee849b2010ad0b60a61ccd204a10e24ca\_90_alu for cells of type $alu.
+Using template $paramod$3ef7d3dd227da7627a99c5e5a6a4deb817573e39\_90_alu for cells of type $alu.
+Using template $paramod$103b4016182df467cceab67bcf3e18e6361ec0fd\_90_alu for cells of type $alu.
+Using template $paramod$32efbfac1c4dc57230cf86180788fdfd12e3b511\_90_alu for cells of type $alu.
+Using template $paramod$3e96e356bb68fcbd4f9c12f6d97ec8513d1af8c6\_90_alu for cells of type $alu.
+Using template $paramod$9970e6a829a899c1fae39c88305c3c80d98a6bfd\_90_alu for cells of type $alu.
+Using template $paramod$6b90a16b6f3b57b9c9d958838204f952a01dc262\_90_alu for cells of type $alu.
+Using template $paramod$4f7462fd7944a40ab328577064922bdf555975a5\_90_alu for cells of type $alu.
+Using template $paramod$3ac6e4268d0279df14823f25676acf685165517e\_90_alu for cells of type $alu.
+Using template $paramod$7af24cf7f572852703f08ef7a936c59efa2c57af\_90_alu for cells of type $alu.
+Using template $paramod$5bb6c3f3e4a5303115f41a182fad517280ea0b25\_90_alu for cells of type $alu.
+Using template $paramod$03eba0cdd46566f6651a3011e0b5671fa6b5e494\_90_alu for cells of type $alu.
+Using template $paramod$f85408ed1aa3d09e465edae8a7bf590332ae9f7b\_90_alu for cells of type $alu.
+Using template $paramod$d1615bf4e5e328245ffd1550e5fe105901cda77b\_90_alu for cells of type $alu.
+Using template $paramod$e04283ca12514baf3d204c6994bec8f178dd89f8\_90_alu for cells of type $alu.
+Using template $paramod$83dd457849c736323edf2edb15923eb27f99c683\_90_alu for cells of type $alu.
+Using template $paramod$1a3a0c35c4a4896fbfd612699525c057298e72d2\_90_alu for cells of type $alu.
+Using template $paramod$79fc7abbb3333dbd5736999d565fd903198fb1eb\_90_alu for cells of type $alu.
+Using template $paramod$adbaf76fa5a3091a329503792521395f8ff4d1a4\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $reduce_and.
+Using extmapper simplemap for cells of type $reduce_bool.
+Using extmapper simplemap for cells of type $ne.
+Using extmapper simplemap for cells of type $sdff.
+Using extmapper simplemap for cells of type $reduce_or.
+Using extmapper simplemap for cells of type $eq.
+Using extmapper simplemap for cells of type $logic_not.
+Using extmapper simplemap for cells of type $logic_and.
+Using extmapper simplemap for cells of type $mux.
+Using template $paramod$constmap:0c58e37f7f9ab9c08bb604a660a738f4cdfdf6a8$paramod$0c53878c2ab6a84f047b5c15f705bf752551700e\_90_shift_ops_shr_shl_sshl_sshr for cells of type $shl.
+Using template $paramod$c2e415ef15bc3ccd2723772353a6b450d3d76206\_90_pmux for cells of type $pmux.
+Using template $paramod$75a16668b548c3bac59647e2f0c7dad55b2b94b9\_90_pmux for cells of type $pmux.
+Using template $paramod$e85bcdd999a9f7e1064fcb77207041270947b77a\_90_pmux for cells of type $pmux.
+Using template $paramod$0527bd31598f45e3570b8d820612753f6716c8a4\_90_pmux for cells of type $pmux.
+Using template $paramod$556548cb7038fa09465db9fdc5b10cb4e4ea85e6\_90_pmux for cells of type $pmux.
+Using template $paramod$c73f1a384746b39e2a76d33680c52eaf05a62e02\_90_pmux for cells of type $pmux.
+Using extmapper simplemap for cells of type $pos.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000110 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000110 for cells of type $lcu.
+Using extmapper simplemap for cells of type $xor.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000100 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000100 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000100000 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000100000 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000001 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000001 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000101 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000101 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000111 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000111 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000011 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000011 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000001001 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000001001 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000001000 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000001000 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000010 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000010 for cells of type $lcu.
+No more expansions possible.
+<suppressed ~7131 debug messages>
+
+5.22. Executing OPT pass (performing simple optimizations).
+
+5.22.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+<suppressed ~5640 debug messages>
+
+5.22.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 12160 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 11692 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 11484 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 11429 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 11397 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 11386 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 11384 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+<suppressed ~2328 debug messages>
+Removed a total of 776 cells.
+
+5.22.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.22.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+Removed 2328 unused cells and 4266 unused wires.
+<suppressed ~2332 debug messages>
+
+5.22.5. Finished fast OPT passes.
+
+5.23. Executing ABC pass (technology mapping using ABC).
+
+5.23.1. Extracting gate netlist of module `\tt_um_barsat_pe_chip_mt' to `<abc-temp-dir>/input.blif'..
+
+5.23.1.1. Executed ABC.
+Extracted 7065 gates and 9011 wires to a netlist network with 1944 inputs and 300 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library /var/folders/33/sq2g130s74d_0hzntc08k7cw0000gp/T/yosys-abc-lhpQz4/stdcells.genlib 
+ABC: + strash 
+ABC: + dretime 
+ABC: + map 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+5.23.1.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:       95
+ABC RESULTS:            ANDNOT cells:     1904
+ABC RESULTS:               MUX cells:     1798
+ABC RESULTS:              NAND cells:      132
+ABC RESULTS:               NOR cells:      163
+ABC RESULTS:               NOT cells:      556
+ABC RESULTS:                OR cells:      911
+ABC RESULTS:             ORNOT cells:      549
+ABC RESULTS:              XNOR cells:      160
+ABC RESULTS:               XOR cells:      529
+ABC RESULTS:        internal signals:     6767
+ABC RESULTS:           input signals:     1944
+ABC RESULTS:          output signals:      300
+Removing temp directory.
+Removing global temp directory.
+
+5.24. Executing OPT pass (performing simple optimizations).
+
+5.24.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tt_um_barsat_pe_chip_mt.
+<suppressed ~479 debug messages>
+
+5.24.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 8788 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+Computing hashes of 8778 cells of `\tt_um_barsat_pe_chip_mt'.
+Finding duplicate cells in `\tt_um_barsat_pe_chip_mt'.
+<suppressed ~30 debug messages>
+Removed a total of 10 cells.
+
+5.24.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.24.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tt_um_barsat_pe_chip_mt..
+Removed 4 unused cells and 4851 unused wires.
+<suppressed ~554 debug messages>
+
+5.24.5. Finished fast OPT passes.
+
+5.25. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `tt_um_barsat_pe_chip_mt'. Setting top module to tt_um_barsat_pe_chip_mt.
+
+5.25.1. Analyzing design hierarchy..
+Top module:  \tt_um_barsat_pe_chip_mt
+
+5.25.2. Analyzing design hierarchy..
+Top module:  \tt_um_barsat_pe_chip_mt
+Removed 0 unused modules.
+
+5.26. Printing statistics.
+
+=== tt_um_barsat_pe_chip_mt ===
+
+        +----------Local Count, excluding submodules.
+        | 
+     7030 wires
+    11604 wire bits
+      465 public wires
+     4930 public wire bits
+        8 ports
+       43 port bits
+     8774 cells
+     1904   $_ANDNOT_
+       95   $_AND_
+      989   $_DFFE_PP_
+     1798   $_MUX_
+      132   $_NAND_
+      155   $_NOR_
+      552   $_NOT_
+      549   $_ORNOT_
+      909   $_OR_
+       13   $_SDFFE_PN0P_
+      949   $_SDFFE_PP0P_
+       33   $_SDFF_PN0_
+        4   $_SDFF_PP0_
+      160   $_XNOR_
+      529   $_XOR_
+        3   $scopeinfo
+
+5.27. Executing CHECK pass (checking for obvious problems).
+Checking module tt_um_barsat_pe_chip_mt...
+Found and reported 0 problems.
+
+6. Executing DFFLIBMAP pass (mapping DFF cells to sequential cells from liberty file).
+  cell sg13g2_dfrbpq_1 (noninv, pins=4, area=48.99) is a direct match for cell type $_DFF_PN0_.
+  final dff cell mappings:
+    unmapped dff cell: $_DFF_N_
+    unmapped dff cell: $_DFF_P_
+    unmapped dff cell: $_DFF_NN0_
+    unmapped dff cell: $_DFF_NN1_
+    unmapped dff cell: $_DFF_NP0_
+    unmapped dff cell: $_DFF_NP1_
+    \sg13g2_dfrbpq_1 _DFF_PN0_ (.CLK( C), .D( D), .Q( Q), .RESET_B( R));
+    unmapped dff cell: $_DFF_PN1_
+    unmapped dff cell: $_DFF_PP0_
+    unmapped dff cell: $_DFF_PP1_
+    unmapped dff cell: $_DFFE_NN_
+    unmapped dff cell: $_DFFE_NP_
+    unmapped dff cell: $_DFFE_PN_
+    unmapped dff cell: $_DFFE_PP_
+    unmapped dff cell: $_DFFSR_NNN_
+    unmapped dff cell: $_DFFSR_NNP_
+    unmapped dff cell: $_DFFSR_NPN_
+    unmapped dff cell: $_DFFSR_NPP_
+    unmapped dff cell: $_DFFSR_PNN_
+    unmapped dff cell: $_DFFSR_PNP_
+    unmapped dff cell: $_DFFSR_PPN_
+    unmapped dff cell: $_DFFSR_PPP_
+
+6.1. Executing DFFLEGALIZE pass (convert FFs to types supported by the target).
+<suppressed ~4 debug messages>
+Mapping DFF cells in module `\tt_um_barsat_pe_chip_mt':
+  mapped 1988 $_DFF_PN0_ cells to \sg13g2_dfrbpq_1 cells.
+
+7. Executing ABC pass (technology mapping using ABC).
+
+7.1. Extracting gate netlist of module `\tt_um_barsat_pe_chip_mt' to `<abc-temp-dir>/input.blif'..
+
+7.1.1. Executed ABC.
+Extracted 9733 gates and 11740 wires to a netlist network with 2005 inputs and 1988 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_lib -w /Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib 
+ABC: Parsing finished successfully.  Parsing time =     0.00 sec
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_antennanp" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_decap_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_decap_8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dfrbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dfrbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dfrbpq_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dfrbpq_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dlhq_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dlhr_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dlhrq_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dllr_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dllrq_1".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_ebufn_2".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_ebufn_4".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_ebufn_8".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_einvn_2".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_einvn_4".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_einvn_8".
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_fill_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_fill_2" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_fill_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_fill_8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_lgcp_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfbbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfrbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfrbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfrbpq_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfrbpq_2".
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_sighold" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_slgcp_1" due to dont_use attribute.
+ABC: Library "sg13g2_stdcell_typ_1p20V_25C" from "/Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib" has 54 cells (30 skipped: 14 seq; 6 tri-state; 0 no func; 10 dont_use; 0 with 2 outputs; 0 with 3+ outputs).  Time =     0.01 sec
+ABC: Memory =    2.86 MB. Time =     0.01 sec
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+7.1.2. Re-integrating ABC results.
+ABC RESULTS:     sg13g2_a21o_1 cells:       67
+ABC RESULTS:    sg13g2_a21oi_1 cells:     1372
+ABC RESULTS:   sg13g2_a221oi_1 cells:       74
+ABC RESULTS:    sg13g2_a22oi_1 cells:      760
+ABC RESULTS:     sg13g2_and2_1 cells:      129
+ABC RESULTS:     sg13g2_and3_1 cells:      125
+ABC RESULTS:     sg13g2_and4_1 cells:       19
+ABC RESULTS:      sg13g2_inv_1 cells:      366
+ABC RESULTS:     sg13g2_mux2_1 cells:     1266
+ABC RESULTS:    sg13g2_nand2_1 cells:      386
+ABC RESULTS:   sg13g2_nand2b_1 cells:      431
+ABC RESULTS:    sg13g2_nand3_1 cells:      122
+ABC RESULTS:   sg13g2_nand3b_1 cells:       41
+ABC RESULTS:    sg13g2_nand4_1 cells:      109
+ABC RESULTS:     sg13g2_nor2_1 cells:      402
+ABC RESULTS:    sg13g2_nor2b_1 cells:      268
+ABC RESULTS:     sg13g2_nor3_1 cells:      120
+ABC RESULTS:     sg13g2_nor4_1 cells:      138
+ABC RESULTS:    sg13g2_o21ai_1 cells:     1259
+ABC RESULTS:      sg13g2_or2_1 cells:       39
+ABC RESULTS:      sg13g2_or3_1 cells:        9
+ABC RESULTS:      sg13g2_or4_1 cells:        8
+ABC RESULTS:    sg13g2_xnor2_1 cells:      118
+ABC RESULTS:     sg13g2_xor2_1 cells:       56
+ABC RESULTS:        internal signals:     7747
+ABC RESULTS:           input signals:     2005
+ABC RESULTS:          output signals:     1988
+Removing temp directory.
+Removing global temp directory.
+
+8. Printing statistics.
+
+=== tt_um_barsat_pe_chip_mt ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+    19669        - wires
+    24243        - wire bits
+      465        - public wires
+     4930        - public wire bits
+        8        - ports
+       43        - port bits
+     9675  1.8E+05 cells
+        3        -   $scopeinfo
+       67  850.954   sg13g2_a21o_1
+     1372 1.24E+04   sg13g2_a21oi_1
+       74 1.07E+03   sg13g2_a221oi_1
+      760 8.24E+03   sg13g2_a22oi_1
+      129 1.17E+03   sg13g2_and2_1
+      125   1587.6   sg13g2_and3_1
+       19  275.789   sg13g2_and4_1
+     1988 9.74E+04   sg13g2_dfrbpq_1
+      366 1.99E+03   sg13g2_inv_1
+     1266  2.3E+04   sg13g2_mux2_1
+      386  2.8E+03   sg13g2_nand2_1
+      431 3.91E+03   sg13g2_nand2b_1
+      122 1.11E+03   sg13g2_nand3_1
+       41  520.733   sg13g2_nand3b_1
+      109 1.19E+03   sg13g2_nand4_1
+      402 2.92E+03   sg13g2_nor2_1
+      268 2.43E+03   sg13g2_nor2b_1
+      120  1088.64   sg13g2_nor3_1
+      138  1.5E+03   sg13g2_nor4_1
+     1259 1.14E+04   sg13g2_o21ai_1
+       39  353.808   sg13g2_or2_1
+        9  114.307   sg13g2_or3_1
+        8  116.122   sg13g2_or4_1
+      118 1.71E+03   sg13g2_xnor2_1
+       56  812.851   sg13g2_xor2_1
+
+   Area for cell type $scopeinfo is unknown!
+
+   Chip area for module '\tt_um_barsat_pe_chip_mt': 179999.668800
+     of which used for sequential elements: 97389.734400 (54.11%)
+
+Warnings: 1 unique messages, 1 total
+End of script. Logfile hash: fd5b8a19a5, CPU: user 1.19s system 0.05s, MEM: 118.36 MB peak
+Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
+Time spent: 58% 2x abc (1 sec), 9% 31x opt_clean (0 sec), ...

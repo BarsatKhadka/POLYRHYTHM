@@ -1,0 +1,742 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
+
+-- Running command `read_verilog /tmp/scaling.L6Puf5/pio_timer.v; synth -top pio_timer -flatten; dfflibmap -liberty /Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib; abc -liberty /Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib; stat -liberty /Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib' --
+
+1. Executing Verilog-2005 frontend: /tmp/scaling.L6Puf5/pio_timer.v
+Parsing Verilog input from `/tmp/scaling.L6Puf5/pio_timer.v' to AST representation.
+Generating RTLIL representation for module `\pio_timer'.
+Successfully finished Verilog frontend.
+
+2. Executing SYNTH pass.
+
+2.1. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1.1. Analyzing design hierarchy..
+Top module:  \pio_timer
+
+2.1.2. Analyzing design hierarchy..
+Top module:  \pio_timer
+Removed 0 unused modules.
+
+2.2. Executing PROC pass (convert processes to netlists).
+
+2.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+2.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$/tmp/scaling.L6Puf5/pio_timer.v:8$2 in module pio_timer.
+Removed a total of 0 dead cases.
+
+2.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 3 redundant assignments.
+Promoted 0 assignments to connections.
+
+2.2.4. Executing PROC_INIT pass (extract init attributes).
+
+2.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+2.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~2 debug messages>
+
+2.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\pio_timer.$proc$/tmp/scaling.L6Puf5/pio_timer.v:8$2'.
+     1/4: $0\tick[0:0]
+     2/4: $0\frac[15:0]
+     3/4: $0\acc[23:0]
+     4/4: $0\cnt[31:0]
+
+2.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+2.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\pio_timer.\tick' using process `\pio_timer.$proc$/tmp/scaling.L6Puf5/pio_timer.v:8$2'.
+  created $dff cell `$procdff$24' with positive edge clock.
+Creating register for signal `\pio_timer.\cnt' using process `\pio_timer.$proc$/tmp/scaling.L6Puf5/pio_timer.v:8$2'.
+  created $dff cell `$procdff$25' with positive edge clock.
+Creating register for signal `\pio_timer.\acc' using process `\pio_timer.$proc$/tmp/scaling.L6Puf5/pio_timer.v:8$2'.
+  created $dff cell `$procdff$26' with positive edge clock.
+Creating register for signal `\pio_timer.\frac' using process `\pio_timer.$proc$/tmp/scaling.L6Puf5/pio_timer.v:8$2'.
+  created $dff cell `$procdff$27' with positive edge clock.
+
+2.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+2.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 2 empty switches in `\pio_timer.$proc$/tmp/scaling.L6Puf5/pio_timer.v:8$2'.
+Removing empty process `pio_timer.$proc$/tmp/scaling.L6Puf5/pio_timer.v:8$2'.
+Cleaned up 2 empty switches.
+
+2.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pio_timer.
+<suppressed ~5 debug messages>
+
+2.3. Executing FLATTEN pass (flatten design).
+
+2.4. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pio_timer.
+
+2.5. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pio_timer..
+Removed 4 unused cells and 14 unused wires.
+<suppressed ~7 debug messages>
+
+2.6. Executing CHECK pass (checking for obvious problems).
+Checking module pio_timer...
+Found and reported 0 problems.
+
+2.7. Executing OPT pass (performing simple optimizations).
+
+2.7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pio_timer.
+
+2.7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pio_timer'.
+Computing hashes of 12 cells of `\pio_timer'.
+Finding duplicate cells in `\pio_timer'.
+Removed a total of 0 cells.
+
+2.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \pio_timer..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~7 debug messages>
+
+2.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \pio_timer.
+Performed a total of 0 changes.
+
+2.7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pio_timer'.
+Computing hashes of 12 cells of `\pio_timer'.
+Finding duplicate cells in `\pio_timer'.
+Removed a total of 0 cells.
+
+2.7.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.7.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pio_timer..
+
+2.7.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pio_timer.
+
+2.7.9. Finished fast OPT passes. (There is nothing left to do.)
+
+2.8. Executing FSM pass (extract and optimize FSM).
+
+2.8.1. Executing FSM_DETECT pass (finding FSMs in design).
+
+2.8.2. Executing FSM_EXTRACT pass (extracting FSM from design).
+
+2.8.3. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+2.8.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pio_timer..
+
+2.8.5. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+2.8.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
+
+2.8.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
+
+2.8.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
+
+2.9. Executing OPT pass (performing simple optimizations).
+
+2.9.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pio_timer.
+
+2.9.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pio_timer'.
+Computing hashes of 12 cells of `\pio_timer'.
+Finding duplicate cells in `\pio_timer'.
+Removed a total of 0 cells.
+
+2.9.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \pio_timer..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~7 debug messages>
+
+2.9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \pio_timer.
+Performed a total of 0 changes.
+
+2.9.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pio_timer'.
+Computing hashes of 12 cells of `\pio_timer'.
+Finding duplicate cells in `\pio_timer'.
+Removed a total of 0 cells.
+
+2.9.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $procdff$26 ($dff) from module pio_timer (D = $add$/tmp/scaling.L6Puf5/pio_timer.v:11$4_Y [23:0], Q = \acc, rval = 24'000000000000000000000000).
+Adding SRST signal on $procdff$25 ($dff) from module pio_timer (D = $procmux$19_Y, Q = \cnt, rval = 0).
+Adding EN signal on $auto$ff.cc:337:slice$29 ($sdff) from module pio_timer (D = $add$/tmp/scaling.L6Puf5/pio_timer.v:13$6_Y, Q = \cnt).
+Adding SRST signal on $procdff$24 ($dff) from module pio_timer (D = $add$/tmp/scaling.L6Puf5/pio_timer.v:11$4_Y [24], Q = \tick, rval = 1'0).
+
+2.9.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pio_timer..
+Removed 4 unused cells and 4 unused wires.
+<suppressed ~5 debug messages>
+
+2.9.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pio_timer.
+
+2.9.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.9.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \pio_timer..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+2.9.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \pio_timer.
+Performed a total of 0 changes.
+
+2.9.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pio_timer'.
+Computing hashes of 8 cells of `\pio_timer'.
+Finding duplicate cells in `\pio_timer'.
+Removed a total of 0 cells.
+
+2.9.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.9.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pio_timer..
+
+2.9.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pio_timer.
+
+2.9.16. Finished fast OPT passes. (There is nothing left to do.)
+
+2.10. Executing WREDUCE pass (reducing word size of cells).
+Removed top 8 bits (of 32) from port B of cell pio_timer.$add$/tmp/scaling.L6Puf5/pio_timer.v:11$3 ($add).
+Removed top 7 bits (of 32) from port Y of cell pio_timer.$add$/tmp/scaling.L6Puf5/pio_timer.v:11$3 ($add).
+Removed top 7 bits (of 32) from port A of cell pio_timer.$add$/tmp/scaling.L6Puf5/pio_timer.v:11$4 ($add).
+Removed top 16 bits (of 32) from port B of cell pio_timer.$add$/tmp/scaling.L6Puf5/pio_timer.v:11$4 ($add).
+Removed top 7 bits (of 32) from port Y of cell pio_timer.$add$/tmp/scaling.L6Puf5/pio_timer.v:11$4 ($add).
+Removed top 31 bits (of 32) from port B of cell pio_timer.$add$/tmp/scaling.L6Puf5/pio_timer.v:13$6 ($add).
+Removed top 31 bits (of 32) from port A of cell pio_timer.$not$/tmp/scaling.L6Puf5/pio_timer.v:16$9 ($not).
+Removed top 31 bits (of 32) from port Y of cell pio_timer.$not$/tmp/scaling.L6Puf5/pio_timer.v:16$9 ($not).
+Removed top 7 bits (of 32) from wire pio_timer.$add$/tmp/scaling.L6Puf5/pio_timer.v:11$3_Y.
+Removed top 7 bits (of 32) from wire pio_timer.$add$/tmp/scaling.L6Puf5/pio_timer.v:11$4_Y.
+Removed top 31 bits (of 32) from wire pio_timer.$shr$/tmp/scaling.L6Puf5/pio_timer.v:16$8_Y.
+Removed top 1 bits (of 32) from wire pio_timer.$sub$/tmp/scaling.L6Puf5/pio_timer.v:16$7_Y.
+Removed top 19 bits (of 24) from wire pio_timer.acc.
+
+2.11. Executing PEEPOPT pass (run peephole optimizers).
+
+2.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pio_timer..
+Removed 0 unused cells and 5 unused wires.
+<suppressed ~1 debug messages>
+
+2.13. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module pio_timer:
+  creating $macc model for $add$/tmp/scaling.L6Puf5/pio_timer.v:11$3 ($add).
+  creating $macc model for $add$/tmp/scaling.L6Puf5/pio_timer.v:11$4 ($add).
+  creating $macc model for $add$/tmp/scaling.L6Puf5/pio_timer.v:13$6 ($add).
+  creating $macc model for $sub$/tmp/scaling.L6Puf5/pio_timer.v:16$7 ($sub).
+  merging $macc model for $add$/tmp/scaling.L6Puf5/pio_timer.v:11$3 into $add$/tmp/scaling.L6Puf5/pio_timer.v:11$4.
+  creating $alu model for $macc $add$/tmp/scaling.L6Puf5/pio_timer.v:13$6.
+  creating $alu model for $macc $sub$/tmp/scaling.L6Puf5/pio_timer.v:16$7.
+  creating $macc cell for $add$/tmp/scaling.L6Puf5/pio_timer.v:11$4: $auto$alumacc.cc:382:replace_macc$37
+  creating $alu cell for $sub$/tmp/scaling.L6Puf5/pio_timer.v:16$7: $auto$alumacc.cc:512:replace_alu$38
+  creating $alu cell for $add$/tmp/scaling.L6Puf5/pio_timer.v:13$6: $auto$alumacc.cc:512:replace_alu$41
+  created 2 $alu and 1 $macc cells.
+
+2.14. Executing SHARE pass (SAT-based resource sharing).
+
+2.15. Executing OPT pass (performing simple optimizations).
+
+2.15.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pio_timer.
+
+2.15.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pio_timer'.
+Computing hashes of 8 cells of `\pio_timer'.
+Finding duplicate cells in `\pio_timer'.
+Removed a total of 0 cells.
+
+2.15.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \pio_timer..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+2.15.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \pio_timer.
+Performed a total of 0 changes.
+
+2.15.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pio_timer'.
+Computing hashes of 8 cells of `\pio_timer'.
+Finding duplicate cells in `\pio_timer'.
+Removed a total of 0 cells.
+
+2.15.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.15.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pio_timer..
+Removed 1 unused cells and 1 unused wires.
+<suppressed ~2 debug messages>
+
+2.15.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pio_timer.
+
+2.15.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.15.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \pio_timer..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+2.15.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \pio_timer.
+Performed a total of 0 changes.
+
+2.15.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pio_timer'.
+Computing hashes of 7 cells of `\pio_timer'.
+Finding duplicate cells in `\pio_timer'.
+Removed a total of 0 cells.
+
+2.15.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.15.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pio_timer..
+
+2.15.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pio_timer.
+
+2.15.16. Finished fast OPT passes. (There is nothing left to do.)
+
+2.16. Executing MEMORY pass.
+
+2.16.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+2.16.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+2.16.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+2.16.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+2.16.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+
+2.16.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pio_timer..
+
+2.16.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+2.16.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+2.16.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pio_timer..
+
+2.16.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+2.17. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pio_timer..
+
+2.18. Executing OPT pass (performing simple optimizations).
+
+2.18.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pio_timer.
+
+2.18.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pio_timer'.
+Computing hashes of 7 cells of `\pio_timer'.
+Finding duplicate cells in `\pio_timer'.
+Removed a total of 0 cells.
+
+2.18.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.18.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pio_timer..
+
+2.18.5. Finished fast OPT passes.
+
+2.19. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+2.20. Executing OPT pass (performing simple optimizations).
+
+2.20.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pio_timer.
+
+2.20.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pio_timer'.
+Computing hashes of 7 cells of `\pio_timer'.
+Finding duplicate cells in `\pio_timer'.
+Removed a total of 0 cells.
+
+2.20.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \pio_timer..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+2.20.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \pio_timer.
+Performed a total of 0 changes.
+
+2.20.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pio_timer'.
+Computing hashes of 7 cells of `\pio_timer'.
+Finding duplicate cells in `\pio_timer'.
+Removed a total of 0 cells.
+
+2.20.6. Executing OPT_SHARE pass.
+
+2.20.7. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.20.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pio_timer..
+
+2.20.9. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pio_timer.
+
+2.20.10. Finished fast OPT passes. (There is nothing left to do.)
+
+2.21. Executing TECHMAP pass (map to technology primitives).
+
+2.21.1. Executing Verilog-2005 frontend: /nix/store/6s5yppv17pwkdm7m8rsrm6hvpf255c5a-yosys-with-plugins-0.62/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/nix/store/6s5yppv17pwkdm7m8rsrm6hvpf255c5a-yosys-with-plugins-0.62/bin/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `$__div_mod_u'.
+Generating RTLIL representation for module `$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_pmux'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Generating RTLIL representation for module `$connect'.
+Generating RTLIL representation for module `$input_port'.
+Successfully finished Verilog frontend.
+
+2.21.2. Continuing TECHMAP pass.
+Using template $paramod$6a42b6fefed750f8a1c58eab59479d960557103c\_90_alu for cells of type $alu.
+Using template $paramod$fbc7873bff55778c0b3173955b7e4bce1d9d6834\_90_alu for cells of type $alu.
+Using extmapper maccmap for cells of type $macc_v2.
+  add { $auto$wreduce.cc:514:run$36 [23:5] \acc } (24 bits, unsigned)
+  add { \div [23:16] 8'00000000 } (16 bits, unsigned)
+  add { \div [15:0] 8'00000000 } (24 bits, unsigned)
+Using extmapper simplemap for cells of type $sdff.
+Using extmapper simplemap for cells of type $sdffe.
+Using extmapper simplemap for cells of type $not.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000011000 for cells of type $fa.
+Using template $paramod$4868d58a04723871777326409a611fa912defcd8\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $xor.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000100000 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000100000 for cells of type $lcu.
+Using extmapper simplemap for cells of type $pos.
+Using extmapper simplemap for cells of type $mux.
+Using extmapper simplemap for cells of type $or.
+Using extmapper simplemap for cells of type $and.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000011001 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000011001 for cells of type $lcu.
+No more expansions possible.
+<suppressed ~876 debug messages>
+
+2.22. Executing OPT pass (performing simple optimizations).
+
+2.22.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pio_timer.
+<suppressed ~649 debug messages>
+
+2.22.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pio_timer'.
+Computing hashes of 634 cells of `\pio_timer'.
+Finding duplicate cells in `\pio_timer'.
+Computing hashes of 633 cells of `\pio_timer'.
+Finding duplicate cells in `\pio_timer'.
+<suppressed ~3 debug messages>
+Removed a total of 1 cells.
+
+2.22.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.22.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pio_timer..
+Removed 158 unused cells and 285 unused wires.
+<suppressed ~160 debug messages>
+
+2.22.5. Finished fast OPT passes.
+
+2.23. Executing ABC pass (technology mapping using ABC).
+
+2.23.1. Extracting gate netlist of module `\pio_timer' to `<abc-temp-dir>/input.blif'..
+
+2.23.1.1. Executed ABC.
+Extracted 426 gates and 530 wires to a netlist network with 104 inputs and 50 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library /var/folders/33/sq2g130s74d_0hzntc08k7cw0000gp/T/yosys-abc-89wain/stdcells.genlib 
+ABC: + strash 
+ABC: + dretime 
+ABC: + map 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.23.1.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:       24
+ABC RESULTS:            ANDNOT cells:      138
+ABC RESULTS:              NAND cells:       25
+ABC RESULTS:               NOR cells:       15
+ABC RESULTS:               NOT cells:        1
+ABC RESULTS:                OR cells:       37
+ABC RESULTS:             ORNOT cells:       34
+ABC RESULTS:              XNOR cells:       44
+ABC RESULTS:               XOR cells:       73
+ABC RESULTS:        internal signals:      376
+ABC RESULTS:           input signals:      104
+ABC RESULTS:          output signals:       50
+Removing temp directory.
+Removing global temp directory.
+
+2.24. Executing OPT pass (performing simple optimizations).
+
+2.24.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pio_timer.
+
+2.24.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pio_timer'.
+Computing hashes of 440 cells of `\pio_timer'.
+Finding duplicate cells in `\pio_timer'.
+Removed a total of 0 cells.
+
+2.24.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.24.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pio_timer..
+Removed 0 unused cells and 309 unused wires.
+<suppressed ~1 debug messages>
+
+2.24.5. Finished fast OPT passes.
+
+2.25. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `pio_timer'. Setting top module to pio_timer.
+
+2.25.1. Analyzing design hierarchy..
+Top module:  \pio_timer
+
+2.25.2. Analyzing design hierarchy..
+Top module:  \pio_timer
+Removed 0 unused modules.
+
+2.26. Printing statistics.
+
+=== pio_timer ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      354 wires
+      595 wire bits
+        7 public wires
+       92 public wire bits
+        6 ports
+       60 port bits
+      440 cells
+      138   $_ANDNOT_
+       24   $_AND_
+       25   $_NAND_
+       15   $_NOR_
+        1   $_NOT_
+       34   $_ORNOT_
+       37   $_OR_
+       32   $_SDFFE_PN0P_
+       17   $_SDFF_PN0_
+       44   $_XNOR_
+       73   $_XOR_
+
+2.27. Executing CHECK pass (checking for obvious problems).
+Checking module pio_timer...
+Found and reported 0 problems.
+
+3. Executing DFFLIBMAP pass (mapping DFF cells to sequential cells from liberty file).
+  cell sg13g2_dfrbpq_1 (noninv, pins=4, area=48.99) is a direct match for cell type $_DFF_PN0_.
+  final dff cell mappings:
+    unmapped dff cell: $_DFF_N_
+    unmapped dff cell: $_DFF_P_
+    unmapped dff cell: $_DFF_NN0_
+    unmapped dff cell: $_DFF_NN1_
+    unmapped dff cell: $_DFF_NP0_
+    unmapped dff cell: $_DFF_NP1_
+    \sg13g2_dfrbpq_1 _DFF_PN0_ (.CLK( C), .D( D), .Q( Q), .RESET_B( R));
+    unmapped dff cell: $_DFF_PN1_
+    unmapped dff cell: $_DFF_PP0_
+    unmapped dff cell: $_DFF_PP1_
+    unmapped dff cell: $_DFFE_NN_
+    unmapped dff cell: $_DFFE_NP_
+    unmapped dff cell: $_DFFE_PN_
+    unmapped dff cell: $_DFFE_PP_
+    unmapped dff cell: $_DFFSR_NNN_
+    unmapped dff cell: $_DFFSR_NNP_
+    unmapped dff cell: $_DFFSR_NPN_
+    unmapped dff cell: $_DFFSR_NPP_
+    unmapped dff cell: $_DFFSR_PNN_
+    unmapped dff cell: $_DFFSR_PNP_
+    unmapped dff cell: $_DFFSR_PPN_
+    unmapped dff cell: $_DFFSR_PPP_
+
+3.1. Executing DFFLEGALIZE pass (convert FFs to types supported by the target).
+<suppressed ~4 debug messages>
+Mapping DFF cells in module `\pio_timer':
+  mapped 49 $_DFF_PN0_ cells to \sg13g2_dfrbpq_1 cells.
+
+4. Executing ABC pass (technology mapping using ABC).
+
+4.1. Extracting gate netlist of module `\pio_timer' to `<abc-temp-dir>/input.blif'..
+
+4.1.1. Executed ABC.
+Extracted 472 gates and 579 wires to a netlist network with 106 inputs and 50 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_lib -w /Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib 
+ABC: Parsing finished successfully.  Parsing time =     0.00 sec
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_antennanp" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_decap_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_decap_8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dfrbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dfrbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dfrbpq_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dfrbpq_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dlhq_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dlhr_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dlhrq_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dllr_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_dllrq_1".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_ebufn_2".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_ebufn_4".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_ebufn_8".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_einvn_2".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_einvn_4".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sg13g2_einvn_8".
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_fill_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_fill_2" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_fill_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_fill_8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_lgcp_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfbbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfrbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfrbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfrbpq_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sg13g2_sdfrbpq_2".
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_sighold" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sg13g2_slgcp_1" due to dont_use attribute.
+ABC: Library "sg13g2_stdcell_typ_1p20V_25C" from "/Users/barsat/pdk-ihp/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib" has 54 cells (30 skipped: 14 seq; 6 tri-state; 0 no func; 10 dont_use; 0 with 2 outputs; 0 with 3+ outputs).  Time =     0.01 sec
+ABC: Memory =    2.86 MB. Time =     0.01 sec
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+4.1.2. Re-integrating ABC results.
+ABC RESULTS:     sg13g2_a21o_1 cells:        4
+ABC RESULTS:    sg13g2_a21oi_1 cells:       37
+ABC RESULTS:   sg13g2_a221oi_1 cells:        7
+ABC RESULTS:    sg13g2_a22oi_1 cells:        8
+ABC RESULTS:     sg13g2_and2_1 cells:       19
+ABC RESULTS:     sg13g2_and3_1 cells:        9
+ABC RESULTS:     sg13g2_and4_1 cells:        3
+ABC RESULTS:      sg13g2_inv_1 cells:       20
+ABC RESULTS:    sg13g2_nand2_1 cells:       30
+ABC RESULTS:   sg13g2_nand2b_1 cells:       38
+ABC RESULTS:    sg13g2_nand3_1 cells:       13
+ABC RESULTS:   sg13g2_nand3b_1 cells:        5
+ABC RESULTS:    sg13g2_nand4_1 cells:        9
+ABC RESULTS:     sg13g2_nor2_1 cells:       34
+ABC RESULTS:    sg13g2_nor2b_1 cells:       16
+ABC RESULTS:     sg13g2_nor3_1 cells:       17
+ABC RESULTS:     sg13g2_nor4_1 cells:        4
+ABC RESULTS:    sg13g2_o21ai_1 cells:       42
+ABC RESULTS:      sg13g2_or2_1 cells:        4
+ABC RESULTS:    sg13g2_xnor2_1 cells:       18
+ABC RESULTS:     sg13g2_xor2_1 cells:       17
+ABC RESULTS:        internal signals:      423
+ABC RESULTS:           input signals:      106
+ABC RESULTS:          output signals:       50
+Removing temp directory.
+Removing global temp directory.
+
+5. Printing statistics.
+
+=== pio_timer ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+      895        - wires
+     1136        - wire bits
+        7        - public wires
+       92        - public wire bits
+        6        - ports
+       60        - port bits
+      403 5.77E+03 cells
+        4   50.803   sg13g2_a21o_1
+       37  335.664   sg13g2_a21oi_1
+        7  101.606   sg13g2_a221oi_1
+        8   86.789   sg13g2_a22oi_1
+       19  172.368   sg13g2_and2_1
+        9  114.307   sg13g2_and3_1
+        3   43.546   sg13g2_and4_1
+       49  2.4E+03   sg13g2_dfrbpq_1
+       20  108.864   sg13g2_inv_1
+       30  217.728   sg13g2_nand2_1
+       38  344.736   sg13g2_nand2b_1
+       13  117.936   sg13g2_nand3_1
+        5   63.504   sg13g2_nand3b_1
+        9   97.978   sg13g2_nand4_1
+       34  246.758   sg13g2_nor2_1
+       16  145.152   sg13g2_nor2b_1
+       17  154.224   sg13g2_nor3_1
+        4   43.546   sg13g2_nor4_1
+       42  381.024   sg13g2_o21ai_1
+        4   36.288   sg13g2_or2_1
+       18  261.274   sg13g2_xnor2_1
+       17  246.758   sg13g2_xor2_1
+
+   Chip area for module '\pio_timer': 5771.304000
+     of which used for sequential elements: 2400.451200 (41.59%)
+
+End of script. Logfile hash: da77c63df0, CPU: user 0.09s system 0.01s, MEM: 33.50 MB peak
+Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
+Time spent: 59% 2x abc (0 sec), 8% 1x techmap (0 sec), ...
