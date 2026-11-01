@@ -1,0 +1,109 @@
+=== STEP 1: synth netlist + cell-delay SDF ===
+  netlist: /tmp/pe_gate.v (1617 flops, prog_mem kept as macro)
+  cell models sanitized -> sg13g2_models_sane.v
+  SDF[typ]: 39894 IOPATHs; max-path  6.334 slack (MET)
+  SDF[fast]: 39894 IOPATHs; max-path  10.828 slack (MET)
+  SDF[slow]: 39894 IOPATHs; max-path  -1.197 slack (VIOLATED)
+
+=== STEP 2 (E21): whole-chip GL sim, back-annotated gate delays ===
+  [setm/typ] sdf_errors=0 :: TB_RESULT PASS: SETM atomic (0x0->0xA one edge), HIZ release (uio_oe=0xFE), later-wins (pin1=0 -> 0x9)
+  [setm/fast] sdf_errors=0 :: TB_RESULT PASS: SETM atomic (0x0->0xA one edge), HIZ release (uio_oe=0xFE), later-wins (pin1=0 -> 0x9)
+  [setm/slow] sdf_errors=0 :: TB_RESULT PASS: SETM atomic (0x0->0xA one edge), HIZ release (uio_oe=0xFE), later-wins (pin1=0 -> 0x9)
+  [wrap/typ] sdf_errors=0 :: TB_RESULT PASS: wrap-safe -- appointment at tb=67535 (> 2^16) fired correctly (pin0 H@0, L@65535, H@67535)
+  [wrap/fast] sdf_errors=0 :: TB_RESULT PASS: wrap-safe -- appointment at tb=67535 (> 2^16) fired correctly (pin0 H@0, L@65535, H@67535)
+  [wrap/slow] sdf_errors=0 :: TB_RESULT PASS: wrap-safe -- appointment at tb=67535 (> 2^16) fired correctly (pin0 H@0, L@65535, H@67535)
+  [uart/typ] sdf_errors=0 :: TB_RESULT PASS: UART-RX (A4 pin read-back) recovered byte 0x53
+  [uart/fast] sdf_errors=0 :: TB_RESULT PASS: UART-RX (A4 pin read-back) recovered byte 0x53
+  [uart/slow] sdf_errors=0 :: TB_RESULT PASS: UART-RX (A4 pin read-back) recovered byte 0x53
+
+=== STEP 3 (G6): output edge-placement accuracy (gate vs functional) ===
+  --- G6 corner typ (bit period 800 ns) ---
+    paired edges: 22   func=22 gate=22
+    edge-placement error (gate - functional), picoseconds:
+      min=230  mean=235.0  max=240
+      histogram (ps):
+        [    230,    231)  11 ###########
+        [    231,    232)   0 
+        [    232,    234)   0 
+        [    234,    235)   0 
+        [    235,    236)   0 
+        [    236,    238)   0 
+        [    238,    239)   0 
+        [    239,    240)  11 ###########
+    protocol bit period: 800 ns = 800000 ps
+    max |error| = 240 ps  ->  margin = bit/|error| = 3333x  (0.0300% of a bit)
+  --- G6 corner fast (bit period 800 ns) ---
+    paired edges: 22   func=22 gate=22
+    edge-placement error (gate - functional), picoseconds:
+      min=160  mean=160.0  max=160
+      histogram (ps):
+        [    160,    160)  22 ######################
+        [    160,    160)   0 
+        [    160,    160)   0 
+        [    160,    160)   0 
+        [    160,    161)   0 
+        [    161,    161)   0 
+        [    161,    161)   0 
+        [    161,    161)   0 
+    protocol bit period: 800 ns = 800000 ps
+    max |error| = 160 ps  ->  margin = bit/|error| = 5000x  (0.0200% of a bit)
+  --- G6 corner slow (bit period 800 ns) ---
+    paired edges: 22   func=22 gate=22
+    edge-placement error (gate - functional), picoseconds:
+      min=370  mean=380.0  max=390
+      histogram (ps):
+        [    370,    372)  11 ###########
+        [    372,    375)   0 
+        [    375,    378)   0 
+        [    378,    380)   0 
+        [    380,    382)   0 
+        [    382,    385)   0 
+        [    385,    388)   0 
+        [    388,    390)  11 ###########
+    protocol bit period: 800 ns = 800000 ps
+    max |error| = 390 ps  ->  margin = bit/|error| = 2051x  (0.0488% of a bit)
+
+=== STEP 4 (E22): pad-delay envelope (UART-RX decode, pads uncharacterised) ===
+  calibration offset CAL=0 ns:
+    E22 PAD=0 CAL=0 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=10 CAL=0 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=20 CAL=0 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=50 CAL=0 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=100 CAL=0 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=200 CAL=0 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=300 CAL=0 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=350 CAL=0 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=380 CAL=0 RESULT=FAIL byte=0xa6 (expected 0x53) rx_wr=9
+    E22 PAD=400 CAL=0 RESULT=FAIL byte=0xa6 (expected 0x53) rx_wr=9
+    E22 PAD=450 CAL=0 RESULT=FAIL byte=0xa6 (expected 0x53) rx_wr=9
+    E22 PAD=600 CAL=0 RESULT=FAIL byte=0xa6 (expected 0x53) rx_wr=9
+    E22 PAD=700 CAL=0 RESULT=FAIL byte=0xa6 (expected 0x53) rx_wr=9
+    E22 PAD=780 CAL=0 RESULT=FAIL byte=0xa6 (expected 0x53) rx_wr=9
+    E22 PAD=800 CAL=0 RESULT=FAIL byte=0xa6 (expected 0x53) rx_wr=9
+    -> envelope(CAL=0): PASS up to 350 ns, first FAIL at 380 ns
+  calibration offset CAL=400 ns:
+    E22 PAD=0 CAL=400 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=10 CAL=400 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=20 CAL=400 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=50 CAL=400 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=100 CAL=400 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=200 CAL=400 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=300 CAL=400 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=350 CAL=400 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=380 CAL=400 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=400 CAL=400 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=450 CAL=400 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=600 CAL=400 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=700 CAL=400 RESULT=PASS byte=0x53 (expected 0x53) rx_wr=9
+    E22 PAD=780 CAL=400 RESULT=FAIL byte=0xa6 (expected 0x53) rx_wr=9
+    E22 PAD=800 CAL=400 RESULT=FAIL byte=0xa6 (expected 0x53) rx_wr=9
+    -> envelope(CAL=400): PASS up to 700 ns, first FAIL at 780 ns
+
+=== STEP 5 (F7): dynamic power per protocol (activity-based, from GL VCD) ===
+  [power/typ] Total 4.37e-03 1.02e-05 1.69e-06 4.38e-03 100.0%
+  [power/fast] Total 5.25e-03 1.35e-05 3.98e-06 5.26e-03 100.0%
+  [power/slow] Total 3.52e-03 7.65e-06 6.90e-06 3.53e-03 100.0%
+  per-thread estimate: see README F7 (scales measured single-thread dynamic
+    power by the 86.8k-um2/thread cell-count slope from eval/scaling).
+
+DONE. Summary: /Users/barsat/PE-Chip/eval/gl/logs/results.txt

@@ -1,0 +1,9 @@
+# regenerable build artefacts (netlists, SDFs, VCDs, compiled sims) and bulky logs
+build/
+logs/*.log
+logs/*.out
+logs/*.err
+*.vcd
+*.vvp
+# keep: run_gl.sh, README.md, lib/, tb/, logs/results.txt
+!logs/results.txt
