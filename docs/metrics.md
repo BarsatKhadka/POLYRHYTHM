@@ -24,6 +24,7 @@ Toolchain: `export PATH=_opam/bin:$PATH` (OCaml) · `source local-flow/env.sh` (
 | Area — submission SoC (flop memory) | **306,601 µm²** (**4×4 tiles, ~50% density**) after A2 (wide queue) + A3 (RX FIFO, edge-capture, input synchronizers); GDS-confirmed | measured | `yosys` synth on `src/pe_soc.v` + the GDS run |
 | Input synchronization (A6) | two-flop, **2-cycle** documented latency on all 16 input pins | measured | `src/pe_soc.v` `pin_s1`/`pin_s2`; `docs/input_appointments.md` |
 | Receive path (A3/A4) | 16-entry × 18-bit RX FIFO `(tag, data)` + overflow flag + parallel read-back | measured | `src/pe_soc.v`; `rtl/pe_soc_a3_tb.v` |
+| Hardware threads (A8, concurrency variant) | **N=4** contexts, shared PIFO, round-robin token, disjoint ownership; **440,531 µm²** (~73% at 4×4 → hardens at 6×4/8×4 or N=3) | measured | `src/pe_soc_mt.v`; `rtl/pe_soc_mt_tb.v` (C9 + spatial B4); yosys synth |
 | Area — program SRAM (512×32, Track 2) | 79,720 µm² (~14.5% of 6×4) | measured | prior IHP SRAM harden (`docs/sram-solution.md`) |
 | Setup timing (SoC) | meets 50 MHz, WNS 0.00 (synth estimate; GDS STA clean) | measured | yosys+OpenSTA; LibreLane STA (3 corners) in the gds job |
 | GDS sign-off | 0 routing violations, LVS clean, KLayout+Magic DRC clean | measured | LibreLane / IHP CMOS5L flow |
