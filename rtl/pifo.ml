@@ -15,24 +15,30 @@ let depth = 16
 let kw = 32   (* fire-time key width: 32-bit for a wrap-safe horizon of 2^31 ticks
                  (~43 s @50 MHz), so a 20 ms servo frame / full DMX universe fits
                  without the 16-bit wrap (A1; formal/wrap_safe_time_z3.py) *)
-let pw = 4    (* pin *)
-let vw = 2    (* value: 0/1/Z *)
+let mw = 16   (* A2 pin mask: one bit per drivable pin (uo[7:0] @ uio[7:0]) *)
+let vw = 16   (* A2 per-pin target values, aligned with the mask *)
+let mdw = 2   (* A2 drive mode: 00 DRIVE / 10 HIZ (release masked uio_oe) *)
 let idxw = 4  (* clog2 depth *)
 
 let create () =
-  let clock   = input "clock" 1 in
-  let clear   = input "clear" 1 in
-  let insert  = input "insert" 1 in
-  let ins_key = input "ins_key" kw in
-  let ins_pin = input "ins_pin" pw in
-  let ins_val = input "ins_val" vw in
-  let pop     = input "pop" 1 in
+  let clock      = input "clock" 1 in
+  let clear      = input "clear" 1 in
+  let insert     = input "insert" 1 in
+  let ins_key    = input "ins_key" kw in
+  let ins_mask   = input "ins_mask" mw in
+  let ins_values = input "ins_values" vw in
+  let ins_mode   = input "ins_mode" mdw in
+  let pop        = input "pop" 1 in
   let spec = Reg_spec.create ~clear () ~clock in
 
-  let valid = Array.init depth (fun _ -> Always.Variable.reg spec ~enable:vdd ~width:1) in
-  let key   = Array.init depth (fun _ -> Always.Variable.reg spec ~enable:vdd ~width:kw) in
-  let pinr  = Array.init depth (fun _ -> Always.Variable.reg spec ~enable:vdd ~width:pw) in
-  let valr  = Array.init depth (fun _ -> Always.Variable.reg spec ~enable:vdd ~width:vw) in
+  (* A2: the queue payload widens from (pin,val)=6 bits to
+     (mask,values,mode)=34 bits/entry. The key, compare tree, insert/pop and
+     free-slot logic are UNCHANGED -- they only ever look at the key + valid. *)
+  let valid   = Array.init depth (fun _ -> Always.Variable.reg spec ~enable:vdd ~width:1) in
+  let key     = Array.init depth (fun _ -> Always.Variable.reg spec ~enable:vdd ~width:kw) in
+  let maskr   = Array.init depth (fun _ -> Always.Variable.reg spec ~enable:vdd ~width:mw) in
+  let valuesr = Array.init depth (fun _ -> Always.Variable.reg spec ~enable:vdd ~width:vw) in
+  let moder   = Array.init depth (fun _ -> Always.Variable.reg spec ~enable:vdd ~width:mdw) in
 
   let cidx i = of_int ~width:idxw i in
 
@@ -61,8 +67,9 @@ let create () =
 
   let any_valid =
     Array.fold_left (fun acc (r : Always.Variable.t) -> acc |: r.value) gnd valid in
-  let head_pin = mux best_idx (Array.to_list (Array.map (fun (r : Always.Variable.t) -> r.value) pinr)) in
-  let head_val = mux best_idx (Array.to_list (Array.map (fun (r : Always.Variable.t) -> r.value) valr)) in
+  let head_mask   = mux best_idx (Array.to_list (Array.map (fun (r : Always.Variable.t) -> r.value) maskr)) in
+  let head_values = mux best_idx (Array.to_list (Array.map (fun (r : Always.Variable.t) -> r.value) valuesr)) in
+  let head_mode   = mux best_idx (Array.to_list (Array.map (fun (r : Always.Variable.t) -> r.value) moder)) in
 
   (* first free slot (lowest index with valid=0) *)
   let free_found, free_idx =
@@ -83,10 +90,11 @@ let create () =
            Always.[
              if_ (pop &: best_valid &: (best_idx ==:. i)) [ valid.(i) <-- gnd ] [];
              if_ (insert &: free_found &: (free_idx ==:. i))
-               [ valid.(i) <-- vdd;
-                 key.(i)   <-- ins_key;
-                 pinr.(i)  <-- ins_pin;
-                 valr.(i)  <-- ins_val ]
+               [ valid.(i)   <-- vdd;
+                 key.(i)     <-- ins_key;
+                 maskr.(i)   <-- ins_mask;
+                 valuesr.(i) <-- ins_values;
+                 moder.(i)   <-- ins_mode ]
                [];
            ]))
   in
@@ -95,8 +103,9 @@ let create () =
   Circuit.create_exn ~name:"pifo"
     [ output "head_valid" best_valid
     ; output "head_key" best_key
-    ; output "head_pin" head_pin
-    ; output "head_val" head_val
+    ; output "head_mask" head_mask
+    ; output "head_values" head_values
+    ; output "head_mode" head_mode
     ; output "any_valid" any_valid
     ; output "free_found" free_found ]
 

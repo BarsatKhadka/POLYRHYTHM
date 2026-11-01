@@ -49,20 +49,25 @@ module tt_um_barsat_pe_chip (
   wire [3:0]  q_pin;
   wire [1:0]  q_value;
   wire        q_write, q_chain, stalled;
+  wire        q_is_setm;       // A2: this appointment is an atomic masked write
+  wire [15:0] q_mask;          // A2: masked-pin set (SETM)
+  wire [1:0]  q_mode;          // A2: drive mode 00 DRIVE / 10 HIZ
   wire [31:0] shifter;
   wire [31:0] instr;
   // PIFO status/outputs (declared before the sequencer so its backpressure
   // inputs q_ready/q_empty can bind -- iverilog forbids use-before-declaration).
   wire        head_valid, any_valid, free_found;
   wire [31:0] head_key;
-  wire [3:0]  head_pin;
-  wire [1:0]  head_val;
+  wire [15:0] head_mask;       // A2: widened appointment payload
+  wire [15:0] head_values;
+  wire [1:0]  head_mode;
 
   sequencer seq_i (
       .clock(clk), .clear(seq_clear), .instr(instr),
       .pin_in({uio_in, ui_in}), .q_ready(free_found), .q_empty(~any_valid),
       .pc(pc), .now(seq_now), .q_write(q_write), .q_delta(q_delta),
       .q_pin(q_pin), .q_value(q_value), .q_chain(q_chain),
+      .q_is_setm(q_is_setm), .q_mask(q_mask), .q_mode(q_mode),
       .stalled(stalled), .shifter(shifter));
 
   // ---- program memory: host-written while loading, sequencer-read while running ----
@@ -94,21 +99,39 @@ module tt_um_barsat_pe_chip (
   wire        fire    = started & head_valid & due;
   reg         late;
   reg [15:0]  pins;
+  reg [7:0]   uio_oe_r;        // A2: uio output-enable is now a register (SETM HIZ releases bits)
+
+  // A2 legacy->wide expansion at insert: a plain SET/SHIFT is the mask special
+  // case (one-hot pin); SETM carries its own mask + staged accumulator values +
+  // mode. This keeps a single wide payload in the PIFO and one fire path.
+  wire [15:0] onehot     = 16'b1 << q_pin;
+  wire [15:0] ins_mask   = q_is_setm ? q_mask : onehot;
+  wire [15:0] ins_values = q_is_setm ? shifter[15:0]
+                                     : (q_value[0] ? onehot : 16'b0);   // High=1 else Low=0
+  wire [1:0]  ins_mode   = q_is_setm ? q_mode
+                                     : ((q_value == 2'b10) ? 2'b10 : 2'b00); // SET HiZ -> release
 
   pifo u_q (
       .clock(clk), .clear(seq_clear),
-      .insert(q_write), .ins_key(ins_key), .ins_pin(q_pin), .ins_val(q_value),
+      .insert(q_write), .ins_key(ins_key),
+      .ins_mask(ins_mask), .ins_values(ins_values), .ins_mode(ins_mode),
       .pop(fire), .head_valid(head_valid), .head_key(head_key),
-      .head_pin(head_pin), .head_val(head_val),
+      .head_mask(head_mask), .head_values(head_values), .head_mode(head_mode),
       .any_valid(any_valid), .free_found(free_found));
 
   always @(posedge clk) begin
-    if (seq_clear) begin started <= 1'b0; tb <= 32'b0; pins <= 16'b0; late <= 1'b0; end
-    else begin
+    if (seq_clear) begin
+      started <= 1'b0; tb <= 32'b0; pins <= 16'b0; late <= 1'b0; uio_oe_r <= 8'hFF;
+    end else begin
       if (!started && head_valid) begin started <= 1'b1; tb <= 32'b0; end
       else if (started)              tb <= tb + 32'b1;
       if (fire) begin
-        pins[head_pin] <= head_val[0];
+        // A2 atomic masked write: every masked pin takes its new value in ONE
+        // clocked assignment; unmasked pins are untouched -- no intermediate state.
+        pins <= (pins & ~head_mask) | (head_values & head_mask);
+        // output-enable for the bidirectional (uio) half, masked by discipline:
+        if (head_mode == 2'b10) uio_oe_r <= uio_oe_r & ~head_mask[15:8];  // HIZ: release
+        else                    uio_oe_r <= uio_oe_r |  head_mask[15:8];  // DRIVE: own
         if (tb_diff != 32'b0) late <= 1'b1;   // fired after its deadline (overdue)
       end
     end
@@ -117,7 +140,7 @@ module tt_um_barsat_pe_chip (
   // ---- pin mapping ----
   assign uo_out  = pins[7:0];
   assign uio_out = pins[15:8];
-  assign uio_oe  = 8'hFF;
-  wire _unused = &{ena, stalled, q_chain, shifter[31:0], q_delta[15:0],
+  assign uio_oe  = uio_oe_r;
+  wire _unused = &{ena, stalled, q_chain, shifter[31:16], q_delta[15:0],
                    late, uio_in[7:0], ui_in[7:4], 1'b0};
 endmodule

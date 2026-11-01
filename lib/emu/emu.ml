@@ -108,6 +108,21 @@ let run ?(input = default_input) ?(max_steps = 100_000) (prog : Isa.t array) =
          let want = (level i = 1) in
          if hi = want then s.pc <- s.pc + 1
          else s.now <- s.now + 1   (* stall: advance time, re-test *)
+       | SETM ->
+         (* A2 atomic multi-pin write: the mask (operand) selects pins; their target
+            levels are the low 16 bits of the accumulator (staged by a prior LOAD);
+            mode = flags[1:0] (Release => all masked pins go HiZ, else drive to the
+            staged bit). Every masked pin gets an edge at the SAME [now] -- the
+            hardware applies them in one clocked assignment, so there is no
+            observable intermediate state. SETM is a zero-delay write: [now] is
+            unchanged, exactly like a chained SET at the current time cursor. *)
+         let mask = i.operand land 0xFFFF in
+         let release = (i.flags land 0b11) = 2 in
+         for p = 0 to 15 do
+           if (mask lsr p) land 1 = 1 then
+             emit p (if release then Lz else lvl_of_bit ((s.shifter lsr p) land 1))
+         done;
+         s.pc <- s.pc + 1
       )
     end
   done;

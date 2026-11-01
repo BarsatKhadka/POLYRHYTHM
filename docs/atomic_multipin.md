@@ -1,7 +1,21 @@
 # A2 -- Atomic multi-pin appointments (design note)
 
-Status: DESIGN + PROOF landed; RTL deferred to the ISA-v2 batch.
+Status: DESIGN + PROOF + **RTL landed** (ISA-v2 batch, A2 ✅).
 Formal model: `formal/atomic_multipin_z3.py` (run `python3 formal/atomic_multipin_z3.py`).
+
+RTL as built (matches this note, with one placement choice): the legacy->wide
+expansion is done in `src/pe_soc.v` at the PIFO insert (a plain SET/SHIFT becomes
+the one-hot-mask special case `mask = 1<<pin`), not in the sequencer decode, so
+the existing differential fuzzer/execsim keep driving the unchanged narrow
+sequencer ports while the PIFO still stores a single wide payload and there is one
+fire path. `SETM` is opcode 7 (`lib/isa/isa.ml`), the sequencer raises a
+`q_is_setm`/`q_mask`/`q_mode` side-band (`lib/seq/seq.ml`), the PIFO payload widens
+to `(mask[16], values[16], mode[2])` (`rtl/pifo.ml`, 34 bits/entry), and the fire
+path is the masked write below plus a reset-FF `uio_oe_r`. Verification: the SoC
+testbench `rtl/pe_soc_setm_tb.v` proves atomic drive (`uo[3:0]` steps 0x0->0xA in
+one edge), HiZ release (`uio_oe` 0xFF->0xFE) and later-wins (overlap pin takes the
+later SETM's value -> 0x9); the z3 model proves the algebra; the updated 20k-op
+`formal/pifo_diff_tb.v` and `pifo_mutation.sh` (4/4 killed) cover the widened queue.
 
 ## 1. Problem
 

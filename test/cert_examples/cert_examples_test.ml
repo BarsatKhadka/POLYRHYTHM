@@ -53,6 +53,10 @@ let trace prog =
           if c = 0 then incr pc
           else ((if sel = 1 then cb := c - 1 else ca := c - 1); pc := i.operand)
         | BRPIN -> incr pc                        (* static: fall through *)
+        | SETM ->
+          (* A2 atomic multi-pin write: zero-delay appointment at the current
+             fire-time cursor (operand is the mask, not a delay), [now] unchanged. *)
+          emits := (!steps, !now) :: !emits; incr pc
         | WAITPIN -> reactive := true; raise Exit)
      done
    with Exit -> ());

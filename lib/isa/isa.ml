@@ -11,30 +11,41 @@
 
      [31:28] opcode   [27:24] pin   [23:16] flags   [15:0] operand(delay/number)
 
-   The ISA is FROZEN (7 verbs, 32-bit). This module is the backend that a tiny
+   ISA v1 was 7 verbs. v2 (ISA-v2 batch, A2) adds SETM -- an atomic multi-pin
+   write -- as opcode 7; this is the one ISA-changing addition in the current
+   batch and is frozen by A16. This module is the backend that a tiny
    synchronous-dataflow DSL residualizes onto (framework.md). *)
 
-type opcode = LOAD | SET | SHIFT | SETC | BRNZ | BRPIN | WAITPIN
+type opcode = LOAD | SET | SHIFT | SETC | BRNZ | BRPIN | WAITPIN | SETM
 
-let all_opcodes = [ LOAD; SET; SHIFT; SETC; BRNZ; BRPIN; WAITPIN ]
+let all_opcodes = [ LOAD; SET; SHIFT; SETC; BRNZ; BRPIN; WAITPIN; SETM ]
 
 let opcode_to_int = function
   | LOAD -> 0 | SET -> 1 | SHIFT -> 2 | SETC -> 3
-  | BRNZ -> 4 | BRPIN -> 5 | WAITPIN -> 6
+  | BRNZ -> 4 | BRPIN -> 5 | WAITPIN -> 6 | SETM -> 7
 
 let opcode_of_int = function
   | 0 -> LOAD | 1 -> SET | 2 -> SHIFT | 3 -> SETC
-  | 4 -> BRNZ | 5 -> BRPIN | 6 -> WAITPIN
+  | 4 -> BRNZ | 5 -> BRPIN | 6 -> WAITPIN | 7 -> SETM
   | n -> invalid_arg (Printf.sprintf "isa: unknown opcode %d" n)
 
 let mnemonic = function
   | LOAD -> "LOAD" | SET -> "SET" | SHIFT -> "SHIFT" | SETC -> "SETC"
-  | BRNZ -> "BRNZ" | BRPIN -> "BRPIN" | WAITPIN -> "WAITPIN"
+  | BRNZ -> "BRNZ" | BRPIN -> "BRPIN" | WAITPIN -> "WAITPIN" | SETM -> "SETM"
 
 (* SET value field, flags[1:0]: a pin can be driven low, high, or released. *)
 type value = Low | High | HiZ
 let value_to_int = function Low -> 0 | High -> 1 | HiZ -> 2
 let value_to_string = function Low -> "0" | High -> "1" | HiZ -> "Z"
+
+(* SETM drive mode (A2), flags[1:0]: how the masked pins' output-enable is handled.
+   Reuses the SET value code points so HiZ keeps its meaning: Drive=00 actively
+   drives the masked pins to the staged values; Release=10 (HiZ) lets the masked
+   (bidirectional) pins go, clearing their uio_oe bits. 01/11 reserved -> Drive. *)
+type drive_mode = Drive | Release
+let drive_mode_to_int = function Drive -> 0 | Release -> 2
+let drive_mode_of_int = function 2 -> Release | _ -> Drive
+let drive_mode_to_string = function Drive -> "DRIVE" | Release -> "HIZ"
 
 (* flag-bit positions within the 8-bit flags field (architecture.md S3/S4).
    value occupies flags[1:0]; level (BRPIN/WAITPIN) is flags[0]. *)
@@ -110,6 +121,17 @@ let brpin ~pin ~level ~target =
 
 let waitpin ~pin ~level = { op = WAITPIN; pin; flags = level land 1; operand = 0 }
 
+(* SETM (A2): an atomic masked write. [mask] selects the pins to move (one bit per
+   pin, 16 pins); the per-pin target levels are staged in the accumulator by a
+   preceding LOAD, so the usage is  [load values; setm ~mask ~mode ()].  [mode] is
+   Drive (actively drive the masked pins) or Release (let the masked uio pins go
+   HiZ). operand carries the 16-bit mask; flags[1:0] carries the drive mode. SETM
+   schedules at the current time cursor (a zero-delay write), like a chained SET. *)
+let setm ?(chain = false) ~mask ~mode () =
+  { op = SETM; pin = 0;
+    flags = drive_mode_to_int mode lor flag b_chain chain;
+    operand = mask land 0xFFFF }
+
 (* ---- disassembler ---- *)
 let to_string t =
   let d = if t.operand <> 0 then Printf.sprintf " [%d]" t.operand else "" in
@@ -125,7 +147,12 @@ let to_string t =
   | BRNZ -> Printf.sprintf "BRNZ c%d, ->%d" (ctr_sel t) t.operand
   | BRPIN -> Printf.sprintf "BRPIN p%d, %d, ->%d" t.pin (level t) t.operand
   | WAITPIN -> Printf.sprintf "WAITPIN p%d, %d" t.pin (level t)
+  | SETM ->
+    Printf.sprintf "SETM mask=0x%04X %s%s" t.operand
+      (drive_mode_to_string (drive_mode_of_int (t.flags land 0b11)))
+      (if chain t then " {chain}" else "")
 
 let _ = all_opcodes
 let _ = mnemonic
 let _ = value_to_string
+let _ = drive_mode_to_string

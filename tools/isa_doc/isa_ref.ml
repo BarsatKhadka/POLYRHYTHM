@@ -69,6 +69,11 @@ let spec = function
     , waitpin ~pin:3 ~level:1
     , "pin, level"
     , "Stall the sequencer until pin reaches level." )
+  | SETM ->
+    ( "setm ~mask:0x0003 ~mode:Drive ()"
+    , setm ~mask:0x0003 ~mode:Drive ()
+    , "operand = mask[15:0], flags[1:0] = mode (Drive/HiZ); accumulator = per-pin values"
+    , "Atomic multi-pin write (A2): drive every masked pin to its staged accumulator bit on a single cycle, with no observable intermediate state; mode selects active drive or HiZ release of the masked bidirectional pins." )
 
 let generate () =
   let b = Buffer.create 4096 in

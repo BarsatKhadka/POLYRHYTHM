@@ -92,7 +92,7 @@ let rand_program () =
 let seen = Hashtbl.create 8
 let op_name = function
   | LOAD -> "LOAD" | SET -> "SET" | SHIFT -> "SHIFT" | SETC -> "SETC"
-  | BRNZ -> "BRNZ" | BRPIN -> "BRPIN" | WAITPIN -> "WAITPIN"
+  | BRNZ -> "BRNZ" | BRPIN -> "BRPIN" | WAITPIN -> "WAITPIN" | SETM -> "SETM"
 let instr_str (i : Isa.t) =
   Printf.sprintf "%-5s pin=%d flags=0x%x operand=%d" (op_name i.op) i.pin i.flags i.operand
 

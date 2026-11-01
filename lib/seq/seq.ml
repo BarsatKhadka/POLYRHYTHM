@@ -8,7 +8,7 @@ open Hardcaml.Signal
 
 (* opcodes *)
 let op_load = 0 and op_set = 1 and op_shift = 2 and op_setc = 3
-and op_brnz = 4 and op_brpin = 5 and op_waitpin = 6
+and op_brnz = 4 and op_brpin = 5 and op_waitpin = 6 and op_setm = 7
 
 let create () =
   let clock = input "clock" 1 in
@@ -53,6 +53,13 @@ let create () =
   let q_pin   = Always.Variable.wire ~default:(zero 4) in
   let q_value = Always.Variable.wire ~default:(zero 2) in
   let q_chain = Always.Variable.wire ~default:gnd in
+  (* A2 SETM side-band: when q_is_setm, the appointment is an atomic masked write
+     whose mask is q_mask, values are the accumulator (shifter) low 16 bits, and
+     output-enable discipline is q_mode. pe_soc expands legacy SET/SHIFT into the
+     same wide (mask,values,mode) form at insert, so the PIFO carries one shape. *)
+  let q_is_setm = Always.Variable.wire ~default:gnd in
+  let q_mask    = Always.Variable.wire ~default:(zero 16) in
+  let q_mode    = Always.Variable.wire ~default:(zero 2) in
 
   let sel_ctr = mux2 ctr_sel ctr_b.value ctr_a.value in
   let pin_lvl = mux pin (List.init 16 (fun i -> bit pin_in i)) in
@@ -119,6 +126,18 @@ let create () =
               [ pc <-- select operand 8 0 ]
               [ pc <-- pc.value +:. 1 ] ]
           [ stalled <-- vdd ] ]
+    @@ elif (opcode ==:. op_setm)
+      (* A2 atomic multi-pin write: a zero-delay appointment (operand is the mask,
+         not a delay), so `now` is unchanged -- the write lands at the current time
+         cursor like a chained SET. Values come from the accumulator (shifter),
+         which is already a port; here we only raise the SETM side-band. *)
+      [ if_ q_ready
+          [ q_write   <-- vdd
+          ; q_is_setm <-- vdd
+          ; q_mask    <-- operand
+          ; q_mode    <-- select flags 1 0
+          ; pc        <-- pc.value +:. 1 ]
+          [ stalled <-- vdd ] ]
     @@ elif (opcode ==:. op_waitpin)
       (* Match the emulator (emu.ml WAITPIN): while waiting, advance schedule
          time (`now <- now + 1`) so post-wait appointments are scheduled in the
@@ -145,5 +164,8 @@ let create () =
     ; output "q_pin" q_pin.value
     ; output "q_value" q_value.value
     ; output "q_chain" q_chain.value
+    ; output "q_is_setm" q_is_setm.value
+    ; output "q_mask" q_mask.value
+    ; output "q_mode" q_mode.value
     ; output "stalled" stalled.value
     ; output "shifter" shifter.value ]
