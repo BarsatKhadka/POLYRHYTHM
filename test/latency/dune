@@ -1,0 +1,3 @@
+(test
+ (name latency_test)
+ (libraries hardcaml isa emu seq))

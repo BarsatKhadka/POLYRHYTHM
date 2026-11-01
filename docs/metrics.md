@@ -15,7 +15,7 @@ Toolchain: `export PATH=_opam/bin:$PATH` (OCaml) · `source local-flow/env.sh` (
 | Appointment queue depth | 16 entries | measured | `rtl/pifo.ml` (`depth = 16`), proven correct in z3 + differential |
 | Appointment issue rate | ~1 per 2 cycles → **~25 M appointments/s** @50 MHz | architectural | two-phase fetch = 2 clocks/instruction (`lib/seq`, `test/schedcert`) |
 | Scheduling horizon (current) | 16-bit time base → 65,536 ticks (~1.31 ms) | measured | `src/pe_soc.v` time base width; wrap-safe 32-bit path proven (`formal/wrap_safe_time_z3.py`) |
-| Reaction latency (input edge → dependent output) | a few cycles (exact number pending GL sim) | architectural | `WAITPIN`/`BRPIN` + two-phase fetch + pop; to be measured in GL sim (G5) |
+| Reaction latency (input edge → dependent output) | **2 cyc / 40 ns** produce; 4 cyc / 80 ns end-to-end | measured | `dune exec ./test/latency/latency_test.exe` (real sequencer in Cyclesim) |
 | Hardware threads | 1 (v1); N planned (A8) | measured | single program context today |
 | Protocols demonstrated | **~33** across 6+ families | measured | `test/breadth` (16) + `test/breadth2` (9) + core (UART/SPI/I2C/JTAG/PS2/WS2812/1-Wire/Manchester) |
 | Area — sequencer | 6,392 µm² | measured | `yosys` synth (evidence.md) |
