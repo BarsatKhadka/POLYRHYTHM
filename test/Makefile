@@ -21,8 +21,17 @@ SIM_BUILD				= sim_build/gl
 COMPILE_ARGS    += -DGL_TEST
 COMPILE_ARGS    += -DFUNCTIONAL
 COMPILE_ARGS    += -DSIM
+# The sg13cmos5l_dfrbpq cells (near the top of sg13cmos5l_stdcell.v) instantiate the
+# ihp_dff_r UDP, which is defined near the BOTTOM of the same file. CI's iverilog build
+# rejects that forward reference ("Unknown module type: ihp_dff_r"). Extract the UDP
+# primitive block and read it FIRST so the primitives are defined before use; the
+# file's own `ifdef _udp_def_* include-guards then make stdcell.v skip re-defining them.
+STDCELL_V = $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v
+IHP_UDP_PRIMS = $(SIM_BUILD)/ihp_udp_prims.v
+$(shell mkdir -p $(SIM_BUILD); awk '/`ifdef _udp_def_/{p=1} p' $(STDCELL_V) > $(IHP_UDP_PRIMS))
+VERILOG_SOURCES += $(IHP_UDP_PRIMS)
 VERILOG_SOURCES += $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/verilog/sg13cmos5l_io.v
-VERILOG_SOURCES += $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v
+VERILOG_SOURCES += $(STDCELL_V)
 
 # this gets copied in by the GDS action workflow
 VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
