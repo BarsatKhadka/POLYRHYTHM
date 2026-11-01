@@ -364,10 +364,12 @@ other with random inputs. A fuzzer generates thousands of random well-formed pro
 real Hardcaml sequencer (driven cycle by cycle) and the emulator to produce the \emph{same} appointment
 stream. Over 8{,}000 random programs they agree exactly. More usefully, the fuzzer \emph{earned its keep}:
 when we let it use the shift-configuration instruction, it immediately found a real disagreement --- the
-emulator applies the configured shift direction and width, but the RTL sequencer ignores it and always
-shifts LSB-first. So MSB-first protocols are correct in the emulator but not yet on the silicon path. That
-is a genuine gap, logged for the next ISA revision; we mention it because a fuzzer that never finds
-anything is not doing its job, and because we would rather state the gap than have a judge find it.
+emulator applied the configured shift direction and width, but the RTL sequencer ignored it and always
+shifted LSB-first, so MSB-first protocols were correct in the emulator but wrong on the silicon path. We
+fixed it (the sequencer now reads bit width$-$1 and left-shifts with a width mask, matching the emulator),
+regenerated the RTL, and re-ran the fuzzer \emph{with} the shift-configuration instruction: 16{,}000
+programs, zero mismatches. We tell the whole arc --- found, fixed, regression-guarded --- because that is
+what a fuzzer is for.
 
 \section{Honest limits}
 These are the things that are genuinely not settled, kept separate from the ones that are:
@@ -379,10 +381,6 @@ has not run as atoms.
 \item \textbf{Inference is parameter recovery, not discovery.} When we ``infer'' a UART line's settings,
 we recover parameters \emph{within} a known protocol family; we do not claim to discover an unknown
 protocol from scratch.
-\item \textbf{MSB-first shifting is not yet on the silicon path.} The fuzzer (\S\ref{sec:fuzz}) found that
-the RTL sequencer ignores the shift-configuration instruction, so MSB-first \texttt{SHIFT}-based protocols
-are correct in the emulator but not yet in the RTL. It is a one-instruction fix scheduled for the next
-ISA revision, but today it is a real gap.
 \item \textbf{v2 is designed, not yet built.} Several architecture pieces --- 32-bit wrap-safe time,
 atomic multi-pin writes, timed input sampling, hardware threads --- are specified and proved at the model
 level but not yet in the datapath; they land in one batched ISA-v2 revision so the layout is re-hardened

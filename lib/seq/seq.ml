@@ -35,6 +35,13 @@ let create () =
   let ctr_b   = Always.Variable.reg spec ~enable:vdd ~width:8 in
   let now     = Always.Variable.reg spec ~enable:vdd ~width:16 in
   let stalled = Always.Variable.reg spec ~enable:vdd ~width:1 in
+  (* shift configuration (SET cfg0 = direction, cfg1 = width), matching the emulator.
+     msb_first: 0 = LSB-first (default), 1 = MSB-first. shiftw: raw frame width; 0 means
+     8 (so it resets to the default-8 behaviour). Only MSB-first uses the width -- it
+     selects which bit (width-1) is the "top" of the frame; LSB-first ignores it, exactly
+     as emu.ml does. *)
+  let msb_first = Always.Variable.reg spec ~enable:vdd ~width:1 in
+  let shiftw    = Always.Variable.reg spec ~enable:vdd ~width:6 in
   (* two-phase fetch: the program SRAM is registered (1-cycle read latency), so
      phase 0 presents [pc] to the SRAM and phase 1 decodes/executes the returned
      word. Correct for the real macro; the appointment timing is unchanged
@@ -50,6 +57,19 @@ let create () =
   let sel_ctr = mux2 ctr_sel ctr_b.value ctr_a.value in
   let pin_lvl = mux pin (List.init 16 (fun i -> bit pin_in i)) in
   let sync_ok = q_empty in
+  (* shift datapath: effective width (0 => 8); MSB-first reads bit (width-1) and shifts
+     left, LSB-first reads bit 0 and shifts right. No width mask is needed because we
+     always read bit (width-1): a plain left shift makes bit (width-1) step down the
+     frame exactly as the emulator's masked shift does. *)
+  let eff_w        = mux2 (shiftw.value ==:. 0) (of_int ~width:6 8) shiftw.value in
+  let msb_idx      = uresize (eff_w -:. 1) 5 in
+  let msb_bit      = mux msb_idx (List.init 32 (fun i -> bit shifter.value i)) in
+  let shift_out    = mux2 msb_first.value msb_bit (lsb shifter.value) in
+  (* width mask = low eff_w bits set; MSB-first masks the frame each shift so a later
+     width change can't resurrect bits the emulator dropped (emu: (sh<<1) land (2^w-1)). *)
+  let width_mask   = concat_lsb (List.init 32 (fun i -> of_int ~width:6 i <: eff_w)) in
+  let shifter_next = mux2 msb_first.value ((lsbs shifter.value @: gnd) &: width_mask)
+                                          (gnd @: msbs shifter.value) in
 
   Always.(compile [
     stalled <-- gnd;
@@ -60,7 +80,11 @@ let create () =
       ; pc <-- pc.value +:. 1 ]
     @@ elif (opcode ==:. op_set)
       [ if_ is_cfg
-          [ pc <-- pc.value +:. 1 ]
+          (* cfg0 = shift direction (operand<>0 => MSB-first), cfg1 = frame width
+             (low 6 bits; 0 means 8). Matches emu.ml SET-when-cfg. *)
+          [ if_ (pin ==:. 0) [ msb_first <-- (operand <>:. 0) ] []
+          ; if_ (pin ==:. 1) [ shiftw <-- select operand 5 0 ] []
+          ; pc <-- pc.value +:. 1 ]
           [ if_ q_ready
               [ q_write <-- vdd
               ; q_delta <-- operand
@@ -75,9 +99,9 @@ let create () =
           [ q_write <-- vdd
           ; q_delta <-- operand
           ; q_pin   <-- pin
-          ; q_value <-- uresize (lsb shifter.value) 2
+          ; q_value <-- uresize shift_out 2
           ; q_chain <-- chain
-          ; shifter <-- (gnd @: msbs shifter.value)
+          ; shifter <-- shifter_next
           ; now     <-- now.value +: operand
           ; pc      <-- pc.value +:. 1 ]
           [ stalled <-- vdd ] ]

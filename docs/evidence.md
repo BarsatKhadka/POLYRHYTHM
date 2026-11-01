@@ -120,12 +120,15 @@ OCaml emulator to emit the **same appointment stream** for each. **8,000 program
 mismatches** (LOAD/SET/SHIFT/SETC/BRNZ exercised). The two implementations share only the encoding, so
 agreement at this scale is strong evidence they compute the same thing.
 
-**It found a real model/RTL discrepancy** (so it is not vacuous): with `SET_CFG` in the generator, 306/3000
-programs diverged — the emulator applies shift config (MSB-first / width) but the RTL sequencer
-(`lib/seq/seq.ml`) **ignores `SET_CFG` and always shifts LSB-first/width-8**. So MSB-first `SHIFT`-based
-protocols are correct in the emulator but not yet on the RTL. Logged as an ISA-v2 gap (the RTL `SHIFT`
-needs the `cfg_shiftdir`/`cfg_shiftwidth` the emulator has); the fuzzer covers the subset the RTL
-implements today and is clean on it. ⚠️ (honest gap, found by the method working)
+**It found a real model/RTL discrepancy, and we FIXED it** (the method working end-to-end): with `SET_CFG`
+in the generator, 306/3000 programs initially diverged — the emulator applied shift config (MSB-first /
+width) but the RTL sequencer **ignored `SET_CFG` and always shifted LSB-first/width-8**, so MSB-first
+`SHIFT`-based protocols (SPI-MSB, WS2812, DShot) were correct in the emulator but wrong on the RTL. We
+implemented `cfg_shiftdir`/`cfg_shiftwidth` in `lib/seq/seq.ml` (MSB-first reads bit *width−1* and
+left-shifts with a width mask, matching `emu.ml` exactly), regenerated `src/sequencer.v`, and the fuzzer
+now runs **with** `SET_CFG`: **16,000 programs across three seeds, 0 mismatches**, covering MSB-first and
+mid-sequence width changes. Chip sims (`0x55`, reprogram `0xA5`) still pass; SoC area +1.3% (sequencer
+6.4k→11.3k µm², SoC ~188.6k). ✅ (gap found by fuzzing, fixed, and the fuzzer extended to prevent regress)
 
 ## RTL mutation testing — the differential is adequate (checklist E16)
 

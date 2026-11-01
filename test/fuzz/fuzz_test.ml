@@ -55,17 +55,17 @@ let rand_pin () = Random.int 16
 let rand_delay () = 1 + Random.int 60
 
 (* Emit a random straight-line instruction (no control flow).
-   NOTE: SET_CFG (shift direction/width) is deliberately excluded. Differential
-   fuzzing FOUND that the RTL sequencer (lib/seq/seq.ml) ignores SET_CFG and always
-   shifts LSB-first/width-8, while the emulator applies the config -- so cfg+SHIFT
-   programs diverge. That is a real model/RTL gap (MSB-first SHIFT is unimplemented
-   in the RTL), tracked for the ISA-v2 batch; see docs/verification_plan.md / the
-   fuzz finding note. The fuzzer covers the subset the RTL currently implements. *)
+   SET_CFG (shift direction/width) is now INCLUDED: the fuzzer originally found that
+   the RTL ignored it (LSB-first/width-8 only); that gap was fixed in lib/seq/seq.ml
+   (MSB-first + configurable width now match the emulator), and the fuzzer covers it. *)
 let rand_straight () =
-  match Random.int 3 with
+  match Random.int 4 with
   | 0 -> load (Random.int 0x10000)
   | 1 -> set ~pin:(rand_pin ()) ~delay:(rand_delay ()) (rand_value ())
-  | _ -> shift ~pin:(rand_pin ()) ~delay:(rand_delay ()) ()
+  | 2 -> shift ~pin:(rand_pin ()) ~delay:(rand_delay ()) ()
+  (* cfg0 = direction (0 LSB / nonzero MSB), cfg1 = width (1..32) *)
+  | _ -> if Random.int 2 = 0 then set_cfg ~reg:0 (Random.int 2)
+         else set_cfg ~reg:1 (1 + Random.int 32)
 
 (* Build a random terminating program: a mix of straight instructions and a few
    well-formed bounded loops (SETC c n ; <body> ; BRNZ c target=loop-start). *)
