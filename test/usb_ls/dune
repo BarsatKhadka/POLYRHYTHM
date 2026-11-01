@@ -1,0 +1,3 @@
+(test
+ (name usb_ls_test)
+ (libraries isa emu))

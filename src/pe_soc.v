@@ -123,6 +123,10 @@ module tt_um_barsat_pe_chip (
   // released) but READ LOW -- another node pulled the shared line low (a dominant
   // '0'), so we lost arbitration (I2C multi-controller, CAN) or the bus is shorted.
   wire [7:0]  uio_mismatch = uio_oe_r & pins[15:8] & ~pin_s2[15:8];
+  // A13 telemetry: appointment-queue occupancy + its high-water mark.
+  reg  [4:0]  q_occ, q_hiwater;
+  wire        ins_ok = q_write & free_found;   // an insert the PIFO accepts this cycle
+  wire [4:0]  q_occ_next = q_occ + {4'b0, ins_ok} - {4'b0, fire};
 
   // A2 legacy->wide expansion at insert: a plain SET/SHIFT is the mask special
   // case (one-hot pin); SETM carries its own mask + staged accumulator values +
@@ -147,6 +151,7 @@ module tt_um_barsat_pe_chip (
   always @(posedge clk) begin
     if (seq_clear) begin
       started <= 1'b0; tb <= 32'b0; pins <= 16'b0; late <= 1'b0; uio_oe_r <= 8'hFF; contention <= 1'b0;
+      q_occ <= 5'b0; q_hiwater <= 5'b0;
     end else begin
       if (!started && head_valid) begin started <= 1'b1; tb <= 32'b0; end
       else if (started)              tb <= tb + 32'b1;
@@ -166,6 +171,9 @@ module tt_um_barsat_pe_chip (
       // differs from intended means another device is pulling the shared line --
       // open-drain arbitration loss (I2C multi-controller, CAN) or a bus short.
       if (started && (|uio_mismatch)) contention <= 1'b1;   // sticky
+      // A13: track queue occupancy + high-water mark
+      q_occ <= q_occ_next;
+      if (q_occ_next > q_hiwater) q_hiwater <= q_occ_next;
     end
   end
 
@@ -241,10 +249,16 @@ module tt_um_barsat_pe_chip (
     end
   end
 
-  // ---- pin mapping ---- (A4 read-back mux on ui_in[4]; normal protocol drive otherwise)
-  assign uo_out  = rx_rden ? rx_head[7:0]  : pins[7:0];
+  // ---- pin mapping ----
+  //   ui_in[4] = read-back enable. With ui_in[7]=0 the RX FIFO head word is presented
+  //   on the pins (A4); with ui_in[7]=1 the A13 telemetry status word is presented:
+  //   uo_out = {q_hiwater[4:0], contention, rx_overflow, late}. Otherwise normal drive.
+  //   (ui_in[6] is left free for a protocol input pin, e.g. UART RX in the A3 TB.)
+  wire        status_sel = rx_rden & pin_s2[7];
+  wire [7:0]  status_word = {q_hiwater[4:0], contention, rx_overflow, late};
+  assign uo_out  = status_sel ? status_word : (rx_rden ? rx_head[7:0]  : pins[7:0]);
   assign uio_out = rx_rden ? rx_head[15:8] : pins[15:8];
   assign uio_oe  = rx_rden ? 8'hFF         : uio_oe_r;
   wire _unused = &{ena, stalled, q_chain, shifter[31:16], q_delta[15:0],
-                   late, contention, rx_overflow, rx_head[17:16], ui_in[7:6], 1'b0};
+                   rx_head[17:16], 1'b0};
 endmodule
