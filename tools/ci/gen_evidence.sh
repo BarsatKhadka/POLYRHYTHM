@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+#
+# gen_evidence.sh -- checklist I1: the evidence ledger, generated.
+#
+# Emits docs/evidence_generated.md. For each claim it RUNS the backing command
+# live and records: the claim, the command, the live result (PASS/FAIL/n/a + a
+# one-line headline of what the command printed), the short commit, and the date.
+# So no claim appears without a runnable command behind it -- the I1 gate.
+#
+# This doc EMBEDS the commit + date, so it is intentionally NON-deterministic and
+# is NOT part of the `git diff` drift guard; CI publishes it as a build artifact.
+# It is the CI-generated companion to the hand-written docs/evidence.md ledger.
+#
+#   export PATH=_opam/bin:$PATH
+#   source local-flow/env.sh        # only for the yosys/iverilog rows
+#   bash tools/ci/gen_evidence.sh
+#
+# No `set -e`; a missing/erroring artifact is reported n/a, never invented.
+# bash 3.2 portable.
+
+. "$(dirname "${BASH_SOURCE[0]:-$0}")/_common.sh"
+ROOT="$(ci_root)"; cd "$ROOT" || exit 1
+OUT="docs/evidence_generated.md"
+PY="$(find_z3_python)"
+TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+
+ROWS="$TMP/rows"; : >"$ROWS"
+N_PASS=0; N_TOT=0
+
+# row <claim> <command> <headline-pat>
+row() {
+  local claim="$1" cmd="$2" pat="$3"
+  local id="r$N_TOT"
+  probe "$TMP" "$id" "$cmd" "$pat"
+  printf '| %s | `%s` | **%s** | %s |\n' \
+    "$claim" "$cmd" "$ST" "$(printf '%s' "$HEAD" | sed 's/|/\\|/g')" >>"$ROWS"
+  N_TOT=$((N_TOT+1))
+  [ "$ST" = "PASS" ] && N_PASS=$((N_PASS+1))
+}
+
+echo "gen_evidence: running claims live (a few minutes) ..." >&2
+
+# --- single-source ISA / decoder / datapath ---
+row "Single-source ISA round-trips (assembler/disassembler/decode)" "dune exec ./test/isa/isa_test.exe" "round-trip|matches|PASS"
+row "DSL: compile == interp (denotation preserved) across protocols" "dune exec ./test/dsl/dsl_test.exe" "PASS|protocols|compile"
+row "Decoder == ISA (one functor at Bits, 20k random words)" "dune exec ./test/cosim/cosim.exe" "PASS|random|words"
+row "Real Hardcaml sequencer == emulator (full datapath, execution)" "dune exec ./test/execsim/execsim.exe" "identically|PASS|lockstep"
+row "Generated ISA manual == single ISA definition (D2)" "dune exec ./test/isaref/isaref_test.exe" "matches the Isa"
+
+# --- differential fuzzing / coverage / mutation ---
+row "Differential fuzz: random programs, RTL == emulator (E15)" "dune exec ./test/fuzz/fuzz_test.exe" "programs=[0-9]|mismatches"
+row "Functional coverage closure (E17)" "dune exec ./test/coverage/coverage_test.exe" "COVERED|bins"
+row "Oracle mutation: payload-corrupting faults killed (E16)" "dune exec ./test/mutation/mutation_test.exe" "killed|faults"
+
+# --- signature results ---
+row "Provably-inverse emit/recognize pair, exhaustive (B2)" "dune exec ./test/bidir/bidir_test.exe" "PASS|payloads|inverse"
+row "On-ISA recognizer recovers an externally-clocked byte (B1)" "dune exec ./test/recognize/recognize_test.exe" "recovered|PASS"
+row "Symbolic inverse decode(emit x)=x + injective (E8)" "$PY formal/inverse_symbolic.py" "symbolic proofs PASSED|PROVEN"
+# sealed reads SEALED.sha256 relative to its dir; run via the alias so dune
+# supplies the dep in the sandbox CWD (dune exec from the repo root can't find it).
+row "Sealed held-out Manchester protocol, hash-committed (D3)" "dune build @test/sealed/runtest --force" "decoded held-out|0x4D|PASS"
+row "Baud inference from edge timestamps (B1)" "dune exec ./test/infer/infer_test.exe" "PASS|period|decoded"
+
+# --- schedulability / certifier ---
+row "Per-firmware schedulability certificate discharges A2 (B3)" "dune exec ./test/schedcert/schedcert.exe" "slack|PASS|certif"
+
+# --- z3 formal proofs ---
+row "Atomic masked multi-pin write algebra proven (A2)" "$PY formal/atomic_multipin_z3.py" "ALL PROPERTIES PROVEN|PROVEN"
+row "Wrap-safe serial-number fire rule proven (A1/SPEC-§4)" "$PY formal/wrap_safe_time_z3.py" "ALL PROPERTIES PROVEN|PROVEN"
+row "Backpressure: no loss/dup/reorder, occ in [0,N] (A5)" "$PY formal/backpressure_z3.py" "BACKPRESSURE|PROVEN"
+row "Timely delivery under A1+A2 (model) (E1)" "$PY formal/timely_z3.py" "timely-delivery.*PROVEN|PROVEN"
+row "PIFO min-select returns the min valid key (E2)" "$PY formal/minsel_z3.py" "min-select is CORRECT|CORRECT"
+row "Full PIFO one-cycle transition correct (E2)" "$PY formal/pifo_z3.py" "transition.*CORRECT|proven|unsat"
+row "Non-interference between threads (B4/E7)" "$PY formal/noninterference_z3.py" "PROVEN|non-interference"
+
+# --- yosys/iverilog (EDA; n/a unless local-flow sourced) ---
+row "PIFO RTL mutation score: faults killed by 20k-op differential (E16)" "bash formal/pifo_mutation.sh" "mutation score|killed"
+row "Reset from ANY initial flop state reaches defined state (A7/E3)" "bash formal/reset_proof.sh" "PROVEN"
+
+STAMP="$(date '+%Y-%m-%d %H:%M:%S %Z')"
+COMMIT="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
+BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+
+{
+cat <<EOF
+# PE-Chip — evidence ledger (checklist I1, generated)
+
+_Generated by \`tools/ci/gen_evidence.sh\` — do not edit by hand._
+_CI-generated companion to the hand-written \`docs/evidence.md\` (which carries the
+fuller narrative + GDS tables). Here, every claim is accompanied by the command that
+was RUN and the result it printed this run — the I1 "no claim without a ledger entry"
+gate. A missing/erroring artifact is reported \`n/a\` (e.g. yosys/iverilog rows unless
+\`local-flow/env.sh\` is sourced), never invented._
+
+- Generated: **$STAMP**
+- Commit: \`$COMMIT\` on \`$BRANCH\`
+- python (z3): \`$PY\`
+- Regenerate: \`export PATH=_opam/bin:\$PATH; source local-flow/env.sh; bash tools/ci/gen_evidence.sh\`
+
+**This run: $N_PASS/$N_TOT claims PASS** (n/a = tool not available in this environment).
+Status key: PASS = exit 0 this run · FAIL = ran, assertion failed · n/a = could not run here.
+
+| Claim | Command (run live) | Result | Headline |
+|---|---|---|---|
+EOF
+cat "$ROWS"
+cat <<'EOF'
+
+---
+
+_Honesty: every row reports only what its named command actually produced; nothing is
+invented. EDA-gated rows (yosys/iverilog) show n/a when those tools are not on PATH — run
+`source local-flow/env.sh` to execute them. Claim-language and evidence-level discipline per
+`docs/STANDARD.md` §6 (and §0 evidence levels)._
+EOF
+} > "$OUT"
+
+echo "gen_evidence: wrote $OUT ($N_PASS/$N_TOT PASS, commit $COMMIT, python $PY)" >&2

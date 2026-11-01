@@ -1,0 +1,116 @@
+name: docs-generate
+
+# Regenerate the CI-maintained docs from live commands and FAIL on drift:
+# if a committed generated doc no longer matches what its generator produces,
+# the build fails (a stale doc cannot be merged). The slow EDA flow
+# (LibreLane/yosys/OpenSTA) is CI-skipped -- those numbers are pinned in the
+# generators and labelled "last harden"; run them locally per the script headers.
+#
+# Checklist: E0 (requirement matrix), G1 (metrics), F8 (area), C8 (role matrix),
+# I1 (evidence ledger), I3 (verification dashboard).
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          fetch-depth: 0 # so `git rev-parse` / `git diff` see full history
+
+      # --- toolchains (best-effort: the drift-guarded docs are env-independent,
+      #     so a failed OCaml/z3 setup does NOT invalidate the drift guard;
+      #     it only makes the dashboard/evidence artifacts show more "n/a") ---
+      - name: Setup OCaml
+        id: ocaml
+        continue-on-error: true
+        uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.1"
+
+      - name: Install OCaml deps + build
+        continue-on-error: true
+        shell: bash
+        run: |
+          opam install . --deps-only --with-test -y || true
+          eval "$(opam env)"
+          dune build || true
+          # expose dune to later steps
+          echo "$(dirname "$(command -v dune || true)")" >> "$GITHUB_PATH" || true
+
+      - name: Setup Python + z3
+        continue-on-error: true
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install z3
+        continue-on-error: true
+        run: pip install z3-solver
+
+      # --- OCaml-only / parse-only generators that feed the drift guard ---
+      - name: Generate requirement matrix (E0)
+        run: bash tools/ci/gen_reqmatrix.sh
+      - name: Generate metrics table (G1)
+        run: |
+          eval "$(opam env 2>/dev/null || true)"
+          bash tools/ci/gen_metrics.sh
+      - name: Generate area-by-block (F8)
+        run: bash tools/ci/gen_area.sh
+      - name: Generate role matrix (C8)
+        run: |
+          eval "$(opam env 2>/dev/null || true)"
+          bash tools/ci/gen_rolematrix.sh
+
+      # --- DRIFT GUARD: a stale committed generated doc FAILS the build ---
+      # Only the deterministic, env-independent docs are guarded. The dashboard
+      # and evidence ledger embed a timestamp/commit, so they are published as
+      # artifacts instead of guarded.
+      - name: Drift guard (fail if a committed generated doc is stale)
+        shell: bash
+        run: |
+          set -o pipefail
+          DOCS="docs/verification_matrix.md docs/metrics_generated.md docs/area_by_block.md docs/role_matrix_generated.md"
+          git add -A -- $DOCS
+          if ! git diff --cached --quiet -- $DOCS; then
+            echo "::error::Generated docs are stale or uncommitted. Run the tools/ci generators and commit:" >&2
+            git --no-pager diff --cached --stat -- $DOCS >&2
+            git --no-pager diff --cached -- $DOCS >&2
+            exit 1
+          fi
+          echo "Drift guard OK: committed generated docs match their generators."
+
+      # --- I3 dashboard + I1 evidence ledger: run live, publish as artifacts ---
+      - name: Generate verification dashboard (I3)
+        continue-on-error: true
+        shell: bash
+        run: |
+          eval "$(opam env 2>/dev/null || true)"
+          bash tools/dashboard/gen_dashboard.sh || true
+      - name: Generate evidence ledger (I1)
+        continue-on-error: true
+        shell: bash
+        run: |
+          eval "$(opam env 2>/dev/null || true)"
+          bash tools/ci/gen_evidence.sh || true
+
+      - name: Publish generated docs as a build artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pe-chip-generated-docs
+          path: |
+            docs/verification_dashboard.md
+            docs/evidence_generated.md
+            docs/verification_matrix.md
+            docs/metrics_generated.md
+            docs/area_by_block.md
+            docs/role_matrix_generated.md
+          if-no-files-found: warn
