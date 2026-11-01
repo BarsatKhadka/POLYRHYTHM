@@ -1,0 +1,3 @@
+(test
+ (name spi_stress_test)
+ (libraries isa emu))
