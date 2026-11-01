@@ -1,0 +1,19 @@
+; D1 test: every example `pec build`s to a CERTIFIED image and ROUND-TRIPS
+; through the disassembler (encode . decode = id, and dis output re-assembles
+; to the identical words). Copies the examples into the sandbox (isaref pattern).
+(rule
+ (copy %{project_root}/tools/pec/examples/uart.pasm uart.pasm))
+
+(rule
+ (copy %{project_root}/tools/pec/examples/spi.pasm spi.pasm))
+
+(rule
+ (copy %{project_root}/tools/pec/examples/recognizer.pasm recognizer.pasm))
+
+(rule
+ (copy %{project_root}/tools/pec/examples/host_demo.pasm host_demo.pasm))
+
+(test
+ (name pec_test)
+ (libraries pec_core isa emu)
+ (deps uart.pasm spi.pasm recognizer.pasm host_demo.pasm))

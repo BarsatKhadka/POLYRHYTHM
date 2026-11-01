@@ -1,0 +1,8 @@
+; E5: v2 instruction equivalence. The v2 SETM-family additions (OUTPUT atomic
+; multi-pin write, SAMPLE, TSTAMP) get the same treatment the v1 instructions
+; did in test/cosim: the shared single-source encode/decode (and the Hardcaml
+; decoder functor instantiated at Bits) must agree with what the builders put
+; in, over an exhaustive/random field sweep.
+(test
+ (name v2equiv_test)
+ (libraries hardcaml isa decoder))

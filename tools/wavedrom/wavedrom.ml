@@ -133,6 +133,119 @@ let wave_to_firmware (d : diagram) : Isa.t array =
   walk times;
   Array.of_list (List.rev !prog)
 
+(* ============================ B7 recognizer side ============================
+
+   The emitter compiler above turns a drawn diagram INTO firmware that produces
+   the waveform. The recognizer compiler turns the SAME diagram into firmware
+   that READS a waveform back and recovers the drawn data -- no hand-written
+   assembly either way. This closes the emit o recognize loop: feed the
+   emitter's own waveform to the recognizer and get the drawn bits/edges out.
+
+   Two lane disciplines, honestly scoped:
+
+   * CLOCKED (a named clock lane): the recognizer is a WAITPIN on the clock lane
+     plus a SAMPLE of the data lane(s) at each active clock edge. For each edge
+     of the clock wave it emits
+         WAITPIN clk <pre>   (* ensure the clock is on the inactive level *)
+         WAITPIN clk <act>   (* ride the active edge: now := edge time *)
+         LOAD 0; SAMPLE mask (* capture the data pins at that instant *)
+     so the captures stream is exactly the data bit sampled per clock edge --
+     the A3 SAMPLE path. Handles 1+ data lanes (one SAMPLE captures all).
+
+   * SELF-TIMED (no clock): the recognizer TSTAMPs each edge of the lane in the
+     order drawn, advancing [now] onto each found edge with a WAITPIN so the
+     next TSTAMP (which finds the next edge strictly after [now]) steps forward.
+     The captures stream is the sequence of edge times. Single-lane only; see
+     the honesty note in the test for multi-lane self-timed. *)
+
+(* treat Lz as "high" exactly as Emu.is_high does, so edge detection here agrees
+   with how the emulator reads a line back through [input]. *)
+let sym_is_high = function Isa.High | Isa.HiZ -> true | Isa.Low -> false
+
+(* the units (wave indices) at which [wave] has a rising / falling edge. *)
+let edge_units ~(rising : bool) (wave : string) =
+  let drive, _ = resolve wave in
+  let acc = ref [] in
+  for k = 1 to Array.length drive - 1 do
+    let cur = sym_is_high drive.(k) and prev = sym_is_high drive.(k - 1) in
+    let edge = if rising then cur && not prev else prev && not cur in
+    if edge then acc := k :: !acc
+  done;
+  List.rev !acc
+
+(* all edges of [wave] in time order, each tagged with its polarity (rising?). *)
+let edges_in_order (wave : string) =
+  let drive, _ = resolve wave in
+  let acc = ref [] in
+  for k = 1 to Array.length drive - 1 do
+    let cur = sym_is_high drive.(k) and prev = sym_is_high drive.(k - 1) in
+    if cur <> prev then acc := (k, cur (* rising? *)) :: !acc
+  done;
+  List.rev !acc
+
+(* default clock detection: a lane whose name looks like a clock. *)
+let looks_like_clock name =
+  let s = String.lowercase_ascii name in
+  let contains sub =
+    let n = String.length s and m = String.length sub in
+    let rec go i = i + m <= n && (String.sub s i m = sub || go (i + 1)) in
+    m <= n && go 0
+  in
+  contains "clk" || contains "scl" || contains "sck"
+
+(* the recognizer compiler: diagram -> recognizer firmware (Isa.t array).
+   [clock] names the clock lane (else detected by name; else self-timed).
+   [data] names the data lanes to sample (else: every non-clock lane).
+   [active] is the clock edge data is sampled on (default rising). *)
+let wave_to_recognizer ?clock ?(active = Isa.Rising) ?data (d : diagram) :
+    Isa.t array =
+  let find name =
+    match List.find_opt (fun l -> l.name = name) d.lanes with
+    | Some l -> l
+    | None -> invalid_arg (Printf.sprintf "wavedrom: no lane named %S" name)
+  in
+  let clock_lane =
+    match clock with
+    | Some n -> Some (find n)
+    | None -> List.find_opt (fun l -> looks_like_clock l.name) d.lanes
+  in
+  let prog = ref [] in
+  let push i = prog := i :: !prog in
+  let open Isa in
+  (match clock_lane with
+   | Some clk ->
+     (* --- clocked recognizer: WAITPIN on the clock, SAMPLE the data --- *)
+     let data_lanes =
+       match data with
+       | Some names -> List.map find names
+       | None -> List.filter (fun (l : lane) -> l.name <> clk.name) d.lanes
+     in
+     let data_mask =
+       List.fold_left (fun a (l : lane) -> a lor (1 lsl l.pin)) 0 data_lanes
+     in
+     let rising = active = Isa.Rising in
+     let pre = if rising then 0 else 1 and act = if rising then 1 else 0 in
+     let n_edges = List.length (edge_units ~rising clk.wave) in
+     for _ = 1 to n_edges do
+       push (waitpin ~pin:clk.pin ~level:pre);
+       push (waitpin ~pin:clk.pin ~level:act);
+       push (load 0);
+       push (sample ~mask:data_mask ())
+     done
+   | None ->
+     (* --- self-timed recognizer: TSTAMP every edge, in order, of each lane.
+        One lane at a time (captures are grouped per lane). --- *)
+     List.iter
+       (fun (lane : lane) ->
+          List.iter
+            (fun (_k, rising) ->
+               push (tstamp ~pin:lane.pin
+                       ~edge:(if rising then Rising else Falling) ());
+               push (waitpin ~pin:lane.pin ~level:(if rising then 1 else 0)))
+            (edges_in_order lane.wave))
+       d.lanes);
+  Array.of_list (List.rev !prog)
+
 let value_to_lvl = function
   | Isa.Low -> Emu.L0
   | Isa.High -> Emu.L1

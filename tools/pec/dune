@@ -1,0 +1,12 @@
+; D1: `pec` -- one unified tool, source -> certified loadable image.
+; pec_core is the pure backend (parser / certifier / disassembler / hex image),
+; shared by the CLI and the example round-trip test.
+(library
+ (name pec_core)
+ (modules pec_core)
+ (libraries isa emu))
+
+(executable
+ (name pec)
+ (modules pec)
+ (libraries pec_core isa emu))

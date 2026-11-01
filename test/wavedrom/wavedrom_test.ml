@@ -72,6 +72,80 @@ let protocols =
   ; ("I2C start+bits+ack-release", i2c)
   ]
 
+(* ===================== B7 recognizer-side round-trip =====================
+
+   emit o recognize: for a CLOCKED protocol drawn as a diagram we (1) compile
+   the EMITTER firmware and run it to produce the waveform, (2) feed that very
+   waveform back as the input stimulus to the RECOGNIZER firmware compiled from
+   the SAME diagram, and (3) assert the recognizer recovers the drawn data --
+   the data-lane value sampled at each active clock edge. No hand-written
+   assembly on either side. *)
+
+(* turn an emitter event stream into an [Emu.run] input stimulus: pin [p] is
+   high at time [t] iff the reconstructed level there is high (Lz counts high,
+   matching Emu.is_high). *)
+let input_of_events events ~idle p t =
+  Emu.is_high (Emu.level_at events ~idle ~pin:p ~t)
+
+(* the drawn data: the data lane's resolved value at each active clock edge. *)
+let drawn_bits (d : Wavedrom.diagram) ~clock ~data ~(active : Isa.edge) =
+  let clk = List.find (fun (l : Wavedrom.lane) -> l.name = clock) d.lanes in
+  let dat = List.find (fun (l : Wavedrom.lane) -> l.name = data) d.lanes in
+  let drive, _ = Wavedrom.resolve dat.wave in
+  let rising = active = Isa.Rising in
+  List.map
+    (fun k -> if Wavedrom.sym_is_high drive.(k) then 1 else 0)
+    (Wavedrom.edge_units ~rising clk.wave)
+
+(* recovered data: the SAMPLE captures (tag 1), one per clock edge, projected to
+   the single data pin's bit. *)
+let recovered_bits (d : Wavedrom.diagram) ~data captures =
+  let dat = List.find (fun (l : Wavedrom.lane) -> l.name = data) d.lanes in
+  captures
+  |> List.filter (fun (tag, _) -> tag = 1)
+  |> List.map (fun (_, v) -> (v lsr dat.pin) land 1)
+
+let bits_to_string bs = String.concat "" (List.map string_of_int bs)
+
+(* run the full emit o recognize round-trip for one clocked protocol. *)
+let recognizer_roundtrip ?(active = Isa.Rising) name (d : Wavedrom.diagram)
+    ~clock ~data ~idle =
+  (* 1. emitter firmware -> waveform *)
+  let emit_prog = Wavedrom.wave_to_firmware d in
+  let events = (Emu.run emit_prog).Emu.events in
+  (* 2. recognizer firmware, run on the emitter's own waveform *)
+  let rec_prog = Wavedrom.wave_to_recognizer ~clock ~data:[ data ] ~active d in
+  let input = input_of_events events ~idle in
+  let captures = (Emu.run ~input rec_prog).Emu.captures in
+  (* 3. compare drawn vs recovered *)
+  let want = drawn_bits d ~clock ~data ~active in
+  let got = recovered_bits d ~data captures in
+  let ok = want = got in
+  check
+    (Printf.sprintf "%-26s emit->recognize: drawn %s == recovered %s (%d edges, %d recognizer instrs)"
+       name (bits_to_string want) (bits_to_string got) (List.length want)
+       (Array.length rec_prog))
+    ok;
+  ok
+
+(* a second clocked protocol drawn fresh: an 8-bit MSB-first clocked serial
+   (Microwire-style) shifting 0xB4 = 1011_0100 -- data stable at each rising
+   SCK edge, changing only while SCK is low. Distinct from SPI's 4-bit nibble. *)
+let microwire =
+  { Wavedrom.unit = 6
+  ; lanes =
+      [ { name = "SCK"; pin = 1; wave = "0101010101010101" }
+      ; { name = "SI";  pin = 2; wave = "1.0.1.1.0.1.0.0." }
+      ]
+  }
+
+(* a self-timed lane for the TSTAMP path: a pulse train on one bidirectional
+   line (1-Wire-ish), recognized by timestamping its edges. *)
+let selftimed =
+  { Wavedrom.unit = 7
+  ; lanes = [ { name = "OWR"; pin = 3; wave = "010110" } ]
+  }
+
 let () =
   Printf.printf
     "=== B7: WaveDrom diagram -> PE-Chip emitter firmware (no hand-written assembly) ===\n";
@@ -95,10 +169,53 @@ let () =
   Printf.printf
     "wavedrom: %d/%d diagrams compile + round-trip (drawn == emulated); %d used the A2 SETM atomic write for simultaneous edges.\n"
     !roundtrips (List.length protocols) !used_setm;
-  if !fails = 0 then
+
+  (* ---- recognizer side: emit o recognize round-trip for CLOCKED protocols ---- *)
+  Printf.printf
+    "\n=== B7 recognizer: diagram -> recognizer firmware, run on the emitter's own waveform ===\n";
+  let rec_ok = ref 0 and rec_total = ref 0 in
+  let do_rec ?(active = Isa.Rising) name d ~clock ~data ~idle =
+    incr rec_total;
+    if recognizer_roundtrip ~active name d ~clock ~data ~idle then incr rec_ok
+  in
+  (* SPI (existing diagram): SCLK clock, MOSI data, sampled at the rising edge.
+     MOSI idles hi-Z but is DRIVEN 1/0/1/0 at every sampled edge. *)
+  do_rec "SPI mode-0 (SCLK/MOSI)" spi ~clock:"SCLK" ~data:"MOSI" ~idle:Emu.L0;
+  (* Microwire-style 8-bit clocked serial drawn fresh: SCK clock, SI data. *)
+  do_rec "Microwire 8-bit (SCK/SI)" microwire ~clock:"SCK" ~data:"SI" ~idle:Emu.L0;
+  Printf.printf
+    "wavedrom recognizer: %d/%d CLOCKED protocols round-trip emit->recognize (drawn data == recovered via WAITPIN+SAMPLE, no hand-written assembly).\n"
+    !rec_ok !rec_total;
+
+  (* ---- self-timed TSTAMP path: recover edge TIMES of a self-timed lane ---- *)
+  let emit_prog = Wavedrom.wave_to_firmware selftimed in
+  let st_events = (Emu.run emit_prog).Emu.events in
+  let st_input = input_of_events st_events ~idle:Emu.L0 in
+  let st_rec = Wavedrom.wave_to_recognizer selftimed in  (* no clock -> self-timed *)
+  let st_caps = (Emu.run ~input:st_input st_rec).Emu.captures in
+  let st_lane = List.hd selftimed.Wavedrom.lanes in
+  let want_times =
+    List.map (fun (k, _rising) -> k * selftimed.Wavedrom.unit)
+      (Wavedrom.edges_in_order st_lane.Wavedrom.wave)
+  in
+  let got_times =
+    st_caps |> List.filter (fun (tag, _) -> tag = 2) |> List.map snd
+  in
+  check
+    (Printf.sprintf
+       "self-timed OWR TSTAMP: drawn edge-times [%s] == recovered [%s] (%d edges)"
+       (String.concat ";" (List.map string_of_int want_times))
+       (String.concat ";" (List.map string_of_int got_times))
+       (List.length want_times))
+    (want_times = got_times);
+
+  if !fails = 0 then begin
     Printf.printf
-      "B7 emitter side: PASS (%d protocols drawn as WaveDrom, zero hand-written assembly). Recognizer side is follow-on.\n"
-      !total
+      "\nB7: PASS. Emitter: %d protocols drawn as WaveDrom. Recognizer: %d/%d CLOCKED protocols round-trip emit->recognize via compiled WAITPIN+SAMPLE; self-timed lanes recovered via compiled TSTAMP. Zero hand-written assembly.\n"
+      (List.length protocols) !rec_ok !rec_total;
+    Printf.printf
+      "Honest scope: the recognizer compiler handles (a) CLOCKED lanes (named clock -> WAITPIN edge + SAMPLE data, recovers bits) and (b) SELF-TIMED single lanes (TSTAMP each edge, recovers edge times). NOT yet handled: multi-lane self-timed interleaving, and clock-recovery for embedded-clock codes (e.g. Manchester).\n"
+  end
   else begin
     Printf.eprintf "wavedrom: %d/%d FAILED\n" !fails !total;
     exit 1
