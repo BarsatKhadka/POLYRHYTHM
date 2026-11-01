@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PE-Chip Playground (D7)</title>
+<style>
+  :root {
+    --bg:        #0f1117;
+    --panel:     #171a23;
+    --panel-2:   #1e222e;
+    --ink:       #e6e9ef;
+    --ink-dim:   #9aa3b2;
+    --line:      #2a2f3c;
+    --accent:    #5aa2ff;  /* interactive */
+    --hi:        #4ec9b0;  /* waveform high */
+    --lo:        #5a6072;  /* waveform low  */
+    --hiz:       #d6a24e;  /* waveform hi-Z */
+    --pass-bg:   #12351f; --pass-fg:#67e08a; --pass-br:#2b6b40;
+    --fail-bg:   #3a1518; --fail-fg:#ff7a85; --fail-br:#7a2a30;
+    --warn-bg:   #3a3113; --warn-fg:#f0ce67; --warn-br:#7a6a2b;
+    font-size: 15px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  header { padding: 18px 24px; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 1.15rem; font-weight: 650; }
+  header p  { margin: 4px 0 0; color: var(--ink-dim); font-size: 0.85rem; }
+  code, textarea, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  main {
+    display: grid; grid-template-columns: minmax(320px, 420px) 1fr;
+    gap: 18px; padding: 18px 24px; align-items: start;
+  }
+  @media (max-width: 840px) { main { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 14px;
+  }
+  .panel h2 { margin: 0 0 10px; font-size: 0.78rem; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--ink-dim); font-weight: 600; }
+  textarea {
+    width: 100%; height: 230px; resize: vertical; background: var(--panel-2);
+    color: var(--ink); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px; font-size: 0.85rem; tab-size: 2;
+  }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  button {
+    background: var(--accent); color: #06121f; border: 0; border-radius: 8px;
+    padding: 8px 16px; font-weight: 650; cursor: pointer; font-size: 0.9rem;
+  }
+  button:hover { filter: brightness(1.08); }
+  select {
+    background: var(--panel-2); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 10px; font-size: 0.85rem;
+  }
+  .hint { color: var(--ink-dim); font-size: 0.78rem; margin-top: 8px; }
+  .verdict {
+    border-radius: 8px; padding: 10px 12px; margin-bottom: 12px;
+    border: 1px solid var(--line); font-size: 0.9rem;
+  }
+  .verdict.pass { background: var(--pass-bg); color: var(--pass-fg); border-color: var(--pass-br); }
+  .verdict.fail { background: var(--fail-bg); color: var(--fail-fg); border-color: var(--fail-br); }
+  .verdict.warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-br); }
+  .verdict b { font-weight: 700; }
+  .wave-wrap { overflow-x: auto; }
+  svg { display: block; }
+  .legend { display:flex; gap:16px; margin-top:8px; font-size:0.75rem; color:var(--ink-dim); }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .swatch { width:14px; height:3px; border-radius:2px; display:inline-block; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--ink-dim); font-weight: 600; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; color: var(--ink-dim); font-size: 0.82rem; }
+  .err { color: var(--fail-fg); white-space: pre-wrap; }
+  .sub { color: var(--ink-dim); font-size: 0.78rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>PE-Chip Playground <span class="sub">— D7</span></h1>
+  <p>Write a protocol program; the OCaml emulator (compiled to JS via js_of_ocaml) runs it and shows the pin waveform plus the firmware schedulability certificate. Fully in-browser, no network.</p>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Protocol program</h2>
+    <div class="row">
+      <label for="sample" class="sub">Load example:</label>
+      <select id="sample"></select>
+    </div>
+    <textarea id="src" spellcheck="false"></textarea>
+    <div class="row">
+      <button id="run">Run &amp; certify</button>
+      <span id="status" class="sub"></span>
+    </div>
+    <div class="hint mono">
+      load 0x55 · set p0 0 434 · shift p0 434 · setc c0 7 · brnz c0 -&gt;3<br />
+      waitpin p8 1 · brpin p8 1 -&gt;2 · setm 0x3 drive · sample 0x1 · tstamp p8 rising · cfg 1 8
+    </div>
+  </section>
+
+  <section>
+    <div class="panel" style="margin-bottom:18px;">
+      <h2>Schedulability certificate (A2: e[k] &le; f[k])</h2>
+      <div id="cert"></div>
+    </div>
+    <div class="panel">
+      <h2>Waveform</h2>
+      <div id="wave" class="wave-wrap"></div>
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--hi)"></i> high (1)</span>
+        <span><i class="swatch" style="background:var(--lo)"></i> low (0)</span>
+        <span><i class="swatch" style="background:var(--hiz)"></i> hi-Z</span>
+      </div>
+      <details id="detail"></details>
+    </div>
+  </section>
+</main>
+
+<!-- The js_of_ocaml build output: defines window.peChipRun -->
+<script src="playground.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

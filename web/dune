@@ -1,0 +1,22 @@
+; D7 browser playground: compile playground.ml to JavaScript with js_of_ocaml.
+; `dune build web/playground.bc.js` (or `dune build @web/all`) emits the JS; the
+; rule below copies it to the stable name web/playground.js so index.html and the
+; node smoke test can load it directly from the repo.
+
+(executable
+ (name playground)
+ (modes js)
+ (libraries isa emu js_of_ocaml)
+ (preprocess
+  (pps js_of_ocaml-ppx)))
+
+(rule
+ (target playground.js)
+ (deps playground.bc.js)
+ (mode (promote (until-clean)))
+ (action
+  (copy playground.bc.js playground.js)))
+
+(alias
+ (name all)
+ (deps playground.js))
