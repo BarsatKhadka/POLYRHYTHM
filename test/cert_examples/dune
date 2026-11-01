@@ -1,0 +1,3 @@
+(test
+ (name cert_examples_test)
+ (libraries isa emu))
