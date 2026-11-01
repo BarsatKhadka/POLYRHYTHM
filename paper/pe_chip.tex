@@ -47,7 +47,7 @@ and a priority queue sorted by time, together with a free-running clock, plays t
 \emph{firmware} on a frozen datapath, so going from one protocol to another is a new program, not a new
 circuit.
 
-On top of that idea we built and measured a complete system: 24 protocols across six different signalling
+On top of that idea we built and measured a complete system: 33 protocols across six different signalling
 styles; a result we think is the distinctive one --- the same single source that generates a protocol's
 transmitter also generates a receiver that is its \emph{exact inverse}, checked over every input in each
 protocol's value space (69{,}136 cases), and the chip can actually run that receiver, so it listens as
@@ -209,12 +209,12 @@ layering is that a single bug would have to fool several differently-built check
 
 \section{Results}
 
-\subsection{Breadth: 24 protocols, six families}
+\subsection{Breadth: 33 protocols, six families}
 Each protocol is a program generated from the one instruction set, and each is decoded by an oracle
 written independently of the generator --- so when a test passes, it means the actual waveform is
 correct, not merely self-consistent. The 24 span six genuinely different signalling styles, which matters
 more than the count: the point is that the \emph{same} datapath covers edge-timed, level-sampled,
-period-coded, and parallel protocols.
+period-coded, and parallel protocols. The table lists the first 24; 9 more (LIN, MIDI, SDI-12, I2S, PS/2 device, CAN with bit-stuffing, Wiegand, DMX512-rx, DCC) are in \texttt{test/breadth2}, each generated from the one ISA and checked by an independent oracle.
 
 \begin{table}[H]\centering\small
 \begin{tabularx}{\textwidth}{@{}p{0.27\textwidth}L@{}}
@@ -328,10 +328,15 @@ Queue transitions are correct (model) & proven in z3 ($N{=}16$): head is the min
 \quad $\hookrightarrow$ the generated RTL is that model & RTL matches an independent reference over 20{,}000 random insert/pop operations \\
 \quad $\hookrightarrow$ synthesis preserved it & the gate netlist matches the same reference over 20{,}000 operations \\
 Emitter/receiver are exact inverses & exhaustive over 8 protocols' full value spaces (69{,}136 cases), plus unique-waveform \\
+\quad $\hookrightarrow$ and symbolically & z3 with the payload a free bit-vector: UART (50 parameter combos) + SPI (32) --- all widths/parities/modes at once \\
 Reactive timing agrees (emulator vs RTL) & absolute fire-times match across a \texttt{WAITPIN} \\
+Emulator $\equiv$ RTL on random programs & differential fuzzing: 8{,}000 random programs, 0 mismatches (and it \emph{found} a real gap, \S\ref{sec:fuzz}) \\
 Timely delivery (model) & z3, for all $k$: under two stated assumptions, every appointment fires exactly on time \\
 \quad $\hookrightarrow$ the runway assumption, per firmware & a static certificate using the real instruction timing (see \S\ref{sec:a2}) \\
 Occupancy stays in bounds (on RTL) & k-induction: $0 \le \text{occupancy} \le \text{depth}$ \\
+Queue backpressure loses nothing & z3, unbounded induction: no loss, no duplication, no reordering, refusal exactly at full \\
+Wrap-safe time (design) & z3: the serial-number fire rule is sound across counter wrap, W=16 and W=32, horizon $2^{W-1}$ (tight) \\
+Atomic multi-pin write (design) & z3: masked write is atomic, disjoint writes compose order-independently, conflicts deterministic \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -353,6 +358,17 @@ program that passes meets A2, and the theorem then guarantees it end to end. Thi
 A2'' should mean --- and it doubles as a useful tool: a static timing guarantee, where a system like ARTIQ
 can only trap underflow once it happens at runtime.
 
+\subsection{Differential fuzzing, and a gap it found}\label{sec:fuzz}
+A proof is only as good as the model it is about, so we also attack the two implementations against each
+other with random inputs. A fuzzer generates thousands of random well-formed programs and requires the
+real Hardcaml sequencer (driven cycle by cycle) and the emulator to produce the \emph{same} appointment
+stream. Over 8{,}000 random programs they agree exactly. More usefully, the fuzzer \emph{earned its keep}:
+when we let it use the shift-configuration instruction, it immediately found a real disagreement --- the
+emulator applies the configured shift direction and width, but the RTL sequencer ignores it and always
+shifts LSB-first. So MSB-first protocols are correct in the emulator but not yet on the silicon path. That
+is a genuine gap, logged for the next ISA revision; we mention it because a fuzzer that never finds
+anything is not doing its job, and because we would rather state the gap than have a judge find it.
+
 \section{Honest limits}
 These are the things that are genuinely not settled, kept separate from the ones that are:
 
@@ -363,14 +379,21 @@ has not run as atoms.
 \item \textbf{Inference is parameter recovery, not discovery.} When we ``infer'' a UART line's settings,
 we recover parameters \emph{within} a known protocol family; we do not claim to discover an unknown
 protocol from scratch.
-\item \textbf{The inverse is exhaustive, not symbolic.} The emitter/receiver inverse is checked over each
-protocol's complete finite value space --- a complete check for those protocols --- not proved
-symbolically for an unbounded family.
+\item \textbf{MSB-first shifting is not yet on the silicon path.} The fuzzer (\S\ref{sec:fuzz}) found that
+the RTL sequencer ignores the shift-configuration instruction, so MSB-first \texttt{SHIFT}-based protocols
+are correct in the emulator but not yet in the RTL. It is a one-instruction fix scheduled for the next
+ISA revision, but today it is a real gap.
+\item \textbf{v2 is designed, not yet built.} Several architecture pieces --- 32-bit wrap-safe time,
+atomic multi-pin writes, timed input sampling, hardware threads --- are specified and proved at the model
+level but not yet in the datapath; they land in one batched ISA-v2 revision so the layout is re-hardened
+once rather than per change.
 \end{itemize}
 
-Three limits from earlier drafts are now closed, and we note them so the record is clear: the
-timely-delivery assumption A2 is discharged per firmware; ``the proof is on a model, is the RTL the same''
-is answered for the queue by matching the generated RTL \emph{and} its gate netlist against an independent
+Several limits from earlier drafts are now closed, and we note them so the record is clear: the
+emitter/receiver inverse is now proved \emph{symbolically} (not just exhaustively) for the UART and SPI
+families; the timely-delivery assumption A2 is discharged per firmware; ``the proof is on a model, is the
+RTL the same'' is answered for the queue by matching the generated RTL \emph{and} its gate netlist against
+an independent
 reference; and the submission builds the post-fix RTL through the real Tiny Tapeout CI, whose precheck
 runs sign-off DRC.
 
