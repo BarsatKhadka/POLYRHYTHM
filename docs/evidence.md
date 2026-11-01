@@ -127,6 +127,14 @@ protocols are correct in the emulator but not yet on the RTL. Logged as an ISA-v
 needs the `cfg_shiftdir`/`cfg_shiftwidth` the emulator has); the fuzzer covers the subset the RTL
 implements today and is clean on it. ⚠️ (honest gap, found by the method working)
 
+## RTL mutation testing — the differential is adequate (checklist E16)
+
+`export PATH=_opam/bin:$PATH; source local-flow/env.sh; bash formal/pifo_mutation.sh` — injects faults
+into the PIFO *design source* (`rtl/pifo.ml`), regenerates the Verilog (to `/tmp`; `src/pifo.v` untouched),
+and requires the 20,000-op differential to catch each one. **4/4 mutants KILLED** (min-select picks max;
+free-slot test inverted; pop ignores the head index; min-select valid flag swapped). A surviving mutant
+would mean the differential is not discriminating; none survived, so the RTL-level test has teeth. ✅
+
 ## Oracle discrimination — fault injection
 
 `dune exec ./test/mutation/mutation_test.exe`: inject faults into the emitted waveform and require
