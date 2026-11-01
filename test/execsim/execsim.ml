@@ -119,6 +119,14 @@ let () =
            shift ~pin:0 ~delay:434 ();
            brnz ~counter:0 ~target:3;
            set ~pin:0 ~delay:434 High |];
+  (* SPI MSB-first: SET_CFG shiftdir=1, then shift a byte out most-significant-bit
+     first on an 8-bit frame. Exercises the shift-config the fuzzer found missing and
+     we fixed -- confirms a NAMED MSB-first protocol matches the emulator on the RTL. *)
+  cosim "spi-msb"
+    Isa.[| set_cfg ~reg:Emu.cfg_shiftdir 1; set_cfg ~reg:Emu.cfg_shiftwidth 8;
+           load 0xB4; setc ~counter:0 7;
+           shift ~pin:1 ~delay:10 (); set ~pin:0 ~delay:10 High; set ~pin:0 ~delay:10 Low;
+           brnz ~counter:0 ~target:4 |];
   (* mixed: multiple pins, all three SET values (0/1/Z), a short loop *)
   cosim "mixed"
     Isa.[| set ~pin:2 ~delay:5 High; set ~pin:3 ~delay:7 Low;
