@@ -1,0 +1,3 @@
+(test
+ (name uart_stress_test)
+ (libraries isa emu))
