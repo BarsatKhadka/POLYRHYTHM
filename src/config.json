@@ -40,9 +40,11 @@
   "//": "!!! DO NOT CHANGE ANYTHING BELOW THIS POINT !!!",
   "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
 
-  "//": "Save some time",
+  "//": "KLayout DRC is the sign-off DRC the tt-gds-action requires: it reads",
+  "//": "klayout__drc_error__count from the manufacturability report, so it must run",
+  "//": "(with it off the GDS job fails with 'count not reported'). XOR stays off.",
   "RUN_KLAYOUT_XOR": 0,
-  "RUN_KLAYOUT_DRC": 0,
+  "RUN_KLAYOUT_DRC": 1,
 
   "//": "Don't put clock buffers on the outputs",
   "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": 0,
