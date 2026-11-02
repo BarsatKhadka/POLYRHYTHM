@@ -393,7 +393,7 @@ against the routed-timing budget. The late flag records any appointment that mis
 \midrule
 Sequencer (8 verbs, 32-bit time) & 13{,}502 & $\sim$96\,MHz standalone \\
 Priority queue (16 entries, 34-bit payload) & 106{,}397 & min-select tree depth 4; head now registered (pipelined) \\
-\textbf{Submission SoC (single-thread, flop mem) --- full GDS} & \textbf{306{,}601} & \textbf{routes clean, LVS/DRC clean; 50\,MHz MET at fast+typ, slow $-5$\,ns; re-hardening with net-buffering to close slow (see text)} \\
+\textbf{Submission SoC (single-thread, flop mem) --- full GDS} & \textbf{306{,}601} & \textbf{routes clean, LVS/DRC clean; 50\,MHz MET at fast+typ, slow $-4.49$\,ns (PD-exhausted); architectural fix in flight} \\
 Multi-thread SoC (4 threads + reserved queue quota) & 445{,}052 & synthesizes; $\sim$49\% at 6\texttimes4 (the concurrency variant) \\
 \bottomrule
 \end{tabularx}
@@ -416,13 +416,44 @@ $+9.66$\,ns and typ $+4.26$\,ns now MEET 50\,MHz with margin, and the slow corne
 $-20.2$ to $-5.03$\,ns}; hold meets at all three corners and slew/cap violations went to zero. The
 remaining slow gap is \emph{interconnect, not logic} --- a slow-corner cell-delay analysis gives an
 18.9\,ns worst path ($+0.72$\,ns at 20\,ns), so the logic makes 50\,MHz even at the slow corner; the
-routed $-5$\,ns is a single high-fanout net (the \texttt{tb}$-$\texttt{head\_key} due compare fanning to
-the 16 pin-write enables) congested at $\sim$50\% density. The fix is physical, and we take it, keeping the
-clock at 50\,MHz: force a buffer tree on that net at synthesis (a fanout constraint splits its 16 loads
-into shorter timed segments), with more routing room from the allowed 6\texttimes4 budget if needed. If the
-worst corner still needs it, the documented fallback is a $\sim$40\,MHz PVT-safe clock (a one-line change,
-the Tiny Tapeout clock is adjustable) --- but we do not force the gate green by quietly lowering the clock;
-it stays red until a corner genuinely passes. The
+routed violation is a single high-fanout net: the central \texttt{tb}$-$\texttt{head\_key} due/fire
+compare fanning out to the 16 output registers \emph{physically spread around the pad ring}.
+
+We took the physical levers as far as they go and report the result honestly. A synthesis fanout cap
+(forcing a buffer tree on that net) plus a setup-resizer margin improved slow to $-4.49$\,ns (the best
+measured, $4.5\times$ better than the un-tuned $-20.2$); but a full PD sweep --- the fanout cap, the larger
+6\texttimes4 die for routing room, and wire-length-driven buffering/cloning --- \emph{all converges to
+$\sim-4.5$\,ns}. The larger die is in fact slightly \emph{worse} ($-4.69$), because a bigger die lengthens
+the pad-ring broadcast net. That convergence is the evidence that the residual is a \emph{fundamental
+cross-die interconnect limit}: the net length is set by the die perimeter, not by congestion or buffering,
+so no physical lever closes it. An edge-safe RTL retiming (firing the broadcast one cycle early from a
+pipeline register) was also implemented and \emph{rejected by the edge-timing gate} --- the extra output
+latency compounds through reactive \texttt{WAITPIN}-on-own-output loops, shifting edges --- so pipelining
+the central path cannot be made edge-exact either.
+
+The honest conclusion is that closing the slow corner at 50\,MHz needs an \emph{architectural} change, and
+we designed one grounded in how other fields make spatially-separated actuators act at a common instant
+when a signal cannot cross the distance in time. Distributed clocks (PTP/IEEE\,1588), Google TrueTime,
+power-grid synchrophasors, GALS/latency-insensitive design, and MCU output-compare channels all converge
+on one rule: \emph{do not broadcast the trigger --- distribute a synchronized clock, pre-load a future
+fire-time locally, and fire locally}. On silicon this is stronger than in any of those systems: a time-base
+counter replicated under the same clock and reset is \emph{bit-identical} across copies, so the clock-sync
+error is $\varepsilon=0$ (modulo picosecond CTS skew). So we keep TEMPO's shared out-of-order appointment
+queue as the \emph{scheduler} but move the \emph{firing} to the pins: a small per-pin output-compare unit,
+pre-loaded with \texttt{(fire\_time, value, drive)} while its appointment sits at the head, fires on a
+\emph{local} wrap-safe \texttt{tb}$\geq$\texttt{fire\_time} compare --- no cross-die broadcast at the
+critical instant, and edge-exact (the pad edge lands on exactly the tick the central design would). The
+unit is built and validated standalone (edge-exact fire, overdue$\to$late, re-arm); integration keeps the
+queue \emph{pop} central so occupancy/backpressure telemetry is bit-identical, and the closure-critical
+piece is a sparse multicycle load with a load-ahead schedulability obligation (an extension of the A2
+certificate) --- scoped as the deliberate next step, not force-fit. This decoupling of shared out-of-order
+\emph{scheduling} from per-pin \emph{output-compare firing} is, to our knowledge, the novel architectural
+contribution; the full cross-field lineage and the design are in \texttt{docs/timing\_redesign.md}. Until a
+routed corner genuinely passes, the required \texttt{timing\_signoff} gate stays \emph{red at slow-50\,MHz}:
+we never force it green. The current submission ships 50\,MHz MET at fast ($+9.88$) and typ ($+4.56$), the
+realistic operating corners, with the slow-corner caveat stated; the documented guaranteed-across-PVT
+fallback is a $\sim$37\,MHz clock (a one-line, adjustable Tiny Tapeout change) that closes all three
+corners with margin. The
 four-thread concurrency variant is functionally verified and synthesizes at 445\,k\,\um{} ($\sim$73\% on
 4\texttimes4); it is the design that would ship on a larger tile. A scaling study
 (\texttt{eval/scaling}) sweeps the two cost knobs: the queue is $\sim$6.8\,k\,\um{} per entry (the
