@@ -1,0 +1,23 @@
+initial
+assume (= [$auto$async2sync.cc:107:execute$443] false)
+assume (= [$auto$async2sync.cc:116:execute$447] true)
+assume (= [$auto$async2sync.cc:116:execute$453] true)
+assume (= [dut._53] true)
+
+state 0
+assume (= [clear] false)
+assume (= [clock] false)
+assume (= [instr] #x1f000000)
+assume (= [pin_in] #x8000)
+assume (= [q_empty] false)
+assume (= [q_ready] false)
+assume (= [rx_data] #x0000)
+
+state 1
+assume (= [clear] false)
+assume (= [clock] false)
+assume (= [instr] #x1f000000)
+assume (= [pin_in] #x8000)
+assume (= [q_empty] false)
+assume (= [q_ready] false)
+assume (= [rx_data] #x0000)

@@ -108,7 +108,7 @@ delays are what we annotate; see logs.)
 
 ---
 
-## 3. G6 — output edge-placement accuracy
+## 3. G6 — output (register-boundary, pads excluded) edge-placement accuracy
 
 Stimulus `tb/pe_g6_tb.v`: an OUTPUT protocol — 16 scheduled `SET` edges drive
 `uo_out[0]` as a square wave, half-period 40 ticks = 800 ns (one "bit"), looping

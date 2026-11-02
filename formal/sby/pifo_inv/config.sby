@@ -1,0 +1,38 @@
+# E1 / E2 / E4 on the GENERATED RTL src/pifo.v, via the pifo_fv wrapper.
+# `expose` turns the per-slot valid/key regs + best_idx into output ports so
+# the wrapper can read them (src/pifo.v itself is NOT modified).
+# Solver: smtbmc z3 (the only prove/induction-capable backend here; abc's
+# aigsmt trace step needs the un-installed yices).
+#
+#   inv    : UNBOUNDED k-induction (mode prove) of the key-independent STRUCT
+#            invariants (E2: head_valid<->any_valid, occupancy in [0,16],
+#            head<->nonempty, full detection), with the MINSEL min-select lemma
+#            assumed.  Closes at depth 1.
+#   trans  : BOUNDED BMC (mode bmc, from the empty-queue reset state) of the
+#            TRANSITION properties (E1 pop->progress, E2 insert/pop occupancy
+#            delta + no-overflow, E4 progress-or-blocked), with MINSEL+STRUCT
+#            assumed.  Not k-inductive at any tractable k -> reported bounded.
+#   minsel : netlist attempt to prove the MINSEL min-select lemma itself (E2/E6)
+#            by k-induction.  Expected NOT to close: the step>=2 min-select UNSAT
+#            over 16x32-bit keys does not return with z3 (the documented E6
+#            hardness) -- the authoritative all-states proof is formal/minsel_z3.py,
+#            which is why `inv`/`trans` carry min-select as an assumed lemma.
+[options]
+mode prove
+depth 1
+
+[engines]
+smtbmc z3
+
+[script]
+read_verilog -formal pifo.v
+hierarchy -top pifo
+expose w:_117 w:_121 w:_126 w:_131 w:_136 w:_141 w:_146 w:_151 w:_156 w:_161 w:_166 w:_171 w:_176 w:_181 w:_186 w:_191
+expose w:_391 w:_388 w:_403 w:_400 w:_423 w:_420 w:_435 w:_432 w:_463 w:_460 w:_475 w:_472 w:_495 w:_492 w:_507 w:_504
+expose w:_566
+read_verilog -formal -sv pifo_fv.sv
+prep -top pifo_fv -flatten
+
+[files]
+../../src/pifo.v
+pifo_fv.sv

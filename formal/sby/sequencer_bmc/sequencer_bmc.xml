@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+<testsuite timestamp="2026-11-01T19:40:30" hostname="iTechs-MacBook-Pro.local" package="sequencer" id="0" name="bmc" tests="4" errors="0" failures="0" time="0" skipped="0">
+<properties>
+<property name="os" value="Darwin"/>
+<property name="expect" value="PASS"/>
+<property name="status" value="PASS"/>
+</properties>
+<testcase classname="bmc" name="build execution" time="0">
+</testcase>
+<testcase classname="bmc" name="Property ASSERT in sequencer_fv at sequencer_fv.sv:60.7-60.49" time="0" type="ASSERT" location="sequencer_fv.sv:60.7-60.49" id="a_fetch_toggle">
+</testcase>
+<testcase classname="bmc" name="Property ASSERT in sequencer_fv at sequencer_fv.sv:69.7-69.39" time="0" type="ASSERT" location="sequencer_fv.sv:69.7-69.39" id="a_noStall_ops">
+</testcase>
+<testcase classname="bmc" name="Property ASSERT in sequencer_fv at sequencer_fv.sv:74.7-74.54" time="0" type="ASSERT" location="sequencer_fv.sv:74.7-74.54" id="a_pc_advances">
+</testcase>
+<testcase classname="bmc" name="Property ASSERT in sequencer_fv at sequencer_fv.sv:64.5-64.48" time="0" type="ASSERT" location="sequencer_fv.sv:64.5-64.48" id="a_stall_in_execute">
+</testcase>
+<system-out>SBY 19:40:29 [sequencer_bmc] Removing directory '/Users/barsat/PE-Chip/formal/sby/sequencer_bmc'.
+SBY 19:40:29 [sequencer_bmc] Copy '/Users/barsat/PE-Chip/formal/sby/../../src/sequencer.v' to '/Users/barsat/PE-Chip/formal/sby/sequencer_bmc/src/sequencer.v'.
+SBY 19:40:29 [sequencer_bmc] Copy '/Users/barsat/PE-Chip/formal/sby/sequencer_fv.sv' to '/Users/barsat/PE-Chip/formal/sby/sequencer_bmc/src/sequencer_fv.sv'.
+SBY 19:40:29 [sequencer_bmc] engine_0: smtbmc z3
+SBY 19:40:29 [sequencer_bmc] base: starting process &quot;cd sequencer_bmc/src; yosys -ql ../model/design.log ../model/design.ys&quot;
+SBY 19:40:29 [sequencer_bmc] base: Warning: Encountered `parallel_case' comment! Such legacy hot comments are supported by Yosys, but are not part of any formal language specification. Using the Verilog `parallel_case' attribute or the SystemVerilog `unique' or `priority' keywords is recommended!
+SBY 19:40:29 [sequencer_bmc] base: finished (returncode=0)
+SBY 19:40:29 [sequencer_bmc] prep: starting process &quot;cd sequencer_bmc/model; yosys -ql design_prep.log design_prep.ys&quot;
+SBY 19:40:29 [sequencer_bmc] prep: finished (returncode=0)
+SBY 19:40:29 [sequencer_bmc] smt2: starting process &quot;cd sequencer_bmc/model; yosys -ql design_smt2.log design_smt2.ys&quot;
+SBY 19:40:29 [sequencer_bmc] smt2: finished (returncode=0)
+SBY 19:40:29 [sequencer_bmc] engine_0: starting process &quot;cd sequencer_bmc; yosys-smtbmc -s z3 --presat --noprogress -t 40  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2&quot;
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Solver: z3
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 0..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 0..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 1..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 1..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 2..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 2..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 3..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 3..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 4..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 4..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 5..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 5..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 6..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 6..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 7..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 7..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 8..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 8..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 9..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 9..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 10..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 10..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 11..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 11..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 12..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 12..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 13..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 13..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 14..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 14..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 15..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 15..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 16..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 16..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 17..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 17..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 18..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 18..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 19..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 19..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 20..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 20..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 21..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 21..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 22..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 22..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 23..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 23..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 24..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 24..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 25..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 25..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 26..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 26..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 27..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 27..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 28..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 28..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 29..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 29..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 30..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 30..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 31..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 31..
+SBY 19:40:29 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 32..
+SBY 19:40:30 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 32..
+SBY 19:40:30 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 33..
+SBY 19:40:30 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 33..
+SBY 19:40:30 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 34..
+SBY 19:40:30 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 34..
+SBY 19:40:30 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 35..
+SBY 19:40:30 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 35..
+SBY 19:40:30 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 36..
+SBY 19:40:30 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 36..
+SBY 19:40:30 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 37..
+SBY 19:40:30 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 37..
+SBY 19:40:30 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 38..
+SBY 19:40:30 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 38..
+SBY 19:40:30 [sequencer_bmc] engine_0: ##   0:00:00  Checking assumptions in step 39..
+SBY 19:40:30 [sequencer_bmc] engine_0: ##   0:00:00  Checking assertions in step 39..
+SBY 19:40:30 [sequencer_bmc] engine_0: ##   0:00:00  Status: passed
+SBY 19:40:30 [sequencer_bmc] engine_0: finished (returncode=0)
+SBY 19:40:30 [sequencer_bmc] engine_0: Status returned by engine: pass
+SBY 19:40:30 [sequencer_bmc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 19:40:30 [sequencer_bmc] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 19:40:30 [sequencer_bmc] summary: engine_0 (smtbmc z3) returned pass
+SBY 19:40:30 [sequencer_bmc] summary: engine_0 did not produce any traces
+SBY 19:40:30 [sequencer_bmc] DONE (PASS, rc=0)
+</system-out>
+<system-err>
+</system-err>
+</testsuite>
+</testsuites>

@@ -1,0 +1,193 @@
+=== E16 mutation sweep (Hardcaml regen for seq+pifo, direct Verilog for pe_soc) ===
+pristine baseline check...
+  baseline PASS (all oracles green on pristine source)
+
+--- seq (lib/seq/seq.ml, Hardcaml regen): 63 mutants ---
+  [KILLED by seq_features] seq#0 op_eq_i  L83: '==:.' -> '<>:.'
+  [KILLED by seq_features] seq#1 const_val  L83: '==:. 0' -> '==:. 1'
+  [KILLED by seq_features] seq#2 const_width  L83: 'of_int ~width:6 8' -> 'of_int ~width:6 9'
+  [KILLED by seq_features] seq#3 op_sub_i  L84: '-:.' -> '+:.'
+  [KILLED by seq_features] seq#4 const_val  L84: '-:. 1' -> '-:. 2'
+  [SURVIVED] seq#5 op_lt_le  L89: '<:' -> '<=:'
+  [KILLED by seq_features] seq#6 op_and  L90: '&:' -> '|:'
+  [KILLED by pe_soc_a3_tb] seq#7 op_eq_i  L96: '==:.' -> '<>:.'
+  [KILLED by pe_soc_a3_tb] seq#8 const_val  L96: '==:. 1' -> '==:. 2'
+  [KILLED by pe_soc_a3_tb] seq#9 op_eq_i  L97: '==:.' -> '<>:.'
+  [KILLED by pe_soc_a3_tb] seq#10 op_add_i  L99: '+:.' -> '-:.'
+  [KILLED by pe_soc_a3_tb] seq#11 const_val  L99: '+:. 1' -> '+:. 2'
+  [KILLED by pe_soc_a3_tb] seq#12 op_eq_i  L100: '==:.' -> '<>:.'
+  [KILLED by seq_features] seq#13 op_eq_i  L104: '==:.' -> '<>:.'
+  [KILLED by seq_features] seq#14 op_ne_i  L104: '<>:.' -> '==:.'
+  [KILLED by seq_features] seq#15 const_val  L104: '==:. 0' -> '==:. 1'
+  [KILLED by seq_features] seq#16 op_eq_i  L105: '==:.' -> '<>:.'
+  [KILLED by seq_features] seq#17 const_val  L105: '==:. 1' -> '==:. 2'
+  [KILLED by seq_features] seq#18 op_add_i  L106: '+:.' -> '-:.'
+  [KILLED by seq_features] seq#19 const_val  L106: '+:. 1' -> '+:. 2'
+  [KILLED by pe_soc_setm_tb] seq#20 op_add  L113: '+:' -> '-:'
+  [KILLED by pe_soc_setm_tb] seq#21 op_add_i  L114: '+:.' -> '-:.'
+  [KILLED by pe_soc_setm_tb] seq#22 const_val  L114: '+:. 1' -> '+:. 2'
+  [KILLED by pe_soc_a3_tb] seq#23 op_eq_i  L116: '==:.' -> '<>:.'
+  [KILLED by pe_soc_reprog_tb] seq#24 op_add  L124: '+:' -> '-:'
+  [KILLED by pe_soc_reprog_tb] seq#25 op_add_i  L125: '+:.' -> '-:.'
+  [KILLED by pe_soc_reprog_tb] seq#26 const_val  L125: '+:. 1' -> '+:. 2'
+  [KILLED by pe_soc_a3_tb] seq#27 op_eq_i  L127: '==:.' -> '<>:.'
+  [KILLED by pe_soc_a3_tb] seq#28 op_add_i  L129: '+:.' -> '-:.'
+  [KILLED by pe_soc_a3_tb] seq#29 const_val  L129: '+:. 1' -> '+:. 2'
+  [KILLED by pe_soc_a3_tb] seq#30 op_eq_i  L130: '==:.' -> '<>:.'
+  [KILLED by pe_soc_a3_tb] seq#31 op_eq_i  L131: '==:.' -> '<>:.'
+  [KILLED by pe_soc_a3_tb] seq#32 const_val  L131: '==:. 0' -> '==:. 1'
+  [KILLED by pe_soc_bridge_tb] seq#33 op_add_i  L132: '+:.' -> '-:.'
+  [KILLED by pe_soc_bridge_tb] seq#34 const_val  L132: '+:. 1' -> '+:. 2'
+  [KILLED by seq_features] seq#35 op_sub_i  L133: '-:.' -> '+:.'
+  [KILLED by seq_features] seq#36 const_val  L133: '-:. 1' -> '-:. 2'
+  [KILLED by pe_soc_a3_tb] seq#37 op_eq_i  L135: '==:.' -> '<>:.'
+  [KILLED by seq_features] seq#38 op_eq  L137: '==:' -> '<>:'
+  [KILLED by seq_features] seq#39 op_add_i  L139: '+:.' -> '-:.'
+  [KILLED by seq_features] seq#40 const_val  L139: '+:. 1' -> '+:. 2'
+  [KILLED by pe_soc_a3_tb] seq#41 op_eq_i  L141: '==:.' -> '<>:.'
+  [KILLED by pe_soc_a3_tb] seq#42 op_eq_i  L149: '==:.' -> '<>:.'
+  [KILLED by pe_soc_a3_tb] seq#43 const_val  L149: '==:. 2' -> '==:. 3'
+  [KILLED by pe_soc_a3_tb] seq#44 op_add_i  L153: '+:.' -> '-:.'
+  [KILLED by pe_soc_a3_tb] seq#45 const_val  L153: '+:. 1' -> '+:. 2'
+  [KILLED by pe_soc_a3_tb] seq#46 op_eq_i  L154: '==:.' -> '<>:.'
+  [KILLED by pe_soc_setm_tb] seq#47 const_val  L154: '==:. 3' -> '==:. 4'
+  [KILLED by pe_soc_bridge_tb] seq#48 op_add_i  L157: '+:.' -> '-:.'
+  [KILLED by pe_soc_bridge_tb] seq#49 const_val  L157: '+:. 1' -> '+:. 2'
+  [KILLED by pe_soc_a3_tb] seq#50 op_eq_i  L164: '==:.' -> '<>:.'
+  [KILLED by pe_soc_a3_tb] seq#51 const_val  L164: '==:. 1' -> '==:. 2'
+  [KILLED by pe_soc_a3_tb] seq#52 op_add  L165: '+:' -> '-:'
+  [KILLED by pe_soc_a3_tb] seq#53 op_add_i  L166: '+:.' -> '-:.'
+  [KILLED by pe_soc_a3_tb] seq#54 const_val  L166: '+:. 1' -> '+:. 2'
+  [KILLED by seq_features] seq#55 op_eq_i  L168: '==:.' -> '<>:.'
+  [KILLED by seq_features] seq#56 op_eq  L177: '==:' -> '<>:'
+  [KILLED by seq_features] seq#57 op_add_i  L178: '+:.' -> '-:.'
+  [KILLED by seq_features] seq#58 const_val  L178: '+:. 1' -> '+:. 2'
+  [KILLED by seq_features] seq#59 op_add_i  L179: '+:.' -> '-:.'
+  [KILLED by seq_features] seq#60 const_val  L179: '+:. 1' -> '+:. 2'
+  [SURVIVED] seq#61 op_add_i  L182: '+:.' -> '-:.'
+  [SURVIVED] seq#62 const_val  L182: '+:. 1' -> '+:. 2'
+
+--- pifo (rtl/pifo.ml, Hardcaml regen): 9 mutants ---
+  [KILLED by pifo_diff] pifo#0 op_and  L53: '&:' -> '|:'
+  [KILLED by pifo_diff] pifo#1 op_or  L53: '|:' -> '&:'
+  [KILLED by pe_soc_setm_tb] pifo#2 op_le_lt  L53: '<=:' -> '<:'
+  [KILLED by pifo_diff] pifo#3 op_or  L72: '|:' -> '&:'
+  [KILLED by pifo_diff] pifo#4 op_or  L85: '|:' -> '&:'
+  [KILLED by pifo_diff] pifo#5 op_and  L95: '&:' -> '|:'
+  [KILLED by pifo_diff] pifo#6 op_eq_i  L95: '==:.' -> '<>:.'
+  [KILLED by pifo_diff] pifo#7 op_and  L96: '&:' -> '|:'
+  [KILLED by pifo_diff] pifo#8 op_eq_i  L96: '==:.' -> '<>:.'
+
+--- soc (/Users/barsat/PE-Chip/src/pe_soc.v, direct Verilog): 56 mutants ---
+  [KILLED by pe_soc_a3_tb] soc#0 idx_offby1  L19: '[1]' -> '[0]'
+  [KILLED by pe_soc_a3_tb] soc#1 idx_offby1  L20: '[2]' -> '[1]'
+  [KILLED by seq_features] soc#2 idx_offby1  L21: '[3]' -> '[2]'
+  [KILLED by pe_soc_a3_tb] soc#3 op_eq_ne  L29: '==' -> '!='
+  [SURVIVED] soc#4 idx_width  L36: '[30:0]' -> '[29:0]'
+  [KILLED by pe_soc_a3_tb] soc#5 op_add_sub  L37: '+' -> '-'
+  [KILLED by pe_soc_a3_tb] soc#6 op_eq_ne  L38: '==' -> '!='
+  [KILLED by pe_soc_a3_tb] soc#7 const_dec  L38: "6'd31" -> "6'd32"
+  [KILLED by pe_soc_a3_tb] soc#8 op_add_sub  L40: '+' -> '-'
+  [KILLED by pe_soc_a3_tb] soc#9 op_or_and  L45: '|' -> '&'
+  [SURVIVED] soc#10 idx_width  L97: '[8:0]' -> '[7:0]'
+  [SURVIVED] soc#11 op_and_or  L98: '&' -> '|'
+  [KILLED by pe_soc_a3_tb] soc#12 drop_assign  L104: 'assign instr = mem_dout;' -> '// DROPPED: assign instr = mem_dout;'
+  [KILLED by pe_soc_a3_tb] soc#13 op_add_sub  L110: '+' -> '-'
+  [KILLED by pe_soc_a3_tb] soc#14 op_eq_ne  L110: '==' -> '!='
+  [SURVIVED] soc#15 idx_width  L110: '[31:0]' -> '[30:0]'
+  [KILLED by pe_soc_a3_tb] soc#16 op_sub_add  L118: '-' -> '+'
+  [KILLED by pe_soc_a3_tb] soc#17 idx_width  L118: '[31:0]' -> '[30:0]'
+  [SURVIVED] soc#18 idx_offby1  L119: '[31]' -> '[30]'
+  [KILLED by pe_soc_a3_tb] soc#19 op_and_or  L120: '&' -> '|'
+  [KILLED by pe_soc_a11_tb] soc#20 op_and_or  L128: '&' -> '|'
+  [SURVIVED] soc#21 idx_width  L128: '[7:0]' -> '[6:0]'
+  [KILLED by soc_extra] soc#22 op_and_or  L131: '&' -> '|'
+  [KILLED by soc_extra] soc#23 op_add_sub  L132: '+' -> '-'
+  [KILLED by soc_extra] soc#24 op_sub_add  L132: '-' -> '+'
+  [SURVIVED] soc#25 idx_width  L132: '[4:0]' -> '[3:0]'
+  [KILLED by pe_soc_a11_tb] soc#26 op_eq_ne  L142: '==' -> '!='
+  [KILLED by pe_soc_setm_tb] soc#27 const_hex  L156: "8'hFF" -> "8'h00"
+  [KILLED by pe_soc_a3_tb] soc#28 op_add_sub  L160: '+' -> '-'
+  [KILLED by pe_soc_setm_tb] soc#29 op_eq_ne  L163: '==' -> '!='
+  [KILLED by pe_soc_setm_tb] soc#30 op_and_or  L166: '&' -> '|'
+  [KILLED by pe_soc_setm_tb] soc#31 op_or_and  L166: '|' -> '&'
+  [KILLED by pe_soc_setm_tb] soc#32 op_eq_ne  L168: '==' -> '!='
+  [KILLED by pe_soc_setm_tb] soc#33 op_and_or  L168: '&' -> '|'
+  [KILLED by pe_soc_setm_tb] soc#34 op_or_and  L169: '|' -> '&'
+  [KILLED by pe_soc_a13_tb] soc#35 op_ne_eq  L171: '!=' -> '=='
+  [SURVIVED] soc#36 const_dec  L194: "4'd0" -> "4'd1"
+  [KILLED by pe_soc_a3_tb] soc#37 op_sub_add  L195: '-' -> '+'
+  [SURVIVED] soc#38 op_ge_gt  L195: '>=' -> '>'
+  [SURVIVED] soc#39 op_sub_add  L220: '-' -> '+'
+  [KILLED by soc_extra] soc#40 op_ge_gt  L221: '>=' -> '>'
+  [KILLED by pe_soc_setm_tb] soc#41 idx_offby1  L230: '[4]' -> '[3]'
+  [KILLED by pe_soc_bridge_tb] soc#42 drop_assign  L232: 'assign rx_data_to_seq = rx_head[15:0];   // RXLD: feed the RX head data back to the sequencer' -> '// DROPPED: assign rx_data_to_seq = rx_head[15:0];'
+  [KILLED by pe_soc_a3_tb] soc#43 op_ne_eq  L234: '!=' -> '=='
+  [SURVIVED] soc#44 op_add_sub  L235: '+' -> '-'
+  [SURVIVED] soc#45 const_dec  L235: "4'd1" -> "4'd2"
+  [KILLED by pe_soc_a3_tb] soc#46 const_dec  L241: "5'd1" -> "5'd2"
+  [KILLED by pe_soc_a3_tb] soc#47 const_dec  L243: "5'd1" -> "5'd2"
+  [SURVIVED] soc#48 op_sub_add  L245: '-' -> '+'
+  [SURVIVED] soc#49 const_dec  L248: "5'd2" -> "5'd3"
+  [KILLED by pe_soc_a3_tb] soc#50 op_or_and  L252: '|' -> '&'
+  [KILLED by pe_soc_a3_tb] soc#51 idx_offby1  L261: '[7]' -> '[6]'
+  [KILLED by pe_soc_a3_tb] soc#52 drop_assign  L263: 'assign uo_out  = status_sel ? status_word : (rx_rden ? rx_head[7:0]  : pins[7:0]);' -> '// DROPPED: assign uo_out  = status_sel ? status_word : (rx_rden ? rx_head[7:0]  : pins[7:0]);'
+  [KILLED by pe_soc_a3_tb] soc#53 drop_assign  L264: 'assign uio_out = rx_rden ? rx_head[15:8] : pins[15:8];' -> '// DROPPED: assign uio_out = rx_rden ? rx_head[15:8] : pins[15:8];'
+  [SURVIVED] soc#54 const_hex  L265: "8'hFF" -> "8'h00"
+  [KILLED by pe_soc_setm_tb] soc#55 drop_assign  L265: "assign uio_oe  = rx_rden ? 8'hFF         : uio_oe_r;" -> "// DROPPED: assign uio_oe  = rx_rden ? 8'hFF         : uio_oe_r;"
+
+================= MUTATION SCORE =================
+killed/total = 110/128  (85.9%)
+
+per-module:
+  pifo  9/9
+  seq   60/63
+  soc   41/56
+
+per-family:
+  const_dec      3/6
+  const_hex      1/2
+  const_val      22/23
+  const_width    1/1
+  drop_assign    5/5
+  idx_offby1     5/6
+  idx_width      1/6
+  op_add         3/3
+  op_add_i       12/13
+  op_add_sub     5/6
+  op_and         4/4
+  op_and_or      5/6
+  op_eq          2/2
+  op_eq_i        18/18
+  op_eq_ne       6/6
+  op_ge_gt       1/2
+  op_le_lt       1/1
+  op_lt_le       0/1
+  op_ne_eq       2/2
+  op_ne_i        1/1
+  op_or          3/3
+  op_or_and      4/4
+  op_sub_add     3/5
+  op_sub_i       2/2
+
+survivors:
+  seq#5 op_lt_le L89: '<:' -> '<=:'
+  seq#61 op_add_i L182: '+:.' -> '-:.'
+  seq#62 const_val L182: '+:. 1' -> '+:. 2'
+  soc#4 idx_width L36: '[30:0]' -> '[29:0]'
+  soc#10 idx_width L97: '[8:0]' -> '[7:0]'
+  soc#11 op_and_or L98: '&' -> '|'
+  soc#15 idx_width L110: '[31:0]' -> '[30:0]'
+  soc#18 idx_offby1 L119: '[31]' -> '[30]'
+  soc#21 idx_width L128: '[7:0]' -> '[6:0]'
+  soc#25 idx_width L132: '[4:0]' -> '[3:0]'
+  soc#36 const_dec L194: "4'd0" -> "4'd1"
+  soc#38 op_ge_gt L195: '>=' -> '>'
+  soc#39 op_sub_add L220: '-' -> '+'
+  soc#44 op_add_sub L235: '+' -> '-'
+  soc#45 const_dec L235: "4'd1" -> "4'd2"
+  soc#48 op_sub_add L245: '-' -> '+'
+  soc#49 const_dec L248: "5'd2" -> "5'd3"
+  soc#54 const_hex L265: "8'hFF" -> "8'h00"
+
+full table -> /Users/barsat/PE-Chip/formal/mutation_sweep/results.tsv

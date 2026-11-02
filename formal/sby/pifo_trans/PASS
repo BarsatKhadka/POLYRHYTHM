@@ -1,0 +1,4 @@
+Elapsed clock time [H:MM:SS (secs)]: 0:02:03 (123)
+Elapsed process time [H:MM:SS (secs)]: 0:01:39 (99)
+engine_0 (smtbmc z3) returned pass
+engine_0 did not produce any traces

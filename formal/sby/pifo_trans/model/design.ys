@@ -1,0 +1,13 @@
+# running in pifo_trans/src/
+read_verilog -formal pifo.v
+hierarchy -top pifo
+expose w:_117 w:_121 w:_126 w:_131 w:_136 w:_141 w:_146 w:_151 w:_156 w:_161 w:_166 w:_171 w:_176 w:_181 w:_186 w:_191
+expose w:_391 w:_388 w:_403 w:_400 w:_423 w:_420 w:_435 w:_432 w:_463 w:_460 w:_475 w:_472 w:_495 w:_492 w:_507 w:_504
+expose w:_566
+read_verilog -formal -sv -DTRANS pifo_fv.sv
+prep -top pifo_fv -flatten
+
+hierarchy -smtcheck
+rename -witness
+write_jny -no-connections ../model/design.json
+write_rtlil ../model/design.il

@@ -14,7 +14,10 @@ Toolchain: `export PATH=_opam/bin:$PATH` (OCaml) · `source local-flow/env.sh` (
 | Timing resolution | 1 tick = 1 cycle = **20 ns** @50 MHz | architectural | one appointment fire-time step = one time-base increment |
 | Appointment queue depth | 16 entries | measured | `rtl/pifo.ml` (`depth = 16`), proven correct in z3 + differential |
 | Appointment payload (A2) | 34 bits/entry: `mask[16] + values[16] + mode[2]` (atomic multi-pin) | measured | `rtl/pifo.ml`; `SETM` opcode 7, `formal/atomic_multipin_z3.py` + `rtl/pe_soc_setm_tb.v` |
-| Appointment issue rate | ~1 per 2 cycles → **~25 M appointments/s** @50 MHz | architectural | two-phase fetch = 2 clocks/instruction (`lib/seq`, `test/schedcert`) |
+| Dispatch capacity (fire, burst) | **1 appointment/cycle = 50 M dispatches/s** @50 MHz | architectural | the fire path pops + applies one queued appointment per clock; sustainable only while the 16-entry queue is pre-filled (a burst) |
+| Sustained production (replenish) | **1 appointment per 2 cycles = 25 M/s** @50 MHz | architectural | two-phase fetch = 2 clocks/instruction; the sequencer cannot issue faster than this, so long runs are dispatch-limited by production, not by the fire path |
+| Real-firmware throughput | **< 25 M/s** (LOAD/SETC/BRNZ/WAITPIN cost cycles but emit nothing) | architectural | measure per firmware via the certifier's cycle model (`test/certmodel`, `test/schedcert`) |
+| Max single-pin edge rate | **25 MHz square wave** (1 edge/cycle = 50 M transitions/s), e.g. SPI SCK ≤ 25 MHz | architectural | one edge dispatched per cycle; a 25 MHz square needs an edge every 20 ns = every clock → within dispatch capacity, at the burst limit |
 | Scheduling horizon | **32-bit time base → 2^31 ticks (~43 s @50 MHz)**, wrap-safe serial-number compare (A1) | measured | `src/pe_soc.v`; `formal/wrap_safe_time_z3.py` + `rtl/pe_soc_wrap_tb.v` |
 | Reaction latency (input edge → dependent output) | **2 cyc / 40 ns** produce; 4 cyc / 80 ns end-to-end | measured | `dune exec ./test/latency/latency_test.exe` (real sequencer in Cyclesim) |
 | Hardware threads | 1 (v1); N planned (A8) | measured | single program context today |
@@ -26,7 +29,8 @@ Toolchain: `export PATH=_opam/bin:$PATH` (OCaml) · `source local-flow/env.sh` (
 | Receive path (A3/A4) | 16-entry × 18-bit RX FIFO `(tag, data)` + overflow flag + parallel read-back | measured | `src/pe_soc.v`; `rtl/pe_soc_a3_tb.v` |
 | Hardware threads (A8, concurrency variant) | **N=4** contexts, shared PIFO, round-robin token, disjoint ownership; **440,531 µm²** (~73% at 4×4 → hardens at 6×4/8×4 or N=3) | measured | `src/pe_soc_mt.v`; `rtl/pe_soc_mt_tb.v` (C9 + spatial B4); yosys synth |
 | Area — program SRAM (512×32, Track 2) | 79,720 µm² (~14.5% of 6×4) | measured | prior IHP SRAM harden (`docs/sram-solution.md`) |
-| Setup timing (SoC) | meets 50 MHz, WNS 0.00 (synth estimate; GDS STA clean) | measured | yosys+OpenSTA; LibreLane STA (3 corners) in the gds job |
+| **Post-PnR routed STA (authoritative, CORRECTED)** | **typ: setup WNS 0.00 ns (MET). fast: setup WNS −0.73 ns (VIOLATED). slow: setup WNS −20.2 ns (VIOLATED), setup TNS −20,795 ns.** Hold: typ/slow 0, fast −0.068 ns. The design meets 50 MHz **only at the typ corner**; fast and slow do NOT close. | measured | LibreLane/OpenROAD `55-openroad-stapostpnr` metrics from the gds artifact (`timing__setup__wns__corner:*`) — downloaded + read, not inferred from the job completing |
+| ⚠️ Prior claim retracted | "meets 50 MHz, WNS 0.00, 3 corners clean" was WRONG — a *synth estimate*, not the routed STA; the GDS job completing does not imply positive slack. The routed numbers above supersede it. The chip is a **typ-corner 50 MHz** part; across PVT it needs timing-closure work (pipeline the PIFO min-select / fire path — the slow-corner worst path is a long flop→flop combinational path) or a lower documented clock. | note | — |
 | GDS sign-off | 0 routing violations, LVS clean, KLayout+Magic DRC clean | measured | LibreLane / IHP CMOS5L flow |
 
 **Notes on honesty.** The architectural values (issue rate, timing resolution, reaction latency) follow

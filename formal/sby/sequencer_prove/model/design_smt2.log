@@ -1,0 +1,66 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
+
+-- Executing script file `design_smt2.ys' --
+
+1. Executing RTLIL frontend.
+Input filename: design_prep.il
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `sequencer_fv'. Setting top module to sequencer_fv.
+
+2.1. Analyzing design hierarchy..
+Top module:  \sequencer_fv
+
+2.2. Analyzing design hierarchy..
+Top module:  \sequencer_fv
+Removed 0 unused modules.
+Module sequencer_fv directly or indirectly contains formal properties -> setting "keep" attribute.
+
+3. Executing FORMALFF pass.
+
+4. Executing DFFUNMAP pass (unmap clock enable and synchronous reset from FFs).
+
+5. Printing statistics.
+
+=== sequencer_fv ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      262 wires
+     1469 wire bits
+      239 public wires
+     1438 public wire bits
+        7 ports
+       68 port bits
+      132 cells
+        2   $add
+       10   $anyinit
+        4   $assert
+        1   $assume
+       26   $eq
+        8   $ff
+        4   $logic_and
+        7   $logic_not
+        3   $logic_or
+       60   $mux
+        3   $not
+        1   $pmux
+        1   $scopeinfo
+        2   $sub
+
+6. Executing SMT2 backend.
+
+6.1. Executing BMUXMAP pass.
+
+6.2. Executing DEMUXMAP pass.
+Creating SMT-LIBv2 representation of module sequencer_fv.
+
+End of script. Logfile hash: 6bd0bf702e, CPU: user 0.02s system 0.01s, MEM: 23.25 MB peak
+Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
+Time spent: 74% 2x write_smt2 (0 sec), 15% 2x read_rtlil (0 sec), ...

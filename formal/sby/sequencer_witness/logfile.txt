@@ -1,0 +1,34 @@
+SBY 19:41:09 [sequencer_witness] Removing directory '/Users/barsat/PE-Chip/formal/sby/sequencer_witness'.
+SBY 19:41:09 [sequencer_witness] Copy '/Users/barsat/PE-Chip/formal/sby/../../src/sequencer.v' to '/Users/barsat/PE-Chip/formal/sby/sequencer_witness/src/sequencer.v'.
+SBY 19:41:09 [sequencer_witness] Copy '/Users/barsat/PE-Chip/formal/sby/sequencer_fv.sv' to '/Users/barsat/PE-Chip/formal/sby/sequencer_witness/src/sequencer_fv.sv'.
+SBY 19:41:09 [sequencer_witness] engine_0: smtbmc z3
+SBY 19:41:09 [sequencer_witness] base: starting process "cd sequencer_witness/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 19:41:09 [sequencer_witness] base: Warning: Encountered `parallel_case' comment! Such legacy hot comments are supported by Yosys, but are not part of any formal language specification. Using the Verilog `parallel_case' attribute or the SystemVerilog `unique' or `priority' keywords is recommended!
+SBY 19:41:09 [sequencer_witness] base: finished (returncode=0)
+SBY 19:41:09 [sequencer_witness] prep: starting process "cd sequencer_witness/model; yosys -ql design_prep.log design_prep.ys"
+SBY 19:41:09 [sequencer_witness] prep: finished (returncode=0)
+SBY 19:41:09 [sequencer_witness] smt2: starting process "cd sequencer_witness/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 19:41:09 [sequencer_witness] smt2: finished (returncode=0)
+SBY 19:41:09 [sequencer_witness] engine_0: starting process "cd sequencer_witness; yosys-smtbmc -s z3 --presat --noprogress -t 24  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY 19:41:09 [sequencer_witness] engine_0: ##   0:00:00  Solver: z3
+SBY 19:41:09 [sequencer_witness] engine_0: ##   0:00:00  Checking assumptions in step 0..
+SBY 19:41:09 [sequencer_witness] engine_0: ##   0:00:00  Checking assertions in step 0..
+SBY 19:41:09 [sequencer_witness] engine_0: ##   0:00:00  Checking assumptions in step 1..
+SBY 19:41:09 [sequencer_witness] engine_0: ##   0:00:00  Checking assertions in step 1..
+SBY 19:41:09 [sequencer_witness] engine_0: ##   0:00:00  BMC failed!
+SBY 19:41:09 [sequencer_witness] engine_0: ##   0:00:00  Assert failed in sequencer_fv: w_reach_execute
+SBY 19:41:09 [sequencer_witness] engine_0: ##   0:00:00  Assert failed in sequencer_fv: w_reach_stall
+SBY 19:41:09 [sequencer_witness] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace.vcd
+SBY 19:41:09 [sequencer_witness] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace_tb.v
+SBY 19:41:09 [sequencer_witness] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace.smtc
+SBY 19:41:09 [sequencer_witness] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace.yw
+SBY 19:41:09 [sequencer_witness] engine_0: ##   0:00:00  Status: failed
+SBY 19:41:09 [sequencer_witness] engine_0: finished (returncode=1)
+SBY 19:41:09 [sequencer_witness] engine_0: Status returned by engine: FAIL
+SBY 19:41:09 [sequencer_witness] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 19:41:09 [sequencer_witness] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 19:41:09 [sequencer_witness] summary: engine_0 (smtbmc z3) returned FAIL
+SBY 19:41:09 [sequencer_witness] summary: counterexample trace: sequencer_witness/engine_0/trace.vcd
+SBY 19:41:09 [sequencer_witness] summary:   failed assertion sequencer_fv.w_reach_execute at sequencer_fv.sv:78.5-78.35 step 1
+SBY 19:41:09 [sequencer_witness] summary:   failed assertion sequencer_fv.w_reach_stall at sequencer_fv.sv:79.5-79.39 step 1
+SBY 19:41:09 [sequencer_witness] DONE (FAIL, rc=0)

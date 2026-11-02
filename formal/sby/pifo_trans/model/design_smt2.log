@@ -1,0 +1,71 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
+
+-- Executing script file `design_smt2.ys' --
+
+1. Executing RTLIL frontend.
+Input filename: design_prep.il
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `pifo_fv'. Setting top module to pifo_fv.
+
+2.1. Analyzing design hierarchy..
+Top module:  \pifo_fv
+
+2.2. Analyzing design hierarchy..
+Top module:  \pifo_fv
+Removed 0 unused modules.
+Module pifo_fv directly or indirectly contains formal properties -> setting "keep" attribute.
+
+3. Executing FORMALFF pass.
+
+4. Executing DFFUNMAP pass (unmap clock enable and synchronous reset from FFs).
+
+5. Printing statistics.
+
+=== pifo_fv ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      763 wires
+     4755 wire bits
+      577 public wires
+     4511 public wire bits
+        9 ports
+       72 port bits
+      602 cells
+       16   $add
+       49   $and
+       56   $anyinit
+        6   $assert
+        8   $assume
+       54   $eq
+       12   $ff
+       17   $le
+       53   $logic_and
+       31   $logic_not
+       15   $lt
+      194   $mux
+       40   $not
+       45   $or
+        1   $reduce_and
+        1   $reduce_bool
+        1   $scopeinfo
+        2   $shiftx
+        1   $sub
+
+6. Executing SMT2 backend.
+
+6.1. Executing BMUXMAP pass.
+
+6.2. Executing DEMUXMAP pass.
+Creating SMT-LIBv2 representation of module pifo_fv.
+
+End of script. Logfile hash: cbc244e505, CPU: user 0.03s system 0.01s, MEM: 24.80 MB peak
+Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
+Time spent: 78% 2x write_smt2 (0 sec), 15% 2x read_rtlil (0 sec), ...

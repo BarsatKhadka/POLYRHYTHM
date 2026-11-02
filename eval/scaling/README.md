@@ -84,45 +84,56 @@ protocol mostly costs *its program store*, not its control FSM.
 
 ## G4 -- area per concurrent protocol vs a per-pin-timer (PIO-style) baseline
 
-See `docs/pio_baseline.md`: a PIO-style design decentralises timing into **one
-timer/counter per state machine** with **no shared queue**; PE-Chip centralises it into
-**one shared PIFO**. So, holding the per-protocol sequencer+program and the shared
-pin-driver/loader glue identical between the two (they cancel), the *sole* architectural
-difference in area is:
+**CORRECTION (supersedes an earlier version of this section that claimed a crossover
+at ~19 concurrent protocols -- that claim was wrong; see "Why the old crossover was
+wrong" below).**
 
-* **PE-Chip** pays for **one shared PIFO**, a *fixed* cost (108412.063200 um^2 at
-  depth 16, measured), amortised across *all* concurrent protocols.
-* **PIO-style** pays for **one timer block per protocol**, a cost that grows *linearly*:
-  P x 5771.304000 um^2.
+To run **P protocols concurrently**, PE-Chip needs **P hardware threads**. From the
+thread sweep above that is the MEASURED
 
-> **`estimate`** -- the per-SM timer block is **5771.304000 um^2** (`pio_timer`,
-> `eval/scaling/logs/pio_timer_estimate.log`). Basis: a representative RP2040-PIO-style
-> per-state-machine timing block = 24-bit fractional clock divider (16 int + 8 frac,
-> RP2040 datasheet S3.5.3) + a 32-bit free-running counter + a 32-bit wrap-safe
-> "fire when due" compare -- i.e. exactly the time base PE-Chip instantiates **once** and
-> shares. It is an estimate of the timing block only; a real PIO SM also carries TX/RX
-> FIFOs, so this is a *lower bound* on the per-protocol cost a per-pin-timer design pays.
+\[ A_{\mathrm{PE}}(P) \approx 93{,}000 + 86{,}800\,P \ \ \mu m^2 \]
 
-### Incremental (architectural-difference) table
+so PE-Chip's **incremental cost per concurrent protocol is ~86.8 k um^2**, and that
+increment is **dominated by the per-thread 32x32 program memory (82.7 k)**, not the
+sequencer FSM (15 k) or the shared PIFO (which is fixed, not per-protocol).
 
-| #protocols P | PE-Chip adds (shared PIFO, fixed) | PIO-style adds (P x timer) | cheaper to add |
-|-------------:|----------------------------------:|---------------------------:|:--------------:|
-| 1 | 108412.063200 | 5771 | PIO-style |
-| 2 | 108412.063200 | 11543 | PIO-style |
-| 4 | 108412.063200 | 23085 | PIO-style |
-| 8 | 108412.063200 | 46170 | PIO-style |
-| 16 | 108412.063200 | 92341 | PIO-style |
-| 19 | 108412.063200 | 109655 | PE-Chip |
-| 32 | 108412.063200 | 184682 | PE-Chip |
+A per-pin-timer (PIO-style) bank adds **one timer block (~5.8 k um^2, `estimate`,
+`logs/pio_timer_estimate.log`) per concurrent protocol**, plus a *small shared*
+instruction memory (a PIO SM shares a 32-entry program memory across SMs -- it does
+**not** carry an 82.7 k per-SM program store).
 
-**Crossover.** The shared PIFO equals **P\* = 108412.063200 / 5771.304000 ~= 18.8**
-per-SM timers. So a per-pin-timer (PIO-style) design is **smaller in silicon for up to
-~18.8 concurrent protocols**; at **~19+ concurrent protocols the shared
-queue amortises** and PE-Chip's area wins. (The PIO datasheet exposes only 8 SMs across
-two blocks, so in PIO's own envelope the per-pin-timer design is the smaller one on
-area -- PE-Chip's structural win is **qualitative**: out-of-order, time-ordered
-scheduling of many pins from one program, which a per-SM-timer design cannot express at
-any P -- see `docs/pio_baseline.md` S4.)
+| #protocols P | PE-Chip total `93k+86.8k·P` | PIO-style per-protocol increment | smaller |
+|-------------:|----------------------------:|---------------------------------:|:-------:|
+| 1  | ~180 k  | ~5.8 k + small shared  | **PIO-style** |
+| 4  | ~440 k  | ~23 k                  | **PIO-style** |
+| 8  | ~788 k  | ~46 k                  | **PIO-style** |
+| 16 | ~1.48 M | ~92 k                  | **PIO-style** |
+
+**Honest conclusion: a per-pin-timer bank is smaller in concurrent-hardware area at
+every realistic P** -- PE-Chip's per-concurrent-protocol increment (86.8 k) is ~15x a
+timer's (5.8 k). **PE-Chip does not win on concurrent-area.** Its advantages are
+elsewhere and are not area:
+1. **Reprogrammability over a library** (see G2): one frozen datapath runs 41+ protocols
+   from firmware; a timer bank needs per-protocol control logic (and a respin for
+   anything beyond simple timing). This is a *library / NRE* argument, **not** a
+   concurrent-hardware argument -- 41 selectable firmware protocols are **not** 41
+   concurrently-instantiated blocks, and area must **not** be divided by library size.
+2. **Out-of-order cross-pin scheduling**: the one shared time-ordered PIFO dispatches
+   appointments across *any* pins in time order from one program -- a bank of
+   independent per-pin timers cannot express this at any P (`docs/pio_baseline.md` S4).
+3. **The 86.8 k is program-memory-bound**: a shared SRAM program store (Track 2) across
+   threads would collapse the per-concurrent-protocol increment toward the sequencer
+   (~15 k), which *would* make concurrent area competitive -- but that is future work,
+   not the measured current design, and is stated as such.
+
+### Why the old crossover was wrong
+The retracted table held PE-Chip's incremental cost at the *fixed shared PIFO* (108 k)
+for all P and computed 108 k / 5.8 k ~= 19. That assumed each concurrent protocol is
+free beyond the shared PIFO -- i.e. that the per-thread program memory + sequencer
+"cancel" against the PIO side. They do **not** cancel: PE-Chip pays 82.7 k of program
+memory **per thread**, while a PIO SM shares a tiny 32-entry instruction memory. Once
+the un-cancelled per-thread cost is included (the G3 slope, 86.8 k/P), there is **no
+crossover** -- PE-Chip is larger per concurrent protocol at every P.
 
 ### Illustrative absolute comparison (`estimate`)
 

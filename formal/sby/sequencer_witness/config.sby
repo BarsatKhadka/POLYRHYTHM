@@ -1,0 +1,20 @@
+# Reachability / non-vacuity witnesses for the sequencer properties.
+# TRAP assertions (-DWITNESS) under `mode bmc` (smtbmc z3): FAIL + trace = witness.
+[options]
+mode bmc
+depth 24
+expect fail
+
+[engines]
+smtbmc z3
+
+[script]
+read_verilog -formal sequencer.v
+hierarchy -top sequencer
+expose w:_53 w:_118
+read_verilog -formal -sv -DWITNESS sequencer_fv.sv
+prep -top sequencer_fv -flatten
+
+[files]
+../../src/sequencer.v
+sequencer_fv.sv

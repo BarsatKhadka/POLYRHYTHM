@@ -1,0 +1,13 @@
+# running in sequencer_bmc/src/
+# expose _53 (fetch_phase) and _118 (next stalled) as output ports of
+# `sequencer` so the wrapper can observe them (hier. refs are unsupported).
+read_verilog -formal sequencer.v
+hierarchy -top sequencer
+expose w:_53 w:_118
+read_verilog -formal -sv sequencer_fv.sv
+prep -top sequencer_fv -flatten
+
+hierarchy -smtcheck
+rename -witness
+write_jny -no-connections ../model/design.json
+write_rtlil ../model/design.il

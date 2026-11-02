@@ -1,0 +1,21 @@
+# E4 (sequencer-side progress / no-livelock) on the GENERATED RTL
+# src/sequencer.v, via the sequencer_fv wrapper.
+[options]
+mode bmc
+depth 40
+
+[engines]
+smtbmc z3
+
+[script]
+# expose _53 (fetch_phase) and _118 (next stalled) as output ports of
+# `sequencer` so the wrapper can observe them (hier. refs are unsupported).
+read_verilog -formal sequencer.v
+hierarchy -top sequencer
+expose w:_53 w:_118
+read_verilog -formal -sv sequencer_fv.sv
+prep -top sequencer_fv -flatten
+
+[files]
+../../src/sequencer.v
+sequencer_fv.sv

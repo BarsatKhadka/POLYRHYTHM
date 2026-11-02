@@ -1,0 +1,844 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
+
+-- Executing script file `../model/design.ys' --
+
+1. Executing Verilog-2005 frontend: pifo.v
+Parsing formal Verilog input from `pifo.v' to AST representation.
+Warning: Encountered `parallel_case' comment! Such legacy hot comments are supported by Yosys, but are not part of any formal language specification. Using the Verilog `parallel_case' attribute or the SystemVerilog `unique' or `priority' keywords is recommended!
+Generating RTLIL representation for module `\pifo'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \pifo
+
+2.2. Analyzing design hierarchy..
+Top module:  \pifo
+Removed 0 unused modules.
+
+3. Executing EXPOSE pass (exposing internal signals as outputs).
+New module port: pifo/_191
+New module port: pifo/_186
+New module port: pifo/_181
+New module port: pifo/_176
+New module port: pifo/_171
+New module port: pifo/_166
+New module port: pifo/_161
+New module port: pifo/_156
+New module port: pifo/_151
+New module port: pifo/_146
+New module port: pifo/_141
+New module port: pifo/_136
+New module port: pifo/_131
+New module port: pifo/_126
+New module port: pifo/_121
+New module port: pifo/_117
+
+4. Executing EXPOSE pass (exposing internal signals as outputs).
+New module port: pifo/_507
+New module port: pifo/_504
+New module port: pifo/_495
+New module port: pifo/_492
+New module port: pifo/_475
+New module port: pifo/_472
+New module port: pifo/_463
+New module port: pifo/_460
+New module port: pifo/_435
+New module port: pifo/_432
+New module port: pifo/_423
+New module port: pifo/_420
+New module port: pifo/_403
+New module port: pifo/_400
+New module port: pifo/_391
+New module port: pifo/_388
+
+5. Executing EXPOSE pass (exposing internal signals as outputs).
+New module port: pifo/_566
+
+6. Executing Verilog-2005 frontend: pifo_fv.sv
+Parsing formal SystemVerilog input from `pifo_fv.sv' to AST representation.
+Generating RTLIL representation for module `\pifo_fv'.
+Successfully finished Verilog frontend.
+
+7. Executing PREP pass.
+
+7.1. Executing HIERARCHY pass (managing design hierarchy).
+
+7.1.1. Analyzing design hierarchy..
+Top module:  \pifo_fv
+Used module:     \pifo
+
+7.1.2. Analyzing design hierarchy..
+Top module:  \pifo_fv
+Used module:     \pifo
+Removed 0 unused modules.
+Module pifo_fv directly or indirectly contains formal properties -> setting "keep" attribute.
+
+7.2. Executing PROC pass (convert processes to netlists).
+
+7.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+7.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 32 switch rules as full_case in process $proc$pifo_fv.sv:91$711 in module pifo_fv.
+Marked 1 switch rules as full_case in process $proc$pifo.v:1510$686 in module pifo.
+Marked 1 switch rules as full_case in process $proc$pifo.v:1439$679 in module pifo.
+Marked 1 switch rules as full_case in process $proc$pifo.v:1368$672 in module pifo.
+Marked 1 switch rules as full_case in process $proc$pifo.v:1297$665 in module pifo.
+Removed a total of 0 dead cases.
+
+7.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 4 redundant assignments.
+Promoted 141 assignments to connections.
+
+7.2.4. Executing PROC_INIT pass (extract init attributes).
+Found init rule in `\pifo_fv.$proc$pifo_fv.sv:100$819'.
+  Set init value: \f_past_valid = 1'0
+
+7.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+7.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~37 debug messages>
+
+7.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:100$819'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:80$818'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:80$817'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:80$816'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:80$815'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:79$814'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:79$813'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:79$812'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:79$811'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:78$810'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:78$809'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:78$808'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:78$807'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:77$806'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:77$805'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:77$804'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:77$803'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:161$796'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:153$793'.
+     1/2: \a_head_slot_valid_EN
+     2/2: \a_head_is_min_EN
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:101$792'.
+Creating decoders for process `\pifo_fv.$proc$pifo_fv.sv:91$711'.
+     1/32: $16\eq_some[0:0]
+     2/32: $16\le_all[0:0]
+     3/32: $15\eq_some[0:0]
+     4/32: $15\le_all[0:0]
+     5/32: $14\eq_some[0:0]
+     6/32: $14\le_all[0:0]
+     7/32: $13\eq_some[0:0]
+     8/32: $13\le_all[0:0]
+     9/32: $12\eq_some[0:0]
+    10/32: $12\le_all[0:0]
+    11/32: $11\eq_some[0:0]
+    12/32: $11\le_all[0:0]
+    13/32: $10\eq_some[0:0]
+    14/32: $10\le_all[0:0]
+    15/32: $9\eq_some[0:0]
+    16/32: $9\le_all[0:0]
+    17/32: $8\eq_some[0:0]
+    18/32: $8\le_all[0:0]
+    19/32: $7\eq_some[0:0]
+    20/32: $7\le_all[0:0]
+    21/32: $6\eq_some[0:0]
+    22/32: $6\le_all[0:0]
+    23/32: $5\eq_some[0:0]
+    24/32: $5\le_all[0:0]
+    25/32: $4\eq_some[0:0]
+    26/32: $4\le_all[0:0]
+    27/32: $3\eq_some[0:0]
+    28/32: $3\le_all[0:0]
+    29/32: $2\eq_some[0:0]
+    30/32: $2\le_all[0:0]
+    31/32: $1\eq_some[0:0]
+    32/32: $1\le_all[0:0]
+Creating decoders for process `\pifo.$proc$pifo.v:1510$686'.
+     1/1: $1\_1475_$func$pifo.v:1510$8.$result[1:0]$692
+Creating decoders for process `\pifo.$proc$pifo.v:1439$679'.
+     1/1: $1\_1443_$func$pifo.v:1439$7.$result[1:0]$685
+Creating decoders for process `\pifo.$proc$pifo.v:1368$672'.
+     1/1: $1\_1411_$func$pifo.v:1368$6.$result[15:0]$678
+Creating decoders for process `\pifo.$proc$pifo.v:1297$665'.
+     1/1: $1\_1379_$func$pifo.v:1297$5.$result[15:0]$671
+Creating decoders for process `\pifo.$proc$pifo.v:1224$321'.
+Creating decoders for process `\pifo.$proc$pifo.v:1222$320'.
+Creating decoders for process `\pifo.$proc$pifo.v:1220$319'.
+Creating decoders for process `\pifo.$proc$pifo.v:1218$318'.
+Creating decoders for process `\pifo.$proc$pifo.v:1216$317'.
+Creating decoders for process `\pifo.$proc$pifo.v:1214$316'.
+Creating decoders for process `\pifo.$proc$pifo.v:1212$315'.
+Creating decoders for process `\pifo.$proc$pifo.v:1210$314'.
+Creating decoders for process `\pifo.$proc$pifo.v:1208$313'.
+Creating decoders for process `\pifo.$proc$pifo.v:1206$312'.
+Creating decoders for process `\pifo.$proc$pifo.v:1204$311'.
+Creating decoders for process `\pifo.$proc$pifo.v:1202$310'.
+Creating decoders for process `\pifo.$proc$pifo.v:1200$309'.
+Creating decoders for process `\pifo.$proc$pifo.v:1198$308'.
+Creating decoders for process `\pifo.$proc$pifo.v:1196$307'.
+Creating decoders for process `\pifo.$proc$pifo.v:1194$306'.
+Creating decoders for process `\pifo.$proc$pifo.v:1192$305'.
+Creating decoders for process `\pifo.$proc$pifo.v:1190$304'.
+Creating decoders for process `\pifo.$proc$pifo.v:1188$303'.
+Creating decoders for process `\pifo.$proc$pifo.v:1186$302'.
+Creating decoders for process `\pifo.$proc$pifo.v:1184$301'.
+Creating decoders for process `\pifo.$proc$pifo.v:1182$300'.
+Creating decoders for process `\pifo.$proc$pifo.v:1180$299'.
+Creating decoders for process `\pifo.$proc$pifo.v:1178$298'.
+Creating decoders for process `\pifo.$proc$pifo.v:1176$297'.
+Creating decoders for process `\pifo.$proc$pifo.v:1174$296'.
+Creating decoders for process `\pifo.$proc$pifo.v:1172$295'.
+Creating decoders for process `\pifo.$proc$pifo.v:1170$294'.
+Creating decoders for process `\pifo.$proc$pifo.v:1168$293'.
+Creating decoders for process `\pifo.$proc$pifo.v:1166$292'.
+Creating decoders for process `\pifo.$proc$pifo.v:1164$291'.
+Creating decoders for process `\pifo.$proc$pifo.v:1162$290'.
+Creating decoders for process `\pifo.$proc$pifo.v:1160$289'.
+Creating decoders for process `\pifo.$proc$pifo.v:1158$288'.
+Creating decoders for process `\pifo.$proc$pifo.v:1156$287'.
+Creating decoders for process `\pifo.$proc$pifo.v:1154$286'.
+Creating decoders for process `\pifo.$proc$pifo.v:1152$285'.
+Creating decoders for process `\pifo.$proc$pifo.v:1150$284'.
+Creating decoders for process `\pifo.$proc$pifo.v:1148$283'.
+Creating decoders for process `\pifo.$proc$pifo.v:1146$282'.
+Creating decoders for process `\pifo.$proc$pifo.v:1144$281'.
+Creating decoders for process `\pifo.$proc$pifo.v:1142$280'.
+Creating decoders for process `\pifo.$proc$pifo.v:1140$279'.
+Creating decoders for process `\pifo.$proc$pifo.v:1138$278'.
+Creating decoders for process `\pifo.$proc$pifo.v:1136$277'.
+Creating decoders for process `\pifo.$proc$pifo.v:1134$276'.
+Creating decoders for process `\pifo.$proc$pifo.v:1132$275'.
+Creating decoders for process `\pifo.$proc$pifo.v:1130$274'.
+Creating decoders for process `\pifo.$proc$pifo.v:1128$273'.
+Creating decoders for process `\pifo.$proc$pifo.v:1126$272'.
+Creating decoders for process `\pifo.$proc$pifo.v:1124$271'.
+Creating decoders for process `\pifo.$proc$pifo.v:1122$270'.
+Creating decoders for process `\pifo.$proc$pifo.v:1120$269'.
+Creating decoders for process `\pifo.$proc$pifo.v:1118$268'.
+Creating decoders for process `\pifo.$proc$pifo.v:1116$267'.
+Creating decoders for process `\pifo.$proc$pifo.v:1114$266'.
+Creating decoders for process `\pifo.$proc$pifo.v:1112$265'.
+Creating decoders for process `\pifo.$proc$pifo.v:1110$264'.
+Creating decoders for process `\pifo.$proc$pifo.v:1108$263'.
+Creating decoders for process `\pifo.$proc$pifo.v:1106$262'.
+Creating decoders for process `\pifo.$proc$pifo.v:1104$261'.
+Creating decoders for process `\pifo.$proc$pifo.v:1102$260'.
+Creating decoders for process `\pifo.$proc$pifo.v:1100$259'.
+Creating decoders for process `\pifo.$proc$pifo.v:1098$258'.
+Creating decoders for process `\pifo.$proc$pifo.v:1096$257'.
+Creating decoders for process `\pifo.$proc$pifo.v:1094$256'.
+Creating decoders for process `\pifo.$proc$pifo.v:1092$255'.
+Creating decoders for process `\pifo.$proc$pifo.v:1090$254'.
+Creating decoders for process `\pifo.$proc$pifo.v:1088$253'.
+Creating decoders for process `\pifo.$proc$pifo.v:1086$252'.
+Creating decoders for process `\pifo.$proc$pifo.v:1084$251'.
+Creating decoders for process `\pifo.$proc$pifo.v:1082$250'.
+Creating decoders for process `\pifo.$proc$pifo.v:1080$249'.
+Creating decoders for process `\pifo.$proc$pifo.v:1078$248'.
+Creating decoders for process `\pifo.$proc$pifo.v:1076$247'.
+Creating decoders for process `\pifo.$proc$pifo.v:1074$246'.
+Creating decoders for process `\pifo.$proc$pifo.v:1072$245'.
+Creating decoders for process `\pifo.$proc$pifo.v:1070$244'.
+Creating decoders for process `\pifo.$proc$pifo.v:1068$243'.
+Creating decoders for process `\pifo.$proc$pifo.v:1066$242'.
+Creating decoders for process `\pifo.$proc$pifo.v:1064$241'.
+Creating decoders for process `\pifo.$proc$pifo.v:1062$240'.
+Creating decoders for process `\pifo.$proc$pifo.v:1060$239'.
+Creating decoders for process `\pifo.$proc$pifo.v:1058$238'.
+Creating decoders for process `\pifo.$proc$pifo.v:1056$237'.
+Creating decoders for process `\pifo.$proc$pifo.v:1054$236'.
+Creating decoders for process `\pifo.$proc$pifo.v:1052$235'.
+Creating decoders for process `\pifo.$proc$pifo.v:1050$234'.
+Creating decoders for process `\pifo.$proc$pifo.v:1048$233'.
+Creating decoders for process `\pifo.$proc$pifo.v:1046$232'.
+Creating decoders for process `\pifo.$proc$pifo.v:1044$231'.
+Creating decoders for process `\pifo.$proc$pifo.v:1042$230'.
+Creating decoders for process `\pifo.$proc$pifo.v:1040$229'.
+Creating decoders for process `\pifo.$proc$pifo.v:1038$228'.
+Creating decoders for process `\pifo.$proc$pifo.v:1036$227'.
+Creating decoders for process `\pifo.$proc$pifo.v:1034$226'.
+
+7.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\pifo_fv.\k[15]' from process `\pifo_fv.$proc$pifo_fv.sv:80$818'.
+No latch inferred for signal `\pifo_fv.\k[14]' from process `\pifo_fv.$proc$pifo_fv.sv:80$817'.
+No latch inferred for signal `\pifo_fv.\k[13]' from process `\pifo_fv.$proc$pifo_fv.sv:80$816'.
+No latch inferred for signal `\pifo_fv.\k[12]' from process `\pifo_fv.$proc$pifo_fv.sv:80$815'.
+No latch inferred for signal `\pifo_fv.\k[11]' from process `\pifo_fv.$proc$pifo_fv.sv:79$814'.
+No latch inferred for signal `\pifo_fv.\k[10]' from process `\pifo_fv.$proc$pifo_fv.sv:79$813'.
+No latch inferred for signal `\pifo_fv.\k[9]' from process `\pifo_fv.$proc$pifo_fv.sv:79$812'.
+No latch inferred for signal `\pifo_fv.\k[8]' from process `\pifo_fv.$proc$pifo_fv.sv:79$811'.
+No latch inferred for signal `\pifo_fv.\k[7]' from process `\pifo_fv.$proc$pifo_fv.sv:78$810'.
+No latch inferred for signal `\pifo_fv.\k[6]' from process `\pifo_fv.$proc$pifo_fv.sv:78$809'.
+No latch inferred for signal `\pifo_fv.\k[5]' from process `\pifo_fv.$proc$pifo_fv.sv:78$808'.
+No latch inferred for signal `\pifo_fv.\k[4]' from process `\pifo_fv.$proc$pifo_fv.sv:78$807'.
+No latch inferred for signal `\pifo_fv.\k[3]' from process `\pifo_fv.$proc$pifo_fv.sv:77$806'.
+No latch inferred for signal `\pifo_fv.\k[2]' from process `\pifo_fv.$proc$pifo_fv.sv:77$805'.
+No latch inferred for signal `\pifo_fv.\k[1]' from process `\pifo_fv.$proc$pifo_fv.sv:77$804'.
+No latch inferred for signal `\pifo_fv.\k[0]' from process `\pifo_fv.$proc$pifo_fv.sv:77$803'.
+No latch inferred for signal `\pifo_fv.\i' from process `\pifo_fv.$proc$pifo_fv.sv:91$711'.
+No latch inferred for signal `\pifo_fv.\le_all' from process `\pifo_fv.$proc$pifo_fv.sv:91$711'.
+No latch inferred for signal `\pifo_fv.\eq_some' from process `\pifo_fv.$proc$pifo_fv.sv:91$711'.
+No latch inferred for signal `\pifo.\_1475_$func$pifo.v:1510$4.$result' from process `\pifo.$proc$pifo.v:1510$686'.
+No latch inferred for signal `\pifo.\_1475_$func$pifo.v:1510$8.$result' from process `\pifo.$proc$pifo.v:1510$686'.
+No latch inferred for signal `\pifo.\_1475_$func$pifo.v:1510$8.a' from process `\pifo.$proc$pifo.v:1510$686'.
+No latch inferred for signal `\pifo.\_1475_$func$pifo.v:1510$8.b' from process `\pifo.$proc$pifo.v:1510$686'.
+No latch inferred for signal `\pifo.\_1475_$func$pifo.v:1510$8.s' from process `\pifo.$proc$pifo.v:1510$686'.
+No latch inferred for signal `\pifo.\_1443_$func$pifo.v:1439$3.$result' from process `\pifo.$proc$pifo.v:1439$679'.
+No latch inferred for signal `\pifo.\_1443_$func$pifo.v:1439$7.$result' from process `\pifo.$proc$pifo.v:1439$679'.
+No latch inferred for signal `\pifo.\_1443_$func$pifo.v:1439$7.a' from process `\pifo.$proc$pifo.v:1439$679'.
+No latch inferred for signal `\pifo.\_1443_$func$pifo.v:1439$7.b' from process `\pifo.$proc$pifo.v:1439$679'.
+No latch inferred for signal `\pifo.\_1443_$func$pifo.v:1439$7.s' from process `\pifo.$proc$pifo.v:1439$679'.
+No latch inferred for signal `\pifo.\_1411_$func$pifo.v:1368$2.$result' from process `\pifo.$proc$pifo.v:1368$672'.
+No latch inferred for signal `\pifo.\_1411_$func$pifo.v:1368$6.$result' from process `\pifo.$proc$pifo.v:1368$672'.
+No latch inferred for signal `\pifo.\_1411_$func$pifo.v:1368$6.a' from process `\pifo.$proc$pifo.v:1368$672'.
+No latch inferred for signal `\pifo.\_1411_$func$pifo.v:1368$6.b' from process `\pifo.$proc$pifo.v:1368$672'.
+No latch inferred for signal `\pifo.\_1411_$func$pifo.v:1368$6.s' from process `\pifo.$proc$pifo.v:1368$672'.
+No latch inferred for signal `\pifo.\_1379_$func$pifo.v:1297$1.$result' from process `\pifo.$proc$pifo.v:1297$665'.
+No latch inferred for signal `\pifo.\_1379_$func$pifo.v:1297$5.$result' from process `\pifo.$proc$pifo.v:1297$665'.
+No latch inferred for signal `\pifo.\_1379_$func$pifo.v:1297$5.a' from process `\pifo.$proc$pifo.v:1297$665'.
+No latch inferred for signal `\pifo.\_1379_$func$pifo.v:1297$5.b' from process `\pifo.$proc$pifo.v:1297$665'.
+No latch inferred for signal `\pifo.\_1379_$func$pifo.v:1297$5.s' from process `\pifo.$proc$pifo.v:1297$665'.
+
+7.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\pifo_fv.\f_past_valid' using process `\pifo_fv.$proc$pifo_fv.sv:101$792'.
+  created $dff cell `$procdff$988' with positive edge clock.
+Creating register for signal `\pifo.\_263' using process `\pifo.$proc$pifo.v:1224$321'.
+  created $dff cell `$procdff$989' with positive edge clock.
+Creating register for signal `\pifo.\_271' using process `\pifo.$proc$pifo.v:1222$320'.
+  created $dff cell `$procdff$990' with positive edge clock.
+Creating register for signal `\pifo.\_279' using process `\pifo.$proc$pifo.v:1220$319'.
+  created $dff cell `$procdff$991' with positive edge clock.
+Creating register for signal `\pifo.\_287' using process `\pifo.$proc$pifo.v:1218$318'.
+  created $dff cell `$procdff$992' with positive edge clock.
+Creating register for signal `\pifo.\_295' using process `\pifo.$proc$pifo.v:1216$317'.
+  created $dff cell `$procdff$993' with positive edge clock.
+Creating register for signal `\pifo.\_303' using process `\pifo.$proc$pifo.v:1214$316'.
+  created $dff cell `$procdff$994' with positive edge clock.
+Creating register for signal `\pifo.\_311' using process `\pifo.$proc$pifo.v:1212$315'.
+  created $dff cell `$procdff$995' with positive edge clock.
+Creating register for signal `\pifo.\_319' using process `\pifo.$proc$pifo.v:1210$314'.
+  created $dff cell `$procdff$996' with positive edge clock.
+Creating register for signal `\pifo.\_327' using process `\pifo.$proc$pifo.v:1208$313'.
+  created $dff cell `$procdff$997' with positive edge clock.
+Creating register for signal `\pifo.\_335' using process `\pifo.$proc$pifo.v:1206$312'.
+  created $dff cell `$procdff$998' with positive edge clock.
+Creating register for signal `\pifo.\_343' using process `\pifo.$proc$pifo.v:1204$311'.
+  created $dff cell `$procdff$999' with positive edge clock.
+Creating register for signal `\pifo.\_351' using process `\pifo.$proc$pifo.v:1202$310'.
+  created $dff cell `$procdff$1000' with positive edge clock.
+Creating register for signal `\pifo.\_359' using process `\pifo.$proc$pifo.v:1200$309'.
+  created $dff cell `$procdff$1001' with positive edge clock.
+Creating register for signal `\pifo.\_367' using process `\pifo.$proc$pifo.v:1198$308'.
+  created $dff cell `$procdff$1002' with positive edge clock.
+Creating register for signal `\pifo.\_375' using process `\pifo.$proc$pifo.v:1196$307'.
+  created $dff cell `$procdff$1003' with positive edge clock.
+Creating register for signal `\pifo.\_383' using process `\pifo.$proc$pifo.v:1194$306'.
+  created $dff cell `$procdff$1004' with positive edge clock.
+Creating register for signal `\pifo.\_570' using process `\pifo.$proc$pifo.v:1192$305'.
+  created $dff cell `$procdff$1005' with positive edge clock.
+Creating register for signal `\pifo.\_574' using process `\pifo.$proc$pifo.v:1190$304'.
+  created $dff cell `$procdff$1006' with positive edge clock.
+Creating register for signal `\pifo.\_578' using process `\pifo.$proc$pifo.v:1188$303'.
+  created $dff cell `$procdff$1007' with positive edge clock.
+Creating register for signal `\pifo.\_582' using process `\pifo.$proc$pifo.v:1186$302'.
+  created $dff cell `$procdff$1008' with positive edge clock.
+Creating register for signal `\pifo.\_586' using process `\pifo.$proc$pifo.v:1184$301'.
+  created $dff cell `$procdff$1009' with positive edge clock.
+Creating register for signal `\pifo.\_590' using process `\pifo.$proc$pifo.v:1182$300'.
+  created $dff cell `$procdff$1010' with positive edge clock.
+Creating register for signal `\pifo.\_594' using process `\pifo.$proc$pifo.v:1180$299'.
+  created $dff cell `$procdff$1011' with positive edge clock.
+Creating register for signal `\pifo.\_598' using process `\pifo.$proc$pifo.v:1178$298'.
+  created $dff cell `$procdff$1012' with positive edge clock.
+Creating register for signal `\pifo.\_602' using process `\pifo.$proc$pifo.v:1176$297'.
+  created $dff cell `$procdff$1013' with positive edge clock.
+Creating register for signal `\pifo.\_606' using process `\pifo.$proc$pifo.v:1174$296'.
+  created $dff cell `$procdff$1014' with positive edge clock.
+Creating register for signal `\pifo.\_610' using process `\pifo.$proc$pifo.v:1172$295'.
+  created $dff cell `$procdff$1015' with positive edge clock.
+Creating register for signal `\pifo.\_614' using process `\pifo.$proc$pifo.v:1170$294'.
+  created $dff cell `$procdff$1016' with positive edge clock.
+Creating register for signal `\pifo.\_618' using process `\pifo.$proc$pifo.v:1168$293'.
+  created $dff cell `$procdff$1017' with positive edge clock.
+Creating register for signal `\pifo.\_622' using process `\pifo.$proc$pifo.v:1166$292'.
+  created $dff cell `$procdff$1018' with positive edge clock.
+Creating register for signal `\pifo.\_626' using process `\pifo.$proc$pifo.v:1164$291'.
+  created $dff cell `$procdff$1019' with positive edge clock.
+Creating register for signal `\pifo.\_630' using process `\pifo.$proc$pifo.v:1162$290'.
+  created $dff cell `$procdff$1020' with positive edge clock.
+Creating register for signal `\pifo.\_635' using process `\pifo.$proc$pifo.v:1160$289'.
+  created $dff cell `$procdff$1021' with positive edge clock.
+Creating register for signal `\pifo.\_639' using process `\pifo.$proc$pifo.v:1158$288'.
+  created $dff cell `$procdff$1022' with positive edge clock.
+Creating register for signal `\pifo.\_643' using process `\pifo.$proc$pifo.v:1156$287'.
+  created $dff cell `$procdff$1023' with positive edge clock.
+Creating register for signal `\pifo.\_647' using process `\pifo.$proc$pifo.v:1154$286'.
+  created $dff cell `$procdff$1024' with positive edge clock.
+Creating register for signal `\pifo.\_651' using process `\pifo.$proc$pifo.v:1152$285'.
+  created $dff cell `$procdff$1025' with positive edge clock.
+Creating register for signal `\pifo.\_655' using process `\pifo.$proc$pifo.v:1150$284'.
+  created $dff cell `$procdff$1026' with positive edge clock.
+Creating register for signal `\pifo.\_659' using process `\pifo.$proc$pifo.v:1148$283'.
+  created $dff cell `$procdff$1027' with positive edge clock.
+Creating register for signal `\pifo.\_663' using process `\pifo.$proc$pifo.v:1146$282'.
+  created $dff cell `$procdff$1028' with positive edge clock.
+Creating register for signal `\pifo.\_667' using process `\pifo.$proc$pifo.v:1144$281'.
+  created $dff cell `$procdff$1029' with positive edge clock.
+Creating register for signal `\pifo.\_671' using process `\pifo.$proc$pifo.v:1142$280'.
+  created $dff cell `$procdff$1030' with positive edge clock.
+Creating register for signal `\pifo.\_675' using process `\pifo.$proc$pifo.v:1140$279'.
+  created $dff cell `$procdff$1031' with positive edge clock.
+Creating register for signal `\pifo.\_679' using process `\pifo.$proc$pifo.v:1138$278'.
+  created $dff cell `$procdff$1032' with positive edge clock.
+Creating register for signal `\pifo.\_683' using process `\pifo.$proc$pifo.v:1136$277'.
+  created $dff cell `$procdff$1033' with positive edge clock.
+Creating register for signal `\pifo.\_687' using process `\pifo.$proc$pifo.v:1134$276'.
+  created $dff cell `$procdff$1034' with positive edge clock.
+Creating register for signal `\pifo.\_691' using process `\pifo.$proc$pifo.v:1132$275'.
+  created $dff cell `$procdff$1035' with positive edge clock.
+Creating register for signal `\pifo.\_695' using process `\pifo.$proc$pifo.v:1130$274'.
+  created $dff cell `$procdff$1036' with positive edge clock.
+Creating register for signal `\pifo.\_700' using process `\pifo.$proc$pifo.v:1128$273'.
+  created $dff cell `$procdff$1037' with positive edge clock.
+Creating register for signal `\pifo.\_704' using process `\pifo.$proc$pifo.v:1126$272'.
+  created $dff cell `$procdff$1038' with positive edge clock.
+Creating register for signal `\pifo.\_708' using process `\pifo.$proc$pifo.v:1124$271'.
+  created $dff cell `$procdff$1039' with positive edge clock.
+Creating register for signal `\pifo.\_712' using process `\pifo.$proc$pifo.v:1122$270'.
+  created $dff cell `$procdff$1040' with positive edge clock.
+Creating register for signal `\pifo.\_716' using process `\pifo.$proc$pifo.v:1120$269'.
+  created $dff cell `$procdff$1041' with positive edge clock.
+Creating register for signal `\pifo.\_720' using process `\pifo.$proc$pifo.v:1118$268'.
+  created $dff cell `$procdff$1042' with positive edge clock.
+Creating register for signal `\pifo.\_724' using process `\pifo.$proc$pifo.v:1116$267'.
+  created $dff cell `$procdff$1043' with positive edge clock.
+Creating register for signal `\pifo.\_728' using process `\pifo.$proc$pifo.v:1114$266'.
+  created $dff cell `$procdff$1044' with positive edge clock.
+Creating register for signal `\pifo.\_732' using process `\pifo.$proc$pifo.v:1112$265'.
+  created $dff cell `$procdff$1045' with positive edge clock.
+Creating register for signal `\pifo.\_736' using process `\pifo.$proc$pifo.v:1110$264'.
+  created $dff cell `$procdff$1046' with positive edge clock.
+Creating register for signal `\pifo.\_740' using process `\pifo.$proc$pifo.v:1108$263'.
+  created $dff cell `$procdff$1047' with positive edge clock.
+Creating register for signal `\pifo.\_744' using process `\pifo.$proc$pifo.v:1106$262'.
+  created $dff cell `$procdff$1048' with positive edge clock.
+Creating register for signal `\pifo.\_748' using process `\pifo.$proc$pifo.v:1104$261'.
+  created $dff cell `$procdff$1049' with positive edge clock.
+Creating register for signal `\pifo.\_752' using process `\pifo.$proc$pifo.v:1102$260'.
+  created $dff cell `$procdff$1050' with positive edge clock.
+Creating register for signal `\pifo.\_756' using process `\pifo.$proc$pifo.v:1100$259'.
+  created $dff cell `$procdff$1051' with positive edge clock.
+Creating register for signal `\pifo.\_760' using process `\pifo.$proc$pifo.v:1098$258'.
+  created $dff cell `$procdff$1052' with positive edge clock.
+Creating register for signal `\pifo.\_391' using process `\pifo.$proc$pifo.v:1096$257'.
+  created $dff cell `$procdff$1053' with positive edge clock.
+Creating register for signal `\pifo.\_388' using process `\pifo.$proc$pifo.v:1094$256'.
+  created $dff cell `$procdff$1054' with positive edge clock.
+Creating register for signal `\pifo.\_403' using process `\pifo.$proc$pifo.v:1092$255'.
+  created $dff cell `$procdff$1055' with positive edge clock.
+Creating register for signal `\pifo.\_400' using process `\pifo.$proc$pifo.v:1090$254'.
+  created $dff cell `$procdff$1056' with positive edge clock.
+Creating register for signal `\pifo.\_131' using process `\pifo.$proc$pifo.v:1088$253'.
+  created $dff cell `$procdff$1057' with positive edge clock.
+Creating register for signal `\pifo.\_126' using process `\pifo.$proc$pifo.v:1086$252'.
+  created $dff cell `$procdff$1058' with positive edge clock.
+Creating register for signal `\pifo.\_435' using process `\pifo.$proc$pifo.v:1084$251'.
+  created $dff cell `$procdff$1059' with positive edge clock.
+Creating register for signal `\pifo.\_432' using process `\pifo.$proc$pifo.v:1082$250'.
+  created $dff cell `$procdff$1060' with positive edge clock.
+Creating register for signal `\pifo.\_151' using process `\pifo.$proc$pifo.v:1080$249'.
+  created $dff cell `$procdff$1061' with positive edge clock.
+Creating register for signal `\pifo.\_146' using process `\pifo.$proc$pifo.v:1078$248'.
+  created $dff cell `$procdff$1062' with positive edge clock.
+Creating register for signal `\pifo.\_423' using process `\pifo.$proc$pifo.v:1076$247'.
+  created $dff cell `$procdff$1063' with positive edge clock.
+Creating register for signal `\pifo.\_420' using process `\pifo.$proc$pifo.v:1074$246'.
+  created $dff cell `$procdff$1064' with positive edge clock.
+Creating register for signal `\pifo.\_141' using process `\pifo.$proc$pifo.v:1072$245'.
+  created $dff cell `$procdff$1065' with positive edge clock.
+Creating register for signal `\pifo.\_136' using process `\pifo.$proc$pifo.v:1070$244'.
+  created $dff cell `$procdff$1066' with positive edge clock.
+Creating register for signal `\pifo.\_507' using process `\pifo.$proc$pifo.v:1068$243'.
+  created $dff cell `$procdff$1067' with positive edge clock.
+Creating register for signal `\pifo.\_504' using process `\pifo.$proc$pifo.v:1066$242'.
+  created $dff cell `$procdff$1068' with positive edge clock.
+Creating register for signal `\pifo.\_186' using process `\pifo.$proc$pifo.v:1064$241'.
+  created $dff cell `$procdff$1069' with positive edge clock.
+Creating register for signal `\pifo.\_495' using process `\pifo.$proc$pifo.v:1062$240'.
+  created $dff cell `$procdff$1070' with positive edge clock.
+Creating register for signal `\pifo.\_492' using process `\pifo.$proc$pifo.v:1060$239'.
+  created $dff cell `$procdff$1071' with positive edge clock.
+Creating register for signal `\pifo.\_181' using process `\pifo.$proc$pifo.v:1058$238'.
+  created $dff cell `$procdff$1072' with positive edge clock.
+Creating register for signal `\pifo.\_176' using process `\pifo.$proc$pifo.v:1056$237'.
+  created $dff cell `$procdff$1073' with positive edge clock.
+Creating register for signal `\pifo.\_475' using process `\pifo.$proc$pifo.v:1054$236'.
+  created $dff cell `$procdff$1074' with positive edge clock.
+Creating register for signal `\pifo.\_472' using process `\pifo.$proc$pifo.v:1052$235'.
+  created $dff cell `$procdff$1075' with positive edge clock.
+Creating register for signal `\pifo.\_171' using process `\pifo.$proc$pifo.v:1050$234'.
+  created $dff cell `$procdff$1076' with positive edge clock.
+Creating register for signal `\pifo.\_166' using process `\pifo.$proc$pifo.v:1048$233'.
+  created $dff cell `$procdff$1077' with positive edge clock.
+Creating register for signal `\pifo.\_463' using process `\pifo.$proc$pifo.v:1046$232'.
+  created $dff cell `$procdff$1078' with positive edge clock.
+Creating register for signal `\pifo.\_460' using process `\pifo.$proc$pifo.v:1044$231'.
+  created $dff cell `$procdff$1079' with positive edge clock.
+Creating register for signal `\pifo.\_161' using process `\pifo.$proc$pifo.v:1042$230'.
+  created $dff cell `$procdff$1080' with positive edge clock.
+Creating register for signal `\pifo.\_156' using process `\pifo.$proc$pifo.v:1040$229'.
+  created $dff cell `$procdff$1081' with positive edge clock.
+Creating register for signal `\pifo.\_191' using process `\pifo.$proc$pifo.v:1038$228'.
+  created $dff cell `$procdff$1082' with positive edge clock.
+Creating register for signal `\pifo.\_121' using process `\pifo.$proc$pifo.v:1036$227'.
+  created $dff cell `$procdff$1083' with positive edge clock.
+Creating register for signal `\pifo.\_117' using process `\pifo.$proc$pifo.v:1034$226'.
+  created $dff cell `$procdff$1084' with positive edge clock.
+
+7.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+7.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:100$819'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:80$818'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:80$817'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:80$816'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:80$815'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:79$814'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:79$813'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:79$812'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:79$811'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:78$810'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:78$809'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:78$808'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:78$807'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:77$806'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:77$805'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:77$804'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:77$803'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:161$796'.
+Found and cleaned up 1 empty switch in `\pifo_fv.$proc$pifo_fv.sv:153$793'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:153$793'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:101$792'.
+Found and cleaned up 32 empty switches in `\pifo_fv.$proc$pifo_fv.sv:91$711'.
+Removing empty process `pifo_fv.$proc$pifo_fv.sv:91$711'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$pifo.v:1510$686'.
+Removing empty process `pifo.$proc$pifo.v:1510$686'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$pifo.v:1439$679'.
+Removing empty process `pifo.$proc$pifo.v:1439$679'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$pifo.v:1368$672'.
+Removing empty process `pifo.$proc$pifo.v:1368$672'.
+Found and cleaned up 1 empty switch in `\pifo.$proc$pifo.v:1297$665'.
+Removing empty process `pifo.$proc$pifo.v:1297$665'.
+Removing empty process `pifo.$proc$pifo.v:1224$321'.
+Removing empty process `pifo.$proc$pifo.v:1222$320'.
+Removing empty process `pifo.$proc$pifo.v:1220$319'.
+Removing empty process `pifo.$proc$pifo.v:1218$318'.
+Removing empty process `pifo.$proc$pifo.v:1216$317'.
+Removing empty process `pifo.$proc$pifo.v:1214$316'.
+Removing empty process `pifo.$proc$pifo.v:1212$315'.
+Removing empty process `pifo.$proc$pifo.v:1210$314'.
+Removing empty process `pifo.$proc$pifo.v:1208$313'.
+Removing empty process `pifo.$proc$pifo.v:1206$312'.
+Removing empty process `pifo.$proc$pifo.v:1204$311'.
+Removing empty process `pifo.$proc$pifo.v:1202$310'.
+Removing empty process `pifo.$proc$pifo.v:1200$309'.
+Removing empty process `pifo.$proc$pifo.v:1198$308'.
+Removing empty process `pifo.$proc$pifo.v:1196$307'.
+Removing empty process `pifo.$proc$pifo.v:1194$306'.
+Removing empty process `pifo.$proc$pifo.v:1192$305'.
+Removing empty process `pifo.$proc$pifo.v:1190$304'.
+Removing empty process `pifo.$proc$pifo.v:1188$303'.
+Removing empty process `pifo.$proc$pifo.v:1186$302'.
+Removing empty process `pifo.$proc$pifo.v:1184$301'.
+Removing empty process `pifo.$proc$pifo.v:1182$300'.
+Removing empty process `pifo.$proc$pifo.v:1180$299'.
+Removing empty process `pifo.$proc$pifo.v:1178$298'.
+Removing empty process `pifo.$proc$pifo.v:1176$297'.
+Removing empty process `pifo.$proc$pifo.v:1174$296'.
+Removing empty process `pifo.$proc$pifo.v:1172$295'.
+Removing empty process `pifo.$proc$pifo.v:1170$294'.
+Removing empty process `pifo.$proc$pifo.v:1168$293'.
+Removing empty process `pifo.$proc$pifo.v:1166$292'.
+Removing empty process `pifo.$proc$pifo.v:1164$291'.
+Removing empty process `pifo.$proc$pifo.v:1162$290'.
+Removing empty process `pifo.$proc$pifo.v:1160$289'.
+Removing empty process `pifo.$proc$pifo.v:1158$288'.
+Removing empty process `pifo.$proc$pifo.v:1156$287'.
+Removing empty process `pifo.$proc$pifo.v:1154$286'.
+Removing empty process `pifo.$proc$pifo.v:1152$285'.
+Removing empty process `pifo.$proc$pifo.v:1150$284'.
+Removing empty process `pifo.$proc$pifo.v:1148$283'.
+Removing empty process `pifo.$proc$pifo.v:1146$282'.
+Removing empty process `pifo.$proc$pifo.v:1144$281'.
+Removing empty process `pifo.$proc$pifo.v:1142$280'.
+Removing empty process `pifo.$proc$pifo.v:1140$279'.
+Removing empty process `pifo.$proc$pifo.v:1138$278'.
+Removing empty process `pifo.$proc$pifo.v:1136$277'.
+Removing empty process `pifo.$proc$pifo.v:1134$276'.
+Removing empty process `pifo.$proc$pifo.v:1132$275'.
+Removing empty process `pifo.$proc$pifo.v:1130$274'.
+Removing empty process `pifo.$proc$pifo.v:1128$273'.
+Removing empty process `pifo.$proc$pifo.v:1126$272'.
+Removing empty process `pifo.$proc$pifo.v:1124$271'.
+Removing empty process `pifo.$proc$pifo.v:1122$270'.
+Removing empty process `pifo.$proc$pifo.v:1120$269'.
+Removing empty process `pifo.$proc$pifo.v:1118$268'.
+Removing empty process `pifo.$proc$pifo.v:1116$267'.
+Removing empty process `pifo.$proc$pifo.v:1114$266'.
+Removing empty process `pifo.$proc$pifo.v:1112$265'.
+Removing empty process `pifo.$proc$pifo.v:1110$264'.
+Removing empty process `pifo.$proc$pifo.v:1108$263'.
+Removing empty process `pifo.$proc$pifo.v:1106$262'.
+Removing empty process `pifo.$proc$pifo.v:1104$261'.
+Removing empty process `pifo.$proc$pifo.v:1102$260'.
+Removing empty process `pifo.$proc$pifo.v:1100$259'.
+Removing empty process `pifo.$proc$pifo.v:1098$258'.
+Removing empty process `pifo.$proc$pifo.v:1096$257'.
+Removing empty process `pifo.$proc$pifo.v:1094$256'.
+Removing empty process `pifo.$proc$pifo.v:1092$255'.
+Removing empty process `pifo.$proc$pifo.v:1090$254'.
+Removing empty process `pifo.$proc$pifo.v:1088$253'.
+Removing empty process `pifo.$proc$pifo.v:1086$252'.
+Removing empty process `pifo.$proc$pifo.v:1084$251'.
+Removing empty process `pifo.$proc$pifo.v:1082$250'.
+Removing empty process `pifo.$proc$pifo.v:1080$249'.
+Removing empty process `pifo.$proc$pifo.v:1078$248'.
+Removing empty process `pifo.$proc$pifo.v:1076$247'.
+Removing empty process `pifo.$proc$pifo.v:1074$246'.
+Removing empty process `pifo.$proc$pifo.v:1072$245'.
+Removing empty process `pifo.$proc$pifo.v:1070$244'.
+Removing empty process `pifo.$proc$pifo.v:1068$243'.
+Removing empty process `pifo.$proc$pifo.v:1066$242'.
+Removing empty process `pifo.$proc$pifo.v:1064$241'.
+Removing empty process `pifo.$proc$pifo.v:1062$240'.
+Removing empty process `pifo.$proc$pifo.v:1060$239'.
+Removing empty process `pifo.$proc$pifo.v:1058$238'.
+Removing empty process `pifo.$proc$pifo.v:1056$237'.
+Removing empty process `pifo.$proc$pifo.v:1054$236'.
+Removing empty process `pifo.$proc$pifo.v:1052$235'.
+Removing empty process `pifo.$proc$pifo.v:1050$234'.
+Removing empty process `pifo.$proc$pifo.v:1048$233'.
+Removing empty process `pifo.$proc$pifo.v:1046$232'.
+Removing empty process `pifo.$proc$pifo.v:1044$231'.
+Removing empty process `pifo.$proc$pifo.v:1042$230'.
+Removing empty process `pifo.$proc$pifo.v:1040$229'.
+Removing empty process `pifo.$proc$pifo.v:1038$228'.
+Removing empty process `pifo.$proc$pifo.v:1036$227'.
+Removing empty process `pifo.$proc$pifo.v:1034$226'.
+Cleaned up 37 empty switches.
+
+7.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo_fv.
+<suppressed ~1 debug messages>
+Optimizing module pifo.
+
+7.3. Executing FLATTEN pass (flatten design).
+Deleting now unused module pifo.
+<suppressed ~1 debug messages>
+
+7.4. Executing FUTURE pass.
+
+7.5. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo_fv.
+
+7.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo_fv..
+Removed 258 unused cells and 1176 unused wires.
+<suppressed ~589 debug messages>
+
+7.7. Executing CHECK pass (checking for obvious problems).
+Checking module pifo_fv...
+Found and reported 0 problems.
+
+7.8. Executing OPT pass (performing simple optimizations).
+
+7.8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo_fv.
+
+7.8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo_fv'.
+Computing hashes of 549 cells of `\pifo_fv'.
+Finding duplicate cells in `\pifo_fv'.
+Computing hashes of 511 cells of `\pifo_fv'.
+Finding duplicate cells in `\pifo_fv'.
+<suppressed ~114 debug messages>
+Removed a total of 38 cells.
+
+7.8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \pifo_fv..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~667 debug messages>
+
+7.8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \pifo_fv.
+Performed a total of 0 changes.
+
+7.8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo_fv'.
+Computing hashes of 511 cells of `\pifo_fv'.
+Finding duplicate cells in `\pifo_fv'.
+Computing hashes of 510 cells of `\pifo_fv'.
+Finding duplicate cells in `\pifo_fv'.
+<suppressed ~3 debug messages>
+Removed a total of 1 cells.
+
+7.8.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo_fv..
+
+7.8.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo_fv.
+
+7.8.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+7.8.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \pifo_fv..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~665 debug messages>
+
+7.8.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \pifo_fv.
+Performed a total of 0 changes.
+
+7.8.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo_fv'.
+Computing hashes of 510 cells of `\pifo_fv'.
+Finding duplicate cells in `\pifo_fv'.
+Removed a total of 0 cells.
+
+7.8.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo_fv..
+
+7.8.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo_fv.
+
+7.8.14. Finished fast OPT passes. (There is nothing left to do.)
+
+7.9. Executing WREDUCE pass (reducing word size of cells).
+Removed top 3 bits (of 5) from port Y of cell pifo_fv.$add$pifo_fv.sv:83$694 ($add).
+Removed top 3 bits (of 5) from port A of cell pifo_fv.$add$pifo_fv.sv:83$695 ($add).
+Removed top 2 bits (of 5) from port Y of cell pifo_fv.$add$pifo_fv.sv:83$695 ($add).
+Removed top 2 bits (of 5) from port A of cell pifo_fv.$add$pifo_fv.sv:83$696 ($add).
+Removed top 1 bits (of 5) from port Y of cell pifo_fv.$add$pifo_fv.sv:83$696 ($add).
+Removed top 1 bits (of 5) from port A of cell pifo_fv.$add$pifo_fv.sv:83$697 ($add).
+Removed top 3 bits (of 4) from mux cell pifo_fv.$flatten\dut.$ternary$pifo.v:1649$585 ($mux).
+Removed top 3 bits (of 4) from mux cell pifo_fv.$flatten\dut.$ternary$pifo.v:1648$584 ($mux).
+Removed top 3 bits (of 4) from mux cell pifo_fv.$flatten\dut.$ternary$pifo.v:1646$582 ($mux).
+Removed top 3 bits (of 4) from mux cell pifo_fv.$flatten\dut.$ternary$pifo.v:1645$581 ($mux).
+Removed top 3 bits (of 4) from mux cell pifo_fv.$flatten\dut.$ternary$pifo.v:1626$562 ($mux).
+Removed top 3 bits (of 4) from mux cell pifo_fv.$flatten\dut.$ternary$pifo.v:1625$561 ($mux).
+Removed top 3 bits (of 4) from mux cell pifo_fv.$flatten\dut.$ternary$pifo.v:1623$559 ($mux).
+Removed top 3 bits (of 4) from mux cell pifo_fv.$flatten\dut.$ternary$pifo.v:1616$552 ($mux).
+Removed top 3 bits (of 4) from mux cell pifo_fv.$flatten\dut.$ternary$pifo.v:1588$524 ($mux).
+Removed top 3 bits (of 4) from port B of cell pifo_fv.$flatten\dut.$eq$pifo.v:927$119 ($eq).
+Removed top 1 bits (of 4) from port B of cell pifo_fv.$flatten\dut.$eq$pifo.v:910$102 ($eq).
+Removed top 1 bits (of 4) from port B of cell pifo_fv.$flatten\dut.$eq$pifo.v:909$101 ($eq).
+Removed top 1 bits (of 4) from port B of cell pifo_fv.$flatten\dut.$eq$pifo.v:908$100 ($eq).
+Removed top 1 bits (of 4) from port B of cell pifo_fv.$flatten\dut.$eq$pifo.v:907$99 ($eq).
+Removed top 1 bits (of 4) from port B of cell pifo_fv.$flatten\dut.$eq$pifo.v:906$98 ($eq).
+Removed top 1 bits (of 4) from port B of cell pifo_fv.$flatten\dut.$eq$pifo.v:905$97 ($eq).
+Removed top 1 bits (of 4) from port B of cell pifo_fv.$flatten\dut.$eq$pifo.v:904$96 ($eq).
+Removed top 1 bits (of 4) from port B of cell pifo_fv.$flatten\dut.$eq$pifo.v:903$95 ($eq).
+Removed top 2 bits (of 4) from port B of cell pifo_fv.$flatten\dut.$eq$pifo.v:902$94 ($eq).
+Removed top 2 bits (of 4) from port B of cell pifo_fv.$flatten\dut.$eq$pifo.v:901$93 ($eq).
+Removed top 2 bits (of 4) from port B of cell pifo_fv.$flatten\dut.$eq$pifo.v:900$92 ($eq).
+Removed top 2 bits (of 4) from port B of cell pifo_fv.$flatten\dut.$eq$pifo.v:899$91 ($eq).
+Removed top 3 bits (of 4) from port B of cell pifo_fv.$flatten\dut.$eq$pifo.v:898$90 ($eq).
+Removed top 3 bits (of 5) from wire pifo_fv.$add$pifo_fv.sv:83$694_Y.
+Removed top 2 bits (of 5) from wire pifo_fv.$add$pifo_fv.sv:83$695_Y.
+Removed top 1 bits (of 5) from wire pifo_fv.$add$pifo_fv.sv:83$696_Y.
+Removed top 4 bits (of 5) from wire pifo_fv.occ.
+
+7.10. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo_fv..
+Removed 0 unused cells and 3 unused wires.
+<suppressed ~1 debug messages>
+
+7.11. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+7.12. Executing OPT pass (performing simple optimizations).
+
+7.12.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module pifo_fv.
+
+7.12.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\pifo_fv'.
+Computing hashes of 510 cells of `\pifo_fv'.
+Finding duplicate cells in `\pifo_fv'.
+Removed a total of 0 cells.
+
+7.12.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \pifo_fv..
+
+7.12.4. Finished fast OPT passes.
+
+7.13. Printing statistics.
+
+=== pifo_fv ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      691 wires
+     5280 wire bits
+      558 public wires
+     5093 public wire bits
+        9 ports
+       72 port bits
+      510 cells
+       15   $add
+       49   $and
+        6   $check
+       32   $dff
+       49   $eq
+       17   $le
+       33   $logic_and
+       18   $logic_not
+       15   $lt
+      188   $mux
+       39   $not
+       45   $or
+        1   $reduce_and
+        1   $reduce_bool
+        1   $scopeinfo
+        1   $shiftx
+
+7.14. Executing CHECK pass (checking for obvious problems).
+Checking module pifo_fv...
+Found and reported 0 problems.
+
+8. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `pifo_fv'. Setting top module to pifo_fv.
+
+8.1. Analyzing design hierarchy..
+Top module:  \pifo_fv
+
+8.2. Analyzing design hierarchy..
+Top module:  \pifo_fv
+Removed 0 unused modules.
+Module pifo_fv directly or indirectly contains formal properties -> setting "keep" attribute.
+
+9. Executing jny backend.
+
+10. Executing RTLIL backend.
+Output filename: ../model/design.il
+
+Warnings: 1 unique messages, 1 total
+End of script. Logfile hash: 533441c837, CPU: user 0.21s system 0.02s, MEM: 45.45 MB peak
+Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
+Time spent: 25% 5x opt_clean (0 sec), 24% 4x read_verilog (0 sec), ...

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+<testsuite timestamp="2026-11-01T19:37:24" hostname="iTechs-MacBook-Pro.local" package="pifo" id="0" name="inv" tests="4" errors="0" failures="0" time="0" skipped="0">
+<properties>
+<property name="os" value="Darwin"/>
+<property name="expect" value="PASS"/>
+<property name="status" value="PASS"/>
+</properties>
+<testcase classname="inv" name="build execution" time="0">
+</testcase>
+<testcase classname="inv" name="Property ASSERT in pifo_fv at pifo_fv.sv:165.5-165.56" time="0" type="ASSERT" location="pifo_fv.sv:165.5-165.56" id="a_full_detect">
+</testcase>
+<testcase classname="inv" name="Property ASSERT in pifo_fv at pifo_fv.sv:162.5-162.60" time="0" type="ASSERT" location="pifo_fv.sv:162.5-162.60" id="a_head_valid_iff_any">
+</testcase>
+<testcase classname="inv" name="Property ASSERT in pifo_fv at pifo_fv.sv:163.5-163.49" time="0" type="ASSERT" location="pifo_fv.sv:163.5-163.49" id="a_occ_bound">
+</testcase>
+<testcase classname="inv" name="Property ASSERT in pifo_fv at pifo_fv.sv:164.5-164.64" time="0" type="ASSERT" location="pifo_fv.sv:164.5-164.64" id="a_occ_headv">
+</testcase>
+<system-out>SBY 19:37:23 [pifo_inv] Removing directory '/Users/barsat/PE-Chip/formal/sby/pifo_inv'.
+SBY 19:37:23 [pifo_inv] Copy '/Users/barsat/PE-Chip/formal/sby/../../src/pifo.v' to '/Users/barsat/PE-Chip/formal/sby/pifo_inv/src/pifo.v'.
+SBY 19:37:23 [pifo_inv] Copy '/Users/barsat/PE-Chip/formal/sby/pifo_fv.sv' to '/Users/barsat/PE-Chip/formal/sby/pifo_inv/src/pifo_fv.sv'.
+SBY 19:37:23 [pifo_inv] engine_0: smtbmc z3
+SBY 19:37:23 [pifo_inv] base: starting process &quot;cd pifo_inv/src; yosys -ql ../model/design.log ../model/design.ys&quot;
+SBY 19:37:23 [pifo_inv] base: Warning: Encountered `parallel_case' comment! Such legacy hot comments are supported by Yosys, but are not part of any formal language specification. Using the Verilog `parallel_case' attribute or the SystemVerilog `unique' or `priority' keywords is recommended!
+SBY 19:37:24 [pifo_inv] base: finished (returncode=0)
+SBY 19:37:24 [pifo_inv] prep: starting process &quot;cd pifo_inv/model; yosys -ql design_prep.log design_prep.ys&quot;
+SBY 19:37:24 [pifo_inv] prep: finished (returncode=0)
+SBY 19:37:24 [pifo_inv] smt2: starting process &quot;cd pifo_inv/model; yosys -ql design_smt2.log design_smt2.ys&quot;
+SBY 19:37:24 [pifo_inv] smt2: finished (returncode=0)
+SBY 19:37:24 [pifo_inv] engine_0.basecase: starting process &quot;cd pifo_inv; yosys-smtbmc -s z3 --presat --noprogress -t 1  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2&quot;
+SBY 19:37:24 [pifo_inv] engine_0.induction: starting process &quot;cd pifo_inv; yosys-smtbmc -s z3 --presat -i --noprogress -t 1  --append 0 --dump-vcd engine_0/trace_induct.vcd --dump-yw engine_0/trace_induct.yw --dump-vlogtb engine_0/trace_induct_tb.v --dump-smtc engine_0/trace_induct.smtc model/design_smt2.smt2&quot;
+SBY 19:37:24 [pifo_inv] engine_0.induction: ##   0:00:00  Solver: z3
+SBY 19:37:24 [pifo_inv] engine_0.basecase: ##   0:00:00  Solver: z3
+SBY 19:37:24 [pifo_inv] engine_0.induction: ##   0:00:00  Trying induction in step 1..
+SBY 19:37:24 [pifo_inv] engine_0.basecase: ##   0:00:00  Checking assumptions in step 0..
+SBY 19:37:24 [pifo_inv] engine_0.induction: ##   0:00:00  Trying induction in step 0..
+SBY 19:37:24 [pifo_inv] engine_0.basecase: ##   0:00:00  Checking assertions in step 0..
+SBY 19:37:24 [pifo_inv] engine_0.basecase: ##   0:00:00  Status: passed
+SBY 19:37:24 [pifo_inv] engine_0.basecase: finished (returncode=0)
+SBY 19:37:24 [pifo_inv] engine_0.basecase: Status returned by engine for basecase: pass
+SBY 19:37:24 [pifo_inv] engine_0.induction: ##   0:00:00  Temporal induction successful.
+SBY 19:37:24 [pifo_inv] engine_0.induction: ##   0:00:00  Status: passed
+SBY 19:37:24 [pifo_inv] engine_0.induction: finished (returncode=0)
+SBY 19:37:24 [pifo_inv] engine_0.induction: Status returned by engine for induction: pass
+SBY 19:37:24 [pifo_inv] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:01 (1)
+SBY 19:37:24 [pifo_inv] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 19:37:24 [pifo_inv] summary: engine_0 (smtbmc z3) returned pass for basecase
+SBY 19:37:24 [pifo_inv] summary: engine_0 (smtbmc z3) returned pass for induction
+SBY 19:37:24 [pifo_inv] summary: engine_0 did not produce any traces
+SBY 19:37:24 [pifo_inv] summary: successful proof by k-induction.
+SBY 19:37:24 [pifo_inv] DONE (PASS, rc=0)
+</system-out>
+<system-err>
+</system-err>
+</testsuite>
+</testsuites>

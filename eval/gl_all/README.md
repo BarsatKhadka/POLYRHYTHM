@@ -67,7 +67,7 @@ run and the SDF gate run; `edge_error.py` pairs edges and reports `t_gate − t_
 | 1-Wire (scaled)        | 0   | **240 ps** | 1000 ns | 100 ns                | **417×**  |
 | IR NEC (envelope, scaled) | 0 | **240 ps** | 1120 ns | 200 ns              | **833×**  |
 
-The error is the **constant clk→pad propagation delay** of the registered output (≈230 ps
+The error is the **constant clk-to-output-register (clk→Q) delay at the pin boundary -- PADS ARE EXCLUDED/UNCHARACTERISED, so this is NOT clk-to-pad** of the registered output (≈230 ps
 falling / 240 ps rising at typ), so it is **protocol-independent** — the appointment engine
 places every output edge within ~0.25 ns of ideal, and the margin differs only because each
 protocol's timing tolerance differs. (fast/slow corner spread is 160 ps / 390 ps, per

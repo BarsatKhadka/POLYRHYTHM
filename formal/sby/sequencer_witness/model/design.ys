@@ -1,0 +1,11 @@
+# running in sequencer_witness/src/
+read_verilog -formal sequencer.v
+hierarchy -top sequencer
+expose w:_53 w:_118
+read_verilog -formal -sv -DWITNESS sequencer_fv.sv
+prep -top sequencer_fv -flatten
+
+hierarchy -smtcheck
+rename -witness
+write_jny -no-connections ../model/design.json
+write_rtlil ../model/design.il

@@ -1,0 +1,101 @@
+SBY 19:37:24 [pifo_trans] Removing directory '/Users/barsat/PE-Chip/formal/sby/pifo_trans'.
+SBY 19:37:24 [pifo_trans] Copy '/Users/barsat/PE-Chip/formal/sby/../../src/pifo.v' to '/Users/barsat/PE-Chip/formal/sby/pifo_trans/src/pifo.v'.
+SBY 19:37:24 [pifo_trans] Copy '/Users/barsat/PE-Chip/formal/sby/pifo_fv.sv' to '/Users/barsat/PE-Chip/formal/sby/pifo_trans/src/pifo_fv.sv'.
+SBY 19:37:24 [pifo_trans] engine_0: smtbmc z3
+SBY 19:37:24 [pifo_trans] base: starting process "cd pifo_trans/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 19:37:24 [pifo_trans] base: Warning: Encountered `parallel_case' comment! Such legacy hot comments are supported by Yosys, but are not part of any formal language specification. Using the Verilog `parallel_case' attribute or the SystemVerilog `unique' or `priority' keywords is recommended!
+SBY 19:37:25 [pifo_trans] base: finished (returncode=0)
+SBY 19:37:25 [pifo_trans] prep: starting process "cd pifo_trans/model; yosys -ql design_prep.log design_prep.ys"
+SBY 19:37:25 [pifo_trans] prep: finished (returncode=0)
+SBY 19:37:25 [pifo_trans] smt2: starting process "cd pifo_trans/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 19:37:25 [pifo_trans] smt2: finished (returncode=0)
+SBY 19:37:25 [pifo_trans] engine_0: starting process "cd pifo_trans; yosys-smtbmc -s z3 --presat --noprogress -t 40  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Solver: z3
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assumptions in step 0..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assertions in step 0..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assumptions in step 1..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assertions in step 1..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assumptions in step 2..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assertions in step 2..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assumptions in step 3..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assertions in step 3..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assumptions in step 4..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assertions in step 4..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assumptions in step 5..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assertions in step 5..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assumptions in step 6..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assertions in step 6..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assumptions in step 7..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assertions in step 7..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assumptions in step 8..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assertions in step 8..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assumptions in step 9..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assertions in step 9..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assumptions in step 10..
+SBY 19:37:25 [pifo_trans] engine_0: ##   0:00:00  Checking assertions in step 10..
+SBY 19:37:26 [pifo_trans] engine_0: ##   0:00:00  Checking assumptions in step 11..
+SBY 19:37:26 [pifo_trans] engine_0: ##   0:00:00  Checking assertions in step 11..
+SBY 19:37:26 [pifo_trans] engine_0: ##   0:00:01  Checking assumptions in step 12..
+SBY 19:37:27 [pifo_trans] engine_0: ##   0:00:01  Checking assertions in step 12..
+SBY 19:37:27 [pifo_trans] engine_0: ##   0:00:02  Checking assumptions in step 13..
+SBY 19:37:27 [pifo_trans] engine_0: ##   0:00:02  Checking assertions in step 13..
+SBY 19:37:28 [pifo_trans] engine_0: ##   0:00:02  Checking assumptions in step 14..
+SBY 19:37:28 [pifo_trans] engine_0: ##   0:00:03  Checking assertions in step 14..
+SBY 19:37:29 [pifo_trans] engine_0: ##   0:00:04  Checking assumptions in step 15..
+SBY 19:37:30 [pifo_trans] engine_0: ##   0:00:05  Checking assertions in step 15..
+SBY 19:37:32 [pifo_trans] engine_0: ##   0:00:06  Checking assumptions in step 16..
+SBY 19:37:32 [pifo_trans] engine_0: ##   0:00:07  Checking assertions in step 16..
+SBY 19:37:35 [pifo_trans] engine_0: ##   0:00:10  Checking assumptions in step 17..
+SBY 19:37:36 [pifo_trans] engine_0: ##   0:00:11  Checking assertions in step 17..
+SBY 19:37:40 [pifo_trans] engine_0: ##   0:00:15  Checking assumptions in step 18..
+SBY 19:37:41 [pifo_trans] engine_0: ##   0:00:16  Checking assertions in step 18..
+SBY 19:37:43 [pifo_trans] engine_0: ##   0:00:18  Checking assumptions in step 19..
+SBY 19:37:44 [pifo_trans] engine_0: ##   0:00:18  Checking assertions in step 19..
+SBY 19:37:46 [pifo_trans] engine_0: ##   0:00:20  Checking assumptions in step 20..
+SBY 19:37:48 [pifo_trans] engine_0: ##   0:00:22  Checking assertions in step 20..
+SBY 19:37:52 [pifo_trans] engine_0: ##   0:00:27  Checking assumptions in step 21..
+SBY 19:37:53 [pifo_trans] engine_0: ##   0:00:28  Checking assertions in step 21..
+SBY 19:37:56 [pifo_trans] engine_0: ##   0:00:30  Checking assumptions in step 22..
+SBY 19:37:57 [pifo_trans] engine_0: ##   0:00:31  Checking assertions in step 22..
+SBY 19:37:58 [pifo_trans] engine_0: ##   0:00:32  Checking assumptions in step 23..
+SBY 19:37:58 [pifo_trans] engine_0: ##   0:00:33  Checking assertions in step 23..
+SBY 19:38:01 [pifo_trans] engine_0: ##   0:00:36  Checking assumptions in step 24..
+SBY 19:38:02 [pifo_trans] engine_0: ##   0:00:37  Checking assertions in step 24..
+SBY 19:38:05 [pifo_trans] engine_0: ##   0:00:40  Checking assumptions in step 25..
+SBY 19:38:07 [pifo_trans] engine_0: ##   0:00:42  Checking assertions in step 25..
+SBY 19:38:10 [pifo_trans] engine_0: ##   0:00:45  Checking assumptions in step 26..
+SBY 19:38:11 [pifo_trans] engine_0: ##   0:00:46  Checking assertions in step 26..
+SBY 19:38:13 [pifo_trans] engine_0: ##   0:00:47  Checking assumptions in step 27..
+SBY 19:38:19 [pifo_trans] engine_0: ##   0:00:53  Checking assertions in step 27..
+SBY 19:38:21 [pifo_trans] engine_0: ##   0:00:56  Checking assumptions in step 28..
+SBY 19:38:23 [pifo_trans] engine_0: ##   0:00:58  Checking assertions in step 28..
+SBY 19:38:25 [pifo_trans] engine_0: ##   0:01:00  Checking assumptions in step 29..
+SBY 19:38:26 [pifo_trans] engine_0: ##   0:01:01  Checking assertions in step 29..
+SBY 19:38:28 [pifo_trans] engine_0: ##   0:01:03  Checking assumptions in step 30..
+SBY 19:38:30 [pifo_trans] engine_0: ##   0:01:05  Checking assertions in step 30..
+SBY 19:38:32 [pifo_trans] engine_0: ##   0:01:07  Checking assumptions in step 31..
+SBY 19:38:38 [pifo_trans] engine_0: ##   0:01:12  Checking assertions in step 31..
+SBY 19:38:39 [pifo_trans] engine_0: ##   0:01:14  Checking assumptions in step 32..
+SBY 19:38:42 [pifo_trans] engine_0: ##   0:01:16  Checking assertions in step 32..
+SBY 19:38:43 [pifo_trans] engine_0: ##   0:01:18  Checking assumptions in step 33..
+SBY 19:38:44 [pifo_trans] engine_0: ##   0:01:19  Checking assertions in step 33..
+SBY 19:38:46 [pifo_trans] engine_0: ##   0:01:20  Checking assumptions in step 34..
+SBY 19:38:50 [pifo_trans] engine_0: ##   0:01:24  Checking assertions in step 34..
+SBY 19:38:51 [pifo_trans] engine_0: ##   0:01:26  Checking assumptions in step 35..
+SBY 19:38:52 [pifo_trans] engine_0: ##   0:01:27  Checking assertions in step 35..
+SBY 19:38:54 [pifo_trans] engine_0: ##   0:01:28  Checking assumptions in step 36..
+SBY 19:38:56 [pifo_trans] engine_0: ##   0:01:31  Checking assertions in step 36..
+SBY 19:38:59 [pifo_trans] engine_0: ##   0:01:33  Checking assumptions in step 37..
+SBY 19:39:00 [pifo_trans] engine_0: ##   0:01:35  Checking assertions in step 37..
+SBY 19:39:02 [pifo_trans] engine_0: ##   0:01:37  Checking assumptions in step 38..
+SBY 19:39:05 [pifo_trans] engine_0: ##   0:01:40  Checking assertions in step 38..
+SBY 19:39:11 [pifo_trans] engine_0: ##   0:01:46  Checking assumptions in step 39..
+SBY 19:39:21 [pifo_trans] engine_0: ##   0:01:56  Checking assertions in step 39..
+SBY 19:39:28 [pifo_trans] engine_0: ##   0:02:03  Status: passed
+SBY 19:39:28 [pifo_trans] engine_0: finished (returncode=0)
+SBY 19:39:28 [pifo_trans] engine_0: Status returned by engine: pass
+SBY 19:39:28 [pifo_trans] summary: Elapsed clock time [H:MM:SS (secs)]: 0:02:03 (123)
+SBY 19:39:28 [pifo_trans] summary: Elapsed process time [H:MM:SS (secs)]: 0:01:39 (99)
+SBY 19:39:28 [pifo_trans] summary: engine_0 (smtbmc z3) returned pass
+SBY 19:39:28 [pifo_trans] summary: engine_0 did not produce any traces
+SBY 19:39:28 [pifo_trans] DONE (PASS, rc=0)
