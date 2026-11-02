@@ -56,7 +56,7 @@ full µm² requires the place-and-route flow). See `docs/evidence.md` and
 |---|---|---|---|---|
 | Integrated core — GDS | — | core 107,449 (4,512 cells) | 55.8% util | setup +5.18 ns slow / +10.6 typ; hold +0.12 ns; LVS 0, KLayout DRC 0, antenna 0 |
 | Complete chip — GDS (6×4, SRAM) | 6×4 | 916,214 | 17.6% util | setup +3.09 ns; hold +0.115 ns; LVS 0, KLayout DRC 0, antenna 0 |
-| Submission SoC — GDS (flop mem) | 3×4→4×4 | ~186–222 k | ~41–50% synth-logic density | setup +11.57 ns, hold +0.13 ns @50 MHz; 0 DRT routing violations, LVS clean |
+| Submission SoC — earlier GDS (flop mem) | 3×4→4×4 | ~186–222 k | ~41–50% synth-logic density | historical routing/LVS results; these earlier setup/hold figures do not sign off the current SoC; see `docs/sta_report.md` and the required `gds / timing_signoff` job |
 
 _Flow: LibreLane, IHP CMOS5L, 3 PVT corners. The Magic-DRC count is the known IHP
 Magic false-positive noise — KLayout is the sign-off DRC and is 0, LVS is 0. Power/
@@ -66,7 +66,8 @@ congestion reports (F7) and the per-protocol power sweep are the remaining F8 fo
 
 Figures span slightly different tile configs across hardens as the design grew (A1 32-bit
 time widened the datapath; A2 widened the PIFO payload 6→34 bits, PIFO 40k→106k µm²). The
-single-thread `src/pe_soc.v` is the green submission tile; the N=4 concurrency variant
+single-thread `src/pe_soc.v` is the submission variant; all-corner routed timing closure
+is pending and checked independently of GDS generation. The N=4 concurrency variant
 (`src/pe_soc_mt.v`, ~73% at 4×4) hardens at 6×4/8×4 or N=3. Pad/I-O area excluded (TT harness).
 EOF
 } > "$OUT"

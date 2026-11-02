@@ -27,10 +27,30 @@ discipline per `docs/STANDARD.md`: no claim stronger than the command behind it.
 | **LOSS** — silent data loss | a full queue/FIFO drops instead of stalling/flagging | #7, #8 |
 | **STA** — timing closure | microarchitecture that does not meet the clock | #10 |
 | **PIN** — resource/pin allocation | two functions contend for one pin | #11 |
-| **PHYS** — physical / PDN / netlist flow | PDN hookup, gate-level primitive ordering, CI gate | #12, #13, #14 |
+| **PHYS** — physical / PDN / netlist flow | PDN hookup, gate-level primitive ordering, CI gate | #12, #13, #14, #16 |
 | **FALSE** — false alarm | reported bug that was the test's own misconfig | #15 |
 
 ## The bugs
+
+### #16 — GDS success did not require routed timing closure — class PHYS
+
+- **Symptom:** a GDS could be generated while routed PVT corners had negative
+  setup/hold slack. The metrics generator also kept emitting an older passing
+  setup/hold claim, so regeneration could restore the misleading status.
+- **Root cause:** GDS generation and timing closure were treated as one result;
+  no required CI check inspected each routed corner's metrics. The headline
+  generator carried unqualified timing constants from an earlier harden.
+- **Should have caught it:** a required gate on extracted post-route STA from the
+  same CI run, with explicit corner coverage, clock-period agreement and evidence
+  publication on failure.
+- **Fix / guard:** `gds / timing_signoff` runs
+  `tools/ci/check_routed_timing.py`; it rejects negative setup/hold slack, nonzero
+  timing/slew/capacitance violations, incomplete annotation and missing evidence.
+  `python3 -m unittest discover -s tools/ci/tests -v` supplies the passing control
+  and deliberate failure controls. The generators now label closure pending.
+  A downloaded historical routed artifact was correctly rejected locally
+  (slow setup slack −5.458 ns, 313 setup violations); this is not a measurement
+  of the current RTL. The new CI gate itself awaits its first branch run.
 
 ### #1 — Two-phase fetch: dead silicon (`0x00`) — class CLK
 - **Symptom:** whole-chip sim loaded a UART program over the host port, ran it,

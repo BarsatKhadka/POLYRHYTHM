@@ -4,7 +4,17 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
+  timing_gate_tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Regression controls for the routed timing gate
+        run: python3 -m unittest discover -s tools/ci/tests -v
+
   gds:
     runs-on: ubuntu-24.04
     steps:
@@ -17,6 +27,44 @@ jobs:
         uses: TinyTapeout/tt-gds-action@ihp-cmos5l
         with:
           pdk: ihp-sg13cmos5l
+
+  timing_signoff:
+    needs: gds
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: GDS_logs
+          path: timing-build
+      - name: Install project metadata reader
+        run: python3 -m pip install PyYAML==6.0.2
+      - name: Require routed timing closure at every PVT corner
+        shell: bash
+        run: |
+          # Derive the required period from the advertised clock, not a second constant.
+          period_ns=$(python3 -c 'import yaml; c = yaml.safe_load(open("info.yaml"))["project"]["clock_hz"]; assert type(c) is int and c > 0, "clock_hz must be a positive integer"; print(1e9 / c)')
+          python3 tools/ci/check_routed_timing.py timing-build/runs/wokwi \
+            --clock-period "$period_ns" \
+            --json timing-signoff/report.json \
+            --markdown timing-signoff/report.md
+      - name: Publish timing summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f timing-signoff/report.md ]; then
+            cat timing-signoff/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Archive routed timing evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: routed-timing-signoff
+          path: |
+            timing-signoff/
+            timing-build/runs/wokwi/*-openroad-stapostpnr/state_out.json
+            timing-build/runs/wokwi/*-openroad-stapostpnr/config.json
+          if-no-files-found: error
 
   precheck:
     needs: gds
