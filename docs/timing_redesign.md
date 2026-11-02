@@ -180,13 +180,29 @@ decide the *correct* integration — recorded so the build does not take a wrong
    fixed unit as a validated reference.
 
 **Status:** the distributed output-compare redesign is **functionally integrated and fully
-verified** (full suite + gate netlist green). The one open question for F3/A12 is whether it
-**closes the slow corner at 50 MHz** on the routed netlist — a `tt_tool --harden` routed
-`timing_signoff` run is the authoritative check and is the remaining step. Until that routed corner
-is measured non-negative, the gate stays honestly red at slow-50 MHz — no force-green. (The
-sparse-load `set_multicycle_path` constraint, if the routed load path needs it, is a PD-side addition
-layered on top; functionally the design is already correct and the load is already a sparse
-head-change pulse.)
+verified** (full suite + gate netlist green). Whether it **closes the slow corner at 50 MHz** is a
+routed question, and the first routed harden gave a decisive, instructive answer.
+
+### Routed result #1 (shared `tb`) — a negative result with a clean physical cause
+First `tt_tool --harden` of the integrated design: **slow setup WS −5.81 ns** (typ +3.78, fast
++9.42) — *worse* than the central design's −4.49. The slow worst path starts at the **time base**
+(`tb[9]`). Root cause: I had kept the single shared 32-bit `tb` and let it **fan out to all 16
+per-pin compares** — i.e. I replaced a *1-bit* `fire` broadcast with a *32-bit* `tb` broadcast
+(32× wider). That is the opposite of the goal: on silicon the expensive thing is distributing the
+**time base** to every actuator, not the trigger. (This is the concrete on-chip meaning of the
+"ε=0 is free" claim being naïve if you *broadcast* the counter instead of *replicating* it.)
+
+### The fix the theory actually prescribed — replicate the counter, don't broadcast it
+Each unit gets its **own free-running `tb_local`** that counts under the same clock/reset/start, so
+it is bit-identical to the central `tb` (ε = 0, truly — no wide net crosses the die; only the
+1-bit `started`/`seq_clear` reach the units). The compare is then fully local (`tb_local − ftr`).
+Functionally still edge-exact (setm/wrap/a13/a3/a11 PASS; pulse_loopback 10/10 RTL+netlist).
+**Routed re-harden of this version is the pending authoritative check.** Until a routed corner is
+measured non-negative the gate stays honestly red at slow-50 MHz — no force-green. If the local
+counters' area/congestion or the sparse head_key load path dominate, the next PD levers are a
+`set_multicycle_path` on the (sparse) load and/or grouping pins to fewer, wider compare units;
+and the honest guaranteed-PVT fallback remains the ~37 MHz clock. The central design (−4.49) is
+retained as the better submission point unless/until a redesign variant measurably beats it.
 
 ### Verification (keep ONLY if ALL pass — edge-exact means they pass UNCHANGED)
 `pifo_diff_tb` (20k) + `pifo_mutation` (PIFO interface unchanged in behaviour); the full
