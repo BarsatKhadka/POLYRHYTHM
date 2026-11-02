@@ -1,0 +1,3 @@
+(test
+ (name uart_rtscts_test)
+ (libraries isa emu))

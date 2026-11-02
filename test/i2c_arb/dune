@@ -1,0 +1,3 @@
+(test
+ (name i2c_arb_test)
+ (libraries isa emu))

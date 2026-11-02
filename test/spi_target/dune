@@ -1,0 +1,3 @@
+(test
+ (name spi_target_test)
+ (libraries isa emu))
