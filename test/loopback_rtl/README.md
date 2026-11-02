@@ -58,8 +58,12 @@ delivered:
   cannot oversample in RTL.
 
 So the RTL+netlist loopback covers the clocked / async-framed families that the
-A3 center-sampling + A4 RX-FIFO architecture supports; the pulse-timing families
-remain model-only here.
+A3 center-sampling + A4 RX-FIFO architecture supports. The pulse-timing families
+are no longer model-only: the **servo-PWM** pulse-timing family is now closed on
+the real RTL + gate netlist in the sibling test `test/pulse_loopback`, which emits a
+pulse and recognises it from the looped-back pin via two A3 **TSTAMP** edge-timestamps
+(rising/falling) read back over the same A4 port. IR-NEC and DShot remain model-only
+on this real-RTL path.
 
 ## Run
 

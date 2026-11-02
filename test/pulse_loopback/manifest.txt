@@ -1,0 +1,5 @@
+servo_1p00ms 10 100
+servo_1p25ms 10 125
+servo_1p50ms 10 150
+servo_1p75ms 10 175
+servo_2p00ms 10 200
