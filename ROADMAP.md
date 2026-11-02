@@ -33,33 +33,36 @@ on the principle that **timing is data**.
 
 ---
 
-## Where we are now (1 Nov 2026)
+## Where we are now (updated 2 Nov 2026)
 
-The **v1 design is built and functioning** and a real submission is in CI. Against the checklist, that is a
-strong foundation but an early point: the checklist describes a **v2** (hardware threads, input
-appointments, USB/Ethernet, unbounded RTL proofs, blind trials) that we have mostly not started.
+The **full v2 design is built, hardened, and verified** — not merely planned. The ISA is frozen
+(`isa-v2`/`isa-v2.1`); the whole-chip SoC carries the complete v2 datapath (32-bit wrap-safe time, atomic
+multi-pin writes, timed input sampling + edge-timestamp, two-flop synchronisers, hardware threads with a
+reserved queue quota). **79 of 100 checklist items are ✅; the 21 🟡 are either gds-timing (closing, below),
+documented-hard formal (E6 native min-select), or genuinely external (on-chip USB/Ethernet PHY, Linux,
+Pmod boards, a blind-trial/outside-review person).** Highlights closed with real evidence:
+- **Thread isolation PROVEN both ways** (z3): spatial (owned pin values independent of other threads, for
+  any program) + temporal (reserved-quota admission is unconditional, inductive; fire jitter bounded by a
+  program-independent constant). The headline concurrency result, machine-checked.
+- **Bidirectional on the real chip**: emit + recognise is one frozen datapath — UART/clocked (SAMPLE path)
+  and servo-PWM (TSTAMP edge-timestamp) loop back on the real RTL **and** the gate netlist; the emit/recog
+  inverse is proven symbolically (z3) and exhaustively (69,136 payloads).
+- **≥2 independent oracles per core bus**: our spec recogniser + third-party cocotbext UART/SPI/I2C
+  decoders on the real RTL, + a sigrok cross-check.
+- **Timing**: the registered-head pipeline took the routed slow corner from −20.2 ns to −5.03 ns and
+  **meets 50 MHz at typ (+4.26) and fast (+9.66)**; the residual slow gap is interconnect (logic meets
+  50 MHz at slow), being closed by a 6×4 re-harden (room to buffer) — see F3/A12. A required CI timing
+  gate enforces per-corner closure and is honestly red until a corner passes.
+- **41 protocols** across 6 families, each checked by an independent oracle; reprogrammable at chip level.
 
-Done or in progress this session (details in `docs/evidence.md`):
-- Single-source ISA → emulator → DSL → RTL sequencer + 16-entry PIFO → whole-chip SoC. **24 protocols**
-  across 6 signalling families, each checked by an independent oracle.
-- **Provably-inverse emit/recognize pair + unique-waveform**, exhaustive over 69,136 payloads (→ B2).
-- **Bidirectional on the real datapath**: an on-ISA recognizer recovers an externally-clocked SPI byte,
-  verified through the real sequencer in lockstep (→ B1/B2, but via `WAITPIN`/`BRPIN`, not A3's timed-sample).
-- **Per-firmware schedulability certificate** discharging assumption A2 (→ B3, partial).
-- **Reprogrammability at chip level**: same chip, different firmware, `0x55`→`0xA5` (→ flexibility).
-- PIFO correctness **ported to generated RTL and its gate netlist** via a 20k-op differential (→ E2/E6, partial).
-- Reactive-rebase bug found via the execution spec, fixed, regression-tested.
-- Whole-chip GDS through the real Tiny Tapeout flow: 0 routing violations, LVS/DRC clean. **Timing (corrected
-  after an honesty audit):** the routed STA meets 50 MHz **only at the typ corner (WNS 0.00, marginal)**; the
-  fast (−0.73 ns) and slow (−20.2 ns) corners VIOLATE — a completed GDS does NOT imply timing closure. Step 1
-  of the fix (register the PIFO min-select head to cut the cross-module critical path) is implemented +
-  verified; a fresh routed STA on the pipelined netlist is pending. Honest position until it lands: a
-  typ-corner 50 MHz part, PVT-safe at a lower documented clock. See `docs/sta_report.md` / `docs/metrics.md`.
-  CI `test` and `docs` green.
-
-The biggest v2 gaps the checklist makes explicit: **input appointments (A3)**, **hardware threads (A8)** and
-the **temporal-isolation** story that depends on them (B4/E7), **unbounded formal proofs on the generated
-RTL (E1–E4)**, the **blind held-out trial (D3)**, and the **USB / 10BASE-T** stretch goals (C5/C6, H3/H4).
+The remaining open items (🟡), honestly: **timing closure at the slow PVT corner** (fast+typ meet 50 MHz;
+slow −5 ns, interconnect-bound, 6×4 re-harden in flight — F3/A12/E21); the **native min-select induction on
+the netlist** (E6 — proved all-states by `minsel_z3` + differential + mutation, but z3's k-induction step
+does not return, so it is carried as an assumed lemma); and the **genuinely external** tracks that need
+hardware or another person — on-chip USB/10BASE-T PHY (C5/C6), Linux enumerate/ping (H3/H4), Pmod boards,
+the blind held-out trial written by a separate team (D3), and outside review (I6). None of these is
+blocked on more design work we can do in this environment, except the timing re-harden (gds-bound) and the
+E6 proof technique.
 
 ---
 
