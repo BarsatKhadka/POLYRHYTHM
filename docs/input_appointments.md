@@ -168,3 +168,74 @@ The same queue that made "timing is data" work for *output* now does it for
 * Metastability on `pin_in` is handled by folding in the A6 synchronizers; without
   them a sampled value could be ambiguous at an edge -- so A3 does not ship without
   them.
+
+## 9. A4 serial read-back, overflow surfacing, and H1 checksum (IMPLEMENTED)
+
+Section 5 above is the plan; this section records what actually shipped in
+`src/pe_soc.v`. All of it reuses existing `ui_in` control bits -- no new top-level
+ports (the TT pinout stays 8/8/8). Everything here is live only while `run=1`.
+
+### 9.1 Read-back control-bit map (run mode)
+
+| `ui_in[4]` | `ui_in[7]` | Mode | Output |
+|:---:|:---:|------|--------|
+| 1 | 0 | **Parallel** RX head (unchanged A4) | `{uio_out, uo_out}=rx_head[15:0]` on the pins |
+| 1 | 1 | **A13 status word** (unchanged) | `uo_out = {q_hiwater[4:0], contention, rx_overflow, late}` |
+| 0 | 1 | **Serial read-back** (new) | `uo_out[7]`=MISO, `uo_out[6]`=rx_overflow |
+| 0 | 0 | normal protocol drive | `pins` |
+
+The serial domain is `run & ui_in[7] & ~ui_in[4]`, which is orthogonal to both the
+parallel port (`ui_in[4]=1`) and the status word (needs `ui_in[4]=1`), so no
+existing read mode changes. `ui_in[7]=1 & ui_in[4]=0` was previously an unused
+combination.
+
+### 9.2 Serial read-back protocol (few-wire host)
+
+A host with only a couple of free wires streams a 16-bit word out of a single
+**MISO** pin, `uo_out[7]`:
+
+* **Pins:** `ui_in[7]`=1 (enter serial domain), `ui_in[4]`=0; `ui_in[6]` =
+  **source select** (0 = RX FIFO head `data[15:0]`, 1 = program checksum);
+  `ui_in[0]` = **serial shift clock** (reuses the loader's synchronised `sck_rise`,
+  which is idle in run mode); `ui_in[5]` = **latch/advance** strobe.
+* **Sequence:** pulse `ui_in[5]` (rising edge) to latch the selected 16-bit word
+  into the shift register. For an RX read this *also* pops the FIFO so the next
+  latch returns the next entry; for a checksum read nothing is popped. Then read
+  `uo_out[7]`, and for each subsequent bit drive one rising edge on `ui_in[0]`.
+* **Bit order:** **MSB first** -- bit 15 is presented at latch time, then the
+  register shifts left on each `sck_rise`, so 16 reads recover `[15:0]`.
+* Both the serial clock (`ui_in[0]`) and the latch strobe (`ui_in[5]`) pass through
+  the existing two-flop input synchroniser + edge detector, so the host holds each
+  level for a few cycles exactly as it does for the SPI load.
+
+The host-side driver is `host/pe_host.py` (`read_rx_serial`, `read_checksum`); the
+whole-chip test is `rtl/pe_soc_a3_tb.v` (`serial_read16`), which shifts a captured
+RX word out bit-for-bit and asserts an exact match.
+
+### 9.3 `rx_overflow` surfacing
+
+The sticky `rx_overflow` flag (set when a SAMPLE/TSTAMP push hits a full 16-entry
+FIFO) is now observable to the host two ways, without consuming the FIFO:
+
+* in the **A13 status word** on `uo_out[1]` (`ui_in[4]=1 & ui_in[7]=1`), and
+* on a **dedicated pin `uo_out[6]`** whenever the serial domain is selected, so the
+  few-wire serial host sees overflow alongside MISO on one read.
+
+`rx_overflow` is cleared by `seq_clear` (reset or `run=0`), i.e. a fresh run starts
+clean. The A3 testbench overflows the FIFO with a 20-sample program and checks the
+flag on both surfaces.
+
+### 9.4 H1 program checksum ("verify by checksum read-back")
+
+`src/pe_soc.v` keeps a running **XOR** of every 32-bit word the host writes during
+load: `prog_xor <= prog_xor ^ sh` on each accepted write (`run=0`). It is folded to
+16 bits for read-back as `csum16 = prog_xor[15:0] ^ prog_xor[31:16]`. `reset` clears
+it, so a reprogram-after-deselect (the host drops `rst_n` to rezero `load_addr`)
+also rezeros the checksum and the new program's checksum starts fresh.
+
+After load the host reads `csum16` back over the serial port (`ui_in[6]=1`) and
+compares it to the XOR-fold it computed locally over the words it sent
+(`PeHost.program_checksum`). A mismatch means the program memory is not what was
+intended -- the load is rejected before `run`. `host/scenario.py` does exactly this
+for two different firmwares, and `rtl/pe_soc_a3_tb.v` asserts the read-back equals
+the checksum computed over the known program.

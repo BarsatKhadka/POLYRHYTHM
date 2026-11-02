@@ -6,9 +6,11 @@
  * the shared time base fires appointments by time -> so several protocols run at once
  * (C9) and one thread cannot touch another's pins (spatial B4). The single-thread
  * submission top `pe_soc.v` is untouched; this is the concurrency variant.
- *   docs/hardware_threads.md. Temporal no-starvation (per-thread quota) + the E7
- *   self-composition proof are the remaining refinement; ownership masks give the
- *   spatial isolation demonstrated here.
+ *   docs/hardware_threads.md. TEMPORAL isolation is now real too: a per-thread
+ *   RESERVED QUEUE QUOTA (QUOTA=3 slots each, N*QUOTA=12 reserved + a 4-entry shared
+ *   pool over the depth-16 PIFO) governs ADMISSION, so a flooding thread cannot starve
+ *   another of queue slots. The E7 self-composition proof is the remaining refinement;
+ *   ownership masks give the spatial isolation and the quota the temporal one.
  * SPDX-License-Identifier: Apache-2.0 */
 `default_nettype none
 module tt_um_barsat_pe_chip_mt (
@@ -79,6 +81,35 @@ module tt_um_barsat_pe_chip_mt (
   wire [15:0] head_mask, head_values;
   wire [1:0]  head_mode, head_kind;
 
+  // ---- RESERVED QUEUE QUOTA (temporal isolation of queue capacity) -------------
+  // Per-thread in-flight appointment count occ[t] (counts only appointments with a
+  // NON-ZERO effective pin mask, i.e. the ones whose owner is identifiable on pop).
+  // QUOTA=3 slots reserved per thread -> N*QUOTA=12 reserved + a 4-entry SHARED POOL
+  // over the depth-16 PIFO. Admission rule for the granted thread `cur`:
+  //   admit = free_found & ( occ[cur] < QUOTA            // (a) its own reserved slot
+  //                        | freeq > r_other )           // (b) a slot in the shared pool
+  // where r_other = sum over j!=cur of max(0, QUOTA-occ[j]) is the capacity still
+  // reserved by OTHER threads. Clause (a) guarantees a thread always lands its
+  // reserved share (another thread can never consume it); clause (b) lets a thread
+  // use idle slack (work-conserving) but never a slot reserved by an under-quota peer.
+  localparam [4:0] QUOTA = 5'd3;
+  localparam [4:0] DEPTH = 5'd16;
+  reg  [4:0] occ0, occ1, occ2, occ3;
+  wire [4:0] total_occ = occ0 + occ1 + occ2 + occ3;
+  wire [4:0] freeq     = DEPTH - total_occ;              // tracked free slots
+  wire [4:0] occ_cur   = (cur == 2'd0) ? occ0 :
+                         (cur == 2'd1) ? occ1 :
+                         (cur == 2'd2) ? occ2 : occ3;
+  function [4:0] runused(input [4:0] o);                 // remaining reserved of one thread
+    runused = (o >= QUOTA) ? 5'd0 : (QUOTA - o);
+  endfunction
+  wire [6:0] r_all   = {2'b0, runused(occ0)} + {2'b0, runused(occ1)}
+                     + {2'b0, runused(occ2)} + {2'b0, runused(occ3)};
+  wire [6:0] r_other = r_all - {2'b0, runused(occ_cur)}; // reserved by threads != cur
+  wire under_quota = occ_cur < QUOTA;                    // clause (a)
+  wire pool_avail  = {2'b0, freeq} > r_other;            // clause (b)
+  wire admit       = free_found & (under_quota | pool_avail);
+
   // ---- N sequencer contexts + per-thread memories ----
   wire [8:0]  pc        [0:N-1];
   wire [31:0] seq_now   [0:N-1];
@@ -94,7 +125,10 @@ module tt_um_barsat_pe_chip_mt (
 
   genvar t;
   generate for (t = 0; t < N; t = t + 1) begin : threads
-    wire thread_ready = (cur == t[1:0]) & free_found;   // this thread's issue grant
+    // issue grant = granted thread AND its quota admits the insert (free_found folded
+    // into `admit`). Deasserting this stalls the sequencer (q_write->0), so the
+    // appointment is RETRIED, not dropped -- same backpressure path as free_found.
+    wire thread_ready = (cur == t[1:0]) & admit;
     wire [31:0] mem_dout;
     prog_mem #(.AW(5), .WORDS(32)) u_mem (
         .clk(clk),
@@ -162,6 +196,32 @@ module tt_um_barsat_pe_chip_mt (
         else                    uio_oe_r <= uio_oe_r |  head_mask[15:8];
       end
       if (fire && tb_diff != 32'b0) late <= 1'b1;
+    end
+  end
+
+  // ---- quota occupancy bookkeeping ---------------------------------------------
+  // An insert LANDS when the granted thread writes and a physical slot is free; we
+  // track it only if it has a non-zero effective mask (so its owner is recoverable
+  // on pop). A pop (fire) retires the registered head; its owner is the unique thread
+  // whose disjoint ownership mask intersects head_mask (masks cover only bits 0..7).
+  wire ins_landed  = c_write & free_found;
+  wire ins_tracked = ins_landed & (|ins_mask);
+  wire pop_tracked = fire & (|head_mask);               // `fire` already implies head_valid
+  wire own0 = |(head_mask & 16'h0001);
+  wire own1 = |(head_mask & 16'h0006);
+  wire own2 = |(head_mask & 16'h0018);
+  wire own3 = |(head_mask & 16'h00E0);
+  always @(posedge clk) begin
+    if (seq_clear) begin occ0 <= 5'b0; occ1 <= 5'b0; occ2 <= 5'b0; occ3 <= 5'b0; end
+    else begin
+      occ0 <= occ0 + ((ins_tracked & (cur == 2'd0)) ? 5'd1 : 5'd0)
+                   - ((pop_tracked & own0)          ? 5'd1 : 5'd0);
+      occ1 <= occ1 + ((ins_tracked & (cur == 2'd1)) ? 5'd1 : 5'd0)
+                   - ((pop_tracked & own1)          ? 5'd1 : 5'd0);
+      occ2 <= occ2 + ((ins_tracked & (cur == 2'd2)) ? 5'd1 : 5'd0)
+                   - ((pop_tracked & own2)          ? 5'd1 : 5'd0);
+      occ3 <= occ3 + ((ins_tracked & (cur == 2'd3)) ? 5'd1 : 5'd0)
+                   - ((pop_tracked & own3)          ? 5'd1 : 5'd0);
     end
   end
 

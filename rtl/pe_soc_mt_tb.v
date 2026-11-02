@@ -56,6 +56,33 @@ module mt_tb;
   // local spin-target address within a 32-word region = m (the SETC index)
   function [15:0] a_local(input integer m); a_local = m[15:0]; endfunction
 
+  // Quota scenario: t0 = the SAME UART TX 0x55 (victim, reserved share must still fire),
+  // t2 = a GREEDY flood of `greedy` appointments on pin3 with a huge delay so their
+  // fire-times land far in the future (never due in the run window) -> they pile up in
+  // the shared PIFO. t1/t3 idle. With the reserved quota, t2 is throttled to its share +
+  // the shared pool and CANNOT consume t0's reserved slots, so t0's UART is unchanged.
+  task build_image_quota(input integer greedy);
+    integer a;
+    begin
+      for (j = 0; j < 128; j = j + 1) img[j] = 32'h0;
+      // thread 0: UART TX 0x55 (identical to the C9 program), base 0
+      img[0]  = u0(0);
+      img[1]  = u0(1); img[2] = u0(0); img[3] = u0(1); img[4] = u0(0);
+      img[5]  = u0(1); img[6] = u0(0); img[7] = u0(1); img[8] = u0(0);
+      img[9]  = u0(1);
+      img[10] = 32'h30000001;                  // SETC c0,1
+      img[11] = 32'h4000000A;                  // BRNZ c0,->10 (spin)
+      // thread 2 (greedy): `greedy` SETs pin3=1 with delay 4000 -> keys 0,4000,8000,...
+      // all but the first land beyond tb's run-window, so they persist and flood.
+      a = 64;
+      for (k = 0; k < greedy; k = k + 1)
+        img[a + k] = (1<<28) | (3<<24) | (1<<16) | 16'd4000;
+      img[a + greedy]     = 32'h30000001;       // SETC c0,1
+      img[a + greedy + 1] = (4<<28) | a_local(greedy);  // BRNZ c0,-> spin
+      // threads 1,3 left idle (all zero)
+    end
+  endtask
+
   task spi_bit(input b); begin
     ui_in[1] = b; @(negedge clk); ui_in[0] = 1;
     repeat (3) @(negedge clk); ui_in[0] = 0; repeat (3) @(negedge clk);
@@ -74,6 +101,17 @@ module mt_tb;
     if (uo_out[3]) t2_pulse_seen <= 1'b1;      // thread2 pulse activity on pin3
   end
 
+  // ---- quota-test monitors (peek the SoC's per-thread occupancy / admission) ----
+  integer occ2_max = 0;                         // peak in-flight count of greedy thread t2
+  reg greedy_blocked = 0;                        // t2 was denied a slot while at/above its quota
+  always @(posedge clk) if (dut.started) begin
+    if (dut.occ2 > occ2_max) occ2_max <= dut.occ2;
+    // throttled: t2 is the granted thread, already holds >= its reserved quota (3),
+    // and admission is refused -> the shared pool is exhausted FOR t2, so it cannot
+    // grab a slot reserved for an under-quota peer. This is the quota engaging.
+    if ((dut.cur == 2'd2) && (dut.occ2 >= 5'd3) && !dut.admit) greedy_blocked <= 1'b1;
+  end
+
   task do_run; begin
     rst_n = 0; ui_in = 8'b0; ui_in[2] = 1; rx = 0; t1_clk_seen = 0; t2_pulse_seen = 0;
     repeat (4) @(negedge clk); rst_n = 1; ui_in[2] = 0;
@@ -84,7 +122,7 @@ module mt_tb;
     repeat (900) @(negedge clk);               // past the UART frame (tb ~ 400)
   end endtask
 
-  reg [7:0] rx_runA;
+  reg [7:0] rx_runA, rx_base;
   initial begin
     // ---- run A: t1 = {1,0,1}, t2 = 2 pulses ----
     build_image(2'd1, 2'd0, 2'd1, 2);
@@ -100,8 +138,20 @@ module mt_tb;
     if (rx !== 8'h55) begin errors = errors + 1; $display("  B4 FAIL t0 UART changed to 0x%02X", rx); end
     if (rx !== rx_runA) begin errors = errors + 1; $display("  B4 FAIL t0 byte differs across B's programs"); end
 
+    // ---- E7 TEMPORAL: reserved queue quota (no starvation of queue slots) --------
+    // baseline: t0 UART alone (no greedy neighbour) -> golden victim byte
+    build_image_quota(0);  occ2_max = 0; greedy_blocked = 0;
+    do_run;  rx_base = rx;
+    // flood: t0 UART + greedy t2 piling 14 far-future appointments into the PIFO
+    build_image_quota(14); occ2_max = 0; greedy_blocked = 0;
+    do_run;
+    if (rx !== 8'h55) begin errors = errors + 1; $display("  QUOTA FAIL t0 UART under flood = 0x%02X (expected 0x55)", rx); end
+    if (rx !== rx_base) begin errors = errors + 1; $display("  QUOTA FAIL t0 byte differs vs no-flood baseline (0x%02X vs 0x%02X)", rx, rx_base); end
+    if (!greedy_blocked) begin errors = errors + 1; $display("  QUOTA FAIL greedy t2 was never throttled (peak in-flight=%0d) -- quota did not engage", occ2_max); end
+    else $display("  QUOTA PASS: greedy t2 flooded (peak in-flight=%0d, throttled at its reserved+pool share) yet t0 UART=0x%02X == no-flood baseline 0x%02X -> reserved slots never stolen (E7 temporal)", occ2_max, rx, rx_base);
+
     if (errors == 0)
-      $display("TB_RESULT PASS: A8/C9 -- 3 threads concurrent (UART 0x%02X on pin0, clock on pin1, pulses on pin3), each decoded; t0 UART identical under two different t1/t2 programs (spatial B4)", rx_runA);
+      $display("TB_RESULT PASS: A8/C9 -- 3 threads concurrent (UART 0x%02X on pin0, clock on pin1, pulses on pin3), each decoded; t0 UART identical under two different t1/t2 programs (spatial B4); reserved queue quota holds under a greedy flood (temporal E7)", rx_runA);
     else
       $display("TB_RESULT FAIL: errors=%0d t0=0x%02X", errors, rx);
     $finish;

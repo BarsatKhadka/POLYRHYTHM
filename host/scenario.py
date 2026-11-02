@@ -81,22 +81,36 @@ def main():
     errors = []
 
     try:
-        # ---------- Firmware A: load -> run -> read RX ----------
+        # ---------- Firmware A: load -> run -> verify checksum -> read RX ----------
         host.reset()
         host.select()
         host.load_firmware(FW_A)
         host.deselect()
         bridge.set_uio_byte(HELD_BYTE)     # host drives the external input line
         host.run()
+
+        # H1: verify the loaded program by checksum read-back BEFORE trusting it.
+        exp_csum_a = host.program_checksum(FW_A)
+        got_csum_a = host.read_checksum()
+        print(f"  [A] checksum read-back = {hex(got_csum_a)} (expected {hex(exp_csum_a)})")
+        if got_csum_a != exp_csum_a:
+            errors.append(f"firmware A checksum mismatch: {hex(got_csum_a)} != {hex(exp_csum_a)}")
+
         host.run_ticks(300)                # run past the last sample (key 60)
-        got_a = host.read_rx(len(EXPECT_A))
-        print(f"  [A] RX read-back = {[hex(v) for v in got_a]} "
+        got_a = host.read_rx_serial(len(EXPECT_A))   # A4 serial read-back of the RX FIFO
+        print(f"  [A] serial RX read-back = {[hex(v) for v in got_a]} "
               f"(expected {[hex(v) for v in EXPECT_A]})")
         if got_a != EXPECT_A:
-            errors.append(f"firmware A RX mismatch: {got_a} != {EXPECT_A}")
+            errors.append(f"firmware A serial RX mismatch: {got_a} != {EXPECT_A}")
 
-        # ---------- Firmware B: reload after deselect -> run -> observe ----------
+        # ---------- Firmware B: reload after deselect -> verify checksum -> observe ----------
         host.reload(FW_B)
+        exp_csum_b = host.program_checksum(FW_B)
+        got_csum_b = host.read_checksum()
+        print(f"  [B] checksum read-back = {hex(got_csum_b)} (expected {hex(exp_csum_b)})")
+        if got_csum_b != exp_csum_b:
+            errors.append(f"firmware B checksum mismatch: {hex(got_csum_b)} != {hex(exp_csum_b)}")
+
         host.run_ticks(60)                 # run past the last SET (key 12)
         got_b = host.observe_output()
         print(f"  [B] uo_out = {hex(got_b)} (expected {hex(EXPECT_B)})")
@@ -111,7 +125,8 @@ def main():
         for e in errors:
             print("   -", e)
         return 1
-    print("PASS: load -> run -> read (RX telemetry) -> reload-after-deselect -> run -> observe")
+    print("PASS: load -> run -> verify-by-checksum -> serial RX read-back -> "
+          "reload-after-deselect -> verify-by-checksum -> observe")
     return 0
 
 

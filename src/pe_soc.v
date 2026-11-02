@@ -103,6 +103,20 @@ module tt_um_barsat_pe_chip (
       .addr(mem_addr), .din(sh), .dout(mem_dout));
   assign instr = mem_dout;
 
+  // ---- H1: running program-memory checksum (XOR fold of every loaded word) ----
+  // Accumulated as the host writes each 32-bit word into the program memory during
+  // load (run=0). After load the host reads it back (A4 serial-read mode with
+  // source-select ui_in[6]=1) and compares it to the checksum it computed locally,
+  // so a corrupted load is caught before run. Reset clears it; a reload (the host
+  // drops rst_n to rezero load_addr) therefore also rezeros the checksum so the new
+  // program's checksum starts fresh.
+  reg [31:0] prog_xor;
+  always @(posedge clk) begin
+    if (reset)        prog_xor <= 32'b0;
+    else if (mem_wen) prog_xor <= prog_xor ^ sh;   // one XOR per accepted word
+  end
+  wire [15:0] csum16 = prog_xor[15:0] ^ prog_xor[31:16];  // 16-bit folded checksum
+
   // ---- PIFO + time base + pin driver ----
   // A3: a SAMPLE appointment fires in the FUTURE (seq_now + staged delay); OUTPUT
   // fires at the current cursor like today. The sequencer advances `now` by the
@@ -233,6 +247,19 @@ module tt_um_barsat_pe_chip (
   reg  [1:0]  rdadv_sync;
   wire        rx_pop = (rdadv_sync == 2'b01) & rx_rden & (rx_count != 5'b0);
   wire [3:0]  rx_wr_nxt = rx_wr[3:0] + 4'd1;   // second write slot for a same-cycle double push
+  // ---- A4 SERIAL read-back control (few-wire host: one MISO pin streams data out).
+  //   Domain:  run=1 & ui_in[7]=1 & ui_in[4]=0  (orthogonal to the parallel port on
+  //            ui_in[4], and to the A13 status word which needs ui_in[4]=1).
+  //   ui_in[6] = source select: 0 = RX FIFO head data[15:0], 1 = program checksum.
+  //   ui_in[0] = serial shift clock (reuses the loader's synchronised sck_rise, which
+  //              is idle while run=1); each rising edge shifts out one bit, MSB first.
+  //   ui_in[5] rising = latch the selected 16-bit word into the shifter; for an RX
+  //              read it also advances (pops) the FIFO so the next latch gets the next
+  //              entry. MISO is uo_out[7]; uo_out[6] mirrors the sticky rx_overflow.
+  wire        ser_en   = run & pin_s2[7] & ~pin_s2[4];
+  wire [15:0] ser_src  = pin_s2[6] ? csum16 : rx_head[15:0];
+  wire        ser_load = (rdadv_sync == 2'b01) & ser_en;            // ui_in[5] rising
+  wire        ser_pop  = ser_load & ~pin_s2[6] & (rx_count != 5'b0); // advance RX only
   always @(posedge clk) begin
     if (seq_clear) begin rx_wr <= 5'b0; rx_rd <= 5'b0; rx_overflow <= 1'b0; rdadv_sync <= 2'b0; end
     else begin
@@ -249,8 +276,18 @@ module tt_um_barsat_pe_chip (
                end else rx_overflow <= 1'b1;
         default: ;
       endcase
-      if (rx_pop | seq_rx_pop) rx_rd <= rx_rd + 5'd1;   // host read OR sequencer RXLD
+      if (rx_pop | seq_rx_pop | ser_pop) rx_rd <= rx_rd + 5'd1; // parallel read, RXLD, or serial read
     end
+  end
+
+  // ---- A4 serial read-back shift register. Latched from the selected source on a
+  //      ui_in[5] rising edge, then shifted out MSB-first (uo_out[7]) on each
+  //      serial-clock rising edge while the serial domain is selected. ----
+  reg [15:0] ser_sr;
+  always @(posedge clk) begin
+    if (seq_clear)              ser_sr <= 16'b0;
+    else if (ser_load)          ser_sr <= ser_src;               // latch RX head / checksum
+    else if (ser_en & sck_rise) ser_sr <= {ser_sr[14:0], 1'b0};  // shift out, MSB first
   end
 
   // ---- pin mapping ----
@@ -260,7 +297,13 @@ module tt_um_barsat_pe_chip (
   //   (ui_in[6] is left free for a protocol input pin, e.g. UART RX in the A3 TB.)
   wire        status_sel = rx_rden & pin_s2[7];
   wire [7:0]  status_word = {q_hiwater[4:0], contention, rx_overflow, late};
-  assign uo_out  = status_sel ? status_word : (rx_rden ? rx_head[7:0]  : pins[7:0]);
+  //   A4 serial-read mode (ser_en): uo_out[7] = MISO (shifter MSB, streamed out),
+  //   uo_out[6] = sticky rx_overflow (dedicated status pin for a few-wire host).
+  wire [7:0]  ser_word = {ser_sr[15], rx_overflow, 6'b0};
+  assign uo_out  = status_sel ? status_word
+                 : ser_en     ? ser_word
+                 : rx_rden    ? rx_head[7:0]
+                 :              pins[7:0];
   assign uio_out = rx_rden ? rx_head[15:8] : pins[15:8];
   assign uio_oe  = rx_rden ? 8'hFF         : uio_oe_r;
   wire _unused = &{ena, stalled, q_chain, shifter[31:16], q_delta[15:0],

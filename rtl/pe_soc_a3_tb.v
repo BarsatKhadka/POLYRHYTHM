@@ -10,6 +10,11 @@ module a3_tb;
   reg [7:0] ui_in = 0, uio_in = 0;
   wire [7:0] uo_out, uio_out, uio_oe;
   integer wi, bi, errors = 0, k;
+  // new-coverage state: program checksum + serial read-back + overflow
+  reg [31:0] exp_xor;
+  reg [15:0] exp_csum, got_csum, exp_rx, got_rx;
+  reg        drive_frame = 1'b1;     // gates the UART frame driver during read-back
+  reg [31:0] ovf [0:49];             // sample-heavy program used to overflow the RX FIFO
 
   tt_um_barsat_pe_chip dut (
     .ui_in(ui_in), .uo_out(uo_out), .uio_in(uio_in),
@@ -48,7 +53,7 @@ module a3_tb;
   localparam [7:0] BYTE = 8'h53;
   localparam P = 40, START = 50;
   always @(posedge clk) begin
-    if (dut.started) begin
+    if (dut.started && drive_frame) begin
       if (dut.tb < START)                       ui_in[6] <= 1'b1;             // idle
       else if (dut.tb < START + P)              ui_in[6] <= 1'b0;             // start bit
       else if (dut.tb < START + P + 8*P) begin                               // 8 data bits
@@ -61,6 +66,26 @@ module a3_tb;
     ui_in[1] = b; @(negedge clk); ui_in[0] = 1;
     repeat (3) @(negedge clk); ui_in[0] = 0; repeat (3) @(negedge clk);
   end endtask
+
+  // A4 serial read-back: latch the selected source (ui_in[5] rising), then shift
+  // 16 bits out of the MISO pin uo_out[7], MSB first, one bit per serial-clock
+  // (ui_in[0]) rising edge. Caller has already set the serial domain
+  // (ui_in[7]=1, ui_in[4]=0) and the source select ui_in[6].
+  task serial_read16(output [15:0] val);
+    integer kk;
+    begin
+      ui_in[5] = 1; repeat (4) @(negedge clk); ui_in[5] = 0; repeat (4) @(negedge clk);
+      val = 16'b0;
+      for (kk = 0; kk < 16; kk = kk + 1) begin
+        @(negedge clk);
+        val = {val[14:0], uo_out[7]};                 // MSB first
+        if (kk < 15) begin                            // one SRCLK rising edge -> shift
+          ui_in[0] = 1; repeat (3) @(negedge clk);
+          ui_in[0] = 0; repeat (3) @(negedge clk);
+        end
+      end
+    end
+  endtask
 
   reg [7:0] recovered;
   integer start_ts;
@@ -98,6 +123,7 @@ module a3_tb;
     end
 
     // --- exercise the A4 parallel read-back port: read rx[0] out on the pins ---
+    drive_frame = 1'b0;                                          // stop driving pin6; TB owns ui_in[6]
     ui_in[3] = 1; ui_in[4] = 1; repeat (4) @(negedge clk);       // read-enable (allow sync)
     if ({uio_out, uo_out} !== dut.rx_mem[0][15:0]) begin
       errors = errors + 1;
@@ -110,8 +136,87 @@ module a3_tb;
       $display("  FAIL readback after pop = %h (expected %h)", {uio_out, uo_out}, dut.rx_mem[1][15:0]);
     end
 
+    // ============================================================================
+    // NEW COVERAGE (A4 serial read-back + overflow surfacing, H1 checksum)
+    // ============================================================================
+
+    // --- (c) program-memory CHECKSUM read-back (H1) ---
+    // The chip XOR-accumulates every loaded word; read the 16-bit folded value back
+    // over the serial port (source-select ui_in[6]=1) and compare to the checksum
+    // computed here over the known program (prog[0..18]).
+    exp_xor = 32'b0;
+    for (k = 0; k < 19; k = k + 1) exp_xor = exp_xor ^ prog[k];
+    exp_csum = exp_xor[15:0] ^ exp_xor[31:16];
+    ui_in[4] = 0; ui_in[0] = 0; ui_in[5] = 0;                    // leave parallel port
+    ui_in[6] = 1; ui_in[7] = 1;                                  // serial domain, checksum source
+    repeat (6) @(negedge clk);                                   // settle ser_en + source
+    serial_read16(got_csum);
+    if (got_csum !== exp_csum) begin
+      errors = errors + 1;
+      $display("  FAIL checksum read-back = %h (expected %h)", got_csum, exp_csum);
+    end else
+      $display("  OK   checksum read-back = 0x%04X (XOR-fold of 19 program words)", got_csum);
+    // sanity: the live RTL accumulator must match too
+    if (dut.csum16 !== exp_csum) begin
+      errors = errors + 1;
+      $display("  FAIL dut.csum16 = %h (expected %h)", dut.csum16, exp_csum);
+    end
+
+    // --- (a) SERIAL read-back of an RX word, bit-exact ---
+    // Source-select ui_in[6]=0 => RX FIFO head data[15:0]. Snapshot the head the
+    // chip will present, stream it out serially, and require an exact match.
+    ui_in[6] = 0; repeat (6) @(negedge clk);                     // source = RX head
+    exp_rx = dut.rx_mem[dut.rx_rd[3:0]][15:0];                   // word the chip will shift
+    serial_read16(got_rx);
+    if (got_rx !== exp_rx) begin
+      errors = errors + 1;
+      $display("  FAIL serial RX read-back = %h (expected %h)", got_rx, exp_rx);
+    end else
+      $display("  OK   serial RX read-back = 0x%04X (bit-exact)", got_rx);
+    ui_in[7] = 0; repeat (2) @(negedge clk);                     // leave serial domain
+
+    // --- (b) rx_overflow becomes observable to the host ---
+    // Reload a sample-heavy program (20 SAMPLE appts) so the 16-entry RX FIFO
+    // overflows, then read the sticky rx_overflow flag back: first in the A13
+    // status word (uo_out[1]), then on the dedicated serial-mode pin (uo_out[6]).
+    ui_in[3] = 0; ui_in[4] = 0;                                  // halt (seq_clear): clears FIFO + overflow
+    repeat (4) @(negedge clk);
+    rst_n = 0; ui_in[2] = 1;                                     // reset rezeros load_addr; deselect
+    repeat (6) @(negedge clk);
+    rst_n = 1; ui_in[2] = 0;                                     // release; select
+    repeat (2) @(negedge clk);
+    for (k = 0; k < 20; k = k + 1) begin
+      ovf[2*k]   = 32'h00000028;   // LOAD 40
+      ovf[2*k+1] = 32'h70100040;   // SAMPLE mask 0x40
+    end
+    ovf[40] = 32'h30000001;        // SETC c0,1
+    ovf[41] = 32'h40000028;        // BRNZ c0 -> 40 (spin)
+    for (wi = 0; wi < 42; wi = wi + 1)
+      for (bi = 31; bi >= 0; bi = bi - 1) spi_bit(ovf[wi][bi]);
+    ui_in[2] = 1; repeat (4) @(negedge clk);
+    ui_in[3] = 1;                                                // run
+    repeat (2000) @(negedge clk);                                // 20 samples fire (keys 40..800)
+    if (dut.rx_overflow !== 1'b1) begin
+      errors = errors + 1;
+      $display("  FAIL rx_overflow not set after 20 samples into a 16-deep FIFO");
+    end
+    // observe through the A13 status word: ui_in[4]=1 & ui_in[7]=1, bit[1]=rx_overflow
+    ui_in[4] = 1; ui_in[7] = 1; repeat (4) @(negedge clk);
+    if (uo_out[1] !== 1'b1) begin
+      errors = errors + 1;
+      $display("  FAIL rx_overflow not visible in status word (uo_out[1]=%b)", uo_out[1]);
+    end else
+      $display("  OK   rx_overflow visible in A13 status word uo_out[1]");
+    // observe on the dedicated serial-mode pin uo_out[6]
+    ui_in[4] = 0; ui_in[6] = 0; repeat (4) @(negedge clk);       // serial domain
+    if (uo_out[6] !== 1'b1) begin
+      errors = errors + 1;
+      $display("  FAIL rx_overflow not visible on serial-mode pin (uo_out[6]=%b)", uo_out[6]);
+    end else
+      $display("  OK   rx_overflow visible on serial-mode pin uo_out[6]");
+
     if (errors == 0)
-      $display("TB_RESULT PASS: A3 UART-RX recogniser -- byte 0x%02X recovered from 8 SAMPLE appts, start-edge TSTAMP=%0d, A4 read-back OK", recovered, start_ts);
+      $display("TB_RESULT PASS: A3 UART-RX byte 0x%02X recovered; start-edge TSTAMP=%0d; A4 parallel + SERIAL read-back OK; H1 checksum 0x%04X verified; rx_overflow surfaced", recovered, start_ts, got_csum);
     else
       $display("TB_RESULT FAIL: errors=%0d recovered=0x%02X", errors, recovered);
     $finish;

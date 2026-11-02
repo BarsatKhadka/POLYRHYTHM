@@ -87,14 +87,27 @@ jobs:
           fi
           echo "Drift guard OK: committed generated docs match their generators."
 
-      # --- I3 dashboard + I1 evidence ledger: run live, publish as artifacts ---
+      # --- I1 EVIDENCE-LEDGER GATE (HARD): the "a claim with no ledger entry
+      #     fails the docs build" check. Deterministic + environment-independent
+      #     (it only parses the source of truth tools/ci/evidence.tsv and scans
+      #     the claim:<id> anchors in docs/evidence.md -- no OCaml/z3/EDA needed),
+      #     so it runs WITHOUT continue-on-error: a violation fails the build.
+      #     Fails if a ledger row has no command, or a tagged doc claim has no row. ---
+      - name: Evidence ledger gate (I1 — fail on a claim with no ledger entry)
+        shell: bash
+        run: bash tools/ci/gen_evidence.sh --check
+
+      # --- I3 dashboard + I1 evidence ledger: run live, publish as artifacts.
+      #     The LIVE render embeds a timestamp/commit and runs the (slow, possibly
+      #     unavailable) commands, so it is best-effort; the build-blocking part is
+      #     the gate step above. ---
       - name: Generate verification dashboard (I3)
         continue-on-error: true
         shell: bash
         run: |
           eval "$(opam env 2>/dev/null || true)"
           bash tools/dashboard/gen_dashboard.sh || true
-      - name: Generate evidence ledger (I1)
+      - name: Render evidence ledger live (I1 — best-effort artifact)
         continue-on-error: true
         shell: bash
         run: |

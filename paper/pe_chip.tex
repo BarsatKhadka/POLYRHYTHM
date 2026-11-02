@@ -60,8 +60,8 @@ on another thread's owned pins for any program the other runs --- \emph{spatial}
 result that a bank of independent per-pin timers cannot offer. We are careful about scope: this is proven
 for pin \emph{values}; full \emph{temporal} isolation (a thread's fire-\emph{times} being independent of
 others, even under queue contention) additionally requires a per-thread reserved queue quota, which the
-round-robin issue token approximates with a proven $1/N$ issue share and which we are hardening into a
-reserved-capacity guarantee. The whole chip loads firmware over SPI and emits correct output in simulation for two
+round-robin issue token approximates with a proven $1/N$ issue share and which the RTL now \emph{enforces}
+with a per-thread reserved-capacity quota (tested; the temporal proof over all programs is future work). The whole chip loads firmware over SPI and emits correct output in simulation for two
 \emph{different} firmwares without any RTL change, three protocols run at once on separate threads each
 decoded independently, and the placed-and-routed layout passes the real Tiny Tapeout flow clean on IHP
 130\,nm. We were deliberate about the difference between what is \emph{proven}, what is \emph{tested}, and
@@ -369,7 +369,7 @@ extend to one shared out-of-order scheduler; here it is earned and proved.
 Sequencer (8 verbs, 32-bit time) & 13{,}502 & $\sim$96\,MHz standalone \\
 Priority queue (16 entries, 34-bit payload) & 106{,}397 & min-select tree depth 4; head now registered (pipelined) \\
 \textbf{Submission SoC (single-thread, flop mem) --- full GDS} & \textbf{306{,}601} & \textbf{routes clean, LVS/DRC clean, 4\texttimes4 ($\sim$50\%); routed STA meets 50\,MHz at typ only (see text)} \\
-Multi-thread SoC (4 threads, concurrency variant) & 440{,}531 & synthesizes; $\sim$73\% at 4\texttimes4 (hardens at 6\texttimes4/8\texttimes4) \\
+Multi-thread SoC (4 threads + reserved queue quota) & 445{,}052 & synthesizes; $\sim$73\% at 4\texttimes4 (hardens at 6\texttimes4/8\texttimes4) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -390,7 +390,7 @@ at a flop and the fire fabric starts fresh from that register (cell-delay worst 
 13.4$\rightarrow$12.0\,ns at typ); a fresh routed sign-off on the pipelined netlist is pending. Until it
 lands the honest position is: PE-Chip is a typ-corner 50\,MHz part, and for guaranteed-across-PVT
 operation it must be clocked where the slow corner meets (the Tiny Tapeout clock is adjustable). The
-four-thread concurrency variant is functionally verified and synthesizes at 440\,k\,\um{} ($\sim$73\% on
+four-thread concurrency variant is functionally verified and synthesizes at 445\,k\,\um{} ($\sim$73\% on
 4\texttimes4); it is the design that would ship on a larger tile. A scaling study
 (\texttt{eval/scaling}) sweeps the two cost knobs: the queue is $\sim$6.8\,k\,\um{} per entry (the
 balanced tree adds only one comparator level per doubling, so depth stays inside the clock), and threads
@@ -485,12 +485,15 @@ reprogrammability, which is the honest boundary of ``timing is data.''
 \item \textbf{The concurrency variant wants a larger tile.} The four-thread SoC synthesizes but sits at
 $\sim$73\% density on 4\texttimes4; the shipped single-thread submission is the one hardened clean at
 4\texttimes4, and the multi-thread design is recommended for 6\texttimes4/8\texttimes4. The thread
-isolation is proved spatially and (for the shipped token) via fairness; a per-thread \emph{reserved
-quota} as a separate formal object, beyond the fairness the round-robin token already gives, is future
-work alongside the backpressure proof.
-\item \textbf{Host read-back is behavioral, and some tracks need the physical board.} The host driver
-verifies a load by \emph{running} it and checking outputs/RX, not by a program-memory checksum read-back
-(there is no program-read port yet). The on-chip USB/Ethernet tracks, the Pmod boards, and ``Linux
+isolation is \emph{proved} spatially (pin values, in z3) and, for queue capacity, now \emph{enforced} by a
+per-thread reserved quota in the RTL (each thread keeps its reserved slots even when a greedy peer floods
+the queue; a directed test shows a victim thread byte-identical under flood, +1.0\% area). What remains
+future is the machine-checked \emph{temporal} 2-safety proof --- that a thread's fire-\emph{times} are
+identical for all programs the others run --- built on that quota, alongside the backpressure proof.
+\item \textbf{Some tracks need the physical board.} Host load-verification is now by a real
+program-memory \emph{checksum read-back} --- the chip folds a running XOR of the loaded words to 16 bits,
+the host reads it back over a serial port and compares before trusting the load (a 16-bit fold: corruption
+detection, not collision-proof). The on-chip USB/Ethernet tracks, the Pmod boards, and ``Linux
 enumerates/pings the chip'' need hardware and a host bridge we have not built; third-party cocotbext /
 sigrok / vendor-model oracles and SDF back-annotated gate-level timing need tools outside this
 environment. These are scoped as external, not claimed.

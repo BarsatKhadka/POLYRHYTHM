@@ -11,6 +11,15 @@ outputs.
 Host pin map (from src/pe_soc.v, ui_in bits):
     [0] host_sck   [1] host_mosi   [2] host_cs   [3] run
     [4] rx_read_en [5] rx_advance
+    [6] serial src-select (A4: 0=RX head, 1=program checksum)
+    [7] serial-read/status select
+A4 read-back has two faces, both under run=1:
+    * parallel : ui[4]=1, ui[7]=0 -> RX head word on {uio_out, uo_out}
+    * status   : ui[4]=1, ui[7]=1 -> A13 status word on uo_out (bit1 = rx_overflow)
+    * serial   : ui[4]=0, ui[7]=1 -> one MISO pin uo_out[7] streams the selected
+                 16-bit word (RX head data or program checksum) MSB-first, one bit
+                 per ui[0] (serial clock) rising edge; ui[5] rising latches/advances.
+                 uo_out[6] mirrors the sticky rx_overflow flag in this mode.
 uio_in[7:0] == protocol pins 8..15 (free input byte, used as sampled data here).
 
 SPDX-License-Identifier: Apache-2.0
@@ -19,6 +28,7 @@ import subprocess
 
 # ui_in bit positions
 SCK, MOSI, CS, RUN, RX_READ, RX_ADV = 0, 1, 2, 3, 4, 5
+SR_SEL, SR_EN = 6, 7          # A4 serial read-back: source-select, domain enable
 
 
 class PinBridge:
@@ -157,8 +167,82 @@ class PeHost:
     def observe_output(self):
         """Read the driven protocol output byte (uo_out) with read-back off."""
         self.b.set_ui(RX_READ, 0)
+        self.b.set_ui(SR_EN, 0)
+        self.b.set_ui(SR_SEL, 0)
         self.b.tick(2)
         return self.b.uo
+
+    # --- A4 SERIAL read-back (few-wire host: one MISO pin = uo_out[7]) ---
+    def _enter_serial(self, checksum):
+        """Select the serial read domain (run=1 & ui[7]=1 & ui[4]=0)."""
+        self.b.set_ui(RX_READ, 0)                  # ui[4]=0: not the parallel port
+        self.b.set_ui(SCK, 0)
+        self.b.set_ui(RX_ADV, 0)
+        self.b.set_ui(SR_SEL, 1 if checksum else 0)  # ui[6]: 1=checksum, 0=RX head
+        self.b.set_ui(SR_EN, 1)                    # ui[7]=1: serial domain
+        self.b.tick(6)                             # settle through the input syncs
+
+    def _leave_serial(self):
+        self.b.set_ui(SR_EN, 0)
+        self.b.set_ui(SR_SEL, 0)
+        self.b.tick(2)
+
+    def _serial_latch(self):
+        """ui[5] rising: latch the selected word into the shifter (RX: also pop)."""
+        self.b.set_ui(RX_ADV, 1)
+        self.b.tick(4)
+        self.b.set_ui(RX_ADV, 0)
+        self.b.tick(4)
+
+    def _serial_shift16(self):
+        """Shift 16 bits out of the MISO pin uo_out[7], MSB first."""
+        val = 0
+        for k in range(16):
+            self.b.tick(1)                         # MISO = current shifter MSB
+            val = ((val << 1) | ((self.b.uo >> 7) & 1)) & 0xFFFF
+            if k < 15:                             # one serial-clock rising edge -> shift
+                self.b.set_ui(SCK, 1)
+                self.b.tick(3)
+                self.b.set_ui(SCK, 0)
+                self.b.tick(3)
+        return val
+
+    def read_checksum(self):
+        """H1: read the 16-bit folded program-memory checksum back serially."""
+        self._enter_serial(checksum=True)
+        self._serial_latch()                       # latch csum16 (no FIFO pop for checksum)
+        v = self._serial_shift16()
+        self._leave_serial()
+        return v
+
+    def read_rx_serial(self, count):
+        """Read `count` RX FIFO words out serially (latch+pop each, MSB-first)."""
+        self._enter_serial(checksum=False)
+        words = []
+        for _ in range(count):
+            self._serial_latch()                   # latch head and advance to next
+            words.append(self._serial_shift16())
+        self._leave_serial()
+        return words
+
+    def read_overflow(self):
+        """Read the sticky rx_overflow flag from the A13 status word (uo_out[1])."""
+        self.b.set_ui(RX_READ, 1)                  # ui[4]=1 & ui[7]=1 -> status word
+        self.b.set_ui(SR_EN, 1)
+        self.b.tick(4)
+        ov = (self.b.uo >> 1) & 1
+        self.b.set_ui(RX_READ, 0)
+        self.b.set_ui(SR_EN, 0)
+        self.b.tick(2)
+        return ov
+
+    @staticmethod
+    def program_checksum(words):
+        """The expected checksum: 16-bit XOR-fold of all loaded 32-bit words."""
+        x = 0
+        for w in words:
+            x ^= (w & 0xFFFFFFFF)
+        return (x & 0xFFFF) ^ ((x >> 16) & 0xFFFF)
 
     # --- reprogram after deselect ---
     def reload(self, words):

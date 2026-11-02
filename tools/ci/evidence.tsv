@@ -1,0 +1,49 @@
+# evidence.tsv -- SOURCE OF TRUTH for the I1 evidence ledger.
+#
+# Tab-separated, five columns:
+#   claim-id        stable short id; must match a `claim:<id>` anchor in
+#                   docs/evidence.md unless section == ledger-only
+#   claim           one-line human claim text
+#   command         the shell command that demonstrates it (MUST be non-empty --
+#                   an empty command here fails the I1 gate). `$PY` expands to a
+#                   python3 that has z3 (see tools/ci/_common.sh find_z3_python).
+#   headline-pat    grep -E pattern used to pull a one-line result from the
+#                   command's output (best-effort; blank = use last output line)
+#   section         where the claim is narrated in docs/evidence.md, or
+#                   `ledger-only` for a ledger entry with no narrative anchor
+#
+# tools/ci/gen_evidence.sh reads this file:
+#   * `--check` : GATE only -- deterministic, env-independent. Fails (exit 2) if
+#       any row has an empty command, OR a `claim:<id>` anchor in
+#       docs/evidence.md has no row here. This is the docs-build gate.
+#   * (default): GATE, then render docs/evidence_generated.md by RUNNING each
+#       command live (PASS/FAIL/n/a + headline, commit, date).
+#
+# Lines starting with `#` and blank lines are ignored.
+#
+# id<TAB>claim<TAB>command<TAB>headline-pat<TAB>section
+isa-roundtrip	Single-source ISA round-trips (assembler/disassembler/decode)	dune exec ./test/isa/isa_test.exe	round-trip|matches|PASS	agreements
+dsl-denote	DSL: compile == interp (denotation preserved) across protocols	dune exec ./test/dsl/dsl_test.exe	PASS|protocols|compile	agreements
+decoder-isa	Decoder == ISA (one functor at Bits, 20k random words)	dune exec ./test/cosim/cosim.exe	PASS|random|words	agreements
+datapath-exec	Real Hardcaml sequencer == emulator (full datapath, execution)	dune exec ./test/execsim/execsim.exe	identically|PASS|lockstep	agreements
+sched-model	Schedulability condition is tight (producer/consumer model, 4a)	dune exec ./test/sched/sched_test.exe	PASS|occupancy|non-empty	agreements
+schedcert	Per-firmware schedulability certificate discharges A2 (4c+/B3)	dune exec ./test/schedcert/schedcert.exe	slack|PASS|certif	agreements
+timely-model	Timely delivery under A1+A2, model level (4c/E1)	$PY formal/timely_z3.py	timely-delivery.*PROVEN|PROVEN	agreements
+minsel-correct	PIFO min-select returns the min valid key (3+/E2)	$PY formal/minsel_z3.py	min-select is CORRECT|CORRECT	agreements
+pifo-transition	Full PIFO one-cycle transition correct (3++/E2)	$PY formal/pifo_z3.py	transition.*CORRECT|proven|unsat	agreements
+reset-proof	Reset from ANY initial flop state reaches defined state (A7/E3)	bash formal/reset_proof.sh	PROVEN	agreements
+breadth	Breadth: 16+ protocols from the one ISA, independent oracle	dune exec ./test/breadth/breadth_test.exe	breadth:|protocols|PASS	breadth
+bidir-inverse	Provably-inverse emit/recognize pair, exhaustive (B2)	dune exec ./test/bidir/bidir_test.exe	PASS|payloads|inverse	signature
+inverse-symbolic	Symbolic inverse decode(emit x)=x + injective (E8)	$PY formal/inverse_symbolic.py	symbolic proofs PASSED|PROVEN	signature
+recognize	On-ISA recognizer recovers an externally-clocked byte (B1)	dune exec ./test/recognize/recognize_test.exe	recovered|PASS	bidirectional
+fuzz-diff	Differential fuzz: random programs, RTL == emulator (E15)	dune exec ./test/fuzz/fuzz_test.exe	programs=[0-9]|mismatches	fuzzing
+pifo-mutation	PIFO RTL mutation score: faults killed by 20k-op differential (E16)	bash formal/pifo_mutation.sh	mutation score|killed	rtl-mutation
+oracle-mutation	Oracle mutation: payload-corrupting faults killed (E16)	dune exec ./test/mutation/mutation_test.exe	killed|faults	oracle-mutation
+sealed	Sealed held-out Manchester protocol, hash-committed (D3)	dune build @test/sealed/runtest --force	decoded held-out|0x4D|PASS	sealed
+infer	Baud inference from edge timestamps, non-standard periods (B1)	dune exec ./test/infer/infer_test.exe	PASS|period|decoded	inverse-direction
+backpressure	Backpressure: no loss/dup/reorder, occ in [0,N] (A5)	$PY formal/backpressure_z3.py	BACKPRESSURE|PROVEN	reactive-rebase
+isaref	Generated ISA manual == single ISA definition (D2)	dune exec ./test/isaref/isaref_test.exe	matches the Isa	ledger-only
+coverage	Functional coverage closure (E17)	dune exec ./test/coverage/coverage_test.exe	COVERED|bins	ledger-only
+atomic-multipin	Atomic masked multi-pin write algebra proven (A2)	$PY formal/atomic_multipin_z3.py	ALL PROPERTIES PROVEN|PROVEN	ledger-only
+wrap-safe	Wrap-safe serial-number fire rule proven (A1/SPEC-§4)	$PY formal/wrap_safe_time_z3.py	ALL PROPERTIES PROVEN|PROVEN	ledger-only
+noninterference	Non-interference between threads (B4/E7)	$PY formal/noninterference_z3.py	PROVEN|non-interference	ledger-only

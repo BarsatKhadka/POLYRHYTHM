@@ -6,6 +6,12 @@ Run everything: `dune runtest`.
 
 ## The four agreements (methodology.md) — status with evidence
 
+<!-- I1 ledger anchors (source of truth: tools/ci/evidence.tsv; gate: tools/ci/gen_evidence.sh --check).
+     Each claim:<id> below is matched to a ledger row with a proving command.
+     claim:isa-roundtrip claim:dsl-denote claim:decoder-isa claim:datapath-exec
+     claim:sched-model claim:schedcert claim:timely-model claim:minsel-correct
+     claim:pifo-transition claim:reset-proof -->
+
 | # | agreement | evidence | result |
 |---|---|---|---|
 | 0 | **single source of truth** — one ISA record drives assembler/disassembler/decode | `dune exec ./test/isa/isa_test.exe` | round-trips; matches arch S4 `0x130001B2`; ✅ |
@@ -25,6 +31,8 @@ Run everything: `dune runtest`.
 | 3++ | **PIFO proof ported to the GENERATED RTL** (is the RTL the proven block?) | `iverilog formal/pifo_diff_tb.v src/pifo.v; vvp` | **PASS over 20 000 random insert/pop checks** — the generated `src/pifo.v` matches an **independent, spec-first reference** (linear-scan min-priority queue, written from the spec, not copied from the design) on every output each cycle. z3 proves the spec is correct; this shows the generated RTL *is* that spec. Hostile differential (independent model, so a shared coding mistake can't hide). |
 
 ## Breadth — protocols running (generated from the one ISA, decoded by an independent oracle)
+<!-- claim:breadth -->
+
 
 `dune exec ./test/emu/emu_demo.exe` (writes `/tmp/pechip_{uart,spi,i2c}.vcd`):
 - UART TX `0x55` → decoded `0x55` ✅
@@ -47,6 +55,8 @@ device-valid, and sample are three distinct times; `offset=0` decodes `0x5A` (wr
 t_valid+sync` decodes `0xB4` (correct). ✅
 
 ## Signature result — a provably-inverse emit/recognize pair + unique-waveform guarantee
+<!-- claim:bidir-inverse claim:inverse-symbolic -->
+
 
 `dune exec ./test/bidir/bidir_test.exe` — the single-source ISA yields an **emitter** (firmware) and a
 **recognizer** (decoder) that are checked, **EXHAUSTIVELY over each protocol's complete payload
@@ -71,6 +81,8 @@ a negative control proving the harness is not vacuous. This closes the "exhausti
 these families. ✅
 
 ## Bidirectional — the frozen ISA RECOGNIZES, not just emits (the direction prior art lacks)
+<!-- claim:recognize -->
+
 
 The signature's recognizer was an OCaml oracle; this shows the **chip's own datapath recognizes**. A
 **recognizer firmware** built from existing verbs only — `WAITPIN` to follow the external clock, `BRPIN`
@@ -90,6 +102,8 @@ UART RX) would want a dedicated sample verb (noted in `docs/execution_spec.md`).
 readback of the recovered byte is the remaining integration step.
 
 ## Reactive-rebase — emulator ↔ RTL now agree on ABSOLUTE time across a wait (bug found, fixed, verified)
+<!-- claim:backpressure -->
+
 
 The execution spec (`docs/execution_spec.md`) found a model/RTL disagreement: the emulator advances
 `now` through a `WAITPIN` stall (`emu.ml` WAITPIN: `s.now <- s.now + 1`) but the RTL sequencer froze
@@ -113,6 +127,8 @@ Same test:
 - **ACK branch:** `BRPIN` branched on a live read — ACK vs NACK produced different waveforms (32 vs 31 edges) ✅
 
 ## Differential fuzzing — random programs, RTL ≡ emulator (checklist E15)
+<!-- claim:fuzz-diff -->
+
 
 `dune exec ./test/fuzz/fuzz_test.exe [seed] [n]` — generates random well-formed programs (straight-line
 LOAD/SET/SHIFT/SETC + bounded BRNZ loops) and requires the **real Hardcaml sequencer in Cyclesim** and the
@@ -131,6 +147,8 @@ mid-sequence width changes. Chip sims (`0x55`, reprogram `0xA5`) still pass; SoC
 6.4k→11.3k µm², SoC ~188.6k). ✅ (gap found by fuzzing, fixed, and the fuzzer extended to prevent regress)
 
 ## RTL mutation testing — the differential is adequate (checklist E16)
+<!-- claim:pifo-mutation -->
+
 
 `export PATH=_opam/bin:$PATH; source local-flow/env.sh; bash formal/pifo_mutation.sh` — injects faults
 into the PIFO *design source* (`rtl/pifo.ml`), regenerates the Verilog (to `/tmp`; `src/pifo.v` untouched),
@@ -139,6 +157,8 @@ free-slot test inverted; pop ignores the head index; min-select valid flag swapp
 would mean the differential is not discriminating; none survived, so the RTL-level test has teeth. ✅
 
 ## Oracle discrimination — fault injection
+<!-- claim:oracle-mutation -->
+
 
 `dune exec ./test/mutation/mutation_test.exe`: inject faults into the emitted waveform and require
 the decoder to catch payload corruption. **17/17 payload-corrupting faults killed**; 2/2 equivalent
@@ -146,6 +166,8 @@ mutants (stop-bit flip, sub-sample jitter — payload unchanged) correctly survi
 are discriminating, not vacuous (the honest analogue of a mutation score). ✅
 
 ## Sealed held-out protocol — reprogrammability, proven (the #1 judging criterion)
+<!-- claim:sealed -->
+
 
 `dune runtest ./test/sealed`: a protocol spec (`manchester_spec.md`, Manchester/biphase-L — a
 self-clocking line code *outside* the UART/SPI/I2C derivation set) was committed by **SHA-256**
@@ -156,6 +178,8 @@ committed seal — **tamper-evident**, the spec was not tweaked to fit the code;
 that the frozen architecture reaches a protocol it was not designed for.
 
 ## Inverse direction — observe → infer → read
+<!-- claim:infer -->
+
 
 `dune exec ./test/infer/infer_test.exe`: captured an unknown UART line, recovered the bit
 period from inter-transition GCD, decoded the byte — at **non-standard** periods 373, 211 (and

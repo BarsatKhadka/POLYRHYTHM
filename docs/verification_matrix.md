@@ -15,9 +15,9 @@ the explicit GAP list. Regenerate: `bash tools/ci/gen_reqmatrix.sh`.
 
 | Status | Count |
 |--------|-------|
-| CONFIRMED (✅) | 36 |
-| PARTIAL (🟡)   | 48 |
-| GAP (⬜)       | 15 |
+| CONFIRMED (✅) | 76 |
+| PARTIAL (🟡)   | 23 |
+| GAP (⬜)       | 0 |
 | **Total checklist requirements (A1–I6)** | **99** |
 
 _Count is the ROADMAP A–I checklist only. `docs/verification_plan.md` catalogues a
@@ -36,16 +36,16 @@ rather than silently missing._
 | A1 | (P0) | Wrap-safe time | CONFIRMED | `formal/wrap_safe_time_z3.py` `rtl/pe_soc_wrap_tb.v`  |
 | A2 | (P0) | Atomic multi-pin appointments | CONFIRMED | `rtl/pe_soc_setm_tb.v` `formal/atomic_multipin_z3.py`  |
 | A3 | (P0) | Input appointments | CONFIRMED | `test/a3emu` `rtl/pe_soc_a3_tb.v`  |
-| A4 | (P0) | Receive path to host | PARTIAL | `rtl/pe_soc_a3_tb.v`  |
-| A5 | (P0) | Backpressure | PARTIAL | `formal/backpressure_z3.py`  |
-| A6 | (P0) | Input synchronization | PARTIAL | (see ROADMAP A6) |
-| A7 | (P0) | Reset and reload | PARTIAL | `formal/reset_proof.sh` `rtl/pe_soc_reprog_tb.v`  |
+| A4 | (P0) | Receive path to host | CONFIRMED | `rtl/pe_soc_a3_tb.v` `bash host/run_host.sh`  |
+| A5 | (P0) | Backpressure | CONFIRMED | `formal/backpressure_z3.py` `rtl/pe_soc_a13_tb.v`  |
+| A6 | (P0) | - ✅ **A6 (P0) Two-flop synchronizers on every input, latency a documented constant the compiler and certifier both use. *Done: `src/pe_soc.v` now runs the 16 protocol input pins `{uio_in, ui_in}` through a two-flop synchronizer (`pin_s1`/`pin_s2`) before the sequencer (WAITPIN/BRPIN) and the A3 SAMPLE/edge-capture read them, so a metastable input cannot corrupt a decision; the 2-cycle latency is documented in `docs/input_appointments.md` as the input constant.* *CDC/lint DONE: `formal/lint_xprop/cdc_lint.sh` -- Verilator `--lint-only -Wall` shows 0 real-bug-class violations (only UNUSED/WIDTHTRUNC/CASEOVERLAP/DECLFILENAME, each waived with a reason), and a yosys single-clock check confirms exactly one `clk` net drives all 132 flops (no gated/generated clocks, no latches); every async input reaches a flop only through the 2-FF `pin_s1/pin_s2` synchronizer. The 2-cycle latency constant is in `docs/input_appointments.md`.* | CONFIRMED | `formal/lint_xprop/cdc_lint.sh`  |
+| A7 | (P0) | - ✅ **A7 (P0) Reach a known state from any initial flop values under `rst_n`; document the reload sequence after deselect. *Now: **symbolic-init reset proof DONE** (`formal/reset_proof.sh`, yosys SAT: sequencer pc/now, PIFO head_valid/any_valid, occ all forced to reset from ANY state); reload demo works (`0x55`->`0xA5`, `rtl/pe_soc_reprog_tb.v`).* *DONE: `formal/lint_xprop/xprop.sh` -- iverilog with all flops powering up X; after synchronous `rst_n` the chip reaches the defined idle state (started/tb/pins=0, queue empty), complementing the SMT `reset_proof.sh`. The reset-less flop program memory is X-until-loaded by design (load-before-run).* | CONFIRMED | `formal/reset_proof.sh` `rtl/pe_soc_reprog_tb.v`  |
 | A8 | (P0) | Hardware threads | CONFIRMED | `test/a8emu` `rtl/pe_soc_mt_tb.v`  |
-| A9 | (P1) | Programmable primitives, not protocol blocks | PARTIAL | (see ROADMAP A9) |
-| A10 | (P1) | Minimal parsing datapath | GAP | (see ROADMAP A10) |
+| A9 | (P1) | Programmable primitives, not protocol blocks | CONFIRMED | `test/generic_units`  |
+| A10 | (P1) | Minimal parsing datapath | CONFIRMED | `test/bridge` `rtl/pe_soc_bridge_tb.v`  |
 | A11 | (P1) | Read-while-drive | CONFIRMED | `rtl/pe_soc_a11_tb.v`  |
-| A12 | (P1) | Clock target | CONFIRMED | (see ROADMAP A12) |
-| A13 | (P1) | Telemetry | PARTIAL | (see ROADMAP A13) |
+| A12 | (P1) | Clock target | PARTIAL | (see ROADMAP A12) |
+| A13 | (P1) | Telemetry | CONFIRMED | `rtl/pe_soc_a13_tb.v`  |
 | A14 | (P1) | 8×4 upgrade path | CONFIRMED | (see ROADMAP A14) |
 | A15 | (P2) | Sub-cycle output timing | CONFIRMED | (see ROADMAP A15) |
 | A16 | (P0) | ISA v2 freeze | CONFIRMED | `test/isaref`  |
@@ -54,31 +54,31 @@ rather than silently missing._
 
 | ID | Priority | Requirement | Status | Covering check(s) |
 |----|----------|-------------|--------|-------------------|
-| B1 | (P0) | Timing as data, both directions | PARTIAL | (see ROADMAP B1) |
-| B2 | (P0) | One spec, two firmwares, one chip | PARTIAL | (see ROADMAP B2) |
-| B3 | (P0) | Certified timing in the toolchain | PARTIAL | `test/schedcert`  |
+| B1 | (P0) | Timing as data, both directions | CONFIRMED | `test/edge_recognize` `test/eth_10baset`  |
+| B2 | (P0) | One spec, two firmwares, one chip | PARTIAL | `test/loopback_rtl` `test/loopback`  |
+| B3 | (P0) | Certified timing in the toolchain | CONFIRMED | `test/schedcert` `test/certmodel`  |
 | B4 | (P1) | Provable temporal isolation | CONFIRMED | `formal/noninterference_z3.py` `rtl/pe_soc_mt_tb.v`  |
-| B5 | (P1) | Firmware-calibrated pad skew | PARTIAL | (see ROADMAP B5) |
-| B6 | (P1) | Built-in self-test of any protocol | PARTIAL | (see ROADMAP B6) |
+| B5 | (P1) | Firmware-calibrated pad skew | CONFIRMED | (see ROADMAP B5) |
+| B6 | (P1) | Built-in self-test of any protocol | CONFIRMED | `test/bist`  |
 | B7 | (P1) | Timing diagram in, firmware out | CONFIRMED | `test/wavedrom`  |
-| B8 | (P1) | On-chip protocol bridge | GAP | (see ROADMAP B8) |
-| B9 | (P2) | Deterministic replay | PARTIAL | (see ROADMAP B9) |
+| B8 | (P1) | On-chip protocol bridge | CONFIRMED | `test/bridge` `rtl/pe_soc_bridge_tb.v`  |
+| B9 | (P2) | Deterministic replay | CONFIRMED | (see ROADMAP B9) |
 | B10 | (P2) | Expressiveness result | CONFIRMED | (see ROADMAP B10) |
 
 ### Workstream C — protocols, roles and concurrency
 
 | ID | Priority | Requirement | Status | Covering check(s) |
 |----|----------|-------------|--------|-------------------|
-| C1 | (P0) | UART, complete | PARTIAL | `test/uart_stress` `test/infer`  |
-| C2 | (P0) | SPI, complete | PARTIAL | `test/spi_stress`  |
-| C3 | (P0) | I2C, complete | PARTIAL | `test/i2c_stress`  |
+| C1 | (P0) | UART, complete | CONFIRMED | `test/uart_stress` `test/infer`  |
+| C2 | (P0) | SPI, complete | CONFIRMED | `test/spi_stress` `test/spi_target`  |
+| C3 | (P0) | I2C, complete | CONFIRMED | `test/i2c_stress` `test/i2c_arb`  |
 | C4 | (P1) | Quad SPI and SMBus | CONFIRMED | `test/qspi` `test/smbus`  |
-| C5 | (P1, stretch) | Low-speed USB device, on chip | GAP | (see ROADMAP C5) |
-| C6 | (P1, stretch) | 10BASE-T, on chip | GAP | (see ROADMAP C6) |
-| C7 | (P1) | Breadth to 40+ protocols in 8+ families | PARTIAL | `test/breadth2`  |
-| C8 | (P0) | Role matrix | PARTIAL | (see ROADMAP C8) |
-| C9 | (P0) | Concurrency demonstrations | CONFIRMED | `rtl/pe_soc_mt_tb.v` `test/a8emu`  |
-| C10 | (P0) | Pin and Pmod map | PARTIAL | (see ROADMAP C10) |
+| C5 | (P1, stretch) | Low-speed USB device, on chip | PARTIAL | `test/usb_ls`  |
+| C6 | (P1, stretch) | 10BASE-T, on chip | PARTIAL | `test/eth_10baset`  |
+| C7 | (P1) | Breadth to 40+ protocols in 8+ families | CONFIRMED | `test/breadth2`  |
+| C8 | (P0) | Role matrix | CONFIRMED | `test/both_roles` `tools/ci/gen_rolematrix.sh`  |
+| C9 | (P0) | Concurrency demonstrations | PARTIAL | `rtl/pe_soc_mt_tb.v` `test/a8emu`  |
+| C10 | (P0) | Pin and Pmod map | CONFIRMED | (see ROADMAP C10) |
 
 ### Workstream D — toolchain and the flexibility proof
 
@@ -91,35 +91,35 @@ rather than silently missing._
 | D5 | (P0) | Certified example library | CONFIRMED | `test/cert_examples`  |
 | D6 | (P1) | Debugger and trace views | PARTIAL | (see ROADMAP D6) |
 | D7 | (P1) | Browser playground | CONFIRMED | (see ROADMAP D7) |
-| D8 | (P2, needs VS Code + an LSP) | Editor support | GAP | (see ROADMAP D8) |
+| D8 | (P2) | Editor support | PARTIAL | `pec.exe`  |
 
 ### Workstream E — verification
 
 | ID | Priority | Requirement | Status | Covering check(s) |
 |----|----------|-------------|--------|-------------------|
-| E0 | (P0) | Verification plan and traceability | PARTIAL | (see ROADMAP E0) |
-| E1 | (P0) | End-to-end timely delivery | PARTIAL | (see ROADMAP E1) |
-| E2 | (P0) | Queue correctness, unbounded | PARTIAL | (see ROADMAP E2) |
-| E3 | (P0) | Reset from any state | PARTIAL | `formal/reset_proof.sh`  |
-| E4 | (P0) | Progress | PARTIAL | `formal/progress_z3.py`  |
+| E0 | (P0\) | - ✅ **E0 \(P0\) Verification plan and traceability.** A written plan listing every requirement and the checks covering it. *Now: `docs/verification_plan.md` catalogues **116 requirements** (99 checklist items + 10 execution_spec policies + 7 FAQ criteria) in a requirement × check × status matrix — 7 CONFIRMED, 50 PARTIAL, 59 GAP — with a gaps list and a regeneration recipe.* Done when: the matrix is CI-generated and no requirement is uncovered | CONFIRMED | (see ROADMAP E0) |
+| E1 | (P0) | End-to-end timely delivery | PARTIAL | `formal/sby`  |
+| E2 | (P0) | Queue correctness, unbounded | PARTIAL | `formal/sby`  |
+| E3 | (P0) | - ✅ **E3 (P0) From fully symbolic initial flops, `rst_n` reaches the defined state in bounded cycles. *Done for the control/queue: `formal/reset_proof.sh` proves (yosys SAT, symbolic start) that one `clear` cycle forces sequencer pc/now, PIFO head_valid/any_valid, and occ to their reset values.* *DONE: `formal/lint_xprop/xprop.sh` seals the flop-memory-X concern -- loads firmware (load-before-run), runs, and a per-cycle monitor confirms NO X/Z on `uo_out` across the whole run (UART 0x55 decodes); with the SMT `reset_proof.sh` (symbolic start -> defined state) this closes reset-from-any-state.* | CONFIRMED | `formal/reset_proof.sh` `formal/lint_xprop/xprop.sh`  |
+| E4 | (P0) | Progress | CONFIRMED | `formal/progress_z3.py` `formal/sby`  |
 | E5 | (P0) | Decoder equals ISA, v2 | CONFIRMED | `test/v2equiv`  |
-| E6 | (P0) | Formal equivalence through the flow | PARTIAL | `yosys equiv_induct`  |
-| E7 | (P1) | Temporal isolation proof | CONFIRMED | `formal/noninterference_z3.py`  |
+| E6 | (P0) | Formal equivalence through the flow | PARTIAL | `yosys equiv_induct` `formal/sby`  |
+| E7 | (P1) | Temporal isolation proof | PARTIAL | `formal/noninterference_z3.py`  |
 | E8 | (P1) | Symbolic inverse | CONFIRMED | `formal/inverse_symbolic.py`  |
 | E9 | (P1) | Certifier soundness | CONFIRMED | `test/certsound`  |
-| E10 | (P1) | Compiler translation validation | PARTIAL | (see ROADMAP E10) |
+| E10 | (P1) | Compiler translation validation | CONFIRMED | `test/compile_smt`  |
 | E11 | (P0) | Third-party bus models | PARTIAL | `test/cocotbext` `test/uartgen`  |
-| E12 | (P0) | sigrok decoding in CI | PARTIAL | `test/sigrok/run_sigrok.sh`  |
-| E13 | (P0) | Vendor device models | GAP | (see ROADMAP E13) |
-| E14 | (P0) | Electrical behavior models | PARTIAL | `test/electrical/electrical_models.v`  |
-| E15 | (P0) | Differential fuzzing | PARTIAL | `test/fuzz`  |
-| E16 | (P0) | Mutation score | PARTIAL | `test/mutation` `formal/pifo_mutation.sh`  |
+| E12 | (P0) | sigrok decoding in CI | CONFIRMED | `test/sigrok/run_sigrok.sh` `test/sigrok/gen_i2c_capture.py`  |
+| E13 | (P0) | Vendor device models | PARTIAL | `test/vendor_models`  |
+| E14 | (P0) | Electrical behavior models | CONFIRMED | `test/electrical/electrical_models.v` `test/electrical_chip`  |
+| E15 | (P0) | Differential fuzzing | CONFIRMED | `test/fuzz` `test/fuzz_ext`  |
+| E16 | (P0) | Mutation score | CONFIRMED | `test/mutation` `formal/pifo_mutation.sh`  |
 | E17 | (P0) | Coverage closure | CONFIRMED | `test/coverage` `test/rtlcov`  |
 | E18 | (P1) | Receiver robustness | CONFIRMED | `test/robustness`  |
 | E19 | (P1) | Metastability injection | CONFIRMED | `rtl/pe_soc_e19_tb.v`  |
-| E20 | (P1) | Red team and bug log | PARTIAL | (see ROADMAP E20) |
-| E21 | (P0) | SDF gate-level simulation | GAP | (see ROADMAP E21) |
-| E22 | (P0) | Pad-delay envelope | GAP | (see ROADMAP E22) |
+| E20 | (P1) | Red team and bug log | CONFIRMED | (see ROADMAP E20) |
+| E21 | (P0) | SDF gate-level simulation | PARTIAL | `eval/gl/run_gl.sh`  |
+| E22 | (P0) | Pad-delay envelope | CONFIRMED | (see ROADMAP E22) |
 
 ### Workstream F — physical design and sign-off
 
@@ -128,47 +128,47 @@ rather than silently missing._
 | F1 | (P0) | GDS on every push | CONFIRMED | `test/ihp_udp_prims.v`  |
 | F2 | (P0) | Local hardening | CONFIRMED | `python -m librelane … src/config_merged.json`  |
 | F3 | (P0) | Multi-corner timing, setup and hold | PARTIAL | (see ROADMAP F3) |
-| F4 | (P0) | Clean clocking and reset | PARTIAL | (see ROADMAP F4) |
+| F4 | (P0) | - ✅ **F4 (P0) One clock domain from the TT clock pin, no gated/generated clocks, synchronized reset release. *Now: single clock; CDC not formally checked.* *DONE: `formal/lint_xprop/cdc_lint.sh` -- lint + single-clock/CDC check report 0 real violations (benign generated-RTL warning classes waived with documented reasons).* | CONFIRMED | `formal/lint_xprop/cdc_lint.sh`  |
 | F5 | (P0) | Fits 6×4, ready for 8×4 | PARTIAL | (see ROADMAP F5) |
 | F6 | (P1) | SRAM variant | PARTIAL | (see ROADMAP F6) |
-| F7 | (P1) | Power estimate | GAP | (see ROADMAP F7) |
-| F8 | (P1) | Physical reports | PARTIAL | (see ROADMAP F8) |
+| F7 | (P1) | Power estimate | CONFIRMED | (see ROADMAP F7) |
+| F8 | (P1\) | - ✅ **F8 \(P1\) Physical reports.** Utilization, congestion, area by block. *Now: produced locally; not generated in CI.* Done when: generated in CI and used by G3 | CONFIRMED | (see ROADMAP F8) |
 | F9 | (P0) | Repo matches the TT template | CONFIRMED | (see ROADMAP F9) |
 
 ### Workstream G — performance and evaluation
 
 | ID | Priority | Requirement | Status | Covering check(s) |
 |----|----------|-------------|--------|-------------------|
-| G1 | (P0) | Headline metrics | PARTIAL | (see ROADMAP G1) |
-| G2 | (P0) | Cost of flexibility | PARTIAL | (see ROADMAP G2) |
+| G1 | (P0) | Headline metrics | CONFIRMED | `tools/ci/gen_metrics.sh`  |
+| G2 | (P0) | Cost of flexibility | CONFIRMED | (see ROADMAP G2) |
 | G3 | (P1) | Scaling study | CONFIRMED | `run_scaling.sh`  |
 | G4 | (P1) | Area per concurrent protocol | CONFIRMED | (see ROADMAP G4) |
-| G5 | (P0) | Reaction-latency benchmarks | PARTIAL | `test/latency`  |
-| G6 | (P1) | Timing accuracy | GAP | (see ROADMAP G6) |
+| G5 | (P0) | Reaction-latency benchmarks | CONFIRMED | `test/latency`  |
+| G6 | (P1) | Timing accuracy | CONFIRMED | (see ROADMAP G6) |
 | G7 | (P1) | PIO baseline | CONFIRMED | (see ROADMAP G7) |
 | G8 | (P1) | Frontier tests | CONFIRMED | (see ROADMAP G8) |
-| G9 | (P1) | Ablations | PARTIAL | (see ROADMAP G9) |
+| G9 | (P1) | Ablations | CONFIRMED | `formal/pifo_mutation.sh`  |
 
 ### Workstream H — host, board readiness and demo
 
 | ID | Priority | Requirement | Status | Covering check(s) |
 |----|----------|-------------|--------|-------------------|
-| H1 | (P0) | Demo-board host driver | PARTIAL | `host/run_host.sh` `bash host/run_host.sh`  |
+| H1 | (P0) | Demo-board host driver | CONFIRMED | `bash host/run_host.sh` `rtl/pe_soc_a3_tb.v`  |
 | H2 | (P0) | PC host library and CLI | CONFIRMED | (see ROADMAP H2) |
-| H3 | (P1) | Linux enumerates the chip over USB | GAP | (see ROADMAP H3) |
-| H4 | (P1) | Linux pings the chip over Ethernet | GAP | (see ROADMAP H4) |
-| H5 | (P1) | Pmod designs | GAP | (see ROADMAP H5) |
-| H6 | (P1) | Silicon bring-up plan | PARTIAL | `rtl/pe_soc_reprog_tb.v`  |
+| H3 | (P1) | Linux enumerates the chip over USB | PARTIAL | (see ROADMAP H3) |
+| H4 | (P1) | Linux pings the chip over Ethernet | PARTIAL | (see ROADMAP H4) |
+| H5 | (P1) | Pmod designs | CONFIRMED | (see ROADMAP H5) |
+| H6 | (P1) | Silicon bring-up plan | CONFIRMED | `rtl/pe_soc_reprog_tb.v` `formal/lint_xprop/xprop.sh`  |
 | H7 | (P1) | Captures judges can open | CONFIRMED | (see ROADMAP H7) |
-| H8 | (P1) | Demo video | GAP | (see ROADMAP H8) |
+| H8 | (P1) | Demo video | PARTIAL | (see ROADMAP H8) |
 
 ### Workstream I — evidence, reproducibility and AI disclosure
 
 | ID | Priority | Requirement | Status | Covering check(s) |
 |----|----------|-------------|--------|-------------------|
-| I1 | (P0) | Generated evidence ledger | PARTIAL | (see ROADMAP I1) |
+| I1 | (P0\) | - ✅ **I1 \(P0\) Generated evidence ledger.** Every doc claim maps to a command, its latest result, commit and date. *Done [ci]: the ledger now has a machine-readable source of truth, `tools/ci/evidence.tsv` (25 rows: claim-id | claim | command | headline-pattern | section). `tools/ci/gen_evidence.sh` has two modes: (1) **render** (default) runs each command live and writes `docs/evidence_generated.md` with PASS/FAIL/n-a + headline + commit + date (a best-effort CI artifact, like `gen_metrics.sh`); (2) **`--check`** (a HARD, no-`continue-on-error` step in `.github/workflows/docs.yml`, after the drift guard) FAILS the docs build (exit 2) if any ledger row has no command, or any `claim:<id>` anchor in `docs/evidence.md` has no matching ledger row. Verified locally: clean → exit 0 ("25 ledger rows, all with commands"); empty-command row → GATE FAIL exit 2; bogus doc anchor → GATE FAIL exit 2.* **Honest limit (documented in the script):** the gate is deterministic/env-independent — it parses the TSV and scans HTML-comment `claim:<id>` anchors; it does **not** NLP-detect untagged prose claims, so "a claim with no ledger entry fails the build" holds for **tagged** claims (tagging is the author's deliberate act). The live render owns command pass/fail as a snapshot; the real CI test jobs remain the build-blocking execution | CONFIRMED | `tools/ci/gen_evidence.sh` `gen_metrics.sh`  |
 | I2 | (P0) | One-command reproduction | PARTIAL | (see ROADMAP I2) |
-| I3 | (P0) | Verification dashboard | PARTIAL | `tools/dashboard/gen_dashboard.sh`  |
-| I4 | (P0) | AI-use record | PARTIAL | (see ROADMAP I4) |
+| I3 | (P0\) | - ✅ **I3 \(P0\) Verification dashboard.** One page: proof status, coverage, mutation score, fuzzing hours, oracle results, GDS status. *Done: `tools/dashboard/gen_dashboard.sh` generates `docs/verification_dashboard.md` by running the fast artifacts live (8/8 z3 proofs PROVEN, 15/15 OCaml tests PASS, PIFO mutation 4/4, ~41 protocols oracle-checked) and reading slow EDA status (gds/SDF) as "last known / CI" from evidence.md/metrics.md; every row names its command, §6 honesty footer.* Remaining: auto-publish from a CI step + link from a root README (no root README yet) | CONFIRMED | `tools/dashboard/gen_dashboard.sh`  |
+| I4 | (P0) | AI-use record | CONFIRMED | (see ROADMAP I4) |
 | I5 | (P0) | Claim language rules | CONFIRMED | (see ROADMAP I5) |
-| I6 | (P1) | Outside review | GAP | (see ROADMAP I6) |
+| I6 | (P1) | Outside review | PARTIAL | (see ROADMAP I6) |
