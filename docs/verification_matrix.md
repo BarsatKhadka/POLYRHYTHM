@@ -15,8 +15,8 @@ the explicit GAP list. Regenerate: `bash tools/ci/gen_reqmatrix.sh`.
 
 | Status | Count |
 |--------|-------|
-| CONFIRMED (✅) | 79 |
-| PARTIAL (🟡)   | 20 |
+| CONFIRMED (✅) | 80 |
+| PARTIAL (🟡)   | 19 |
 | GAP (⬜)       | 0 |
 | **Total checklist requirements (A1–I6)** | **99** |
 
@@ -110,7 +110,7 @@ rather than silently missing._
 | E10 | (P1) | Compiler translation validation | CONFIRMED | `test/compile_smt`  |
 | E11 | (P0) | Third-party bus models | CONFIRMED | `test/cocotbext` `test/uartgen`  |
 | E12 | (P0) | sigrok decoding in CI | CONFIRMED | `test/sigrok/run_sigrok.sh` `test/sigrok/gen_i2c_capture.py`  |
-| E13 | (P0) | Vendor device models | PARTIAL | `test/vendor_models`  |
+| E13 | (P0) | Vendor device models | CONFIRMED | `test/vendor_models`  |
 | E14 | (P0) | Electrical behavior models | CONFIRMED | `test/electrical/electrical_models.v` `test/electrical_chip`  |
 | E15 | (P0) | Differential fuzzing | CONFIRMED | `test/fuzz` `test/fuzz_ext`  |
 | E16 | (P0) | Mutation score | CONFIRMED | `test/mutation` `formal/pifo_mutation.sh`  |
