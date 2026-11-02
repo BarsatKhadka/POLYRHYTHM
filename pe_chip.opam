@@ -1,0 +1,28 @@
+opam-version: "2.0"
+synopsis: "PE-Chip: a protocol-emulator ASIC (Jane Street / Tiny Tapeout)"
+description: """
+Single-source ISA -> emulator -> DSL -> Hardcaml RTL sequencer + appointment
+PIFO -> whole-chip SoC. This .opam exists so CI (docs.yml / integration.yml)
+can install the project's external dependencies and actually BUILD + RUN the
+OCaml evidence (e.g. E10 compile==interp, the metrics/role-matrix generators),
+rather than silently skipping them when the toolchain is absent. Local dev uses
+the committed _opam switch; this file is the dependency contract for CI.
+"""
+maintainer: "BarsatKhadka"
+authors: "BarsatKhadka"
+homepage: "https://github.com/BarsatKhadka/PE-Chip"
+bug-reports: "https://github.com/BarsatKhadka/PE-Chip/issues"
+build: [
+  ["dune" "build" "-p" name "-j" jobs]
+]
+depends: [
+  "ocaml" {>= "5.1"}
+  "dune" {>= "3.0"}
+  "hardcaml" {>= "0.17.0"}
+  "hardcaml_waveterm" {>= "0.17.0"}
+  "js_of_ocaml" {>= "5.0"}
+  "js_of_ocaml-compiler" {>= "5.0"}
+  "js_of_ocaml-ppx" {>= "5.0"}
+  "ppx_jane" {>= "0.17.0"}
+  "zarith"
+]

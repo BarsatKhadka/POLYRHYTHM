@@ -55,9 +55,13 @@ appointment queue earn its place over a bank of fixed blocks. First, \emph{input
 these pins at time $t$'' and ``timestamp the next edge on pin $p$'' ride the \emph{same} time-ordered
 queue as the outputs, so a UART receiver is just a program of appointments --- no protocol-specific logic.
 Second, \emph{hardware threads}: several programs share the one queue, each confined to its own pins, and
-we \emph{prove} (machine-checked, by self-composition in z3) that one thread cannot change another's pin
-timing for any program the other runs --- the non-interference result that a bank of independent per-pin
-timers cannot offer. The whole chip loads firmware over SPI and emits correct output in simulation for two
+we \emph{prove} (machine-checked, by self-composition in z3) that one thread cannot change the \emph{values}
+on another thread's owned pins for any program the other runs --- \emph{spatial} non-interference, the
+result that a bank of independent per-pin timers cannot offer. We are careful about scope: this is proven
+for pin \emph{values}; full \emph{temporal} isolation (a thread's fire-\emph{times} being independent of
+others, even under queue contention) additionally requires a per-thread reserved queue quota, which the
+round-robin issue token approximates with a proven $1/N$ issue share and which we are hardening into a
+reserved-capacity guarantee. The whole chip loads firmware over SPI and emits correct output in simulation for two
 \emph{different} firmwares without any RTL change, three protocols run at once on separate threads each
 decoded independently, and the placed-and-routed layout passes the real Tiny Tapeout flow clean on IHP
 130\,nm. We were deliberate about the difference between what is \emph{proven}, what is \emph{tested}, and
@@ -363,8 +367,8 @@ extend to one shared out-of-order scheduler; here it is earned and proved.
 \textbf{Block / design} & \textbf{Area (\um)} & \textbf{Result} \\
 \midrule
 Sequencer (8 verbs, 32-bit time) & 13{,}502 & $\sim$96\,MHz standalone \\
-Priority queue (16 entries, 34-bit payload) & 106{,}397 & 50\,MHz; min-select tree depth 4 \\
-\textbf{Submission SoC (single-thread, flop mem) --- full GDS} & \textbf{306{,}601} & \textbf{gds + gl\_test clean, 50\,MHz, 3 corners, 4\texttimes4 ($\sim$50\%)} \\
+Priority queue (16 entries, 34-bit payload) & 106{,}397 & min-select tree depth 4; head now registered (pipelined) \\
+\textbf{Submission SoC (single-thread, flop mem) --- full GDS} & \textbf{306{,}601} & \textbf{routes clean, LVS/DRC clean, 4\texttimes4 ($\sim$50\%); routed STA meets 50\,MHz at typ only (see text)} \\
 Multi-thread SoC (4 threads, concurrency variant) & 440{,}531 & synthesizes; $\sim$73\% at 4\texttimes4 (hardens at 6\texttimes4/8\texttimes4) \\
 \bottomrule
 \end{tabularx}
@@ -374,8 +378,18 @@ The submission is wired to the \emph{real} appointment-queue chip, not a placeho
 full v2 datapath (atomic multi-pin, input appointments, 32-bit wrap-safe time, input synchronizers). Its
 program memory is standard-cell flip-flops so it flows through the stock Tiny Tapeout toolchain with no
 special handling; a variant swaps in an IHP 512\texttimes32 SRAM hard macro behind the same interface for
-density. Run through the actual LibreLane / IHP flow, the single-thread chip routes clean, passes the
-gate-level test, and meets 50\,MHz at three corners on 4\texttimes4 tiles at $\sim$50\% density. The
+density. Run through the actual LibreLane / IHP flow, the single-thread chip routes clean (0 routing
+violations, LVS and DRC clean) and passes the gate-level test on 4\texttimes4 tiles at $\sim$50\% density.
+On timing we are deliberately precise, because an earlier draft overstated it: the \emph{routed}
+post-PnR static timing meets the 50\,MHz target \emph{only at the typical corner} (setup WNS 0.00\,ns,
+marginal); the fast ($-0.73$\,ns) and slow ($-20.2$\,ns) corners do \emph{not} close as routed, and a
+completed GDS does not imply timing closure. The dominant path was the appointment datapath --- the
+PIFO's combinational min-select feeding, across the module boundary, the wrap-safe time compare and the
+atomic multi-pin write. We have since \emph{registered} the PIFO head so the min-select tree terminates
+at a flop and the fire fabric starts fresh from that register (cell-delay worst path drops
+13.4$\rightarrow$12.0\,ns at typ); a fresh routed sign-off on the pipelined netlist is pending. Until it
+lands the honest position is: PE-Chip is a typ-corner 50\,MHz part, and for guaranteed-across-PVT
+operation it must be clocked where the slow corner meets (the Tiny Tapeout clock is adjustable). The
 four-thread concurrency variant is functionally verified and synthesizes at 440\,k\,\um{} ($\sim$73\% on
 4\texttimes4); it is the design that would ship on a larger tile. A scaling study
 (\texttt{eval/scaling}) sweeps the two cost knobs: the queue is $\sim$6.8\,k\,\um{} per entry (the

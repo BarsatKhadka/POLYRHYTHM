@@ -28,18 +28,19 @@ jobs:
       # --- OCaml toolchain (for E10 + the host scenario's capture model) ---
       - name: Setup OCaml
         id: ocaml
-        continue-on-error: true
         uses: ocaml/setup-ocaml@v3
         with:
-          ocaml-compiler: "5.1"
+          ocaml-compiler: "5.3"
       - name: Install OCaml deps + build
-        continue-on-error: true
         shell: bash
         run: |
-          opam install . --deps-only --with-test -y || true
+          # pe_chip.opam declares the external deps (hardcaml, js_of_ocaml, ...)
+          # so this actually installs them -- E10 below is a REQUIRED step and must
+          # have a real toolchain, not silently skip. No `|| true` masking here.
+          opam install . --deps-only --with-test -y
           eval "$(opam env)"
-          dune build || true
-          echo "$(dirname "$(command -v dune || true)")" >> "$GITHUB_PATH" || true
+          dune build
+          echo "$(dirname "$(command -v dune)")" >> "$GITHUB_PATH"
 
       # === E10: per-example proof obligation compile == interp (REQUIRED) =====
       # Pure OCaml, no EDA. Exhaustively discharges Emu.run(compile p)=interp p
