@@ -1,4 +1,22 @@
 // ============================================================================
+// ⚠️ STALE (as of the registered-head pipeline, rtl/pifo.ml): this wrapper is
+// invalidated on TWO axes and must be re-traced + reformulated before it proves
+// anything about the CURRENT src/pifo.v:
+//   1. Net-name map (best_idx=_566, valid[i]=_117, key[i]=_391 ...) -- yosys
+//      renumbers internal nets on any structural change, so `expose` now grabs
+//      the WRONG signals and the assertions emit false counterexamples.
+//   2. head_valid/head_key are now REGISTERED (pipeline stage), so the
+//      combinational invariants below (head_key==min(valid), head_valid==
+//      any_valid, head_valid==(occ!=0)) are off by one cycle and FALSE as
+//      written. The min-select correctness now lives on the PRE-register
+//      combinational best_valid/best_key/best_idx; reformulate against those
+//      (best_* == argmin over eff_valid) + a trivial head==$past(best) stage.
+// Until then, min-select + queue correctness on the pipelined RTL is carried by
+// formal/minsel_z3.py + formal/pifo_z3.py (unbounded spec) bound to the netlist
+// by formal/pifo_diff_tb.v (20k-op pipelined differential) + pifo_mutation.sh.
+// See ROADMAP E1/E2/E6. The sequencer wrapper (sequencer_fv.sv, E4) is NOT
+// affected -- the pipeline only touched the PIFO.
+// ============================================================================
 // pifo_fv.sv -- formal-verification wrapper around the GENERATED RTL
 // src/pifo.v (16-entry min-priority appointment queue).
 //
