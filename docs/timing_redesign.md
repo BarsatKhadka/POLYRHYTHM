@@ -94,6 +94,52 @@ proof), implemented deliberately and test-gated over the available weeks; the su
 out is the dispatch "load-ahead" timing (an appointment reaching the head < 1 cycle before its
 fire-time), which the queue's schedulability certificate (A2) can be extended to guarantee.
 
+### Step 2 integration analysis — two findings that fix the architecture (done this session)
+Mapping the 16 units into `pe_soc.v` (the central `fire`→pin broadcast, the PIFO `pop`, the
+`q_occ`/`q_hiwater` telemetry, `push_s`, `late`) surfaced two non-obvious constraints that
+decide the *correct* integration — recorded so the build does not take a wrong turn:
+
+1. **Early-pop would change queue-occupancy semantics (ruled out).** The tempting version —
+   *dispatch* an OUTPUT appointment into its unit and *pop it from the queue immediately*,
+   cycles ahead of its fire-time — is edge-exact but it drains the queue earlier than today,
+   so `q_occ`/`q_hiwater` (A13 telemetry) and the A5 backpressure point **change**. That is a
+   real observable behaviour change, not an edge-timing nuance: the `a13` tb's `q_hiwater`
+   would differ, and the certifier's occupancy model with it. So early-pop is **rejected** —
+   it is not a transparent swap.
+
+2. **The correct split: fire local, POP central (queue semantics preserved).** Keep the pop
+   exactly where it is — `fire_central = started & head_valid & due` still pops the PIFO,
+   advances `q_occ`, drives `push_s` (SAMPLE) and the central `late` — so `q_occ`/`q_hiwater`
+   /backpressure are **bit-identical** to today. Only the *pin drive* moves to the units: an
+   OUTPUT appointment, while it sits at the head, loads its target pins' units with
+   `(head_key, value, drive)`; each unit fires **locally** on `tb >= ft` at the same tick the
+   central masked-write would (edge-exact, value visible at `ft+1`). The central path loses the
+   16-pad broadcast (it now only pops + updates counters — a short reg→reg path); the pin edge
+   is produced pad-locally. This is functionally identical to today on every tb (verified
+   mechanism), and it is the only split that is *both* edge-exact and queue-preserving.
+
+3. **Closure needs a SPARSE, multicycle load — which carries a schedulability obligation.**
+   Loading the units *continuously* while the appointment is head re-creates the exact
+   cross-die broadcast (head regs → 16 unit regs every cycle) → no timing gain. To get the
+   slack, the load must be a **sparse pulse on head-change, held** — then the load net has
+   multiple cycles (a `set_multicycle_path`, the GALS "patient write"). That closes **iff**
+   every OUTPUT appointment reaches the head at least *K* cycles before its fire-time (the
+   multicycle depth). Back-to-back appointments with adjacent fire-times (`T`, `T+1`) to the
+   *same* pin reach the head only ~1 cycle before due → they need either `K=1` to suffice at
+   the slow corner, or the unit to peek beyond the head (top-2 / a 2-deep per-unit stage). This
+   **load-ahead ≥ K guarantee is the genuine proof obligation** — an extension of the A2
+   schedulability certificate (and a small datapath addition if same-pin adjacency must be
+   supported). It is research-grade and is the crux of the weeks-scope build; it cannot be
+   hand-waved, and the gate stays honestly red until a routed corner actually passes with it.
+
+**Status after this session:** the per-pin unit is built + validated (edge-exact, overdue,
+re-arm), the SoC integration is fully mapped (the fire-local/pop-central split above, the
+exact `pe_soc.v` signals to rewire), and the closure-critical obligation is identified (sparse
+multicycle load + the load-ahead ≥ K schedulability proof). The next build step is that proof
++ the sparse-load dispatcher, test-gated against the full edge-timing suite, then a routed
+`timing_signoff` to confirm slow closes at 50 MHz. The committed `pe_soc.v` is unchanged
+(correct, all tbs green, timing honestly red at slow-50 MHz) — no half-integration shipped.
+
 ### Verification (keep ONLY if ALL pass — edge-exact means they pass UNCHANGED)
 `pifo_diff_tb` (20k) + `pifo_mutation` (PIFO interface unchanged in behaviour); the full
 edge-timing suite `wrap`/`setm`/`a3`/`a13`/`pulse_loopback` + fuzz (RTL==emu) + certsound

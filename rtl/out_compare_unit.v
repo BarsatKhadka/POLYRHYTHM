@@ -30,11 +30,13 @@ module out_compare_unit (
     // outputs:
     output reg         pin_q,      // driven pin value
     output reg         oe_q,       // output-enable (1 = driving)
+    output wire        busy,       // this unit still holds a pending edge (dispatch backpressure)
     output reg         fired,      // 1-cycle pulse the cycle the edge is applied
     output reg         late        // sticky: the edge was applied after its fire-time
 );
   reg        armed;
   reg [31:0] ft;
+  assign busy = armed;
   reg        val, drive;
   // LOCAL wrap-safe "due or overdue" (A1): tb - ft non-negative in signed 32-bit. This is
   // the ONLY 32-bit path per unit, and it is placed next to the pad, not fanned out.
