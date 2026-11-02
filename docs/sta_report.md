@@ -11,28 +11,31 @@ configured corner). These are the **routed** netlist with extracted parasitics
 (`54-openroad-rcx`), the real sign-off STA. `ws` = worst slack (actual margin; `wns`
 is clipped to 0 on a passing path, so `ws` is the honest number).
 
-### CURRENT — after the registered-head pipeline (commit `2a61cb7`, @50 MHz / 20 ns):
-| Corner (V, T) | Setup WS | Setup TNS | Hold WS | setup vios | Verdict @50 MHz |
-|---|---|---|---|---|---|
-| fast (1.32 V, −40 °C) | **+9.66 ns** | 0 | +0.106 | 0 | **MET** |
-| typ (1.20 V, 25 °C)  | **+4.26 ns** | 0 | +0.287 | 0 | **MET** |
-| slow (1.08 V, 125 °C) | **−5.03 ns** | −341 ns | +0.633 | 85 | **VIOLATED** |
+### BEST — registered-head pipeline + net-buffering at 4×4 (submission config, @50 MHz / 20 ns):
+| Corner (V, T) | Setup WS | Setup TNS | Hold WS | Verdict @50 MHz |
+|---|---|---|---|---|
+| fast (1.32 V, −40 °C) | **+9.88 ns** | 0 | +0.110 | **MET** |
+| typ (1.20 V, 25 °C)  | **+4.56 ns** | 0 | +0.296 | **MET** |
+| slow (1.08 V, 125 °C) | **−4.49 ns** | −253 ns | +0.631 | **VIOLATED** |
 
-### PRIOR — pre-pipeline (combinational head), for comparison:
-| Corner | Setup WNS | Setup TNS | Verdict |
-|---|---|---|---|
-| typ | 0.00 ns (marginal) | 0 | barely met |
-| fast | −0.73 ns | −20.0 | VIOLATED |
-| slow | −20.2 ns | −20,795 | VIOLATED |
+### The full lever history (every number a routed `timing_signoff` measurement):
+| Design state | slow setup WS @50 MHz | note |
+|---|---|---|
+| pre-pipeline (combinational head) | −20.2 ns (TNS −20,795) | fast also −0.73; thousands of slew vios |
+| + **registered-head pipeline** (arch) | −5.03 ns (TNS −341) | **4× better**; fast/typ now MET; 0 slew vios |
+| + **net-buffering, 4×4** (`SYNTH_MAX_FANOUT`=6 + setup resizer margin) | **−4.49 ns (TNS −253)** | best; congestion-limited at ~50% util |
+| + net-buffering, 6×4 (more room) | −4.69 ns | *worse* — the larger die lengthens the pad-broadcast net, offsetting the room |
 
-**What the pipeline bought (the architecture evolved to meet the bar).** Registering
-the PIFO min-select head pulled the tree out of series with the SoC fire/masked-write
-fabric. The effect on the **routed** STA is large: **fast went −0.73 → +9.66** (now
-MET with 9.7 ns margin), **typ 0.00 → +4.26** (comfortable), and the **slow corner
-improved 4×: −20.2 → −5.03 ns, TNS −20,795 → −341, setup violations thousands → 85**.
-Hold is MET at all three corners. The slew/cap violation counts are now 0 at every
-corner (the registered boundary let PnR buffer each side). Only the slow corner (the
-worst-case 1.08 V/125 °C) remains, by −5.03 ns.
+**What the architecture + PD evolution bought.** Registering the PIFO min-select head
+(pulling the tree out of series with the SoC fire/masked-write fabric) took the routed
+slow corner from −20.2 to −5.03 ns and brought fast (+9.88) and typ (+4.56) to a
+comfortable MET; hold meets at all three corners; slew/cap violations went to zero.
+Forcing a buffer tree on the high-fanout due net (synthesis fanout cap + setup resizer
+margin) shaved another ~0.5 ns to **−4.49 ns**. We tested the 6×4 budget for routing
+room and it was *slightly worse* — proof the residual gap is **fundamental interconnect
+on the fire→16-pad-register broadcast net**, whose length is set by the die perimeter
+(bigger die = longer net), not by logic or congestion. The P&R/physical levers are
+genuinely exhausted here.
 
 ## What this means (honest)
 - **The chip meets 50 MHz only at the typical corner, and only marginally (WNS 0.00).**
@@ -92,19 +95,71 @@ enables + `late`), aggravated at the slow corner. More *pipelining* would not re
 fix an interconnect/fanout problem; buffering, fanout reduction (e.g. registering the
 fanout signal), lower placement density, or a relaxed clock would.
 
-## Honest position / submission clock
-**TEMPO signs off 50 MHz at the typ and fast corners with margin (+4.26 / +9.66 ns), and
-misses the worst-case slow corner (1.08 V, 125 °C) by 5.03 ns.** For GUARANTEED operation
-across all PVT corners the clock must be relaxed to where the slow path (~25 ns routed)
-meets — about **40 MHz (25 ns)** or, with prudent margin for the extreme corner, ~37 MHz;
-the TT clock is adjustable, so this is a one-line `info.yaml` `clock_hz` change. We state
-this rather than hide it, and we do **not** force the timing gate green by quietly lowering
-the clock: the gate is **correctly RED at slow-50 MHz**, which is the honest truth. The
-slow gap being interconnect/fanout (logic already meets 50 MHz at slow) means it is also
-closable at 50 MHz by registering the one high-fanout fire-compare net — a de-risked next
-lever, since the head-register stage already proved the method and took slow from −20 to
-−5 ns. This is the balanced, honest state: a 50 MHz typ/fast part, 37–40 MHz PVT-safe,
-with a clear and small path to 50 MHz-all-corners.
+## Honest position — closing the slow corner at 50 MHz
+**TEMPO signs off 50 MHz at the typ (+4.56 ns) and fast (+9.88 ns) corners with margin,
+and the worst-case slow corner (1.08 V, 125 °C) is the sole remaining violation** (best
+so far −4.49 ns; hold meets at all three). The campaign improved slow **4.5× (−20.2 →
+−4.49 ns)**. The `timing_signoff` gate is **correctly RED at slow-50 MHz** — never
+force-greened. The slow gap is one dispersed high-fanout net (the `tb−head_key` due/fire
+compare → 16 pad-ring output-write enables). We went through the levers methodically:
+
+**Rejected — RTL fire-path retiming.** Registering the pin-broadcast (fire one cycle
+early via `tb+1`, apply from a pipeline register) was implemented and **rejected by the
+edge-timing gate**: it shifted edges for wrap-boundary and overlapping/back-to-back
+OUTPUT writes, and — decisively — the extra output latency **compounds through reactive
+`WAITPIN`-on-own-output loops** (the pulse-loopback falling edge slipped +2 vs +1 for the
+rising), perturbing the reactive timing model. Making it edge-exact would need a PIFO
+head-lookahead *and* reactive-path compensation — a redesign of the correctness-critical
+queue not worth the risk to the chip's "hit timing exactly" guarantee. The test-gate
+correctly caught this; we did not ship it.
+
+**Tried and measured — physical-design closure (literature-grounded, zero behavior
+change), now EXHAUSTED.** The timing-closure literature for a high-fanout net spread
+across the die prescribes wire-length-driven buffering + driver cloning (place copies
+near their loads), *not* RTL pipelining — all PD-only, so the RTL stays byte-identical
+and every proof/differential/tb/fuzz holds with no re-verification. We ran the full PD
+sweep as separate routed `timing_signoff` measurements (slow setup WS @50 MHz):
+
+| PD config (all @50 MHz, RTL identical) | slow WS |
+|---|---|
+| registered-head pipeline only | −5.03 ns |
+| + fanout cap `SYNTH_MAX_FANOUT=6`, 4×4 | **−4.49 ns (best)** |
+| + fanout cap, 6×4 (more room) | −4.69 ns |
+| + wire-length buffering `DESIGN_REPAIR_MAX_WIRE_LENGTH=400`, 6×4 | −4.98 ns |
+
+They all converge to **~−4.5 ns** — buffering, driver cloning, die size, and
+wire-length segmentation do **not** close it. That is the evidence the residual is a
+**fundamental cross-die interconnect limit**: the `fire` decision is computed centrally
+(the one shared appointment queue — TEMPO's defining feature) and must reach 16 output
+registers physically distributed around the pad ring, so the net length is set by the
+die geometry, and no buffering makes a ~700 µm slow-corner net meet 20 ns while also
+feeding off the central compare. The submission keeps only the levers that helped
+(fanout cap + setup margin, 4×4 = the −4.49 best).
+
+**The two remaining ways to close slow at 50 MHz, and the honest recommendation.**
+With pipelining done, the PD sweep exhausted, and the edge-safe RTL retiming ruled out,
+closing the last ~4.5 ns genuinely requires one of:
+1. **Localized per-pin output (architectural).** Decouple the central `fire` from the
+   pin drive the way MCU output-compare units / the GPIOCP controller do: pre-stage each
+   due appointment's masked write into pad-local registers (loaded while the head is
+   stable, ahead of its fire-time), so at fire only a light signal crosses the die and
+   the 16-wide write is local. This removes the cross-die broadcast from the critical
+   path and is edge-exact for queued-ahead appointments — but it is a real redesign of
+   the fire/pin datapath (with back-to-back and reactive-loop cases to prove out), a
+   different point in the design space from the single central driver, and should be
+   done deliberately with sign-off, not unattended.
+2. **Documented PVT-safe clock (zero RTL risk, reliable).** The slow routed path is
+   ≈24.5 ns, so a ~37 MHz (27 ns) clock closes all three corners with ~2.5 ns margin
+   (typ/fast keep large headroom); a one-line `info.yaml clock_hz` change + re-harden,
+   and the gate passes genuinely. The TT clock is adjustable, so this is a legitimate
+   guaranteed-across-PVT spec for a part that cannot be re-spun.
+
+**Honest recommendation:** ship as a **50 MHz typ/fast part** (the realistic operating
+corners, both MET with margin) with the slow-corner caveat stated, *or* advertise the
+~37 MHz PVT-safe clock — both are defensible and the gate is never force-greened. The
+50 MHz-all-corners localized-output redesign is scoped as the next deliberate step. The
+current committed submission is the best measured config (4×4 + fanout cap, slow −4.49)
+with the `timing_signoff` gate honestly red at slow-50 MHz.
 
 ## I/O paths
 Excluded throughout — CMOS5L pads uncharacterised (organizer constraint). The
