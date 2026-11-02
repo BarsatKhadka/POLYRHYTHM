@@ -211,13 +211,23 @@ module tt_um_barsat_pe_chip (
   generate for (gi = 0; gi < 16; gi = gi + 1) begin : ocu
     reg         armed, pin_q, oe_q, valr, driver;
     reg [31:0]  ftr;
-    wire [31:0] d   = tb - ftr;              // LOCAL wrap-safe compare (A1), per pin
+    reg [31:0]  tb_local;                    // LOCAL, replicated time base (epsilon=0): a
+                                             // free-running copy that increments under the same
+                                             // clock/reset/start as the central `tb`, so it is
+                                             // bit-identical -- and the ONLY wide signal that
+                                             // would otherwise cross the die (tb -> 16 compares)
+                                             // never has to: each unit counts for itself. Only
+                                             // `started`/`seq_clear` (1-bit) reach the units.
+    wire [31:0] d   = tb_local - ftr;        // LOCAL wrap-safe compare (A1), per pin
     wire        due = ~d[31];
     wire        ld  = head_new & head_mask[gi];
     always @(posedge clk) begin
       if (seq_clear) begin
         armed <= 1'b0; pin_q <= 1'b0; oe_q <= 1'b1; valr <= 1'b0; driver <= 1'b0; ftr <= 32'b0;
+        tb_local <= 32'b0;
       end else begin
+        if (!started && head_valid) tb_local <= 32'b0;   // start in lockstep with central tb
+        else if (started)           tb_local <= tb_local + 32'b1;
         if (armed && due) begin pin_q <= valr; oe_q <= driver; end
         if (ld) begin armed <= 1'b1; ftr <= head_key; valr <= head_values[gi]; driver <= load_drive; end
         else if (armed && due) armed <= 1'b0;
