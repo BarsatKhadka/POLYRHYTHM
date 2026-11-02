@@ -11,20 +11,42 @@ configured corner). These are the **routed** netlist with extracted parasitics
 (`54-openroad-rcx`), the real sign-off STA. `ws` = worst slack (actual margin; `wns`
 is clipped to 0 on a passing path, so `ws` is the honest number).
 
-### BEST — registered-head pipeline + net-buffering at 4×4 (submission config, @50 MHz / 20 ns):
+### BEST / SUBMISSION — central design, registered-head pipeline + net-buffering at 6×4 (@50 MHz / 20 ns):
 | Corner (V, T) | Setup WS | Setup TNS | Hold WS | Verdict @50 MHz |
 |---|---|---|---|---|
-| fast (1.32 V, −40 °C) | **+9.88 ns** | 0 | +0.110 | **MET** |
-| typ (1.20 V, 25 °C)  | **+4.56 ns** | 0 | +0.296 | **MET** |
-| slow (1.08 V, 125 °C) | **−4.49 ns** | −253 ns | +0.631 | **VIOLATED** |
+| fast (1.32 V, −40 °C) | **+9.47 ns** | 0 | +0.121 | **MET** |
+| typ (1.20 V, 25 °C)  | **+4.61 ns** | 0 | +0.307 | **MET** |
+| slow (1.08 V, 125 °C) | **−4.53 ns** | −227 ns | +0.641 | **VIOLATED** |
+
+(The 4×4 config measures slow −4.49 — marginally better, shorter pad-broadcast — but the submission
+is recentered on the allowed **6×4** budget; the single-thread timing is essentially identical.)
 
 ### The full lever history (every number a routed `timing_signoff` measurement):
 | Design state | slow setup WS @50 MHz | note |
 |---|---|---|
 | pre-pipeline (combinational head) | −20.2 ns (TNS −20,795) | fast also −0.73; thousands of slew vios |
 | + **registered-head pipeline** (arch) | −5.03 ns (TNS −341) | **4× better**; fast/typ now MET; 0 slew vios |
-| + **net-buffering, 4×4** (`SYNTH_MAX_FANOUT`=6 + setup resizer margin) | **−4.49 ns (TNS −253)** | best; congestion-limited at ~50% util |
-| + net-buffering, 6×4 (more room) | −4.69 ns | *worse* — the larger die lengthens the pad-broadcast net, offsetting the room |
+| + **net-buffering, 4×4** (`SYNTH_MAX_FANOUT`=6 + setup resizer margin) | **−4.49 ns (TNS −253)** | best 4×4; congestion-limited at ~50% util |
+| + **net-buffering, 6×4** (SUBMISSION, recentered budget) | **−4.53 ns (TNS −227)** | ≈ same; fast +9.47 / typ +4.61 MET |
+
+### Architectural redesign exploration — 5 routed hardens, all WORSE; the two-path finding
+We took the decoupled-firing redesign (distribute the output-compare to the pins, cross-field
+"act-at-T" grounding) all the way to routed silicon, and report the honest result:
+| Redesign variant | tile | slow setup WS | outcome |
+|---|---|---|---|
+| distributed, shared `tb` (broadcast the 32-bit time base) | 4×4 | −5.81 | worse — traded 1-bit fire broadcast for a 32-bit tb broadcast |
+| distributed, replicated `tb` counters (ε=0) | 4×4 | — (DPL-0036) | +512 flops overflow 4×4 (area, not timing) |
+| distributed, replicated `tb` counters | 6×4 | −6.14 | fits, but worst path is the PIFO min-select tree |
+| Front-2 relay register (uniform +1 latency) | 6×4 | −5.13 | broadcast drops off top, min-select re-emerges |
+| **central (submission)** | 6×4 | **−4.53** | **best** |
+
+**The key finding:** the slow-50 MHz wall is **two co-limiting, congestion-coupled deep paths** — the
+center→perimeter **fire broadcast** (~−4.5) and the PIFO **32-bit 16-way min-select tree** (~−5 to −6
+when exposed). Any architectural addition that distributes the firing adds area that *congests the
+min-select*, so it nets worse. Closing 50 MHz-at-all-corners therefore needs BOTH paths genuinely
+*pipelined* (not relocated) — the two-front core redesign scoped in `docs/timing_redesign.md`
+(Front 1: 2-stage min-select with in-flight-pop threading; Front 2: grouped regional relays). All
+five redesign runs are archived in `docs/timing_runs/`.
 
 **What the architecture + PD evolution bought.** Registering the PIFO min-select head
 (pulling the tree out of series with the SoC fire/masked-write fabric) took the routed
