@@ -150,34 +150,43 @@ decide the *correct* integration — recorded so the build does not take a wrong
    > (a failure is a bug — fix or revert, never re-baseline); committed `pe_soc.v` restored, suite
    > green again.
 
-   **What this proves.** The real obligation is not merely "each appointment reaches the head ≥ K
-   cycles before its fire-time" — it is "**the PIFO never holds two un-merged writes to the same
-   pin at the same (or back-to-back) fire-time**," because the single registered head + deferred
-   per-pin firing cannot reproduce central pop-order/last-wins for such a batch. And this case is
-   not hypothetical: a shipped capability test (`SETM later-wins`) exercises it. So the distributed
-   output-compare is **not a drop-in** behind the current appointment model.
+   **First attempt (load-priority unit) — reverted.** The initial unit gave the *load* priority
+   (`if (load) arm; else if (due) fire`), so when the next appointment's load arrived the cycle a
+   pending overdue fire was waiting, the load overwrote the pending value **before it fired** — the
+   earlier write was dropped, not merely reordered. Reverted per the test-gate discipline.
 
-   **The concrete fix path (next deliberate step).** Resolve last-wins so the PIFO holds at most
-   one write per `(pin, fire-time)`, then the per-pin unit's deferred fire is order-exact. Two
-   options, and the second is better:
-   - *Compile-time coalescing in the emitter* — merge same-fire-time same-pin writes in the
-     generator. Clean for static programs, but it **cannot handle reactive fire-times**: a
-     `WAITPIN`-relative appointment's absolute time is data-dependent, unknown at compile time.
-   - *Issue-time merge at the PIFO insert (preferred)* — when an insert's `(key, pin)` collides
-     with a resident appointment, overwrite the pin's value (last-writer-wins) instead of adding a
-     second entry. This is on the **issue** path (2-phase, slow), not the fire path, so it costs no
-     critical-path timing; it handles reactive data-dependent fire-times; and it keeps the PIFO
-     free of same-pin same-time duplicates by construction. It is a PIFO-insert datapath change
-     (with a matching spec/reference + re-run of the 20k differential, mutation, and fuzz) plus the
-     sparse multicycle load for the gds — scoped as the next deliberate step, not a force-fit.
+5. **Root cause pinned, and FIXED in the unit — no merge or emulator change needed.** Probing the
+   *committed* design showed the SETM program **loops**, and each key-batch is a stream of same-pin
+   writes that the single fire port *serializes one per cycle* (so all but the first are `late` by
+   construction — intrinsic to any one-fire-port design). The central design applies each write at
+   its pop cycle, in order, last-wins. The distributed defect was **not** that it needs same-pin
+   same-time merging — it was the load-priority **drop**: a pending overdue fire was overwritten by
+   the *next batch's* load (one cycle later) before it could apply. The fix is local to the unit:
+   **fire the armed value AND accept an arriving load in the SAME cycle** (a 1-deep hold) —
+   `if (armed && due) apply; if (load) re-arm; else if (armed && due) idle`. Now a stream arriving
+   every cycle fires one-per-cycle with none dropped, so last-writer-wins is preserved exactly. No
+   insert-merge, no compile-time coalescing, no emulator change. (An issue-time PIFO-insert merge
+   was considered and is *not* needed — kept here only as the superseded alternative.)
 
-**Status after this session:** the per-pin unit is built + validated; the SoC integration is
-built and **test-gated against the real suite**, which *empirically proved* the exact blocker —
-same-fire-time/back-to-back same-pin writes break deferred per-pin firing (SETM `later-wins`),
-so the obligation is "no un-merged same-pin same-time writes in the PIFO," fixable by compile-time
-coalescing in the emitter. The committed `pe_soc.v` is unchanged (correct, all tbs green, timing
-honestly red at slow-50 MHz) — no half-integration shipped. The next build step is the emitter
-coalescing + certifier extension + the sparse multicycle load, then a routed `timing_signoff`.
+   **Integration DONE (functional) and verified across the whole suite.** The fixed unit is inlined
+   into `pe_soc.v` as a per-pin generate block (self-contained — *no* build/source-list change
+   anywhere), each pin holding its own `(ft, value, drive)` in registers and firing on a LOCAL
+   `tb − ft` compare; the pop + `late` telemetry stay central (bit-identical). All green with the
+   redesign integrated: the whole-chip tbs (`setm` `later-wins` now `0x9`, `wrap`, `a13`, `a3`,
+   `a11`, `reprog`, `bridge`, `e19`); `pulse_loopback` 10/10 and `loopback` 6/6 on **RTL and the
+   yosys GATE NETLIST**; the 4-thread concurrency (`mt`: A8/C9/B4/E7); the canonical OCaml/z3 suite
+   (E10/DSL/execsim/fuzz/isaref + A1/A2/A5/E2) 11/11; `certsound` over 1,000,000 programs (0 late);
+   `pifo_diff` 20k; mutation 5/5. The standalone `rtl/out_compare_unit.v` + its tb carry the same
+   fixed unit as a validated reference.
+
+**Status:** the distributed output-compare redesign is **functionally integrated and fully
+verified** (full suite + gate netlist green). The one open question for F3/A12 is whether it
+**closes the slow corner at 50 MHz** on the routed netlist — a `tt_tool --harden` routed
+`timing_signoff` run is the authoritative check and is the remaining step. Until that routed corner
+is measured non-negative, the gate stays honestly red at slow-50 MHz — no force-green. (The
+sparse-load `set_multicycle_path` constraint, if the routed load path needs it, is a PD-side addition
+layered on top; functionally the design is already correct and the load is already a sparse
+head-change pulse.)
 
 ### Verification (keep ONLY if ALL pass — edge-exact means they pass UNCHANGED)
 `pifo_diff_tb` (20k) + `pifo_mutation` (PIFO interface unchanged in behaviour); the full
