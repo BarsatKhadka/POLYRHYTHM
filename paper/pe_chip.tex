@@ -515,9 +515,9 @@ USB (83\,ns bit) and 10BASE-T (50\,ns half-bit) are at or past the edge: the fir
 throughput, the second by resolution (it needs a 100\,MHz clock). We document the exact limits and causes
 rather than claim them; 100BASE-TX and faster would need a fixed-function serializer that defeats the
 reprogrammability, which is the honest boundary of ``timing is data.''
-\item \textbf{The concurrency variant wants a larger tile.} The four-thread SoC synthesizes but sits at
-$\sim$73\% density on 4\texttimes4; the shipped single-thread submission is the one hardened clean at
-4\texttimes4, and the multi-thread design is recommended for 6\texttimes4/8\texttimes4. The thread
+\item \textbf{The concurrency variant is a larger-tile option.} We harden the single-thread submission on
+the 6\texttimes4 budget ($\sim$33\% density --- the headroom that lets PnR buffer the one slow-corner net);
+the four-thread SoC also fits 6\texttimes4 ($\sim$49\%) and is the drop-in concurrency option. The thread
 isolation is \emph{proved} both spatially (pin values, in z3) and temporally: a per-thread reserved quota
 in the RTL gives each thread its slots even when a greedy peer floods the queue (directed test: a victim
 thread byte-identical under flood, +1.0\% area), and in z3 we prove the quota invariant inductive (so
@@ -525,13 +525,14 @@ admission is unconditional) and the resulting fire-jitter bounded by a program-i
 do \emph{not} claim exact zero-jitter temporal match: the single fire port means a bounded shift is
 possible, which is the honest guarantee for a shared-queue design and the one the late flag backstops ---
 exact match would need a multi-apply fire port we judged not worth its timing cost.
-\item \textbf{Some tracks need the physical board.} Host load-verification is now by a real
+\item \textbf{Some tracks genuinely need the physical board.} Host load-verification is now by a real
 program-memory \emph{checksum read-back} --- the chip folds a running XOR of the loaded words to 16 bits,
 the host reads it back over a serial port and compares before trusting the load (a 16-bit fold: corruption
-detection, not collision-proof). The on-chip USB/Ethernet tracks, the Pmod boards, and ``Linux
-enumerates/pings the chip'' need hardware and a host bridge we have not built; third-party cocotbext /
-sigrok / vendor-model oracles and SDF back-annotated gate-level timing need tools outside this
-environment. These are scoped as external, not claimed.
+detection, not collision-proof). What truly needs hardware we have not built: the on-chip USB/Ethernet
+\emph{PHY} tracks, the Pmod boards, and ``Linux enumerates/pings the chip.'' (The third-party-oracle and
+back-annotated-timing checks that an earlier draft listed here as external are, by contrast, now \emph{done}
+in-environment and claimed accordingly: independent cocotbext UART/SPI/I2C decoders on the real RTL,
+a sigrok decoder cross-check, and SDF-annotated gate-level simulation --- see the verification table.)
 \end{itemize}
 
 Several limits from earlier drafts are now closed, and we note them so the record is clear: the full v2
