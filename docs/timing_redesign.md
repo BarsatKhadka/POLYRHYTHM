@@ -132,13 +132,47 @@ decide the *correct* integration — recorded so the build does not take a wrong
    supported). It is research-grade and is the crux of the weeks-scope build; it cannot be
    hand-waved, and the gate stays honestly red until a routed corner actually passes with it.
 
-**Status after this session:** the per-pin unit is built + validated (edge-exact, overdue,
-re-arm), the SoC integration is fully mapped (the fire-local/pop-central split above, the
-exact `pe_soc.v` signals to rewire), and the closure-critical obligation is identified (sparse
-multicycle load + the load-ahead ≥ K schedulability proof). The next build step is that proof
-+ the sparse-load dispatcher, test-gated against the full edge-timing suite, then a routed
-`timing_signoff` to confirm slow closes at 50 MHz. The committed `pe_soc.v` is unchanged
-(correct, all tbs green, timing honestly red at slow-50 MHz) — no half-integration shipped.
+4. **Integration BUILT and TEST-GATED — the edge-timing suite found the decisive defect
+   (the obligation is stronger than "load-ahead ≥ K").** I wired the full fire-local/pop-central
+   split into `pe_soc.v` (16 units via a generate, a sparse head-change load pulse, units firing
+   from their *registered* `ft`, pop + `late` kept central) and ran the suite. `wrap`, `a13`,
+   `a3`, `a11` **PASS**; **`setm` FAILS** (`later-wins`: `uo_out[3:0]=0xb`, expected `0x9`).
+   Probing the failing cycles showed the root cause, and it is **structural, not a logic bug**:
+
+   > The appointment queue legitimately holds *several writes to the same pin at the same (or
+   > adjacent) fire-time*, and the central design applies each **at its pop cycle, in pop order,
+   > last-writer-wins**. SETM `later-wins` depends on exactly this (two same-fire-time SETMs to an
+   > overlapping pin; the later-issued value must win). In the distributed design the write is
+   > *deferred* to the unit's local fire, and a later appointment's **load overwrites an
+   > earlier-armed one before it fires** (load-priority) — so the effective last-writer changes.
+   > The probe caught a same-key (`t=200`) batch where a `pin1←0` write was overrun by a later
+   > `pin1←1` load before it could fire, leaving `pin1=1`. Reverted per the test-gate discipline
+   > (a failure is a bug — fix or revert, never re-baseline); committed `pe_soc.v` restored, suite
+   > green again.
+
+   **What this proves.** The real obligation is not merely "each appointment reaches the head ≥ K
+   cycles before its fire-time" — it is "**the PIFO never holds two un-merged writes to the same
+   pin at the same (or back-to-back) fire-time**," because the single registered head + deferred
+   per-pin firing cannot reproduce central pop-order/last-wins for such a batch. And this case is
+   not hypothetical: a shipped capability test (`SETM later-wins`) exercises it. So the distributed
+   output-compare is **not a drop-in** behind the current appointment model.
+
+   **The concrete fix path (next deliberate step).** Resolve last-wins **at compile time in the
+   emitter**: coalesce all same-fire-time writes to a given pin into a *single* appointment
+   carrying the final value (the compiler already sees them in issue order), so the PIFO holds at
+   most one write per (pin, fire-time) and the per-pin unit's deferred fire is then order-exact.
+   This moves a small, well-understood piece of semantics (overlap resolution) from the runtime
+   datapath to the generator — which is squarely in TEMPO's "breadth lives in software" thesis —
+   and it is what makes the per-pin firing sound. It is a compiler + certifier change (plus the
+   sparse multicycle load for the gds), scoped as the next step, not a force-fit.
+
+**Status after this session:** the per-pin unit is built + validated; the SoC integration is
+built and **test-gated against the real suite**, which *empirically proved* the exact blocker —
+same-fire-time/back-to-back same-pin writes break deferred per-pin firing (SETM `later-wins`),
+so the obligation is "no un-merged same-pin same-time writes in the PIFO," fixable by compile-time
+coalescing in the emitter. The committed `pe_soc.v` is unchanged (correct, all tbs green, timing
+honestly red at slow-50 MHz) — no half-integration shipped. The next build step is the emitter
+coalescing + certifier extension + the sparse multicycle load, then a routed `timing_signoff`.
 
 ### Verification (keep ONLY if ALL pass — edge-exact means they pass UNCHANGED)
 `pifo_diff_tb` (20k) + `pifo_mutation` (PIFO interface unchanged in behaviour); the full
