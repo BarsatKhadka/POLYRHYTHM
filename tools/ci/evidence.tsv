@@ -47,3 +47,4 @@ coverage	Functional coverage closure (E17)	dune exec ./test/coverage/coverage_te
 atomic-multipin	Atomic masked multi-pin write algebra proven (A2)	$PY formal/atomic_multipin_z3.py	ALL PROPERTIES PROVEN|PROVEN	ledger-only
 wrap-safe	Wrap-safe serial-number fire rule proven (A1/SPEC-§4)	$PY formal/wrap_safe_time_z3.py	ALL PROPERTIES PROVEN|PROVEN	ledger-only
 noninterference	Non-interference between threads (B4/E7)	$PY formal/noninterference_z3.py	PROVEN|non-interference	ledger-only
+temporal-isolation	Temporal isolation: quota admission + bounded program-independent fire jitter (E7)	$PY formal/temporal_isolation_z3.py	ALL E7 TEMPORAL-ISOLATION PROPERTIES PROVEN|PROVEN	ledger-only

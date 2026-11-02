@@ -58,11 +58,15 @@ queue as the outputs, so a UART receiver is just a program of appointments --- n
 Second, \emph{hardware threads}: several programs share the one queue, each confined to its own pins, and
 we \emph{prove} (machine-checked, by self-composition in z3) that one thread cannot change the \emph{values}
 on another thread's owned pins for any program the other runs --- \emph{spatial} non-interference, the
-result that a bank of independent per-pin timers cannot offer. We are careful about scope: this is proven
-for pin \emph{values}; full \emph{temporal} isolation (a thread's fire-\emph{times} being independent of
-others, even under queue contention) additionally requires a per-thread reserved queue quota, which the
-round-robin issue token approximates with a proven $1/N$ issue share and which the RTL now \emph{enforces}
-with a per-thread reserved-capacity quota (tested; the temporal proof over all programs is future work). The whole chip loads firmware over SPI and emits correct output in simulation for two
+result that a bank of independent per-pin timers cannot offer. We are precise about scope, and we prove
+\emph{both} halves. Spatial: a thread cannot change the pin \emph{values} another thread owns. Temporal:
+with a per-thread reserved queue quota, a thread's \emph{admission} is unconditional (we prove the quota
+invariant inductive, so a thread under its quota is never refused a slot for any other-thread occupancy)
+and its appointments' fire-times are shifted by other threads only within a \emph{bounded, program-%
+independent} margin --- the real-time ``bounded blocking'' guarantee, proved in z3. Exact zero-jitter would
+need a multi-apply fire port whose cost we judge not worth it against the routed timing budget; the queue
+has one fire port, so bounded (not zero) is the honest and sufficient guarantee, with a late flag for
+overruns. The whole chip loads firmware over SPI and emits correct output in simulation for two
 \emph{different} firmwares without any RTL change, three protocols run at once on separate threads each
 decoded independently, and the placed-and-routed layout passes the real Tiny Tapeout flow clean on IHP
 130\,nm. We were deliberate about the difference between what is \emph{proven}, what is \emph{tested}, and
@@ -364,6 +368,23 @@ z3 immediately finds a program in thread~B that flips thread~A's pin, confirming
 load-bearing part. This is the result a bank of fixed-function blocks gives away for free but cannot
 extend to one shared out-of-order scheduler; here it is earned and proved.
 
+That covers pin \emph{values}. Timing needs a second, separate argument, because the queue has a single
+fire port: if two threads have appointments due together, one is served a cycle later. We make that
+coupling \emph{bounded and program-independent} with a per-thread reserved queue quota, and prove the
+guarantee in z3 (\texttt{formal/temporal\_isolation\_z3.py}). First, admission: we show the quota
+invariant ``free slots always cover every thread's unused reservation'' is inductive --- it holds on the
+empty queue and is preserved by every admitted insert and every pop --- and under it a thread below its
+quota is \emph{never} refused a slot, for any occupancy the other threads produce. So no thread can be
+starved out of the queue. Second, blocking: once a thread's appointment is enqueued and due, the number
+of foreign appointments that can fire ahead of it is at most the foreign queue budget
+$(N{-}1)\cdot\text{QUOTA}+\text{pool}=13$ --- a constant fixed by the quota, \emph{not} by what the other
+threads compute --- so the fire-time jitter another thread can inject is bounded by that constant. A
+negative control confirms the quota is load-bearing: remove the cap and z3 places a full queue of foreign
+appointments ahead, degrading the bound to the whole queue. This is bounded blocking, the standard
+real-time isolation property; exact zero-jitter would require applying several due appointments per cycle
+(their masks are disjoint by ownership, so it is sound in principle), a fire-port change we did not take
+against the routed-timing budget. The late flag records any appointment that misses its deadline.
+
 \subsection{It lays out, and passes the real flow}\label{sec:physical}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\textwidth}{@{}L r l@{}}
@@ -434,7 +455,8 @@ Occupancy stays in bounds (on RTL) & k-induction: $0 \le \text{occupancy} \le \t
 Queue backpressure loses nothing & z3, unbounded induction: no loss, no duplication, no reordering, refusal exactly at full \\
 Wrap-safe time (RTL) & z3: serial-number fire rule sound across wrap, W=16/32, horizon $2^{W-1}$ (tight); built + a whole-chip testbench fires an appointment past $2^{16}$ \\
 Atomic multi-pin write (RTL) & z3: masked write atomic, disjoint writes compose order-independently, conflicts deterministic; built, whole-chip testbench shows one-edge co-drive + later-wins \\
-Thread non-interference (RTL) & z3 self-composition, \emph{unbounded} (induction) + bounded ($K$ cycles, 4 threads): a thread's owned pins depend on its own program only, for any other-thread program; token fair ($\le6$ cycles); negative control fails as expected \\
+Thread non-interference, spatial (RTL) & z3 self-composition, \emph{unbounded} (induction) + bounded ($K$ cycles, 4 threads): a thread's owned pins depend on its own program only, for any other-thread program; token fair ($\le6$ cycles); negative control fails as expected \\
+Thread non-interference, temporal & z3: the reserved-quota invariant is inductive $\Rightarrow$ a thread under quota is never refused admission; fire jitter from other threads is bounded by a program-independent constant (13 cycles); negative control shows the quota is load-bearing \\
 Certifier soundness & 1{,}000{,}000 random programs: every certified firmware is never-late in the faithful RTL late-flag model; rejected programs do go late; 20/20 reproduce late$=0$ on the real gates \\
 \bottomrule
 \end{tabularx}
@@ -489,11 +511,13 @@ reprogrammability, which is the honest boundary of ``timing is data.''
 \item \textbf{The concurrency variant wants a larger tile.} The four-thread SoC synthesizes but sits at
 $\sim$73\% density on 4\texttimes4; the shipped single-thread submission is the one hardened clean at
 4\texttimes4, and the multi-thread design is recommended for 6\texttimes4/8\texttimes4. The thread
-isolation is \emph{proved} spatially (pin values, in z3) and, for queue capacity, now \emph{enforced} by a
-per-thread reserved quota in the RTL (each thread keeps its reserved slots even when a greedy peer floods
-the queue; a directed test shows a victim thread byte-identical under flood, +1.0\% area). What remains
-future is the machine-checked \emph{temporal} 2-safety proof --- that a thread's fire-\emph{times} are
-identical for all programs the others run --- built on that quota, alongside the backpressure proof.
+isolation is \emph{proved} both spatially (pin values, in z3) and temporally: a per-thread reserved quota
+in the RTL gives each thread its slots even when a greedy peer floods the queue (directed test: a victim
+thread byte-identical under flood, +1.0\% area), and in z3 we prove the quota invariant inductive (so
+admission is unconditional) and the resulting fire-jitter bounded by a program-independent constant. We
+do \emph{not} claim exact zero-jitter temporal match: the single fire port means a bounded shift is
+possible, which is the honest guarantee for a shared-queue design and the one the late flag backstops ---
+exact match would need a multi-apply fire port we judged not worth its timing cost.
 \item \textbf{Some tracks need the physical board.} Host load-verification is now by a real
 program-memory \emph{checksum read-back} --- the chip folds a running XOR of the loaded words to 16 bits,
 the host reads it back over a serial port and compares before trusting the load (a 16-bit fold: corruption
