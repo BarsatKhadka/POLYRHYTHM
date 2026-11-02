@@ -38,8 +38,8 @@ on the principle that **timing is data**.
 The **full v2 design is built, hardened, and verified** — not merely planned. The ISA is frozen
 (`isa-v2`/`isa-v2.1`); the whole-chip SoC carries the complete v2 datapath (32-bit wrap-safe time, atomic
 multi-pin writes, timed input sampling + edge-timestamp, two-flop synchronisers, hardware threads with a
-reserved queue quota). **79 of 100 checklist items are ✅; the 21 🟡 are either gds-timing (closing, below),
-documented-hard formal (E6 native min-select), or genuinely external (on-chip USB/Ethernet PHY, Linux,
+reserved queue quota). **81 of 100 checklist items are ✅; the 19 🟡 are either gds-timing (architectural
+fix in flight, below), documented-hard formal (E6 native min-select), or genuinely external (on-chip USB/Ethernet PHY, Linux,
 Pmod boards, a blind-trial/outside-review person).** Highlights closed with real evidence:
 - **Thread isolation PROVEN both ways** (z3): spatial (owned pin values independent of other threads, for
   any program) + temporal (reserved-quota admission is unconditional, inductive; fire jitter bounded by a
@@ -49,20 +49,27 @@ Pmod boards, a blind-trial/outside-review person).** Highlights closed with real
   inverse is proven symbolically (z3) and exhaustively (69,136 payloads).
 - **≥2 independent oracles per core bus**: our spec recogniser + third-party cocotbext UART/SPI/I2C
   decoders on the real RTL, + a sigrok cross-check.
-- **Timing**: the registered-head pipeline took the routed slow corner from −20.2 ns to −5.03 ns and
-  **meets 50 MHz at typ (+4.26) and fast (+9.66)**; the residual slow gap is interconnect (logic meets
-  50 MHz at slow), being closed by a 6×4 re-harden (room to buffer) — see F3/A12. A required CI timing
-  gate enforces per-corner closure and is honestly red until a corner passes.
+- **Timing**: the registered-head pipeline + PD tuning **meets 50 MHz at typ (+4.56) and fast (+9.88)**;
+  the slow corner is the sole remaining violation (best −4.49, interconnect-bound — logic meets 50 MHz at
+  slow). The PD levers are now **exhausted** (fanout cap / 6×4 / wire-length buffering all converge to
+  ~−4.5 ns ⇒ fundamental cross-die broadcast limit), and edge-safe RTL retiming was rejected by the
+  edge-timing gate. The fix is **architectural**: distributed per-pin output-compare (shared queue =
+  scheduler, per-pin local fire; cross-field "act-at-T" grounding, on-chip ε=0). The unit is built +
+  validated edge-exact; integration is mapped (fire-local/pop-central, sparse multicycle load + load-ahead
+  schedulability obligation) — see F3/A12 and `docs/timing_redesign.md`. A required CI timing gate enforces
+  per-corner closure and is honestly red at slow-50 MHz until a corner passes.
 - **41 protocols** across 6 families, each checked by an independent oracle; reprogrammable at chip level.
 
 The remaining open items (🟡), honestly: **timing closure at the slow PVT corner** (fast+typ meet 50 MHz;
-slow −5 ns, interconnect-bound, 6×4 re-harden in flight — F3/A12/E21); the **native min-select induction on
-the netlist** (E6 — proved all-states by `minsel_z3` + differential + mutation, but z3's k-induction step
-does not return, so it is carried as an assumed lemma); and the **genuinely external** tracks that need
-hardware or another person — on-chip USB/10BASE-T PHY (C5/C6), Linux enumerate/ping (H3/H4), Pmod boards,
-the blind held-out trial written by a separate team (D3), and outside review (I6). None of these is
-blocked on more design work we can do in this environment, except the timing re-harden (gds-bound) and the
-E6 proof technique.
+slow −4.49 ns, interconnect-bound, PD-exhausted — the distributed output-compare redesign is the fix, unit
+built + validated, integration + schedulability obligation mapped — F3/A12/E21); the **native min-select
+induction on the netlist** (E6 — proved all-states by `minsel_z3` + differential + mutation, but z3's
+k-induction step does not return, so it is carried as an assumed lemma); and the **genuinely external**
+tracks that need hardware or another person — on-chip USB/10BASE-T PHY (C5/C6), Linux enumerate/ping
+(H3/H4), Pmod boards, the blind held-out trial written by a separate team (D3), and outside review (I6).
+None of these is blocked on more design work we can do unattended in this environment, except the timing
+redesign (a deliberate, sign-off-gated datapath build with a schedulability proof) and the E6 proof
+technique.
 
 ---
 
