@@ -1,4 +1,6 @@
-# PE-Chip Roadmap — World-Tier Master Plan
+# TEMPO Roadmap — World-Tier Master Plan
+
+**Official name: TEMPO — Timed Event Machine for Protocol Operations** (repo/working name: PE-Chip).
 
 Protocol-emulator ASIC for the Jane Street / Tiny Tapeout challenge.
 A tiny machine whose instruction set is built for reading pins, writing pins, and hitting timing exactly —

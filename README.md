@@ -1,4 +1,8 @@
-# PE-Chip — a protocol-emulator ASIC
+# TEMPO — a protocol-emulator ASIC
+
+> **Official name: TEMPO — Timed Event Machine for Protocol Operations.**
+> (The git repo and some older prose call it "PE-Chip"; that remains the
+> working/repo name, but **TEMPO** is the official name of the project.)
 
 A tiny machine whose instruction set is built for **reading pins, writing pins, and
 hitting timing exactly** — on the principle that **timing is data, in both directions**.
