@@ -192,17 +192,59 @@ per-pin compares** — i.e. I replaced a *1-bit* `fire` broadcast with a *32-bit
 **time base** to every actuator, not the trigger. (This is the concrete on-chip meaning of the
 "ε=0 is free" claim being naïve if you *broadcast* the counter instead of *replicating* it.)
 
-### The fix the theory actually prescribed — replicate the counter, don't broadcast it
-Each unit gets its **own free-running `tb_local`** that counts under the same clock/reset/start, so
-it is bit-identical to the central `tb` (ε = 0, truly — no wide net crosses the die; only the
-1-bit `started`/`seq_clear` reach the units). The compare is then fully local (`tb_local − ftr`).
-Functionally still edge-exact (setm/wrap/a13/a3/a11 PASS; pulse_loopback 10/10 RTL+netlist).
-**Routed re-harden of this version is the pending authoritative check.** Until a routed corner is
-measured non-negative the gate stays honestly red at slow-50 MHz — no force-green. If the local
-counters' area/congestion or the sparse head_key load path dominate, the next PD levers are a
-`set_multicycle_path` on the (sparse) load and/or grouping pins to fewer, wider compare units;
-and the honest guaranteed-PVT fallback remains the ~37 MHz clock. The central design (−4.49) is
-retained as the better submission point unless/until a redesign variant measurably beats it.
+### Routed result #2 (replicate the counter) at 4×4 — an AREA (not timing) overflow → go to 6×4
+The theory-correct fix is to give each unit its **own free-running `tb_local`** (counts under the
+same clock/reset/start → bit-identical, ε = 0; no wide net crosses the die, only 1-bit
+`started`/`seq_clear`). Functionally still edge-exact (setm/wrap/a13/a3/a11 PASS; pulse_loopback
+10/10 RTL+netlist). At **4×4** the re-harden **failed at detailed placement (DPL-0036)** — the 16
+local 32-bit counters (~512 extra flops + 16 incrementers, on top of the 16 per-pin 32-bit `ftr`
+registers) **overflow the 4×4 die**. Crucially this is an **area** failure, not a timing one — and
+**our budget is 6×4, not 4×4.** The 4×4 density target is what made the earlier central-design 6×4
+experiment *worse* (a bigger die lengthened the **broadcast** net); but the replicated-counter
+design has **no broadcast** — its critical path is the per-pin *local* compare — so a larger die
+gives it the room for the counters **without** lengthening any critical net. So the right move is
+to recenter the design on **6×4** (the actual allowed budget) and re-measure.
+
+### Routed result #3 — distributed (replicated counter) at 6×4: fits, but WORSE, and it reveals the real wall
+Regenerated `user_config` for the true 6×4 die (`1289.28 × 710.64`, ~51% more area — note:
+`--harden` reads the committed `user_config.json`, so a tile change needs `--create-user-config`
+first, else it silently re-runs 4×4). The distributed design now **fits** at 6×4 (detailed
+placement passes — the DPL-0036 was pure area). Routed slow: **−6.14 ns** — *worse* than both the
+4×4 shared-tb (−5.81) and the central design (−4.49). And the slow worst path is the decisive clue:
+it runs **`head_key[12] → … → head_key[17]`** — i.e. the **PIFO 32-bit, 16-way min-select tree**
+(≈146 cells of comparators that recompute the registered head every cycle), *not* the
+output-compare at all.
+
+### THE key finding — the slow corner has TWO co-limiting deep paths, and distribution only moves between them
+The 50 MHz slow-corner wall is not a single net. There are (at least) two paths of comparable
+magnitude:
+1. the central **fire broadcast** (center → 16 perimeter pad registers), ≈ −4.5 ns in the central
+   design — what we had been attacking; and
+2. the **PIFO min-select tree** over 32-bit keys (16-way argmin, ≈146 logic levels when routed),
+   which sits just behind it and becomes the worst path (≈ −6 ns, congestion-aggravated) the moment
+   the broadcast is removed.
+
+So the distributed output-compare, even done "right" (replicated counters, ε=0, fits at 6×4),
+**cannot close slow**: removing the broadcast just exposes the min-select wall, and the 16 extra
+units' area *worsens* it via congestion. Geometrically there is also no free lunch — *something*
+timing-relevant must cross center→perimeter each cycle (the fire bit, centrally; or the 32-bit time
+base / counter area, if distributed), and the distributed thing is wider or costlier. **This is a
+clean, data-backed refutation of the single-lever hope**: 50 MHz-at-slow needs BOTH the
+center→perimeter traversal *and* the min-select tree pipelined, which is a two-front change to the
+correctness-critical queue, not a drop-in.
+
+**Decision for the submission.** Restore the **central design** (best measured: routed slow −4.49 at
+4×4 / −4.69 at 6×4; 50 MHz MET at typ + fast). The distributed output-compare is preserved as a
+documented, fully-verified exploration (git history: the integration + shared-tb + replicated-counter
+variants; the standalone tb-validated `rtl/out_compare_unit.v`; the three routed results archived in
+`docs/timing_runs/`). The `timing_signoff` gate stays **honestly red at slow-50 MHz** — never
+force-greened. Options on the table, now sharply framed by the two-path finding:
+- **Ship 50 MHz typ/fast** with the slow-corner caveat stated (both realistic corners MET w/ margin);
+- **~37 MHz PVT-safe clock** — closes all three corners with margin, one-line adjustable TT change;
+- **Two-front core redesign (weeks)** — pipeline the PIFO min-select tree (absorb the extra head-update
+  latency the way the registered-head already does) *and* pipeline/compensate the center→perimeter fire
+  (the reactive-`WAITPIN` edge-exactness being the hard part). This is the only path to 50 MHz-all-corners,
+  and it is a deliberate, sign-off-gated change to the formally-verified queue — not attempted unattended.
 
 ### Verification (keep ONLY if ALL pass — edge-exact means they pass UNCHANGED)
 `pifo_diff_tb` (20k) + `pifo_mutation` (PIFO interface unchanged in behaviour); the full
