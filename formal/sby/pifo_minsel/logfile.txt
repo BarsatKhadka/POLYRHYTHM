@@ -1,24 +1,24 @@
-SBY 19:40:09 [pifo_minsel] Removing directory '/Users/barsat/PE-Chip/formal/sby/pifo_minsel'.
-SBY 19:40:09 [pifo_minsel] Copy '/Users/barsat/PE-Chip/formal/sby/../../src/pifo.v' to '/Users/barsat/PE-Chip/formal/sby/pifo_minsel/src/pifo.v'.
-SBY 19:40:09 [pifo_minsel] Copy '/Users/barsat/PE-Chip/formal/sby/pifo_fv.sv' to '/Users/barsat/PE-Chip/formal/sby/pifo_minsel/src/pifo_fv.sv'.
-SBY 19:40:09 [pifo_minsel] engine_0: smtbmc z3
-SBY 19:40:09 [pifo_minsel] base: starting process "cd pifo_minsel/src; yosys -ql ../model/design.log ../model/design.ys"
-SBY 19:40:09 [pifo_minsel] base: Warning: Encountered `parallel_case' comment! Such legacy hot comments are supported by Yosys, but are not part of any formal language specification. Using the Verilog `parallel_case' attribute or the SystemVerilog `unique' or `priority' keywords is recommended!
-SBY 19:40:09 [pifo_minsel] base: finished (returncode=0)
-SBY 19:40:09 [pifo_minsel] prep: starting process "cd pifo_minsel/model; yosys -ql design_prep.log design_prep.ys"
-SBY 19:40:09 [pifo_minsel] prep: finished (returncode=0)
-SBY 19:40:09 [pifo_minsel] smt2: starting process "cd pifo_minsel/model; yosys -ql design_smt2.log design_smt2.ys"
-SBY 19:40:09 [pifo_minsel] smt2: finished (returncode=0)
-SBY 19:40:09 [pifo_minsel] engine_0.basecase: starting process "cd pifo_minsel; yosys-smtbmc -s z3 --presat --noprogress -t 1  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
-SBY 19:40:09 [pifo_minsel] engine_0.induction: starting process "cd pifo_minsel; yosys-smtbmc -s z3 --presat -i --noprogress -t 1  --append 0 --dump-vcd engine_0/trace_induct.vcd --dump-yw engine_0/trace_induct.yw --dump-vlogtb engine_0/trace_induct_tb.v --dump-smtc engine_0/trace_induct.smtc model/design_smt2.smt2"
-SBY 19:40:09 [pifo_minsel] engine_0.basecase: ##   0:00:00  Solver: z3
-SBY 19:40:09 [pifo_minsel] engine_0.induction: ##   0:00:00  Solver: z3
-SBY 19:40:09 [pifo_minsel] engine_0.basecase: ##   0:00:00  Checking assumptions in step 0..
-SBY 19:40:09 [pifo_minsel] engine_0.induction: ##   0:00:00  Trying induction in step 1..
-SBY 19:40:09 [pifo_minsel] engine_0.basecase: ##   0:00:00  Checking assertions in step 0..
-SBY 19:40:09 [pifo_minsel] engine_0.basecase: ##   0:00:00  Status: passed
-SBY 19:40:09 [pifo_minsel] engine_0.basecase: finished (returncode=0)
-SBY 19:40:09 [pifo_minsel] engine_0.basecase: Status returned by engine for basecase: pass
-SBY 19:40:09 [pifo_minsel] engine_0.induction: ##   0:00:00  Trying induction in step 0..
-SBY 19:41:09 [pifo_minsel] engine_0.induction: ##   0:01:00  waiting for solver (1 minute)
-SBY 19:41:55 [pifo_minsel] engine_0.induction: terminating process
+SBY 21:35:09 [pifo_minsel] Removing directory '/Users/barsat/PE-Chip/formal/sby/pifo_minsel'.
+SBY 21:35:09 [pifo_minsel] Copy '/Users/barsat/PE-Chip/formal/sby/../../src/pifo.v' to '/Users/barsat/PE-Chip/formal/sby/pifo_minsel/src/pifo.v'.
+SBY 21:35:09 [pifo_minsel] Copy '/Users/barsat/PE-Chip/formal/sby/pifo_fv.sv' to '/Users/barsat/PE-Chip/formal/sby/pifo_minsel/src/pifo_fv.sv'.
+SBY 21:35:09 [pifo_minsel] engine_0: smtbmc z3
+SBY 21:35:09 [pifo_minsel] base: starting process "cd pifo_minsel/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 21:35:09 [pifo_minsel] base: Warning: Encountered `parallel_case' comment! Such legacy hot comments are supported by Yosys, but are not part of any formal language specification. Using the Verilog `parallel_case' attribute or the SystemVerilog `unique' or `priority' keywords is recommended!
+SBY 21:35:09 [pifo_minsel] base: finished (returncode=0)
+SBY 21:35:09 [pifo_minsel] prep: starting process "cd pifo_minsel/model; yosys -ql design_prep.log design_prep.ys"
+SBY 21:35:09 [pifo_minsel] prep: finished (returncode=0)
+SBY 21:35:09 [pifo_minsel] smt2: starting process "cd pifo_minsel/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 21:35:09 [pifo_minsel] smt2: finished (returncode=0)
+SBY 21:35:09 [pifo_minsel] engine_0.basecase: starting process "cd pifo_minsel; yosys-smtbmc -s z3 --presat --noprogress -t 1  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY 21:35:09 [pifo_minsel] engine_0.induction: starting process "cd pifo_minsel; yosys-smtbmc -s z3 --presat -i --noprogress -t 1  --append 0 --dump-vcd engine_0/trace_induct.vcd --dump-yw engine_0/trace_induct.yw --dump-vlogtb engine_0/trace_induct_tb.v --dump-smtc engine_0/trace_induct.smtc model/design_smt2.smt2"
+SBY 21:35:09 [pifo_minsel] engine_0.basecase: ##   0:00:00  Solver: z3
+SBY 21:35:09 [pifo_minsel] engine_0.induction: ##   0:00:00  Solver: z3
+SBY 21:35:09 [pifo_minsel] engine_0.basecase: ##   0:00:00  Checking assumptions in step 0..
+SBY 21:35:09 [pifo_minsel] engine_0.induction: ##   0:00:00  Trying induction in step 1..
+SBY 21:35:09 [pifo_minsel] engine_0.basecase: ##   0:00:00  Checking assertions in step 0..
+SBY 21:35:09 [pifo_minsel] engine_0.basecase: ##   0:00:00  Status: passed
+SBY 21:35:09 [pifo_minsel] engine_0.basecase: finished (returncode=0)
+SBY 21:35:09 [pifo_minsel] engine_0.basecase: Status returned by engine for basecase: pass
+SBY 21:35:09 [pifo_minsel] engine_0.induction: ##   0:00:00  Trying induction in step 0..
+SBY 21:36:09 [pifo_minsel] engine_0.induction: ##   0:01:00  waiting for solver (1 minute)
+SBY 21:36:28 [pifo_minsel] engine_0.induction: terminating process

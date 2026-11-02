@@ -2,7 +2,40 @@
 
 Formal proofs of the appointment-queue safety/liveness clauses directly on the
 **generated gate-ish RTL** (`src/pifo.v`, `src/sequencer.v`), via non-invasive
-wrappers. `src/` is **not** modified: internal nets are lifted to observable
+wrappers.
+
+> **Re-traced for the registered-head pipeline (current `src/pifo.v`).** The
+> min-select tree now computes its winner **combinationally over an
+> "effective-valid" set** that masks the slot being popped this cycle,
+> `eff_valid[i] = valid[i] & ~(pop & head_valid_reg & head_idx_reg==i)`, and
+> **latches** that winner into the head registers. So the min-select
+> *correctness* lives on the **pre-register combinational** nets `best_*`
+> (unchanged by the pipeline), and the head outputs are just `$past(best_*)`
+> modulo clear. The wrapper (`pifo_fv.sv`) and the `expose` list in `pifo.sby`
+> were re-traced accordingly; the old combinational head invariants
+> (`head_key==min(valid)`, `head_valid==any_valid`, `head_valid==(occ!=0)`) are
+> gone, replaced by a MINSEL lemma on `best_*` and STRUCT `head==$past(best)`
+> register relations. See `pifo_fv.sv` header for the full net-name map.
+>
+> **Net-name map (re-traced on the current netlist), traced from the insert
+> enables `insert & free_idx==i` (ins_key mux / valid set) and the pop masks:**
+>
+> | slot | valid[i] | key[i] | | slot | valid[i] | key[i] |
+> |----|------|------|--|----|------|------|
+> | 0 | `_124` | `_416` | | 8  | `_163` | `_536` |
+> | 1 | `_128` | `_413` | | 9  | `_168` | `_533` |
+> | 2 | `_133` | `_440` | | 10 | `_173` | `_560` |
+> | 3 | `_138` | `_437` | | 11 | `_178` | `_557` |
+> | 4 | `_143` | `_472` | | 12 | `_183` | `_592` |
+> | 5 | `_148` | `_469` | | 13 | `_188` | `_589` |
+> | 6 | `_153` | `_496` | | 14 | `_193` | `_616` |
+> | 7 | `_158` | `_493` | | 15 | `_198` | `_613` |
+>
+> combinational `best_valid=_1001`, `best_key=_79`, `best_idx=_675`; registered
+> `head_idx_reg=_398` (and `head_valid=_394`, `head_key=_887` are already ports).
+> The old map (`valid[0]=_117 ... best_idx=_566`) no longer applies.
+
+`src/` is **not** modified: internal nets are lifted to observable
 ports with the Yosys `expose` command inside each `.sby` script (the
 open-source Yosys frontend honours neither SystemVerilog `bind` nor
 hierarchical value references, so a `dut._53`-style reference silently becomes a
@@ -39,11 +72,19 @@ wherever it closes.
 |------|------|---------------|----------|--------|
 | `sequencer.sby prove` | sequencer_fv.sv | `prove` / smtbmc z3 | **UNBOUNDED** (k-induction) | **PASS** |
 | `sequencer.sby bmc` | sequencer_fv.sv | `bmc` depth 40 / smtbmc z3 | bounded (cross-check) | **PASS** |
-| `pifo.sby inv` | pifo_fv.sv | `prove` depth 1 / smtbmc z3 | **UNBOUNDED** (k-induction) | **PASS** |
+| `pifo.sby inv` | pifo_fv.sv | `prove` depth 16 / smtbmc z3 | **UNBOUNDED** (k-induction) | **PASS** |
 | `pifo.sby trans` | pifo_fv.sv (`-DTRANS`) | `bmc` depth 40 / smtbmc z3 | **bounded** (BMC, depth 40) | **PASS** |
-| `pifo.sby minsel` | pifo_fv.sv (`-DMINSEL`) | `prove` / smtbmc z3 | (netlist attempt) | **open** (E6) |
+| `pifo.sby minsel` | pifo_fv.sv (`-DMINSEL`) | `prove` / smtbmc z3 | (netlist attempt) | **open** (E6: basecase pass, induction step does not return) |
 | `sequencer_witness.sby` | sequencer_fv.sv (`-DWITNESS`) | `bmc` / smtbmc z3 | reachability witness | FAIL+trace (expected) |
-| `pifo_witness.sby` | pifo_fv.sv (`-DWITNESS`) | `bmc` / smtbmc z3 | reachability witness | FAIL+trace (expected) |
+| `pifo_witness.sby` | pifo_fv.sv (`-DWITNESS`) | `bmc` / smtbmc z3 | reachability witness | **stale** -- needs re-trace (see note) |
+
+> **`pifo_witness.sby` is stale and NOT yet re-traced.** Its `[script]` still
+> `expose`s the old net names (`_117 ... _566`), so with the re-traced
+> `pifo_fv.sv` it errors at elaboration (`port '_398' not found`). The fix is
+> purely mechanical -- replace its three `expose` lines with the identical four
+> lines now in `pifo.sby` -- but `pifo_witness.sby` was outside the edit scope
+> of this re-trace task, so it is left untouched and flagged here. The `inv` /
+> `trans` proofs (the headline results) do not depend on it.
 
 ## What closed unbounded vs bounded (per clause)
 
@@ -57,20 +98,27 @@ wherever it closes.
   empty.
 
 ### E2 — queue correctness
-- **Occupancy / structural invariants: UNBOUNDED `prove` (PASS, `inv`).**
-  `head_valid == any_valid`, occupancy in `[0,16]`, `head_valid <=> occ != 0`,
-  `free_found == ~full`. These are key-independent and, given the min-select
-  lemma, are 1-inductive (close at depth 1).
-- **Min-select (`head_key == minimum valid key`, and `best_idx` points at a
-  valid slot): assumed lemma — see E6 below.**
+- **Structural invariants: UNBOUNDED `prove` (PASS, `inv`).** Under the
+  registered-head pipeline these are (a) the register relations
+  `head_valid == $past(best_valid)`, `head_key == $past(best_key)`,
+  `head_idx_reg == $past(best_idx)` (all modulo the synchronous clear), and
+  (b) the key-independent `occupancy in [0,16]` and `free_found == ~full`.
+  Proved by k-induction at **depth 16** (the `$past` register relations need a
+  window long enough to constrain the induction-start `$past`), with the
+  MINSEL min-select lemma assumed.
+- **Min-select (combinational `best_key == minimum eff_valid key`, `best_idx`
+  points at an `eff_valid` slot, `best_key == key[best_idx]`, `best_valid ==
+  |eff_valid`): assumed lemma — see E6 below.** `eff_valid` is the valid set the
+  tree minimises over, masking the slot being popped this cycle.
 - **Insert/pop occupancy delta + no-overflow: BOUNDED** (`trans`, depth 40):
   insert into a free slot adds exactly one; a full, un-popped queue stays full
   at occupancy 16.
 
 ### E1 — timely delivery / pop → progress
 - **PIFO: BOUNDED** (`trans`, depth 40): a popped valid head is actually removed
-  (`occ` decremented by one, the head slot's valid bit cleared) — progress
-  toward firing.
+  (`occ` decremented by one, the **registered** head slot `vbits[$past(hidx)]`
+  cleared) — progress toward firing. Under the pipeline `pop` clears the slot
+  named by the registered head index `_398`, not the combinational best.
 - Sequencer-side timeliness (phase/pc progress toward firing) is covered by the
   **unbounded** sequencer `prove`.
 
@@ -79,23 +127,23 @@ wherever it closes.
 Yes, the **min-select-correctness lemma was required**, and it ties directly to
 the documented-hard **E6** case (full 16-entry PIFO unbounded induction).
 
-- The lemma is `a_head_is_min` (head is the minimum valid key) + `a_head_slot_valid`
-  (`best_idx` points at a valid slot) — the correctness of the combinational
-  16-way argmin tree over 32-bit keys.
-- It is **already proved all-states** in **`formal/minsel_z3.py`** (N=16, W=32).
-- On the netlist it is **E6-hard for z3**: asserting it, the `mode prove`
-  *basecase* is trivial at the empty-queue reset state (min-select is vacuous
-  when `any_valid==0`) and is 1-inductive in principle, but the **induction
-  step** — the 2-frame "min-select is preserved across a transition that may
-  insert a fresh symbolic 32-bit key" UNSAT — **does not return** with z3
-  (confirmed by the `minsel` task: basecase `pass`, induction hangs > several
-  minutes). The same wall blocks a plain deep BMC of the min-select assertion
-  (z3 stalls from step 2 onward).
+- The lemma now lives on the **combinational** winner (pre-register), unchanged
+  by the pipeline: `a_best_is_min` (`best_key <= every eff_valid key`),
+  `a_best_slot_valid` (`eff_valid[best_idx]`), `a_best_key_matches`
+  (`best_key == key[best_idx]`), and `a_best_valid_iff_any`
+  (`best_valid == |eff_valid`) — the correctness of the combinational 16-way
+  argmin tree over 32-bit keys.
+- It is **already proved all-states** in **`formal/minsel_z3.py`** (unsat =>
+  correct for all inputs; cross-checked passing).
+- On the netlist it is **E6-hard for z3**: asserting it (the `minsel` task,
+  `-DMINSEL`), the `mode prove` **basecase passes**, but the **induction step
+  does not return** (confirmed: `basecase pass`, induction stuck on "waiting
+  for solver" well past a minute — terminated). The same wall blocks a plain
+  deep BMC of the min-select assertion.
 - It is therefore carried as an **assumed lemma** (`assume`) in `inv` and
   `trans`, exactly as instructed. Once assumed, the dependent obligations are
-  cheap: `inv` closes **unbounded** at depth 1, and `trans` BMC runs to
-  **depth 40** in a couple of minutes (vs. not getting past step 2 when
-  min-select is asserted).
+  cheap: `inv` closes **unbounded** (k-induction, depth 16, ~5 s), and `trans`
+  BMC runs to **depth 40** in under two minutes.
 
 ### Why the transition properties are bounded, not unbounded
 Even with min-select + the structural invariants assumed, the E1/E2-delta/E4

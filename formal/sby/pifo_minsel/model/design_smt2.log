@@ -32,26 +32,29 @@ Module pifo_fv directly or indirectly contains formal properties -> setting "kee
 
         +----------Local Count, excluding submodules.
         | 
-      656 wires
-     4567 wire bits
-      540 public wires
-     4451 public wire bits
+      707 wires
+     4769 wire bits
+      616 public wires
+     4616 public wire bits
         9 ports
        72 port bits
-      489 cells
-       49   $and
-       32   $anyinit
-        2   $assert
+      497 cells
+       65   $and
+       34   $anyinit
+        2   $anyseq
+        4   $assert
         1   $assume
-       46   $eq
-        3   $ff
+       47   $eq
+        6   $ff
        16   $le
-       33   $logic_and
-       18   $logic_not
+       16   $logic_and
+       19   $logic_not
        15   $lt
-      188   $mux
-       39   $not
-       45   $or
+      175   $mux
+       63   $not
+       30   $or
+        1   $pmux
+        1   $reduce_or
         1   $scopeinfo
         1   $shiftx
 
@@ -62,6 +65,6 @@ Module pifo_fv directly or indirectly contains formal properties -> setting "kee
 6.2. Executing DEMUXMAP pass.
 Creating SMT-LIBv2 representation of module pifo_fv.
 
-End of script. Logfile hash: b14f98d2cf, CPU: user 0.02s system 0.01s, MEM: 23.72 MB peak
+End of script. Logfile hash: abbd8cb2d6, CPU: user 0.03s system 0.01s, MEM: 24.16 MB peak
 Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
 Time spent: 72% 2x write_smt2 (0 sec), 19% 2x read_rtlil (0 sec), ...

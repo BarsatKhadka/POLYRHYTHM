@@ -1,13 +1,17 @@
 # E1 / E2 / E4 on the GENERATED RTL src/pifo.v, via the pifo_fv wrapper.
-# `expose` turns the per-slot valid/key regs + best_idx into output ports so
-# the wrapper can read them (src/pifo.v itself is NOT modified).
+# `expose` turns the per-slot valid/key regs + the combinational best_* nets +
+# the registered head index into output ports so the wrapper can read them
+# (src/pifo.v itself is NOT modified).  Re-traced for the registered-head
+# pipeline -- see pifo_fv.sv header / README.md for the net-name map.
 # Solver: smtbmc z3 (the only prove/induction-capable backend here; abc's
 # aigsmt trace step needs the un-installed yices).
 #
-#   inv    : UNBOUNDED k-induction (mode prove) of the key-independent STRUCT
-#            invariants (E2: head_valid<->any_valid, occupancy in [0,16],
-#            head<->nonempty, full detection), with the MINSEL min-select lemma
-#            assumed.  Closes at depth 1.
+#   inv    : UNBOUNDED k-induction (mode prove) of the STRUCT invariants (E2:
+#            registered head == $past(combinational best) modulo clear;
+#            occupancy in [0,16]; free_found == ~full), with the MINSEL
+#            min-select lemma assumed.  depth 16 (the $past-based register
+#            relations need a window long enough to pin the induction-start
+#            $past, same technique as sequencer_fv.sv).
 #   trans  : BOUNDED BMC (mode bmc, from the empty-queue reset state) of the
 #            TRANSITION properties (E1 pop->progress, E2 insert/pop occupancy
 #            delta + no-overflow, E4 progress-or-blocked), with MINSEL+STRUCT
@@ -19,7 +23,7 @@
 #            which is why `inv`/`trans` carry min-select as an assumed lemma.
 [options]
 mode prove
-depth 1
+depth 16
 
 [engines]
 smtbmc z3
@@ -27,9 +31,12 @@ smtbmc z3
 [script]
 read_verilog -formal pifo.v
 hierarchy -top pifo
-expose w:_117 w:_121 w:_126 w:_131 w:_136 w:_141 w:_146 w:_151 w:_156 w:_161 w:_166 w:_171 w:_176 w:_181 w:_186 w:_191
-expose w:_391 w:_388 w:_403 w:_400 w:_423 w:_420 w:_435 w:_432 w:_463 w:_460 w:_475 w:_472 w:_495 w:_492 w:_507 w:_504
-expose w:_566
+# valid[0..15] regs:
+expose w:_124 w:_128 w:_133 w:_138 w:_143 w:_148 w:_153 w:_158 w:_163 w:_168 w:_173 w:_178 w:_183 w:_188 w:_193 w:_198
+# key[0..15] regs:
+expose w:_416 w:_413 w:_440 w:_437 w:_472 w:_469 w:_496 w:_493 w:_536 w:_533 w:_560 w:_557 w:_592 w:_589 w:_616 w:_613
+# combinational best_valid / best_key / best_idx, and registered head index:
+expose w:_1001 w:_79 w:_675 w:_398
 read_verilog -formal -sv pifo_fv.sv
 prep -top pifo_fv -flatten
 

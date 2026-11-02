@@ -23,8 +23,8 @@ Found 0 SCCs.
 
 6. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \pifo_fv..
-Removed 22 unused cells and 22 unused wires.
-<suppressed ~23 debug messages>
+Removed 35 unused cells and 35 unused wires.
+<suppressed ~36 debug messages>
 
 7. Executing FORMALFF pass.
 
@@ -46,28 +46,30 @@ Optimizing module pifo_fv.
 
 11.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\pifo_fv'.
-Computing hashes of 530 cells of `\pifo_fv'.
+Computing hashes of 551 cells of `\pifo_fv'.
 Finding duplicate cells in `\pifo_fv'.
-Computing hashes of 527 cells of `\pifo_fv'.
+Computing hashes of 547 cells of `\pifo_fv'.
 Finding duplicate cells in `\pifo_fv'.
-<suppressed ~9 debug messages>
-Removed a total of 3 cells.
+<suppressed ~12 debug messages>
+Removed a total of 4 cells.
 
 11.3. Executing OPT_DFF pass (perform DFF optimizations).
 
 11.4. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \pifo_fv..
-Removed 12 unused cells and 27 unused wires.
+Removed 12 unused cells and 28 unused wires.
 <suppressed ~25 debug messages>
 
 11.5. Finished fast OPT passes.
 
 12. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \pifo_fv..
+Removed 0 unused cells and 8 unused wires.
+<suppressed ~1 debug messages>
 
 13. Executing RTLIL backend.
 Output filename: ../model/design_prep.il
 
-End of script. Logfile hash: 53c02a2a4c, CPU: user 0.07s system 0.01s, MEM: 36.53 MB peak
+End of script. Logfile hash: 2909fabbf0, CPU: user 0.05s system 0.01s, MEM: 31.80 MB peak
 Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
-Time spent: 55% 4x opt_clean (0 sec), 7% 1x scc (0 sec), ...
+Time spent: 50% 4x opt_clean (0 sec), 9% 1x formalff (0 sec), ...

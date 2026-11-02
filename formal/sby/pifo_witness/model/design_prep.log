@@ -46,9 +46,9 @@ Optimizing module pifo_fv.
 
 11.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\pifo_fv'.
-Computing hashes of 437 cells of `\pifo_fv'.
+Computing hashes of 481 cells of `\pifo_fv'.
 Finding duplicate cells in `\pifo_fv'.
-Computing hashes of 433 cells of `\pifo_fv'.
+Computing hashes of 477 cells of `\pifo_fv'.
 Finding duplicate cells in `\pifo_fv'.
 <suppressed ~12 debug messages>
 Removed a total of 4 cells.
@@ -70,6 +70,6 @@ Removed 0 unused cells and 9 unused wires.
 13. Executing RTLIL backend.
 Output filename: ../model/design_prep.il
 
-End of script. Logfile hash: 39ee11b06b, CPU: user 0.05s system 0.01s, MEM: 29.89 MB peak
+End of script. Logfile hash: fcdaa06407, CPU: user 0.05s system 0.01s, MEM: 29.44 MB peak
 Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
-Time spent: 49% 4x opt_clean (0 sec), 9% 1x opt_dff (0 sec), ...
+Time spent: 50% 4x opt_clean (0 sec), 8% 1x formalff (0 sec), ...

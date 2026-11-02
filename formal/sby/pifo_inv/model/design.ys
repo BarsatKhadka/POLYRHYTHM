@@ -1,9 +1,12 @@
 # running in pifo_inv/src/
 read_verilog -formal pifo.v
 hierarchy -top pifo
-expose w:_117 w:_121 w:_126 w:_131 w:_136 w:_141 w:_146 w:_151 w:_156 w:_161 w:_166 w:_171 w:_176 w:_181 w:_186 w:_191
-expose w:_391 w:_388 w:_403 w:_400 w:_423 w:_420 w:_435 w:_432 w:_463 w:_460 w:_475 w:_472 w:_495 w:_492 w:_507 w:_504
-expose w:_566
+# valid[0..15] regs:
+expose w:_124 w:_128 w:_133 w:_138 w:_143 w:_148 w:_153 w:_158 w:_163 w:_168 w:_173 w:_178 w:_183 w:_188 w:_193 w:_198
+# key[0..15] regs:
+expose w:_416 w:_413 w:_440 w:_437 w:_472 w:_469 w:_496 w:_493 w:_536 w:_533 w:_560 w:_557 w:_592 w:_589 w:_616 w:_613
+# combinational best_valid / best_key / best_idx, and registered head index:
+expose w:_1001 w:_79 w:_675 w:_398
 read_verilog -formal -sv pifo_fv.sv
 prep -top pifo_fv -flatten
 

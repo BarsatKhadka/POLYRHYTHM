@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuites>
-<testsuite timestamp="2026-11-01T19:41:09" hostname="iTechs-MacBook-Pro.local" package="pifo_witness" id="0" name="default" tests="4" errors="0" failures="1" time="0" skipped="3">
+<testsuite timestamp="2026-11-01T21:43:33" hostname="iTechs-MacBook-Pro.local" package="pifo_witness" id="0" name="default" tests="4" errors="0" failures="1" time="0" skipped="3">
 <properties>
 <property name="os" value="Darwin"/>
 <property name="expect" value="FAIL"/>
@@ -8,50 +8,50 @@
 </properties>
 <testcase classname="default" name="build execution" time="0">
 </testcase>
-<testcase classname="default" name="Property ASSERT in pifo_fv at pifo_fv.sv:208.5-209.80" time="0" type="ASSERT" location="pifo_fv.sv:208.5-209.80" id="w_insert_accepted">
+<testcase classname="default" name="Property ASSERT in pifo_fv at pifo_fv.sv:254.5-255.80" time="0" type="ASSERT" location="pifo_fv.sv:254.5-255.80" id="w_insert_accepted">
 <skipped />
 </testcase>
-<testcase classname="default" name="Property ASSERT in pifo_fv at pifo_fv.sv:206.5-207.83" time="0" type="ASSERT" location="pifo_fv.sv:206.5-207.83" id="w_pop_removes_head">
+<testcase classname="default" name="Property ASSERT in pifo_fv at pifo_fv.sv:252.5-253.83" time="0" type="ASSERT" location="pifo_fv.sv:252.5-253.83" id="w_pop_removes_head">
 <skipped />
 </testcase>
-<testcase classname="default" name="Property ASSERT in pifo_fv at pifo_fv.sv:205.5-205.79" time="0" type="ASSERT" location="pifo_fv.sv:205.5-205.79" id="w_reach_empty">
+<testcase classname="default" name="Property ASSERT in pifo_fv at pifo_fv.sv:251.5-251.79" time="0" type="ASSERT" location="pifo_fv.sv:251.5-251.79" id="w_reach_empty">
 <skipped />
 </testcase>
-<testcase classname="default" name="Property ASSERT in pifo_fv at pifo_fv.sv:204.5-204.40" time="0" type="ASSERT" location="pifo_fv.sv:204.5-204.40" id="w_reach_full" tracefile="engine_0/trace.vcd">
-<failure type="ASSERT" message="Property ASSERT in pifo_fv at pifo_fv.sv:204.5-204.40 failed. Trace file: engine_0/trace.vcd" />
+<testcase classname="default" name="Property ASSERT in pifo_fv at pifo_fv.sv:250.5-250.40" time="0" type="ASSERT" location="pifo_fv.sv:250.5-250.40" id="w_reach_full" tracefile="engine_0/trace.vcd">
+<failure type="ASSERT" message="Property ASSERT in pifo_fv at pifo_fv.sv:250.5-250.40 failed. Trace file: engine_0/trace.vcd" />
 </testcase>
-<system-out>SBY 19:41:09 [pifo_witness] Removing directory '/Users/barsat/PE-Chip/formal/sby/pifo_witness'.
-SBY 19:41:09 [pifo_witness] Copy '/Users/barsat/PE-Chip/formal/sby/../../src/pifo.v' to '/Users/barsat/PE-Chip/formal/sby/pifo_witness/src/pifo.v'.
-SBY 19:41:09 [pifo_witness] Copy '/Users/barsat/PE-Chip/formal/sby/pifo_fv.sv' to '/Users/barsat/PE-Chip/formal/sby/pifo_witness/src/pifo_fv.sv'.
-SBY 19:41:09 [pifo_witness] engine_0: smtbmc z3
-SBY 19:41:09 [pifo_witness] base: starting process &quot;cd pifo_witness/src; yosys -ql ../model/design.log ../model/design.ys&quot;
-SBY 19:41:09 [pifo_witness] base: Warning: Encountered `parallel_case' comment! Such legacy hot comments are supported by Yosys, but are not part of any formal language specification. Using the Verilog `parallel_case' attribute or the SystemVerilog `unique' or `priority' keywords is recommended!
-SBY 19:41:09 [pifo_witness] base: finished (returncode=0)
-SBY 19:41:09 [pifo_witness] prep: starting process &quot;cd pifo_witness/model; yosys -ql design_prep.log design_prep.ys&quot;
-SBY 19:41:09 [pifo_witness] prep: finished (returncode=0)
-SBY 19:41:09 [pifo_witness] smt2: starting process &quot;cd pifo_witness/model; yosys -ql design_smt2.log design_smt2.ys&quot;
-SBY 19:41:09 [pifo_witness] smt2: finished (returncode=0)
-SBY 19:41:09 [pifo_witness] engine_0: starting process &quot;cd pifo_witness; yosys-smtbmc -s z3 --presat --noprogress -t 24  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2&quot;
-SBY 19:41:09 [pifo_witness] engine_0: ##   0:00:00  Solver: z3
-SBY 19:41:09 [pifo_witness] engine_0: ##   0:00:00  Checking assumptions in step 0..
-SBY 19:41:09 [pifo_witness] engine_0: ##   0:00:00  Checking assertions in step 0..
-SBY 19:41:09 [pifo_witness] engine_0: ##   0:00:00  Checking assumptions in step 1..
-SBY 19:41:09 [pifo_witness] engine_0: ##   0:00:00  Checking assertions in step 1..
-SBY 19:41:09 [pifo_witness] engine_0: ##   0:00:00  BMC failed!
-SBY 19:41:09 [pifo_witness] engine_0: ##   0:00:00  Assert failed in pifo_fv: w_reach_full
-SBY 19:41:09 [pifo_witness] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace.vcd
-SBY 19:41:09 [pifo_witness] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace_tb.v
-SBY 19:41:09 [pifo_witness] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace.smtc
-SBY 19:41:09 [pifo_witness] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace.yw
-SBY 19:41:09 [pifo_witness] engine_0: ##   0:00:00  Status: failed
-SBY 19:41:09 [pifo_witness] engine_0: finished (returncode=1)
-SBY 19:41:09 [pifo_witness] engine_0: Status returned by engine: FAIL
-SBY 19:41:09 [pifo_witness] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
-SBY 19:41:09 [pifo_witness] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
-SBY 19:41:09 [pifo_witness] summary: engine_0 (smtbmc z3) returned FAIL
-SBY 19:41:09 [pifo_witness] summary: counterexample trace: pifo_witness/engine_0/trace.vcd
-SBY 19:41:09 [pifo_witness] summary:   failed assertion pifo_fv.w_reach_full at pifo_fv.sv:204.5-204.40 step 1
-SBY 19:41:09 [pifo_witness] DONE (FAIL, rc=0)
+<system-out>SBY 21:43:32 [pifo_witness] Removing directory '/Users/barsat/PE-Chip/formal/sby/pifo_witness'.
+SBY 21:43:32 [pifo_witness] Copy '/Users/barsat/PE-Chip/formal/sby/../../src/pifo.v' to '/Users/barsat/PE-Chip/formal/sby/pifo_witness/src/pifo.v'.
+SBY 21:43:32 [pifo_witness] Copy '/Users/barsat/PE-Chip/formal/sby/pifo_fv.sv' to '/Users/barsat/PE-Chip/formal/sby/pifo_witness/src/pifo_fv.sv'.
+SBY 21:43:32 [pifo_witness] engine_0: smtbmc z3
+SBY 21:43:32 [pifo_witness] base: starting process &quot;cd pifo_witness/src; yosys -ql ../model/design.log ../model/design.ys&quot;
+SBY 21:43:32 [pifo_witness] base: Warning: Encountered `parallel_case' comment! Such legacy hot comments are supported by Yosys, but are not part of any formal language specification. Using the Verilog `parallel_case' attribute or the SystemVerilog `unique' or `priority' keywords is recommended!
+SBY 21:43:32 [pifo_witness] base: finished (returncode=0)
+SBY 21:43:32 [pifo_witness] prep: starting process &quot;cd pifo_witness/model; yosys -ql design_prep.log design_prep.ys&quot;
+SBY 21:43:32 [pifo_witness] prep: finished (returncode=0)
+SBY 21:43:32 [pifo_witness] smt2: starting process &quot;cd pifo_witness/model; yosys -ql design_smt2.log design_smt2.ys&quot;
+SBY 21:43:32 [pifo_witness] smt2: finished (returncode=0)
+SBY 21:43:32 [pifo_witness] engine_0: starting process &quot;cd pifo_witness; yosys-smtbmc -s z3 --presat --noprogress -t 24  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2&quot;
+SBY 21:43:32 [pifo_witness] engine_0: ##   0:00:00  Solver: z3
+SBY 21:43:32 [pifo_witness] engine_0: ##   0:00:00  Checking assumptions in step 0..
+SBY 21:43:32 [pifo_witness] engine_0: ##   0:00:00  Checking assertions in step 0..
+SBY 21:43:32 [pifo_witness] engine_0: ##   0:00:00  Checking assumptions in step 1..
+SBY 21:43:32 [pifo_witness] engine_0: ##   0:00:00  Checking assertions in step 1..
+SBY 21:43:32 [pifo_witness] engine_0: ##   0:00:00  BMC failed!
+SBY 21:43:32 [pifo_witness] engine_0: ##   0:00:00  Assert failed in pifo_fv: w_reach_full
+SBY 21:43:32 [pifo_witness] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace.vcd
+SBY 21:43:32 [pifo_witness] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace_tb.v
+SBY 21:43:32 [pifo_witness] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace.smtc
+SBY 21:43:32 [pifo_witness] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace.yw
+SBY 21:43:32 [pifo_witness] engine_0: ##   0:00:00  Status: failed
+SBY 21:43:33 [pifo_witness] engine_0: finished (returncode=1)
+SBY 21:43:33 [pifo_witness] engine_0: Status returned by engine: FAIL
+SBY 21:43:33 [pifo_witness] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 21:43:33 [pifo_witness] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 21:43:33 [pifo_witness] summary: engine_0 (smtbmc z3) returned FAIL
+SBY 21:43:33 [pifo_witness] summary: counterexample trace: pifo_witness/engine_0/trace.vcd
+SBY 21:43:33 [pifo_witness] summary:   failed assertion pifo_fv.w_reach_full at pifo_fv.sv:250.5-250.40 step 1
+SBY 21:43:33 [pifo_witness] DONE (FAIL, rc=0)
 </system-out>
 <system-err>
 </system-err>

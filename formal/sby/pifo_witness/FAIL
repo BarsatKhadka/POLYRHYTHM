@@ -3,4 +3,4 @@ Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
 engine_0 (smtbmc z3) returned FAIL
 counterexample trace: engine_0/trace.vcd
 counterexample trace: engine_0/trace.yw
-  failed assertion pifo_fv.w_reach_full at pifo_fv.sv:204.5-204.40 step 1
+  failed assertion pifo_fv.w_reach_full at pifo_fv.sv:250.5-250.40 step 1
