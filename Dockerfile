@@ -6,7 +6,7 @@
 # (E12). One command inside it:
 #
 #     docker build -t pe-chip .
-#     docker run --rm pe-chip            # runs tools/repro.sh (the fast suite)
+#     docker run --rm pe-chip            # runs ./reproduce.sh (the fast suite + timing)
 #
 # What this image deliberately does NOT contain: the full LibreLane / OpenROAD /
 # yosys-with-plugins / Magic / KLayout / OpenSTA RTL->GDS flow. Those are large,
@@ -69,5 +69,7 @@ RUN opam install . --deps-only --with-test -y \
     && opam pin add -y hardcaml 0.17.1 2>/dev/null || true
 RUN eval "$(opam env)" && dune build
 
-# Default: run the one-command fast suite (E10 + model/diff tests + z3 + sigrok).
-CMD ["bash", "-lc", "eval \"$(opam env)\" && bash tools/repro.sh"]
+# Default: run the one-command fast suite (E10 + model/diff tests + z3 + sigrok)
+# via the root entrypoint, which wraps tools/repro.sh with a wall-clock timing
+# summary (checklist I2 asks the runner to report the time).
+CMD ["bash", "-lc", "eval \"$(opam env)\" && bash reproduce.sh"]

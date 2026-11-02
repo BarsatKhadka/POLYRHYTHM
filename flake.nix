@@ -54,7 +54,7 @@
           shellHook = ''
             echo "pe-chip fast shell: OCaml 5.3 / dune / z3 / sigrok-cli $(sigrok-cli --version 2>/dev/null | head -1)"
             echo "  build:  eval \$(opam env) && dune build"
-            echo "  run:    bash tools/repro.sh"
+            echo "  run:    ./reproduce.sh      # core suite + wall-clock timing"
             export PATH="$PWD/_opam/bin:$PATH"
           '';
         };
