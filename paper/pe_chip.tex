@@ -443,10 +443,18 @@ queue as the \emph{scheduler} but move the \emph{firing} to the pins: a small pe
 pre-loaded with \texttt{(fire\_time, value, drive)} while its appointment sits at the head, fires on a
 \emph{local} wrap-safe \texttt{tb}$\geq$\texttt{fire\_time} compare --- no cross-die broadcast at the
 critical instant, and edge-exact (the pad edge lands on exactly the tick the central design would). The
-unit is built and validated standalone (edge-exact fire, overdue$\to$late, re-arm); integration keeps the
-queue \emph{pop} central so occupancy/backpressure telemetry is bit-identical, and the closure-critical
-piece is a sparse multicycle load with a load-ahead schedulability obligation (an extension of the A2
-certificate) --- scoped as the deliberate next step, not force-fit. This decoupling of shared out-of-order
+unit is built and validated standalone (edge-exact fire, overdue$\to$late, re-arm); we wired the full
+integration into the chip (16 units, a sparse head-arrival load, units firing from a registered fire-time,
+with the queue \emph{pop} kept central so occupancy/backpressure telemetry is bit-identical) and
+\emph{test-gated it against the edge-timing suite}. That gate did its job: it proved the precise remaining
+obligation. Most tests pass, but the atomic-multi-pin \texttt{SETM} ``later-wins'' test fails, because the
+queue legitimately holds several writes to one pin at the same fire-time and the central design applies
+them \emph{in pop order, last-wins}, whereas deferred per-pin firing lets a later load overwrite an
+earlier-armed write before it fires. So the real obligation is that the queue must never hold two un-merged
+same-pin same-time writes --- cleanly met by a \emph{merge at the queue insert} (on the slow issue path,
+not the fire path), after which the per-pin firing is order-exact. We reverted rather than ship a
+behaviour change (the committed chip is unchanged, suite green); the insert-merge plus the sparse multicycle
+load is the scoped, deliberate next step, documented in full in \texttt{docs/timing\_redesign.md}. This decoupling of shared out-of-order
 \emph{scheduling} from per-pin \emph{output-compare firing} is, to our knowledge, the novel architectural
 contribution; the full cross-field lineage and the design are in \texttt{docs/timing\_redesign.md}. Until a
 routed corner genuinely passes, the required \texttt{timing\_signoff} gate stays \emph{red at slow-50\,MHz}:
