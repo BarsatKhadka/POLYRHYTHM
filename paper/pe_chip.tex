@@ -393,7 +393,7 @@ against the routed-timing budget. The late flag records any appointment that mis
 \midrule
 Sequencer (8 verbs, 32-bit time) & 13{,}502 & $\sim$96\,MHz standalone \\
 Priority queue (16 entries, 34-bit payload) & 106{,}397 & min-select tree depth 4; head now registered (pipelined) \\
-\textbf{Submission SoC (single-thread, flop mem) --- full GDS} & \textbf{306{,}601} & \textbf{routes clean, LVS/DRC clean; 50\,MHz MET at fast+typ, slow $-5$\,ns; re-hardening 6\texttimes4 ($\sim$33\%) to close slow (see text)} \\
+\textbf{Submission SoC (single-thread, flop mem) --- full GDS} & \textbf{306{,}601} & \textbf{routes clean, LVS/DRC clean; 50\,MHz MET at fast+typ, slow $-5$\,ns; re-hardening with net-buffering to close slow (see text)} \\
 Multi-thread SoC (4 threads + reserved queue quota) & 445{,}052 & synthesizes; $\sim$49\% at 6\texttimes4 (the concurrency variant) \\
 \bottomrule
 \end{tabularx}
@@ -416,12 +416,13 @@ $+9.66$\,ns and typ $+4.26$\,ns now MEET 50\,MHz with margin, and the slow corne
 $-20.2$ to $-5.03$\,ns}; hold meets at all three corners and slew/cap violations went to zero. The
 remaining slow gap is \emph{interconnect, not logic} --- a slow-corner cell-delay analysis gives an
 18.9\,ns worst path ($+0.72$\,ns at 20\,ns), so the logic makes 50\,MHz even at the slow corner; the
-routed $-5$\,ns is a high-fanout net congested at $\sim$50\% density on 4\texttimes4. The fix is physical,
-and we take it: re-harden on the \emph{allowed 6\texttimes4 budget}, which drops density to $\sim$33\,\%
-and gives the router room to buffer that net, keeping the clock at 50\,MHz. If the worst corner still
-needs it, the documented fallback is a $\sim$40\,MHz PVT-safe clock (a one-line change, the Tiny Tapeout
-clock is adjustable) --- but we do not force the gate green by quietly lowering the clock; it stays red
-until a corner genuinely passes. The
+routed $-5$\,ns is a single high-fanout net (the \texttt{tb}$-$\texttt{head\_key} due compare fanning to
+the 16 pin-write enables) congested at $\sim$50\% density. The fix is physical, and we take it, keeping the
+clock at 50\,MHz: force a buffer tree on that net at synthesis (a fanout constraint splits its 16 loads
+into shorter timed segments), with more routing room from the allowed 6\texttimes4 budget if needed. If the
+worst corner still needs it, the documented fallback is a $\sim$40\,MHz PVT-safe clock (a one-line change,
+the Tiny Tapeout clock is adjustable) --- but we do not force the gate green by quietly lowering the clock;
+it stays red until a corner genuinely passes. The
 four-thread concurrency variant is functionally verified and synthesizes at 445\,k\,\um{} ($\sim$73\% on
 4\texttimes4); it is the design that would ship on a larger tile. A scaling study
 (\texttt{eval/scaling}) sweeps the two cost knobs: the queue is $\sim$6.8\,k\,\um{} per entry (the
@@ -515,9 +516,9 @@ USB (83\,ns bit) and 10BASE-T (50\,ns half-bit) are at or past the edge: the fir
 throughput, the second by resolution (it needs a 100\,MHz clock). We document the exact limits and causes
 rather than claim them; 100BASE-TX and faster would need a fixed-function serializer that defeats the
 reprogrammability, which is the honest boundary of ``timing is data.''
-\item \textbf{The concurrency variant is a larger-tile option.} We harden the single-thread submission on
-the 6\texttimes4 budget ($\sim$33\% density --- the headroom that lets PnR buffer the one slow-corner net);
-the four-thread SoC also fits 6\texttimes4 ($\sim$49\%) and is the drop-in concurrency option. The thread
+\item \textbf{The concurrency variant is a larger-tile option.} The single-thread submission hardens at
+4\texttimes4 ($\sim$50\% density); the four-thread SoC fits the allowed 6\texttimes4 budget ($\sim$49\%)
+and is the drop-in concurrency option. The thread
 isolation is \emph{proved} both spatially (pin values, in z3) and temporally: a per-thread reserved quota
 in the RTL gives each thread its slots even when a greedy peer floods the queue (directed test: a victim
 thread byte-identical under flood, +1.0\% area), and in z3 we prove the quota invariant inductive (so
