@@ -1,0 +1,14 @@
+{
+  "DESIGN_NAME": "tt_um_barsat_pe_chip",
+  "VERILOG_FILES": [
+    "dir::pe_soc.v",
+    "dir::sequencer.v",
+    "dir::pifo.v",
+    "dir::prog_mem_flop.v"
+  ],
+  "DIE_AREA": "0 0 1724.16 710.64",
+  "FP_DEF_TEMPLATE": "dir::../tt/tech/ihp-sg13cmos5l/def/tt_block_8x4_pgvdd.def",
+  "VDD_PIN": "VPWR",
+  "GND_PIN": "VGND",
+  "RT_MAX_LAYER": "Metal4"
+}
