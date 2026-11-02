@@ -233,18 +233,45 @@ clean, data-backed refutation of the single-lever hope**: 50 MHz-at-slow needs B
 center→perimeter traversal *and* the min-select tree pipelined, which is a two-front change to the
 correctness-critical queue, not a drop-in.
 
-**Decision for the submission.** Restore the **central design** (best measured: routed slow −4.49 at
-4×4 / −4.69 at 6×4; 50 MHz MET at typ + fast). The distributed output-compare is preserved as a
-documented, fully-verified exploration (git history: the integration + shared-tb + replicated-counter
-variants; the standalone tb-validated `rtl/out_compare_unit.v`; the three routed results archived in
-`docs/timing_runs/`). The `timing_signoff` gate stays **honestly red at slow-50 MHz** — never
-force-greened. Options on the table, now sharply framed by the two-path finding:
-- **Ship 50 MHz typ/fast** with the slow-corner caveat stated (both realistic corners MET w/ margin);
+### Routed result #4 (Front-2 relay register) at 6×4 — exposes the min-select, doesn't net-help
+Front 2, first form: register the fire decision + payload one cycle (a latency-insensitive relay),
+uniform **+1** output latency. Functionally clean — the suite passes, and `pulse_loopback` passes at
+all 5 positions with `+PIPE=2` (the latency is a *uniform constant*, absorbed by the existing
+calibration; pulse widths preserved exactly — NOT the non-uniform break the earlier early-fire
+retiming had). Routed slow: **−5.13 ns**, worst path now `tb → head_mask[6]` — i.e. the broadcast
+dropped off the top (the relay did push it down) and **the min-select re-emerged as the wall**,
+congestion-aggravated. Net: slightly worse than central, because a *single central* relay doesn't
+split the 1→16 center→perimeter fanout (it just moves the register to the net's root), while its
+extra logic nudges the min-select path up. Reverted. Lesson: splitting the broadcast needs
+*distributed* (per-region) relays — which brings back the congestion that worsens the min-select.
+Confirms, from a second direction, that the two paths are **congestion-coupled**.
+
+**Decision for the submission.** Keep the **central design** (best measured across 5 routed hardens:
+routed slow −4.49 at 4×4 / −4.69 at 6×4; 50 MHz MET at typ + fast). Every architectural addition
+tried (distributed units ×3, relay ×1) congests the min-select and nets *worse*. The distributed
+output-compare and the relay are preserved as documented, fully-verified explorations (git history;
+the tb-validated `rtl/out_compare_unit.v`; routed results archived in `docs/timing_runs/`). The
+`timing_signoff` gate stays **honestly red at slow-50 MHz** — never force-greened. Options:
+- **Ship 50 MHz typ/fast** with the slow-corner caveat (both realistic corners MET with margin);
 - **~37 MHz PVT-safe clock** — closes all three corners with margin, one-line adjustable TT change;
-- **Two-front core redesign (weeks)** — pipeline the PIFO min-select tree (absorb the extra head-update
-  latency the way the registered-head already does) *and* pipeline/compensate the center→perimeter fire
-  (the reactive-`WAITPIN` edge-exactness being the hard part). This is the only path to 50 MHz-all-corners,
-  and it is a deliberate, sign-off-gated change to the formally-verified queue — not attempted unattended.
+- **Two-front core redesign (weeks).** The only path to 50 MHz-all-corners, now precisely scoped:
+  - **Front 1 — pipeline the PIFO min-select tree** (`rtl/pifo.ml`). Split the 4-level reduce into
+    2 stages (16→4 registered, then 4→1), halving the per-cycle comparator depth. Head becomes valid
+    2 cycles after a change; absorbed by queue look-ahead like the registered-head was. **The hazard
+    (must be solved):** `eff_valid` masks the popped slot via `head_idx_r`, but with a 2-stage pipe
+    the post-pop head appears 2 cycles later — so the popped appointment would linger at the head one
+    extra cycle (double-fire / drop) unless **in-flight pops are threaded through the pipeline** (the
+    pop-mask propagated across both stages, or a 1-entry bypass that shadows a just-popped head). This
+    is a correctness-critical change to the formally-verified queue; it must re-pass `pifo_diff` (20k),
+    mutation (5/5), `minsel_z3`, `pifo_z3`, and the `sby` k-induction/BMC before it is trusted.
+  - **Front 2 — split the fire→pin broadcast with GROUPED relays**, not one central relay: e.g. 4
+    regional relay registers (4 pins each), placed in-region, so the long wire is split into
+    center→region + region→pins, at ¼ the area of the 16-unit per-pin design (less congestion).
+    Uniform +1 latency (constant `+PIPE`, matched in the emulator's output-latency model + the
+    exact-cycle tbs, then re-pass the differential fuzz). Reactive `WAITPIN`-on-own-output stays exact
+    because the latency is a uniform constant (verified on `pulse_loopback` with `PIPE=2`).
+  - Both fronts add 1 cycle of output latency each (+2 total), absorbed by look-ahead. Neither is
+    attempted unattended — they are deliberate, sign-off-gated changes to the verified core.
 
 ### Verification (keep ONLY if ALL pass — edge-exact means they pass UNCHANGED)
 `pifo_diff_tb` (20k) + `pifo_mutation` (PIFO interface unchanged in behaviour); the full
