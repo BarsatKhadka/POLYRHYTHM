@@ -1,0 +1,7 @@
+; B3 + A5: the full-timing-reality certifier -- extends the schedcert/pec A2
+; certifier with queue capacity (16), backpressure, per-thread quota (depth/N)
+; and the 2-cycle input-synchronizer latency. Copies the certify logic (like
+; test/cert_examples / test/schedcert) rather than importing the tool.
+(test
+ (name certmodel)
+ (libraries isa emu))

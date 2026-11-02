@@ -1,0 +1,9 @@
+(executable
+ (name gen_vectors)
+ (modules gen_vectors)
+ (libraries isa emu))
+
+(test
+ (name reactive_fuzz)
+ (modules reactive_fuzz)
+ (libraries hardcaml isa emu seq))
