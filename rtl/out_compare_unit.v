@@ -48,16 +48,23 @@ module out_compare_unit (
       armed <= 1'b0; pin_q <= 1'b0; oe_q <= 1'b1; fired <= 1'b0; late <= 1'b0;
     end else begin
       fired <= 1'b0;
-      // A load takes priority (the dispatcher only loads a free unit, or re-points it to
-      // the imminent appointment); it re-arms with the new pending edge.
-      if (load) begin
-        armed <= 1'b1; ft <= load_ft; val <= load_val; drive <= load_drive;
-      end else if (due) begin
+      // Fire the currently-armed appointment the cycle it is due (compare uses the
+      // REGISTERED fire-time -> a LOCAL compare, no cross-die broadcast). Firing and an
+      // arriving load COEXIST in the same cycle: we apply the due value AND latch the new
+      // load as the next pending edge. This is the crucial property for correctness under
+      // the single shared fire port -- a stream of same-pin appointments is serialized one
+      // per cycle through the queue head, and a pending fire must NOT be dropped when the
+      // next appointment's load arrives the very next cycle (last-writer-wins is preserved).
+      if (armed && due) begin
         pin_q <= val;          // LOCAL masked write -- value was pre-loaded, no broadcast
         oe_q  <= drive;
-        armed <= 1'b0;
         fired <= 1'b1;
-        if (diff != 32'b0) late <= 1'b1;   // applied after fire_time (overdue)
+        if (diff != 32'b0) late <= 1'b1;   // applied after fire_time (overdue/serialized)
+      end
+      if (load) begin
+        armed <= 1'b1; ft <= load_ft; val <= load_val; drive <= load_drive;
+      end else if (armed && due) begin
+        armed <= 1'b0;         // fired and no new edge arriving -> idle
       end
     end
   end

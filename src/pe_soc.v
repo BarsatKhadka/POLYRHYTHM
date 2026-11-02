@@ -133,8 +133,20 @@ module tt_um_barsat_pe_chip (
   wire        due     = ~tb_diff[31];
   wire        fire    = started & head_valid & due;
   reg         late;
-  reg [15:0]  pins;
-  reg [7:0]   uio_oe_r;        // A2: uio output-enable is now a register (SETM HIZ releases bits)
+  // Distributed output-compare (slow-corner timing redesign): the 16 output pins are driven
+  // by per-pin out_compare_unit instances (instantiated below), NOT a central masked write.
+  // Each unit is LOADED (ahead) with (fire_time,value,drive) the cycle its OUTPUT appointment
+  // reaches the PIFO head, and fires LOCALLY on a wrap-safe tb>=ft compare from its REGISTERED
+  // fire-time -- so nothing crosses the die at the fire instant (that cross-die broadcast was
+  // the slow-corner limit). The POP stays central (`fire`, below), so queue occupancy /
+  // backpressure / the late flag are bit-identical to the central design. The unit fires AND
+  // accepts a new load in the same cycle (1-deep), so a stream of same-pin appointments
+  // serialized through the single queue head is never dropped (last-writer-wins preserved).
+  wire [15:0] pins;            // = u_pin   (per-pin output-compare value)
+  wire [7:0]  uio_oe_r;        // = u_oe[15:8] (uio output-enable; SETM HIZ releases bits)
+  wire [15:0] u_pin, u_oe;     // driven by the generate-instantiated units below
+  assign pins     = u_pin;
+  assign uio_oe_r = u_oe[15:8];
   reg         contention;      // A11: sticky read-while-drive mismatch flag
   // Open-drain arbitration loss: on a driven uio pin we INTEND HIGH (sent a '1' =
   // released) but READ LOW -- another node pulled the shared line low (a dominant
@@ -165,23 +177,67 @@ module tt_um_barsat_pe_chip (
       .head_kind(head_kind),
       .any_valid(any_valid), .free_found(free_found));
 
+  // --- Distributed output-compare load path. Load the target units when an OUTPUT
+  //     appointment ARRIVES at the head (a sparse pulse, then held), so the
+  //     (fire_time,value) broadcast to the pad-ring units is OFF the fire-instant critical
+  //     path -- a "patient"/multicycle load (GALS/latency-insensitive). The unit then fires
+  //     locally from its REGISTERED fire-time, with no broadcast when the edge lands.
+  reg         hv_d;
+  reg [31:0]  hk_d;
+  reg [15:0]  hmask_d, hvals_d;
+  reg [1:0]   hmode_d;
   always @(posedge clk) begin
     if (seq_clear) begin
-      started <= 1'b0; tb <= 32'b0; pins <= 16'b0; late <= 1'b0; uio_oe_r <= 8'hFF; contention <= 1'b0;
+      hv_d <= 1'b0; hk_d <= 32'b0; hmask_d <= 16'b0; hvals_d <= 16'b0; hmode_d <= 2'b0;
+    end else begin
+      hv_d <= head_valid; hk_d <= head_key; hmask_d <= head_mask;
+      hvals_d <= head_values; hmode_d <= head_mode;
+    end
+  end
+  // A NEW OUTPUT head this cycle (identity changed vs last cycle) -> pulse the load. An
+  // identical back-to-back payload makes the reload idempotent, so comparing
+  // (key,mask,values,mode) is sufficient; the per-pin mask bit re-arms only targeted units.
+  wire head_is_out = head_valid & (head_kind == 2'b00);
+  wire head_new    = head_is_out & (~hv_d | hk_d != head_key | hmask_d != head_mask
+                                    | hvals_d != head_values | hmode_d != head_mode);
+  wire load_drive  = (head_mode != 2'b10);   // DRIVE=1, HIZ(2'b10)=release=0
+  // Per-pin output-compare unit, inlined (functionally identical to the standalone, tb-
+  // validated rtl/out_compare_unit.v -- inlined so pe_soc.v stays a single source file, no
+  // build/source-list change). Each pin holds its own pending (fire_time,value,drive) in
+  // REGISTERS; the due compare is LOCAL (tb - its own ft), so no cross-die signal crosses at
+  // the fire instant. Firing and an arriving load COEXIST (1-deep): a stream of same-pin
+  // appointments serialized through the single queue head is never dropped (last-wins kept).
+  genvar gi;
+  generate for (gi = 0; gi < 16; gi = gi + 1) begin : ocu
+    reg         armed, pin_q, oe_q, valr, driver;
+    reg [31:0]  ftr;
+    wire [31:0] d   = tb - ftr;              // LOCAL wrap-safe compare (A1), per pin
+    wire        due = ~d[31];
+    wire        ld  = head_new & head_mask[gi];
+    always @(posedge clk) begin
+      if (seq_clear) begin
+        armed <= 1'b0; pin_q <= 1'b0; oe_q <= 1'b1; valr <= 1'b0; driver <= 1'b0; ftr <= 32'b0;
+      end else begin
+        if (armed && due) begin pin_q <= valr; oe_q <= driver; end
+        if (ld) begin armed <= 1'b1; ftr <= head_key; valr <= head_values[gi]; driver <= load_drive; end
+        else if (armed && due) armed <= 1'b0;
+      end
+    end
+    assign u_pin[gi] = pin_q;
+    assign u_oe[gi]  = oe_q;
+  end endgenerate
+
+  always @(posedge clk) begin
+    if (seq_clear) begin
+      started <= 1'b0; tb <= 32'b0; late <= 1'b0; contention <= 1'b0;
       q_occ <= 5'b0; q_hiwater <= 5'b0;
     end else begin
       if (!started && head_valid) begin started <= 1'b1; tb <= 32'b0; end
       else if (started)              tb <= tb + 32'b1;
-      // A2/A3: only an OUTPUT appointment drives pins; a SAMPLE appointment is
-      // captured into the RX path (below), not driven.
-      if (fire && head_kind == 2'b00) begin
-        // A2 atomic masked write: every masked pin takes its new value in ONE
-        // clocked assignment; unmasked pins are untouched -- no intermediate state.
-        pins <= (pins & ~head_mask) | (head_values & head_mask);
-        // output-enable for the bidirectional (uio) half, masked by discipline:
-        if (head_mode == 2'b10) uio_oe_r <= uio_oe_r & ~head_mask[15:8];  // HIZ: release
-        else                    uio_oe_r <= uio_oe_r |  head_mask[15:8];  // DRIVE: own
-      end
+      // A2/A3: OUTPUT pins are driven by the per-pin output-compare units above (loaded
+      // ahead at head arrival, firing locally); the POP + late telemetry stay central so
+      // queue occupancy/backpressure are unchanged. A SAMPLE appointment is captured into
+      // the RX path (below), not driven.
       if (fire && tb_diff != 32'b0) late <= 1'b1;   // fired after its deadline (overdue)
       // A11 read-while-drive: compare what we drive on the bidirectional (uio) pins
       // against what we read back (synchronized). A driven uio pin whose actual level
@@ -307,5 +363,5 @@ module tt_um_barsat_pe_chip (
   assign uio_out = rx_rden ? rx_head[15:8] : pins[15:8];
   assign uio_oe  = rx_rden ? 8'hFF         : uio_oe_r;
   wire _unused = &{ena, stalled, q_chain, shifter[31:16], q_delta[15:0],
-                   rx_head[17:16], 1'b0};
+                   rx_head[17:16], u_oe[7:0], 1'b0};
 endmodule
