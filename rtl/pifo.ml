@@ -43,7 +43,26 @@ let create () =
   let moder   = Array.init depth (fun _ -> Always.Variable.reg spec ~enable:vdd ~width:mdw) in
   let kindr   = Array.init depth (fun _ -> Always.Variable.reg spec ~enable:vdd ~width:kdw) in
 
+  (* PIPELINED HEAD (timing fix): the min-select tree + payload mux are the critical
+     path (flop->tree->mux->fire->masked-write); at 50 MHz the routed typ path sat at
+     WNS 0.00 and the slow corner blew to -20 ns. We register the head SNAPSHOT so the
+     tree/mux sit between registers, halving the combinational depth. The popped slot
+     is masked out of the tree the SAME cycle (eff_valid below) so the registered head
+     is never stale -> no double-fire, no drop. Head is valid one cycle after an
+     insert; for appointments queued ahead of their fire-time (the norm) this is
+     invisible, and tb-relative timing is unchanged. *)
+  let head_valid_r  = Always.Variable.reg spec ~enable:vdd ~width:1 in
+  let head_key_r    = Always.Variable.reg spec ~enable:vdd ~width:kw in
+  let head_idx_r    = Always.Variable.reg spec ~enable:vdd ~width:idxw in
+  let head_mask_r   = Always.Variable.reg spec ~enable:vdd ~width:mw in
+  let head_values_r = Always.Variable.reg spec ~enable:vdd ~width:vw in
+  let head_mode_r   = Always.Variable.reg spec ~enable:vdd ~width:mdw in
+  let head_kind_r   = Always.Variable.reg spec ~enable:vdd ~width:kdw in
+
   let cidx i = of_int ~width:idxw i in
+  (* the slot being popped this cycle is removed from the tree immediately, so the
+     next registered head reflects the post-pop queue. *)
+  let eff_valid i = valid.(i).value &: (~: (pop &: head_valid_r.value &: (head_idx_r.value ==:. i))) in
 
   (* min-key among valid slots. A valid slot beats a non-valid one; among valid,
      smaller fire-time wins. Reduced as a BALANCED TREE (depth log2 N = 4), not a
@@ -65,15 +84,23 @@ let create () =
         in
         reduce (pair xs)
     in
-    reduce (List.init depth (fun i -> (valid.(i).value, key.(i).value, cidx i)))
+    reduce (List.init depth (fun i -> (eff_valid i, key.(i).value, cidx i)))
   in
 
   let any_valid =
     Array.fold_left (fun acc (r : Always.Variable.t) -> acc |: r.value) gnd valid in
-  let head_mask   = mux best_idx (Array.to_list (Array.map (fun (r : Always.Variable.t) -> r.value) maskr)) in
-  let head_values = mux best_idx (Array.to_list (Array.map (fun (r : Always.Variable.t) -> r.value) valuesr)) in
-  let head_mode   = mux best_idx (Array.to_list (Array.map (fun (r : Always.Variable.t) -> r.value) moder)) in
-  let head_kind   = mux best_idx (Array.to_list (Array.map (fun (r : Always.Variable.t) -> r.value) kindr)) in
+  (* combinational best payload at best_idx -- registered into the head snapshot below *)
+  let best_mask   = mux best_idx (Array.to_list (Array.map (fun (r : Always.Variable.t) -> r.value) maskr)) in
+  let best_values = mux best_idx (Array.to_list (Array.map (fun (r : Always.Variable.t) -> r.value) valuesr)) in
+  let best_mode   = mux best_idx (Array.to_list (Array.map (fun (r : Always.Variable.t) -> r.value) moder)) in
+  let best_kind   = mux best_idx (Array.to_list (Array.map (fun (r : Always.Variable.t) -> r.value) kindr)) in
+  (* registered head outputs (the pipeline stage) *)
+  let head_valid  = head_valid_r.value in
+  let head_key    = head_key_r.value in
+  let head_mask   = head_mask_r.value in
+  let head_values = head_values_r.value in
+  let head_mode   = head_mode_r.value in
+  let head_kind   = head_kind_r.value in
 
   (* first free slot (lowest index with valid=0) *)
   let free_found, free_idx =
@@ -89,10 +116,21 @@ let create () =
   in
 
   let stmts =
-    List.concat
+    Always.[
+      (* pipeline register: latch the combinational best as the head snapshot *)
+      head_valid_r  <-- best_valid;
+      head_key_r    <-- best_key;
+      head_idx_r    <-- best_idx;
+      head_mask_r   <-- best_mask;
+      head_values_r <-- best_values;
+      head_mode_r   <-- best_mode;
+      head_kind_r   <-- best_kind;
+    ]
+    @ List.concat
       (List.init depth (fun i ->
            Always.[
-             if_ (pop &: best_valid &: (best_idx ==:. i)) [ valid.(i) <-- gnd ] [];
+             (* pop clears the REGISTERED head's slot (the one that fired) *)
+             if_ (pop &: head_valid_r.value &: (head_idx_r.value ==:. i)) [ valid.(i) <-- gnd ] [];
              if_ (insert &: free_found &: (free_idx ==:. i))
                [ valid.(i)   <-- vdd;
                  key.(i)     <-- ins_key;
@@ -106,8 +144,8 @@ let create () =
   Always.compile stmts;
 
   Circuit.create_exn ~name:"pifo"
-    [ output "head_valid" best_valid
-    ; output "head_key" best_key
+    [ output "head_valid" head_valid
+    ; output "head_key" head_key
     ; output "head_mask" head_mask
     ; output "head_values" head_values
     ; output "head_mode" head_mode

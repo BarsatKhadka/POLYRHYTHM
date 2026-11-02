@@ -50,42 +50,60 @@ module pifo_diff_tb;
   reg [KDW-1:0] rkind   [0:N-1];
   integer i;
 
-  // combinational: head = lowest-index slot with the minimum key among valid
-  // slots (min-priority, ties broken by lowest index -- matches the design's
-  // a<=b, left-wins-on-tie reduction); free = lowest-index invalid slot.
-  reg           r_head_valid, r_free_found;
-  reg [KW-1:0]  r_head_key;
-  reg [3:0]     r_head_idx, r_free_idx;
+  // PIPELINED reference (mirrors the registered-head PIFO): the combinational best
+  // is computed over eff_valid (the slot popped THIS cycle is masked out), and the
+  // visible head is that best REGISTERED one cycle -- exactly the design's pipeline.
+  // Combinational best over eff_valid:
+  reg           c_valid; reg [KW-1:0] c_key; reg [3:0] c_idx;
+  reg           r_free_found; reg [3:0] r_free_idx;
+  reg           ev;  // eff-valid of slot i
+  // registered head snapshot (the pipeline stage) -- declared before the comb block
+  // below references r_head_valid/r_head_idx in the eff_valid pop-mask.
+  reg           r_head_valid; reg [KW-1:0] r_head_key; reg [3:0] r_head_idx;
+  reg [MW-1:0]  r_head_mask;  reg [VW-1:0] r_head_values; reg [MDW-1:0] r_head_mode; reg [KDW-1:0] r_head_kind;
   always @(*) begin
-    r_head_valid = 0; r_head_key = {KW{1'b1}}; r_head_idx = 0;
-    for (i = 0; i < N; i = i + 1)
-      if (rvalid[i] && (!r_head_valid || rkey[i] < r_head_key)) begin
-        r_head_valid = 1; r_head_key = rkey[i]; r_head_idx = i[3:0];
+    c_valid = 0; c_key = {KW{1'b1}}; c_idx = 0;
+    for (i = 0; i < N; i = i + 1) begin
+      ev = rvalid[i] && !(pop && r_head_valid && (r_head_idx == i[3:0]));  // mask the slot being popped
+      if (ev && (!c_valid || rkey[i] < c_key)) begin
+        c_valid = 1; c_key = rkey[i]; c_idx = i[3:0];
       end
+    end
     r_free_found = 0; r_free_idx = 0;
     for (i = N-1; i >= 0; i = i - 1)
       if (!rvalid[i]) begin r_free_found = 1; r_free_idx = i[3:0]; end
   end
-  wire          r_any_valid   = r_head_valid;
-  wire [MW-1:0]  r_head_mask   = rmask[r_head_idx];
-  wire [VW-1:0]  r_head_values = rvalues[r_head_idx];
-  wire [MDW-1:0] r_head_mode   = rmode[r_head_idx];
-  wire [KDW-1:0] r_head_kind   = rkind[r_head_idx];
+  wire          r_any_valid = (|{rvalid[0],rvalid[1],rvalid[2],rvalid[3],rvalid[4],rvalid[5],rvalid[6],rvalid[7],rvalid[8],rvalid[9],rvalid[10],rvalid[11],rvalid[12],rvalid[13],rvalid[14],rvalid[15]});
 
   always #5 clock = ~clock;
 
   integer cyc, errors = 0, checks = 0;
   reg [63:0] rnd;
 
-  // apply the same op to the reference model on the clock edge
-  task ref_step; begin
-    if (pop && r_head_valid)       rvalid[r_head_idx] = 1'b0;
-    if (insert && r_free_found) begin
-      rvalid[r_free_idx]  = 1'b1; rkey[r_free_idx]    = ins_key;
-      rmask[r_free_idx]   = ins_mask; rvalues[r_free_idx] = ins_values;
-      rmode[r_free_idx]   = ins_mode; rkind[r_free_idx]  = ins_kind;
+  // apply the clock edge to the reference: register the head snapshot, then pop the
+  // registered head's slot + insert into a free slot (same ordering as the RTL).
+  task ref_step;
+    reg       old_hv;
+    reg [3:0] old_hi;
+    begin
+      // capture the OLD registered head (the RTL's pop + eff_valid both key off the
+      // pre-edge head_idx_r/head_valid_r, so the slot cleared is the old head's slot)
+      old_hv = r_head_valid; old_hi = r_head_idx;
+      // latch the new head snapshot = combinational best over eff_valid (c_* was
+      // computed above using the OLD r_head_*, matching the RTL pipeline register)
+      r_head_valid = c_valid; r_head_key = c_key; r_head_idx = c_idx;
+      r_head_mask = rmask[c_idx]; r_head_values = rvalues[c_idx];
+      r_head_mode = rmode[c_idx]; r_head_kind = rkind[c_idx];
+      // pop clears the OLD head's slot; insert fills the lowest free slot (free_idx is
+      // the old head's slot can never equal free_idx: the old head slot was valid)
+      if (pop && old_hv) rvalid[old_hi] = 1'b0;
+      if (insert && r_free_found) begin
+        rvalid[r_free_idx]  = 1'b1; rkey[r_free_idx]    = ins_key;
+        rmask[r_free_idx]   = ins_mask; rvalues[r_free_idx] = ins_values;
+        rmode[r_free_idx]   = ins_mode; rkind[r_free_idx]  = ins_kind;
+      end
     end
-  end endtask
+  endtask
 
   task compare; begin
     checks = checks + 1;
@@ -104,6 +122,7 @@ module pifo_diff_tb;
 
   initial begin
     for (i = 0; i < N; i = i + 1) rvalid[i] = 0;
+    r_head_valid = 0; r_head_idx = 0;   // match the DUT's clear-reset head register
     clear = 1; insert = 0; pop = 0;
     @(negedge clock); @(negedge clock); clear = 0;
     for (cyc = 0; cyc < 20000; cyc = cyc + 1) begin

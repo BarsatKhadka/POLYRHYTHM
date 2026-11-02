@@ -28,18 +28,49 @@ at under-buffered high-fanout / long comb nets. The slow corner is far from clos
   routed slow (−20.2 ns), because it omits interconnect — so that earlier
   "cell-delay pessimism, routed is fine" explanation was backwards and is retracted.
 
-## The fix (architecture, not spin)
-Two honest paths, either closes it:
-1. **Pipeline the critical path.** The worst path is combinational flop→flop through
-   the appointment datapath (the PIFO min-select tree feeding the fire/masked-write, now
-   over the widened 34-bit payload). Registering the min-select result (one extra
-   pipeline stage, absorbed by the time base, which is what governs edge timing — not
-   the fetch/pop latency) and/or splitting the fire path should cut the slow-corner path
-   substantially. This is tracked as the concrete next RTL change.
-2. **Spec a lower clock.** If closure work is deferred, the chip must be clocked where
-   the slow corner meets — the slow WNS says the slow-corner path is well over 20 ns, so
-   a guaranteed-across-PVT clock is materially below 50 MHz. The TT clock is adjustable,
-   so this is a valid fallback, but it must be stated, with its routed slack, not hidden.
+## The fix — step 1 DONE: pipeline the PIFO head (implemented + verified)
+The worst path was a long flop→flop chain through the appointment datapath: the PIFO
+16:1 min-select tree (now over 32-bit keys) feeding — **combinationally, across the
+module boundary** — the SoC's `tb - head_key` wrap-compare, the `fire` decode, and the
+atomic 16-pin masked write. The PIFO's combinational `head_*` outputs put the whole
+min-select tree *in series with* the SoC fire fabric in one clock.
+
+**Change (rtl/pifo.ml): register the head snapshot.** The min-select tree + payload mux
+now terminate at a pipeline register (`head_*_r`); the SoC fire path starts from that
+flop. The slot being popped is masked out of the tree the **same** cycle (`eff_valid`),
+so the registered head is never stale — no double-fire, no drop. Head is valid one cycle
+after an insert; appointments are queued ahead of their fire-time, so this latency is
+invisible to edge placement (the time base governs *when* an appointment fires, not the
+pop latency).
+
+Verification of the pipelined design (all re-run, all green):
+- `formal/pifo_diff_tb.v` — 20,000-op differential vs an **independent, pipelined**
+  spec reference (registered head + same-cycle `eff_valid` pop-mask): **PASS**.
+- `formal/pifo_mutation.sh` — **5/5** mutants killed, incl. a new pipeline-specific
+  mutant (popped slot NOT masked → stale-head double-fire): KILLED.
+- All whole-chip testbenches (wrap / SETM / A3 / A11 / A13 / bridge / MT C9): PASS.
+- `dune runtest`: exit 0 (full OCaml suite, incl. 3000-program RTL==emu fuzz).
+
+**Measured effect (yosys + OpenSTA, cell-delay, typ 1.20 V/25 °C, 20 ns):**
+
+| Scope | Worst reg→reg path, OLD (comb head) | Worst reg→reg path, NEW (registered head) |
+|---|---|---|
+| PIFO standalone | 11.32 ns (slack +8.49) | 10.18 ns (slack +9.70) |
+| Full SoC | **13.42 ns (slack +6.46)** | **11.96 ns (slack +7.84)** |
+
+The SoC worst path drops ~1.46 ns and the min-select tree is now isolated behind a flop
+so PnR can buffer the PIFO and the fire fabric independently. This is cell-delay only
+(no parasitics); it is a direction indicator, **not** a closure claim.
+
+## Honest limits — step 2 if needed: documented PVT-safe clock
+A ~1.5 ns cell-delay gain does **not** by itself erase a 20 ns *routed* slow-corner gap.
+The routed slow violation was also driven by thousands of max-slew violations (under-
+buffered high-fanout nets) and placement density, which the registered-head boundary
+helps but does not guarantee to fix. The authoritative test is a **fresh routed STA** on
+the pipelined netlist (next gds run). Until that confirms otherwise, the honest position
+stands: **PE-Chip is a typ-corner 50 MHz part; for guaranteed-across-PVT operation it
+must be clocked where the slow corner meets.** The TT clock is adjustable, so a lower
+documented clock (with its routed slack) is a valid, stated fallback — never hidden.
 
 ## I/O paths
 Excluded throughout — CMOS5L pads uncharacterised (organizer constraint). The

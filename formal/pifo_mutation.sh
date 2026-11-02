@@ -29,7 +29,8 @@ mutate_and_test () { # <sed-expr> <label>
 echo "=== E16: PIFO RTL mutation testing (differential as oracle) ==="
 mutate_and_test 's/ak <=: bk/ak >=: bk/'                                              "min-select picks MAX instead of MIN"
 mutate_and_test 's/let this = ~: (valid.(i).value) in/let this = (valid.(i).value) in/' "free-slot test inverted"
-mutate_and_test 's/if_ (pop &: best_valid &: (best_idx ==:. i))/if_ (pop \&: best_valid)/' "pop clears regardless of head index"
+mutate_and_test 's/if_ (pop &: head_valid_r.value &: (head_idx_r.value ==:. i))/if_ (pop \&: head_valid_r.value)/' "pop clears regardless of head index"
+mutate_and_test 's/let eff_valid i = valid.(i).value &: (~: (pop &: head_valid_r.value &: (head_idx_r.value ==:. i)))/let eff_valid i = valid.(i).value/' "pipeline: popped slot NOT masked from tree (stale-head double-fire)"
 mutate_and_test 's/mux2 a_wins av bv/mux2 a_wins bv av/'                              "min-select valid flag swapped"
 echo "mutation score: $killed/$total killed"
 [ "$killed" = "$total" ] && echo "E16: all mutants killed -- the differential is adequate." || { echo "E16: a mutant SURVIVED -- investigate."; exit 1; }
