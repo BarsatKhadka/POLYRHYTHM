@@ -42,7 +42,7 @@ usual way to build one is to put a UART block, an SPI block, and an I\textsupers
 chip and multiplex between them. That does not scale --- every new protocol is new silicon --- and it
 misses what the protocols have in common.
 
-PE-Chip takes a different route. We treat \emph{timing itself as the data the machine manipulates}. A
+TEMPO takes a different route. We treat \emph{timing itself as the data the machine manipulates}. A
 small program computes a list of \emph{appointments} --- ``at time $t$, drive pin $p$ to value $v$'' ---
 and a priority queue sorted by time, together with a free-running clock, plays them out. Protocols become
 \emph{firmware} on a frozen datapath, so going from one protocol to another is a new program, not a new
@@ -117,7 +117,7 @@ CPU writes timestamped events into a queue, and separate gateware fires them whe
 timestamp; it also timestamps inputs and, importantly, detects \emph{underflow} --- the case where the
 software fell behind and an event's time has already passed. That is exactly our appointment model. The
 differences are of scale and kind: ARTIQ is a large FPGA/Sinara system programmed in a high-level
-language, whereas PE-Chip is one 130\,nm tile with a frozen seven-instruction datapath and a formal
+language, whereas TEMPO is one 130\,nm tile with a frozen seven-instruction datapath and a formal
 argument about its queue and schedule. ARTIQ's runtime underflow trap is the dynamic cousin of our
 \emph{static} schedulability check (Section~\ref{sec:a2}).
 \item \textbf{XMOS timed/buffered ports} let software set an output to change when a port counter reaches
@@ -131,15 +131,15 @@ in intent; our additions are the explicit time-ordered queue as the centerpiece,
 and an open, placed-and-routed layout in an open PDK.
 \end{itemize}
 
-Two things set PE-Chip apart from all of them. The first is that none of these systems \emph{recognizes} a
+Two things set TEMPO apart from all of them. The first is that none of these systems \emph{recognizes} a
 protocol on the same datapath that emits it. They are output machines (ARTIQ records input timestamps, but
-it does not run a receiver that is the provable inverse of its transmitter). PE-Chip does: input
+it does not run a receiver that is the provable inverse of its transmitter). TEMPO does: input
 appointments --- a timed sample and an edge-timestamp --- ride the same queue as the outputs, so a
 receiver is firmware, and it is the single-source exact inverse of the transmitter
 (Section~\ref{sec:bidir}).
 
 The second is \emph{provable concurrency}. XMOS gives a timer per port and ARTIQ a channel per output;
-neither shares one out-of-order queue across all pins \emph{and} proves isolation. PE-Chip runs several
+neither shares one out-of-order queue across all pins \emph{and} proves isolation. TEMPO runs several
 programs as hardware threads that issue into the one shared appointment queue, each confined to a disjoint
 set of pins, and we give a machine-checked non-interference proof: a thread's pin waveform is a function
 of its own program only, for \emph{any} program the other threads run (Section~\ref{sec:threads}). That a
@@ -431,7 +431,7 @@ which is why the 8\texttimes4 recommendation is more threads plus a shared SRAM 
 
 \subsection{Where we stand against the field}
 We cloned five entrants' actual RTL and ran them through the \emph{same} synthesis flow as ours. On that
-common flow PE-Chip has the lowest synthesized logic area among the designs that synthesized cleanly, and
+common flow TEMPO has the lowest synthesized logic area among the designs that synthesized cleanly, and
 more timing headroom than the Hardcaml benchmark (Chanclon). We state this carefully: SRAM is excluded,
 the designs offer different resources, and slack is a synthesis estimate, not silicon. It is a fair
 apples-to-apples efficiency comparison on one flow, not a claim of overall superiority --- Chanclon is more
