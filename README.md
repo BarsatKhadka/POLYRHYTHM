@@ -14,6 +14,7 @@ Built in Hardcaml (OCaml) for the Jane Street / Tiny Tapeout challenge.
 | [`ROADMAP.md`](ROADMAP.md) | World-Tier checklist (A1–I6) — the authoritative forward tracker, with per-item status ✅/🟡/⬜ |
 | [`docs/verification_dashboard.md`](docs/verification_dashboard.md) | **Verification dashboard** (I3) — proofs / differential / coverage / mutation / oracles / GDS, every number traced to the command that produced it |
 | [`docs/verification_plan.md`](docs/verification_plan.md) | Requirement × check × status traceability plan (E0) |
+| [`docs/timing_gate.md`](docs/timing_gate.md) | Required per-corner routed timing gate, raw evidence and regression controls |
 | [`docs/architecture.md`](docs/architecture.md) · [`docs/isa_reference.md`](docs/isa_reference.md) | Architecture and the generated ISA reference |
 | [`docs/evidence.md`](docs/evidence.md) | Evidence ledger — every claim backed by a runnable command |
 
@@ -69,6 +70,8 @@ synthesis/STA/GDS run or a passing test; **derived** = follows from the datapath
 
 ## Status
 
-v1 is built and functioning with a real Tiny Tapeout submission in CI (3×4→4×4 tiles,
-0 routing violations, LVS/DRC clean, 50 MHz). See [`ROADMAP.md`](ROADMAP.md) for the
-v2 frontier (input appointments, hardware threads, unbounded RTL proofs, blind trials).
+The single-thread submission targets 50 MHz at 4×4 tiles. Earlier hardens passed
+physical checks, but routed timing failed at some PVT corners; the PIFO head is now
+pipelined and needs a fresh routed measurement. The required
+[`timing_signoff` job](docs/timing_gate.md) checks every corner independently of GDS
+generation. See [`ROADMAP.md`](ROADMAP.md) for capability status and remaining work.

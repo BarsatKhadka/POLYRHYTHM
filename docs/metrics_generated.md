@@ -14,7 +14,7 @@ Toolchain: `export PATH=_opam/bin:$PATH` (OCaml) · `source local-flow/env.sh` (
 
 | Metric | Value | Kind | Source / command |
 |---|---|---|---|
-| Clock frequency (submission) | 50 MHz (20 ns period) | measured (EDA, last harden) | LibreLane STA on the SoC, `src/config_merged.json` (3 PVT corners) |
+| Clock frequency (submission target) | 50 MHz (20 ns period); all-corner routed closure pending | configured target, not sign-off | `info.yaml`; required `gds / timing_signoff` job checks extracted post-route STA at every PVT corner |
 | Sequencer max frequency (standalone) | ~96 MHz | measured (EDA, last harden) | `yosys` + `OpenSTA` on `lib/seq` (evidence.md) |
 | Timing resolution | 1 tick = 1 cycle = **20 ns** @50 MHz | derived | one appointment fire-time step = one time-base increment |
 | Appointment queue depth | 16 entries | measured | `rtl/pifo.ml` (`depth = 16`), proven in z3 + differential |
@@ -31,13 +31,16 @@ Toolchain: `export PATH=_opam/bin:$PATH` (OCaml) · `source local-flow/env.sh` (
 | Area — program SRAM (512×32, Track 2) | 79,720 µm² (~14.5% of 6×4) | measured (EDA, last harden) | prior IHP SRAM harden (`docs/sram-solution.md`) |
 | Input synchronization (A6) | two-flop, **2-cycle** latency on all 16 input pins | measured | `src/pe_soc.v` `pin_s1`/`pin_s2`; `docs/input_appointments.md` |
 | Receive path (A3/A4) | 16-entry × 18-bit RX FIFO `(tag, data)` + overflow flag | measured | `src/pe_soc.v`; `rtl/pe_soc_a3_tb.v` |
-| Setup timing (SoC) | meets 50 MHz; submission +11.57 ns setup / +0.13 ns hold | measured (EDA, last harden) | OpenSTA; LibreLane STA (3 corners) |
-| GDS sign-off | 0 routing violations, LVS clean, KLayout+Magic DRC clean | measured (EDA, last harden) | LibreLane / IHP CMOS5L flow |
+| Routed setup and hold timing (SoC) | Pending closure: prior routed fast/slow violations; pipelined head needs a fresh routed measurement | open; historical details in `docs/sta_report.md` | `python3 tools/ci/check_routed_timing.py runs/wokwi --clock-period 20`; CI derives the required period from `info.yaml` and archives per-corner JSON + Markdown |
+| Physical verification (separate from timing) | Historical routing, LVS and DRC checks; current-revision results require its GDS/precheck jobs | measured (EDA, earlier hardens) | LibreLane / IHP CMOS5L flow; physical checks alone do not establish timing closure |
 
 **Notes on honesty.** The _derived_ values (issue rate, timing resolution) follow directly from
 the datapath but are not yet back-annotated with routed timing; G5 (reaction-latency benchmarks)
 and G6 (edge-placement accuracy) replace them with gate-level measurements. EDA numbers are the
 last local harden; the GDS/area figures span slightly different tile configs across docs as the
-design grew (A1 32-bit time, A2 multi-pin) — this table is the current headline source. Pad/I-O
+design grew (A1 32-bit time, A2 multi-pin). A generated GDS does not establish setup/hold
+closure; the required timing gate checks the routed stage and rejects missing corners or
+metrics. `ws` reports actual worst slack; `wns` is clipped to zero on passing paths and
+does not measure positive margin. Pad/I-O
 timing is excluded throughout (CMOS5L pads are uncharacterized; handled by the pad-delay envelope
 B5/G22). Claim-language and evidence-level discipline per `docs/STANDARD.md` §6.
