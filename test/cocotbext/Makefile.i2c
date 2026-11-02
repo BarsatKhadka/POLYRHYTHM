@@ -1,0 +1,28 @@
+# E11 -- third-party bus-model oracle for I2C (cocotbext-i2c).
+#
+# Attaches cocotbext-i2c's I2cMemory as an INDEPENDENT reactive target on the
+# chip's open-drain SCL/SDA (uio[0]/uio[1]) and checks the chip-driven I2C write.
+# The DUT is instantiated UNMODIFIED by tb_i2c.v (which only models the bus).
+#
+# Run (from the repo root):
+#   source local-flow/env.sh
+#   export PATH=/Users/barsat/PE-Chip/_opam/bin:$PATH
+#   make -C test/cocotbext -f Makefile.i2c
+
+SIM ?= icarus
+TOPLEVEL_LANG ?= verilog
+
+TOPLEVEL = tb_i2c
+SIM_BUILD ?= sim_build_i2c
+
+COCOTB_TEST_MODULES = test_i2c_oracle
+MODULE             ?= test_i2c_oracle
+
+SRC_DIR = $(CURDIR)/../../src
+PROJECT_SOURCES = pe_soc.v sequencer.v pifo.v prog_mem_flop.v
+VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
+VERILOG_SOURCES += $(CURDIR)/tb_i2c.v
+
+COMPILE_ARGS += -I$(SRC_DIR)
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

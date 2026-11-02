@@ -108,7 +108,7 @@ scripts need `pip install z3-solver`; yosys/librelane need the EDA environment.
 | E8 | Symbolic inverse (decode∘emit=id, injective) for parametric families | `python3 formal/inverse_symbolic.py` (164 proofs, UART+SPI, negative control) | **CONFIRMED** |
 | E9 | Certifier soundness (accepted ⇒ RTL never late) | — | GAP |
 | E10 | Compiler translation validation per compile (SMT obligation) | `dune exec ./test/dsl/dsl_test.exe` (`compile == interp`) | PARTIAL — equality tested, not per-compile SMT in CI |
-| E11 | Third-party bus models (cocotb ext UART/SPI/I2C/Eth/USB), ≥2 oracles each | — | GAP — in-repo oracles only; none from outside the team |
+| E11 | Third-party bus models (cocotb ext UART/SPI/I2C/Eth/USB), ≥2 oracles each | `make -C test/cocotbext` (UART), `make -C test/cocotbext -f Makefile.spi` (SPI), `make -C test/cocotbext -f Makefile.i2c` (I2C) | PARTIAL — UART (cocotbext-uart UartSink), SPI (cocotbext-spi SpiSlaveBase) and I2C (cocotbext-i2c I2cMemory) each now cross-checked on the real RTL by an outside-the-team decoder, a 2nd oracle alongside test/{test,spi_stress,i2c_stress}; Ethernet/USB models still GAP. See docs/e11_bus_model_oracles.md |
 | E12 | sigrok decoding in CI for every VCD | — | GAP |
 | E13 | Vendor device models (flash/EEPROM) as far end | — | GAP |
 | E14 | Electrical behavior models (open-drain, pull-up, contention, J/K/SE0) | `dune exec ./test/protocols/protocols_test.exe` (1-Wire open-drain, Hi-Z) | PARTIAL — open-drain/Hi-Z in emulator; not USB/Eth/full set |

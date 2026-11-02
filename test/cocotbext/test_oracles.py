@@ -27,18 +27,18 @@
 #   * UART  -- COVERED here by cocotbext-uart (UartSink). Independently confirms
 #              the emitted byte; agrees with the spec-written receiver in
 #              test/test.py => UART now has two independent decoders.
-#   * SPI   -- NOT wired as a cocotbext oracle. cocotbext-spi decodes a FRAMED
-#              SPI transfer and needs a chip-select to delimit it plus a
-#              SpiSlaveBase/SpiMaster peer; the chip's SPI-TX firmware drives
-#              sck+mosi only (no cs output on these pins) and there is no
-#              committed SPI-TX program for the current SoC, so a framed
-#              cocotbext-spi capture cannot be set up without DUT/firmware work
-#              that is out of scope for E11. The in-repo SPI checks remain
-#              (test/spi_stress, test/qspi, docs/spi-test.md).
-#   * I2C   -- NOT wired. Same reason, plus cocotbext-i2c models an I2C *device*
-#              and requires open-drain SDA/SCL framing with START/STOP; the
-#              chip's I2C support is exercised by test/i2c_stress and
-#              test/smbus, not by a third-party device model here.
+#   * SPI   -- WIRED (sibling module test_spi_oracle.py + tb_spi.v, run via
+#              `make -f Makefile.spi`). A committed SPI-controller program drives
+#              a framed mode-0 transfer on uo_out[0..2] (cs/sclk/mosi) and
+#              cocotbext-spi's SpiSlaveBase decodes it as the second oracle
+#              (first is test/spi_stress). cocotbext-spi 0.5.0 needs two small
+#              cocotb-2.x compatibility shims (BaseClock, Logic.integer) applied
+#              in-test -- see that module's COMPAT NOTE.
+#   * I2C   -- WIRED (sibling module test_i2c_oracle.py + tb_i2c.v, run via
+#              `make -f Makefile.i2c`). An I2C-controller program drives a real
+#              open-drain START/addr/data/STOP write on uio[0]/uio[1]; the
+#              third-party cocotbext-i2c I2cMemory ACKs its address and stores
+#              the byte as the second oracle (first is test/i2c_stress).
 #
 # NOTE on the firmware byte: the in-test generator uart_prog() (shared with
 # test/test.py) faithfully serialises 0x00/0x55/0x80/0xFF but mangles some other

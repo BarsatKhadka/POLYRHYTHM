@@ -1,0 +1,28 @@
+# E11 -- third-party bus-model oracle for SPI (cocotbext-spi).
+#
+# Attaches cocotbext-spi's SpiSlaveBase as an INDEPENDENT decoder of the chip's
+# emitted mode-0 SPI transfer on uo_out[0..2]. The DUT is instantiated UNMODIFIED
+# by tb_spi.v (passive scalar taps only).
+#
+# Run (from the repo root):
+#   source local-flow/env.sh
+#   export PATH=/Users/barsat/PE-Chip/_opam/bin:$PATH
+#   make -C test/cocotbext -f Makefile.spi
+
+SIM ?= icarus
+TOPLEVEL_LANG ?= verilog
+
+TOPLEVEL = tb_spi
+SIM_BUILD ?= sim_build_spi
+
+COCOTB_TEST_MODULES = test_spi_oracle
+MODULE             ?= test_spi_oracle
+
+SRC_DIR = $(CURDIR)/../../src
+PROJECT_SOURCES = pe_soc.v sequencer.v pifo.v prog_mem_flop.v
+VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
+VERILOG_SOURCES += $(CURDIR)/tb_spi.v
+
+COMPILE_ARGS += -I$(SRC_DIR)
+
+include $(shell cocotb-config --makefiles)/Makefile.sim
