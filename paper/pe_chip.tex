@@ -175,8 +175,11 @@ with future events, while the pins stay untouched until their time comes. The qu
 hand back the appointment with the earliest fire-time. We build that with a balanced tree of comparators
 (depth 4 for 16 entries). An earlier version used a linear chain of comparators; it was logically correct
 but its worst-case path was about 23\,ns, which fails a 50\,MHz clock. The tree brought the comparator
-depth down and closed timing with over 10\,ns to spare --- a small example of the kind of thing you only
-catch by actually running static timing, not by reasoning about gate count.
+depth to 4 and the \emph{standalone} queue's cell-delay path to about 10\,ns (worst register-to-register
+slack $\approx$+9.7\,ns at the typical corner) --- a small example of the kind of thing you only catch by
+actually running static timing, not by reasoning about gate count. (This is the block in isolation; the
+whole chip's \emph{routed} multi-corner timing is a separate, stricter question, and an honest one ---
+see Section~\ref{sec:physical}.)
 
 \paragraph{The time base.} A free-running counter represents ``now.'' When it reaches (or has passed) the
 fire-time of the queue's head, that appointment is popped and its value is driven onto its pin. We
@@ -360,7 +363,7 @@ z3 immediately finds a program in thread~B that flips thread~A's pin, confirming
 load-bearing part. This is the result a bank of fixed-function blocks gives away for free but cannot
 extend to one shared out-of-order scheduler; here it is earned and proved.
 
-\subsection{It lays out, and passes the real flow}
+\subsection{It lays out, and passes the real flow}\label{sec:physical}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\textwidth}{@{}L r l@{}}
 \toprule
