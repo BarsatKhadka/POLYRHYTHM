@@ -157,14 +157,19 @@ decide the *correct* integration — recorded so the build does not take a wrong
    not hypothetical: a shipped capability test (`SETM later-wins`) exercises it. So the distributed
    output-compare is **not a drop-in** behind the current appointment model.
 
-   **The concrete fix path (next deliberate step).** Resolve last-wins **at compile time in the
-   emitter**: coalesce all same-fire-time writes to a given pin into a *single* appointment
-   carrying the final value (the compiler already sees them in issue order), so the PIFO holds at
-   most one write per (pin, fire-time) and the per-pin unit's deferred fire is then order-exact.
-   This moves a small, well-understood piece of semantics (overlap resolution) from the runtime
-   datapath to the generator — which is squarely in TEMPO's "breadth lives in software" thesis —
-   and it is what makes the per-pin firing sound. It is a compiler + certifier change (plus the
-   sparse multicycle load for the gds), scoped as the next step, not a force-fit.
+   **The concrete fix path (next deliberate step).** Resolve last-wins so the PIFO holds at most
+   one write per `(pin, fire-time)`, then the per-pin unit's deferred fire is order-exact. Two
+   options, and the second is better:
+   - *Compile-time coalescing in the emitter* — merge same-fire-time same-pin writes in the
+     generator. Clean for static programs, but it **cannot handle reactive fire-times**: a
+     `WAITPIN`-relative appointment's absolute time is data-dependent, unknown at compile time.
+   - *Issue-time merge at the PIFO insert (preferred)* — when an insert's `(key, pin)` collides
+     with a resident appointment, overwrite the pin's value (last-writer-wins) instead of adding a
+     second entry. This is on the **issue** path (2-phase, slow), not the fire path, so it costs no
+     critical-path timing; it handles reactive data-dependent fire-times; and it keeps the PIFO
+     free of same-pin same-time duplicates by construction. It is a PIFO-insert datapath change
+     (with a matching spec/reference + re-run of the 20k differential, mutation, and fuzz) plus the
+     sparse multicycle load for the gds — scoped as the next deliberate step, not a force-fit.
 
 **Status after this session:** the per-pin unit is built + validated; the SoC integration is
 built and **test-gated against the real suite**, which *empirically proved* the exact blocker —
