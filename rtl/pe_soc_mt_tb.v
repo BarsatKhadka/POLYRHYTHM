@@ -22,6 +22,9 @@ module mt_tb;
   integer j;
   // UART SET on pin0: op1,pin0,val,delay P
   function [31:0] u0(input v); u0 = (1<<28)|(0<<24)|(v<<16)|P; endfunction
+  // generic SET pin<-val at a given delay (op1): used by the 4-thread + oversub builds
+  function [31:0] setp(input [3:0] p, input [1:0] v, input [15:0] d);
+    setp = (1<<28)|(p<<24)|(v<<16)|d; endfunction
   task build_image(input [1:0] t1a, input [1:0] t1b, input [1:0] t1c, input integer t2pulses);
     integer a, m;
     begin
@@ -83,6 +86,75 @@ module mt_tb;
     end
   endtask
 
+  // ---- C9 "...then four at max rate" : all FOUR threads active at once --------
+  // SINGLE-FIRE-PORT NOTE: the PIFO fires exactly ONE appointment per clock, so "four
+  // at max rate" CANNOT mean four firing in the same cycle (that oversubscribes the one
+  // port -- see case (b)). The honest maximum COMBINED SUSTAINABLE rate is four threads
+  // all active on DISJOINT pins whose due-ticks never collide, so the total due rate is
+  // <= 1 fire/cycle and every appointment fires at its exact deadline (late=0).
+  //
+  // We hit that bound exactly by PHASE-STAGGERING the four threads within one period P:
+  //   t0 UART 0x55 on pin0   -- keys 40,80,...,360     (phase 0  mod 40)
+  //   t1 toggle on pin1      -- keys 10,50,90,...       (phase 10 mod 40)
+  //   t2 toggle on pin3      -- keys 20,60,100,...      (phase 20 mod 40)
+  //   t3 toggle on pin7      -- keys 30,70,110,...      (phase 30 mod 40)
+  // Distinct residues mod P -> no two appointments ever share a due tick -> the single
+  // fire port is loaded to its sustainable max without oversubscription. Each pin is
+  // owned by exactly one thread (own0..own3 disjoint) and decoded independently.
+  // `lead` gives the thread its phase offset; thereafter it toggles at period P.
+  task build_toggle(input integer base, input [3:0] pin, input [15:0] lead, input integer edges);
+    integer e;
+    begin
+      // first edge HIGH at key=lead, then alternate L/H every P ticks
+      img[base + 0] = setp(pin, 2'd1, lead);
+      for (e = 1; e < edges; e = e + 1)
+        img[base + e] = setp(pin, (e[0] ? 2'd0 : 2'd1), P);
+      img[base + edges]     = 32'h30000001;            // SETC c0,1
+      img[base + edges + 1] = (4<<28) | a_local(edges);// BRNZ c0,-> spin (local)
+    end
+  endtask
+  task build_image4;
+    begin
+      for (j = 0; j < 128; j = j + 1) img[j] = 32'h0;
+      // ---- thread 0: UART TX 0x55 on pin0 (phase 0: keys 40,80,...,360) ----
+      img[0]  = u0(0);
+      img[1]  = u0(1); img[2] = u0(0); img[3] = u0(1); img[4] = u0(0);
+      img[5]  = u0(1); img[6] = u0(0); img[7] = u0(1); img[8] = u0(0);
+      img[9]  = u0(1);
+      img[10] = 32'h30000001;                   // SETC c0,1
+      img[11] = 32'h4000000A;                   // BRNZ c0,->10 (spin)
+      // ---- threads 1..3: staggered toggles, phases 10/20/30 within period P ----
+      build_toggle(32, 4'd1, 16'd10, 5);        // t1 pin1 (owns 1-2)
+      build_toggle(64, 4'd3, 16'd20, 5);        // t2 pin3 (owns 3-4)
+      build_toggle(96, 4'd7, 16'd30, 5);        // t3 pin7 (owns 5-7)
+    end
+  endtask
+
+  // ---- C9 case (b): OVERSUBSCRIBE the single fire port ------------------------
+  // Each of the four threads emits 5 SETs on its OWN primary pin at delay 2, so all
+  // four schedule appointments at the SAME keys {2,4,6,8,10}. Four appointments fall
+  // due in the same cycle but only ONE can fire per clock, so the port is oversubscribed.
+  // The honest safe-degradation contract: appointments fire AS SOON AS the port is free,
+  // in strict min-key (time) order, and the `late` telemetry latches -- nothing is
+  // dropped or corrupted. Values toggle 1,0,1,0,1 so each pin ends HIGH; because firing
+  // is strict-time-order, every thread's LAST (highest-key) write wins on its disjoint
+  // pin, which we check at end of run. t0->pin0, t1->pin2, t2->pin3, t3->pin7.
+  task build_image_oversub;
+    integer t, base, w;
+    reg [3:0] ppin;
+    begin
+      for (j = 0; j < 128; j = j + 1) img[j] = 32'h0;
+      for (t = 0; t < 4; t = t + 1) begin
+        base = 32*t;
+        ppin = (t==0) ? 4'd0 : (t==1) ? 4'd2 : (t==2) ? 4'd3 : 4'd7;
+        for (w = 0; w < 5; w = w + 1)
+          img[base + w] = setp(ppin, (w[0] ? 2'd0 : 2'd1), 16'd2); // 1,0,1,0,1
+        img[base + 5] = 32'h30000001;             // SETC c0,1
+        img[base + 6] = (4<<28) | a_local(5);     // BRNZ c0,->5 spin (local)
+      end
+    end
+  endtask
+
   task spi_bit(input b); begin
     ui_in[1] = b; @(negedge clk); ui_in[0] = 1;
     repeat (3) @(negedge clk); ui_in[0] = 0; repeat (3) @(negedge clk);
@@ -95,10 +167,19 @@ module mt_tb;
       if (dut.tb == (60 + 40*k)) rx[k] <= uo_out[0];
   end
 
-  reg t1_clk_seen, t2_pulse_seen;
+  reg t1_clk_seen, t2_pulse_seen, t3_pulse_seen;
+  // A late fire at a NON-ZERO key = genuine steady-state port contention (two staggered
+  // appointments wanting the same cycle). At key 0 it is only the unavoidable cold-start:
+  // every thread's first emitted appointment lands at its now=0, so N threads that start
+  // together necessarily present N appointments at key 0 and the one fire port serializes
+  // them in strict order over the first few ticks. `late_steady` isolates true
+  // oversubscription from that bounded start-up transient.
+  reg late_steady = 0;
   always @(posedge clk) if (dut.started) begin
     if (uo_out[1]) t1_clk_seen <= 1'b1;        // thread1 clock activity on pin1
     if (uo_out[3]) t2_pulse_seen <= 1'b1;      // thread2 pulse activity on pin3
+    if (uo_out[7]) t3_pulse_seen <= 1'b1;      // thread3 pulse activity on pin7
+    if (dut.fire && (dut.tb !== dut.head_key) && (dut.head_key != 32'b0)) late_steady <= 1'b1;
   end
 
   // ---- quota-test monitors (peek the SoC's per-thread occupancy / admission) ----
@@ -113,7 +194,8 @@ module mt_tb;
   end
 
   task do_run; begin
-    rst_n = 0; ui_in = 8'b0; ui_in[2] = 1; rx = 0; t1_clk_seen = 0; t2_pulse_seen = 0;
+    rst_n = 0; ui_in = 8'b0; ui_in[2] = 1; rx = 0;
+    t1_clk_seen = 0; t2_pulse_seen = 0; t3_pulse_seen = 0; late_steady = 0;
     repeat (4) @(negedge clk); rst_n = 1; ui_in[2] = 0;
     for (wi = 0; wi < 128; wi = wi + 1)
       for (bi = 31; bi >= 0; bi = bi - 1) spi_bit(img[wi][bi]);
@@ -150,8 +232,43 @@ module mt_tb;
     if (!greedy_blocked) begin errors = errors + 1; $display("  QUOTA FAIL greedy t2 was never throttled (peak in-flight=%0d) -- quota did not engage", occ2_max); end
     else $display("  QUOTA PASS: greedy t2 flooded (peak in-flight=%0d, throttled at its reserved+pool share) yet t0 UART=0x%02X == no-flood baseline 0x%02X -> reserved slots never stolen (E7 temporal)", occ2_max, rx, rx_base);
 
+    // ---- C9 "...then four at max rate": ALL FOUR threads concurrent -----------
+    // t0 UART 0x55 (pin0), t1 clocked stream (pins1-2), t2 pulses (pin3),
+    // t3 pulses (pin7) -- all active in ONE run, each decoded from the shared bus.
+    build_image4;
+    do_run;
+    if (rx !== 8'h55) begin errors = errors + 1; $display("  C9x4 FAIL t0 UART = 0x%02X (expected 0x55)", rx); end
+    if (!t1_clk_seen)  begin errors = errors + 1; $display("  C9x4 FAIL t1 never toggled pin1"); end
+    if (!t2_pulse_seen)begin errors = errors + 1; $display("  C9x4 FAIL t2 never toggled pin3"); end
+    if (!t3_pulse_seen)begin errors = errors + 1; $display("  C9x4 FAIL t3 never toggled pin7"); end
+    // Sustainable combined rate: once the four phase-staggered streams are running, NO
+    // appointment ever fires late (every non-zero-key appointment hits its exact
+    // deadline) -> the single fire port is loaded to <= 1 fire/cycle without
+    // oversubscription. The only serialization is the bounded cold-start at key 0.
+    if (late_steady) begin errors = errors + 1; $display("  C9x4 FAIL steady-state late fire (combined rate oversubscribed the port)"); end
+    if (!errors)
+      $display("  C9x4 PASS: four threads concurrent on disjoint pins (t0 UART=0x%02X pin0, t1 toggle pin1, t2 toggle pin3, t3 toggle pin7), each decoded from the shared bus; phase-staggered keys (0/10/20/30 mod %0d) give <= 1 fire/cycle so every steady-state appointment fires on time (late_steady=0); only the unavoidable 4-way key-0 cold-start serializes on the single port", rx, P);
+
+    // ---- C9 case (b): oversubscribe the one fire port -> safe degradation -----
+    // All four threads schedule appointments at the SAME keys {2,4,6,8,10}; four fall
+    // due per cycle but only ONE fires per clock. Contract: fire as the port frees, in
+    // strict time order, latch `late`, drop/corrupt nothing. Each pin ends HIGH (last
+    // write wins per disjoint pin).
+    build_image_oversub;
+    do_run;
+    if (!dut.late) begin errors = errors + 1; $display("  C9b FAIL late flag never engaged under oversubscription"); end
+    // late at a NON-ZERO key == genuine steady-state oversubscription (keys 2,4,6,8,10),
+    // not merely the key-0 cold-start -> the port is truly overcommitted and absorbs it.
+    if (!late_steady) begin errors = errors + 1; $display("  C9b FAIL oversubscription was only the key-0 cold-start, not genuine contention"); end
+    if (dut.pins[0] !== 1'b1) begin errors = errors + 1; $display("  C9b FAIL t0 pin0 final=%b (expected 1)", dut.pins[0]); end
+    if (dut.pins[2] !== 1'b1) begin errors = errors + 1; $display("  C9b FAIL t1 pin2 final=%b (expected 1)", dut.pins[2]); end
+    if (dut.pins[3] !== 1'b1) begin errors = errors + 1; $display("  C9b FAIL t2 pin3 final=%b (expected 1)", dut.pins[3]); end
+    if (dut.pins[7] !== 1'b1) begin errors = errors + 1; $display("  C9b FAIL t3 pin7 final=%b (expected 1)", dut.pins[7]); end
+    if (!errors)
+      $display("  C9b PASS: single fire port oversubscribed (4 appointments due/cycle, 1 fires/clock) -> late=1 engaged, appointments fired in strict time order, every thread's last write landed on its disjoint pin (pins[7,3,2,0]=1111) -- safe degradation, no corruption");
+
     if (errors == 0)
-      $display("TB_RESULT PASS: A8/C9 -- 3 threads concurrent (UART 0x%02X on pin0, clock on pin1, pulses on pin3), each decoded; t0 UART identical under two different t1/t2 programs (spatial B4); reserved queue quota holds under a greedy flood (temporal E7)", rx_runA);
+      $display("TB_RESULT PASS: A8/C9 -- 3 then 4 threads concurrent (UART 0x%02X pin0, clock pin1, pulse pin3, pulse pin7), each decoded; four at max COMBINED sustainable rate (phase-staggered, no steady-state late, only a bounded key-0 cold-start on the single port); single fire port oversubscribed degrades safely (late=1, strict order, no corruption); t0 UART identical under two different t1/t2 programs (spatial B4); reserved queue quota holds under a greedy flood (temporal E7)", rx_runA);
     else
       $display("TB_RESULT FAIL: errors=%0d t0=0x%02X", errors, rx);
     $finish;

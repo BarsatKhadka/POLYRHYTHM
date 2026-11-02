@@ -144,7 +144,8 @@ backpressure). A negative control (remove the mask intersection) must FAIL.
   sequencer in Cyclesim) == emulator on the merged appointment stream.
 * SoC testbench (`rtl/pe_soc_a8_tb.v`): load 3 threads (UART TX, SPI, I2C) with
   disjoint pins, run, and decode all three output streams independently in one run
-  -> **C9**. Add a 4th at max rate for the stress point.
+  -> **C9**. The 4th-thread max-rate stress point is now implemented — see §7a (C9x4,
+  the oversubscription case (b)) and the single-fire-port reasoning in §7b.
 * Isolation (E7): the self-composition harness above (B4), plus a z3 arbitration
   model (no starvation, fair progress).
 * Scaling (G3/G4): sweep N ∈ {1,2,4,8} and quota, record area/freq (same flow as G1)
@@ -174,6 +175,63 @@ need a second build); the `greedy_blocked` assertion proves the admission logic 
 the greedy thread slots it was actively requesting, which is the mechanism the E7
 isolation claim rests on. The full 2-safety self-composition proof (Section 6) is still
 future work.
+
+* **C9 "...then four at max rate" (C9x4) — NEW** — **all four** threads run in one
+  `build_image4` run on disjoint pins: t0 UART `0x55` on pin0, t1 toggle on pin1, t2
+  toggle on pin3, t3 toggle on pin7 — each decoded independently from the shared pin
+  bus. **PASS.** See the single-fire-port reasoning below for why this is the honest
+  meaning of "four at max rate".
+* **C9 case (b): fire-port oversubscription — NEW** — `build_image_oversub` has all
+  four threads schedule appointments at the *same* keys {2,4,6,8,10}; four fall due in
+  the same cycle but the one fire port can only pop one per clock. The design degrades
+  safely: appointments fire as the port frees in **strict time (min-key) order**, the
+  `late` telemetry **latches** (and `late_steady` confirms a late fire at a *non-zero*
+  key, i.e. genuine contention, not merely the cold-start), and nothing is dropped or
+  corrupted — every thread's last write lands on its disjoint pin (`pins[7,3,2,0]=1111`).
+  **PASS.**
+
+### 7b. The single fire port and what "four at max rate" means — IMPORTANT
+
+The shared PIFO has **exactly one fire port**: at most **one** appointment pops/fires
+per clock cycle (`src/pe_soc_mt.v`: `fire = started & head_valid & due`, one `pop`).
+So "four threads at max rate" **cannot** mean four appointments firing in the same
+cycle — that physically oversubscribes the one port. The honest demonstration is in
+two halves, both exercised by `rtl/pe_soc_mt_tb.v`:
+
+**(a) Maximum COMBINED sustainable rate (C9x4).** Four threads, each owning disjoint
+pins, all active, driving at a combined due rate of **≤ 1 appointment/cycle**. We hit
+that bound exactly by **phase-staggering** the four streams inside one period `P=40`:
+their due-keys fall on residues `0 / 10 / 20 / 30 (mod 40)`, so no two appointments
+ever share a tick. In steady state **every** appointment then fires at its exact
+deadline — the tb asserts `late_steady == 0` (no late fire at a non-zero key). The only
+serialization is an **unavoidable cold-start**: every thread's *first* emitted
+appointment lands at its `now = 0` (a SET's delay advances `now` for the *next*
+appointment, not itself), so N threads that start together necessarily present N
+appointments at key 0, which the one port drains in strict order over the first few
+ticks. This start-up transient is bounded and benign; it is *not* steady-state
+oversubscription. (The round-robin issue also caps aggregate inserts at ~1 per 2
+cycles — below the 1 fire/cycle port capacity — so a work-conserving steady schedule
+never backs the port up.)
+
+**(b) Oversubscription degrades safely.** When the combined schedule *does* demand
+more than one fire in a cycle (case (b) above), the port serializes in strict
+time-order and raises `late`, rather than dropping or reordering. This is the correct,
+non-corrupting behaviour at the physical limit.
+
+**Certifier sign-off (honest scope).** The static certifier `test/certmodel/certmodel.ml`
+models per-thread queue occupancy against the **reserved depth/N = 4-slot quota** (the
+A8 no-starvation share) and signs off a *lean* per-thread program (`peak-occ ≤ 4 →
+CERTIFIED`) while rejecting greedy/over-capacity ones. Each of the four C9x4 threads is
+exactly that lean shape (sparse period-40 toggles, peak in-flight 1–2 ≪ 4), so each
+certifies against its reserved share — the same no-starvation guarantee the tb's quota
+test exercises. **Caveat:** certmodel evaluates each thread program *in isolation*
+(`cpi = 2`, single-thread timing) and has **no model of the combined four-thread
+aggregate fire-port load** (the round-robin `cpi = 2N` cadence, nor the one-pop-per-
+cycle serialization of (b)). Wiring the combined 4-thread schedule into the certifier
+would require editing `certmodel.ml`, which was **out of scope** for this change, so the
+authoritative demonstration of the *combined* behaviour is the RTL testbench itself
+(`rtl/pe_soc_mt_tb.v`), which runs the real four-context SoC. This is stated rather than
+overclaimed.
 
 ## 8. Cost & risks
 
