@@ -72,7 +72,13 @@ unchanged → it would **not** close STA. This is the *same* structural cause as
 retiming: a single registered head + single fire port means the critical cycle always has the
 central compare + broadcast in series. A central scheme cannot escape it.
 
-**Step 2 — distributed output-compare (the real fix; the weeks-scope redesign).** Only moving
+**Step 2 — distributed output-compare (the real fix; the weeks-scope redesign). STARTED:
+the per-pin output-compare unit is built + validated** (`rtl/out_compare_unit.v` +
+`out_compare_unit_tb.v`): a standalone unit that, pre-loaded with `(fire_time, value,
+drive)`, fires LOCALLY on a wrap-safe `tb >= fire_time` compare, applying the value on
+exactly the same posedge the central design would (edge-exact, value visible at `ft+1`),
+handles overdue→`late`, and re-arms for a following edge — all 3 tb checks PASS. The core
+mechanism works; remaining integration (below) is the staged next work. Only moving
 firing *off-centre* removes the central compare+broadcast from **every** cycle, including
 back-to-back. Each pin-group gets a local, bit-exact `tb` copy (ε = 0 on-chip) and a local
 `(fire_time, value, armed)` compare register; it fires when `tb_local == fire_time` (local,
