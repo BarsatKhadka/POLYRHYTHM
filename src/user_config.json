@@ -6,8 +6,9 @@
     "dir::pifo.v",
     "dir::prog_mem_flop.v"
   ],
-  "DIE_AREA": "0 0 854.4 710.64",
-  "FP_DEF_TEMPLATE": "dir::../tt/tech/ihp-sg13cmos5l/def/tt_block_4x4_pgvdd.def",
+  "DIE_AREA": "0 0 1289.28 710.64",
+  "FP_DEF_TEMPLATE": "dir::../tt/tech/ihp-sg13cmos5l/def/tt_block_6x4_pgvdd.def",
+  "PL_TARGET_DENSITY_PCT": 40,
   "VDD_PIN": "VPWR",
   "GND_PIN": "VGND",
   "RT_MAX_LAYER": "Metal4"

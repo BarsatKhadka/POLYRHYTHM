@@ -4,19 +4,35 @@ This file previously asserted the routed STA passed at all three corners. That w
 wrong. Below are the **actual** post-PnR numbers, read from the GDS artifact.
 
 ## Authoritative: post-PnR routed STA (LibreLane/OpenROAD `55-openroad-stapostpnr`)
-Source: the gds artifact, `GDS_logs/runs/.../55-openroad-stapostpnr/<corner>/` and the
-`timing__setup__wns__corner:*` / `timing__hold__wns__corner:*` metrics. These are the
-**routed** netlist with extracted parasitics (`54-openroad-rcx`), the real sign-off STA.
+Source: the gds artifact's `55-openroad-stapostpnr/<corner>/` metrics, read by the
+**required `timing_signoff` CI gate** (`tools/ci/check_routed_timing.py`, which fails
+on any negative setup/hold slack, TNS, or slew/cap/unannotated-net violation at any
+configured corner). These are the **routed** netlist with extracted parasitics
+(`54-openroad-rcx`), the real sign-off STA. `ws` = worst slack (actual margin; `wns`
+is clipped to 0 on a passing path, so `ws` is the honest number).
 
-| Corner (V, T) | Setup WNS | Setup TNS | Hold WNS | Verdict @50 MHz |
-|---|---|---|---|---|
-| typ (1.20 V, 25 °C) | **0.00 ns** | 0 | 0 | **MET (marginal)** |
-| fast (1.32 V, −40 °C) | **−0.73 ns** | −20.0 ns | −0.068 ns | **VIOLATED** |
-| slow (1.08 V, 125 °C) | **−20.2 ns** | −20,795 ns | 0 | **VIOLATED** |
+### CURRENT — after the registered-head pipeline (commit `2a61cb7`, @50 MHz / 20 ns):
+| Corner (V, T) | Setup WS | Setup TNS | Hold WS | setup vios | Verdict @50 MHz |
+|---|---|---|---|---|---|
+| fast (1.32 V, −40 °C) | **+9.66 ns** | 0 | +0.106 | 0 | **MET** |
+| typ (1.20 V, 25 °C)  | **+4.26 ns** | 0 | +0.287 | 0 | **MET** |
+| slow (1.08 V, 125 °C) | **−5.03 ns** | −341 ns | +0.633 | 85 | **VIOLATED** |
 
-Worst slow-corner path: a flop→flop combinational path (`_32757_`→`_31785_` in the
-flattened netlist). Large max-slew violation counts at fast/slow (2.8 k / 5.6 k) point
-at under-buffered high-fanout / long comb nets. The slow corner is far from closing.
+### PRIOR — pre-pipeline (combinational head), for comparison:
+| Corner | Setup WNS | Setup TNS | Verdict |
+|---|---|---|---|
+| typ | 0.00 ns (marginal) | 0 | barely met |
+| fast | −0.73 ns | −20.0 | VIOLATED |
+| slow | −20.2 ns | −20,795 | VIOLATED |
+
+**What the pipeline bought (the architecture evolved to meet the bar).** Registering
+the PIFO min-select head pulled the tree out of series with the SoC fire/masked-write
+fabric. The effect on the **routed** STA is large: **fast went −0.73 → +9.66** (now
+MET with 9.7 ns margin), **typ 0.00 → +4.26** (comfortable), and the **slow corner
+improved 4×: −20.2 → −5.03 ns, TNS −20,795 → −341, setup violations thousands → 85**.
+Hold is MET at all three corners. The slew/cap violation counts are now 0 at every
+corner (the registered boundary let PnR buffer each side). Only the slow corner (the
+worst-case 1.08 V/125 °C) remains, by −5.03 ns.
 
 ## What this means (honest)
 - **The chip meets 50 MHz only at the typical corner, and only marginally (WNS 0.00).**
@@ -59,18 +75,36 @@ Verification of the pipelined design (all re-run, all green):
 | Full SoC | **13.42 ns (slack +6.46)** | **11.96 ns (slack +7.84)** |
 
 The SoC worst path drops ~1.46 ns and the min-select tree is now isolated behind a flop
-so PnR can buffer the PIFO and the fire fabric independently. This is cell-delay only
-(no parasitics); it is a direction indicator, **not** a closure claim.
+so PnR can buffer the PIFO and the fire fabric independently.
 
-## Honest limits — step 2 if needed: documented PVT-safe clock
-A ~1.5 ns cell-delay gain does **not** by itself erase a 20 ns *routed* slow-corner gap.
-The routed slow violation was also driven by thousands of max-slew violations (under-
-buffered high-fanout nets) and placement density, which the registered-head boundary
-helps but does not guarantee to fix. The authoritative test is a **fresh routed STA** on
-the pipelined netlist (next gds run). Until that confirms otherwise, the honest position
-stands: **PE-Chip is a typ-corner 50 MHz part; for guaranteed-across-PVT operation it
-must be clocked where the slow corner meets.** The TT clock is adjustable, so a lower
-documented clock (with its routed slack) is a valid, stated fallback — never hidden.
+## The ROUTED result (authoritative, confirmed by the gds timing gate)
+The fresh routed STA on the pipelined netlist (commit `2a61cb7`, `timing_signoff` gate)
+is the table at the top: **fast +9.66 ns MET, typ +4.26 ns MET, slow −5.03 ns VIOLATED
+(TNS −341, 85 setup vios), hold MET at all three corners, 0 slew/cap violations.** The
+registered head closed fast and typ and cut the slow violation **4× (−20.2 → −5.03 ns)**.
+
+**Where the remaining slow gap lives — interconnect, not logic.** A local slow-corner
+(1.08 V/125 °C) *cell-delay* STA on the current SoC gives a worst register-to-register
+path of **18.9 ns (+0.72 ns slack at 20 ns)** — i.e. the LOGIC meets 50 MHz even at the
+slow corner. The routed −5.03 ns is therefore **~6 ns of interconnect** on a high-fanout
+net (the `tb − head_key` due/compare signal fanning out to the 16 masked-pin write
+enables + `late`), aggravated at the slow corner. More *pipelining* would not reliably
+fix an interconnect/fanout problem; buffering, fanout reduction (e.g. registering the
+fanout signal), lower placement density, or a relaxed clock would.
+
+## Honest position / submission clock
+**TEMPO signs off 50 MHz at the typ and fast corners with margin (+4.26 / +9.66 ns), and
+misses the worst-case slow corner (1.08 V, 125 °C) by 5.03 ns.** For GUARANTEED operation
+across all PVT corners the clock must be relaxed to where the slow path (~25 ns routed)
+meets — about **40 MHz (25 ns)** or, with prudent margin for the extreme corner, ~37 MHz;
+the TT clock is adjustable, so this is a one-line `info.yaml` `clock_hz` change. We state
+this rather than hide it, and we do **not** force the timing gate green by quietly lowering
+the clock: the gate is **correctly RED at slow-50 MHz**, which is the honest truth. The
+slow gap being interconnect/fanout (logic already meets 50 MHz at slow) means it is also
+closable at 50 MHz by registering the one high-fanout fire-compare net — a de-risked next
+lever, since the head-register stage already proved the method and took slow from −20 to
+−5 ns. This is the balanced, honest state: a 50 MHz typ/fast part, 37–40 MHz PVT-safe,
+with a clear and small path to 50 MHz-all-corners.
 
 ## I/O paths
 Excluded throughout — CMOS5L pads uncharacterised (organizer constraint). The

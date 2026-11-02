@@ -15,8 +15,8 @@ the explicit GAP list. Regenerate: `bash tools/ci/gen_reqmatrix.sh`.
 
 | Status | Count |
 |--------|-------|
-| CONFIRMED (✅) | 76 |
-| PARTIAL (🟡)   | 23 |
+| CONFIRMED (✅) | 79 |
+| PARTIAL (🟡)   | 20 |
 | GAP (⬜)       | 0 |
 | **Total checklist requirements (A1–I6)** | **99** |
 
@@ -57,7 +57,7 @@ rather than silently missing._
 | B1 | (P0) | Timing as data, both directions | CONFIRMED | `test/edge_recognize` `test/eth_10baset`  |
 | B2 | (P0) | One spec, two firmwares, one chip | PARTIAL | `test/loopback_rtl` `test/loopback`  |
 | B3 | (P0) | Certified timing in the toolchain | CONFIRMED | `test/schedcert` `test/certmodel`  |
-| B4 | (P1) | Provable temporal isolation | CONFIRMED | `formal/noninterference_z3.py` `rtl/pe_soc_mt_tb.v`  |
+| B4 | (P1) | Provable temporal isolation | CONFIRMED | `formal/noninterference_z3.py` `formal/temporal_isolation_z3.py`  |
 | B5 | (P1) | Firmware-calibrated pad skew | CONFIRMED | (see ROADMAP B5) |
 | B6 | (P1) | Built-in self-test of any protocol | CONFIRMED | `test/bist`  |
 | B7 | (P1) | Timing diagram in, firmware out | CONFIRMED | `test/wavedrom`  |
@@ -77,7 +77,7 @@ rather than silently missing._
 | C6 | (P1, stretch) | 10BASE-T, on chip | PARTIAL | `test/eth_10baset`  |
 | C7 | (P1) | Breadth to 40+ protocols in 8+ families | CONFIRMED | `test/breadth2`  |
 | C8 | (P0) | Role matrix | CONFIRMED | `test/both_roles` `tools/ci/gen_rolematrix.sh`  |
-| C9 | (P0) | Concurrency demonstrations | PARTIAL | `rtl/pe_soc_mt_tb.v` `test/a8emu`  |
+| C9 | (P0) | Concurrency demonstrations | CONFIRMED | `rtl/pe_soc_mt_tb.v` `test/a8emu`  |
 | C10 | (P0) | Pin and Pmod map | CONFIRMED | (see ROADMAP C10) |
 
 ### Workstream D — toolchain and the flexibility proof
@@ -99,16 +99,16 @@ rather than silently missing._
 |----|----------|-------------|--------|-------------------|
 | E0 | (P0\) | - ✅ **E0 \(P0\) Verification plan and traceability.** A written plan listing every requirement and the checks covering it. *Now: `docs/verification_plan.md` catalogues **116 requirements** (99 checklist items + 10 execution_spec policies + 7 FAQ criteria) in a requirement × check × status matrix — 7 CONFIRMED, 50 PARTIAL, 59 GAP — with a gaps list and a regeneration recipe.* Done when: the matrix is CI-generated and no requirement is uncovered | CONFIRMED | (see ROADMAP E0) |
 | E1 | (P0) | End-to-end timely delivery | PARTIAL | `formal/sby`  |
-| E2 | (P0) | Queue correctness, unbounded | PARTIAL | `formal/sby`  |
+| E2 | (P0) | Queue correctness, unbounded | PARTIAL | `formal/minsel_z3.py` `formal/pifo_z3.py`  |
 | E3 | (P0) | - ✅ **E3 (P0) From fully symbolic initial flops, `rst_n` reaches the defined state in bounded cycles. *Done for the control/queue: `formal/reset_proof.sh` proves (yosys SAT, symbolic start) that one `clear` cycle forces sequencer pc/now, PIFO head_valid/any_valid, and occ to their reset values.* *DONE: `formal/lint_xprop/xprop.sh` seals the flop-memory-X concern -- loads firmware (load-before-run), runs, and a per-cycle monitor confirms NO X/Z on `uo_out` across the whole run (UART 0x55 decodes); with the SMT `reset_proof.sh` (symbolic start -> defined state) this closes reset-from-any-state.* | CONFIRMED | `formal/reset_proof.sh` `formal/lint_xprop/xprop.sh`  |
 | E4 | (P0) | Progress | CONFIRMED | `formal/progress_z3.py` `formal/sby`  |
 | E5 | (P0) | Decoder equals ISA, v2 | CONFIRMED | `test/v2equiv`  |
-| E6 | (P0) | Formal equivalence through the flow | PARTIAL | `yosys equiv_induct` `formal/sby`  |
-| E7 | (P1) | Temporal isolation proof | PARTIAL | `formal/noninterference_z3.py`  |
+| E6 | (P0) | Formal equivalence through the flow | PARTIAL | `yosys equiv_induct` `formal/minsel_z3.py`  |
+| E7 | (P1) | Temporal isolation proof | CONFIRMED | `formal/noninterference_z3.py` `formal/temporal_isolation_z3.py`  |
 | E8 | (P1) | Symbolic inverse | CONFIRMED | `formal/inverse_symbolic.py`  |
 | E9 | (P1) | Certifier soundness | CONFIRMED | `test/certsound`  |
 | E10 | (P1) | Compiler translation validation | CONFIRMED | `test/compile_smt`  |
-| E11 | (P0) | Third-party bus models | PARTIAL | `test/cocotbext` `test/uartgen`  |
+| E11 | (P0) | Third-party bus models | CONFIRMED | `test/cocotbext` `test/uartgen`  |
 | E12 | (P0) | sigrok decoding in CI | CONFIRMED | `test/sigrok/run_sigrok.sh` `test/sigrok/gen_i2c_capture.py`  |
 | E13 | (P0) | Vendor device models | PARTIAL | `test/vendor_models`  |
 | E14 | (P0) | Electrical behavior models | CONFIRMED | `test/electrical/electrical_models.v` `test/electrical_chip`  |
