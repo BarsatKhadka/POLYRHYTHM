@@ -50,15 +50,15 @@ closed with real evidence:
   inverse is proven symbolically (z3) and exhaustively (69,136 payloads).
 - **≥2 independent oracles per core bus**: our spec recogniser + third-party cocotbext UART/SPI/I2C
   decoders on the real RTL, + a sigrok cross-check.
-- **Timing — 50 MHz CLOSED at all corners** (setup+hold): **fast +10.41, typ +8.97, slow +3.35 ns**,
-  TNS 0, DRC/LVS clean. Journey: −20.2 (un-tuned) → −4.49 (registered head + PD) → a worst-path analysis
-  proved the wall was the PIFO 16-way **min-select tree** (not the fire broadcast — all top-20 worst
-  endpoints were head payload). Fixes: a **sorted shift-register PIFO** (cell[0]=min, no tree) →−0.32; a
-  **precomputed `due`** (differential countdown, subtract off the fire path, edge-exact) →+0.79;
-  **any_valid=cell[0].valid** (removes the last nor4) →+3.35. Fully re-verified (differential 20k, mutation
-  5/5, new z3 proof, SoC tbs, pulse/loopback RTL+netlist, mt, dune runtest, certsound 1M). 2 residual
-  max-slew flags at slow (−0.29, internal, STA-included) being cleared by a PD pass; the gate is never
-  force-greened. See `docs/timing_redesign.md` + `docs/sta_report.md`.
+- **Timing — 50 MHz CLOSED at all corners, `timing_signoff` gate PASS**: **fast +10.01, typ +8.73, slow
+  +3.57 ns**, TNS 0, **0 slew/cap**, DRC/LVS clean. Journey: −20.2 (un-tuned) → −4.49 (registered head +
+  PD) → a worst-path analysis proved the wall was the PIFO 16-way **min-select tree** (not the fire
+  broadcast — all top-20 worst endpoints were head payload). Fixes: a **sorted shift-register PIFO**
+  (cell[0]=min, no tree) →−0.32; a **precomputed `due`** (differential countdown, subtract off the fire
+  path, edge-exact) →+0.79; **any_valid=cell[0].valid** →+3.35; `late`-via-equality + wire-length 500
+  cleared the last marginal post-route slew to **0** → **gate PASSES (+3.57)**. First fully-green routed
+  sign-off, never force-greened. Fully re-verified (differential 20k, mutation 5/5, new z3 proof, SoC tbs,
+  pulse/loopback RTL+netlist, mt, dune runtest, certsound 1M). See `docs/timing_redesign.md` + `docs/sta_report.md`.
 - **41 protocols** across 6 families, each checked by an independent oracle; reprogrammable at chip level.
 
 The remaining open items (🟡), honestly: **timing closure at the slow PVT corner** (fast+typ meet 50 MHz;
