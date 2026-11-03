@@ -129,7 +129,8 @@ module tt_um_barsat_pe_chip (
   // 2^31-tick horizon (proven in formal/wrap_safe_time_z3.py). This replaces the
   // plain `tb >= head_key`, which broke once the 16-bit counter wrapped. `late` is a
   // sticky host-visible flag recording that an appointment fired after its deadline.
-  wire [31:0] tb_diff = tb - head_key;     // kept only for the `late` (overdue) status flag
+  // (the old `tb - head_key` subtract for the late flag is gone -- see the `late` assignment:
+  //  fire already implies due (tb>=head_key), so overdue is just tb != head_key, no subtract.)
   // PRECOMPUTED due (slow-corner closer): the 32-bit `tb - head_key` subtract used to sit on the
   // fire path (fire -> pop -> queue), the last logic-depth limiter. We instead REGISTER `due` a
   // cycle ahead: the PIFO exports next_head_key (what cell[0] becomes next cycle), and we compute
@@ -196,7 +197,7 @@ module tt_um_barsat_pe_chip (
         if (head_mode == 2'b10) uio_oe_r <= uio_oe_r & ~head_mask[15:8];  // HIZ: release
         else                    uio_oe_r <= uio_oe_r |  head_mask[15:8];  // DRIVE: own
       end
-      if (fire && tb_diff != 32'b0) late <= 1'b1;   // fired after its deadline (overdue)
+      if (fire && (tb != head_key)) late <= 1'b1;   // fired after its deadline (overdue; fire=>due)
       // A11 read-while-drive: compare what we drive on the bidirectional (uio) pins
       // against what we read back (synchronized). A driven uio pin whose actual level
       // differs from intended means another device is pulling the shared line --
