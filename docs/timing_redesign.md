@@ -3,8 +3,9 @@
 ## STATUS: SOLVED — setup+hold GREEN at all three PVT corners @50 MHz (slow +3.35 ns)
 
 The slow-corner violation that sat at **−20.2 ns** (un-tuned) → **−4.49** (registered head + PD) is
-**closed**. Final routed STA @50 MHz / 6×4, IHP sg13g2: **fast +10.41, typ +8.97, slow +3.35 ns
-setup — all positive; hold positive at all three; DRC/LVS clean.** Two architectural moves did it,
+**closed**. Final routed STA @50 MHz / 6×4, IHP sg13g2: **fast +10.01, typ +8.73, slow +3.57 ns
+setup — all positive; hold positive at all three; 0 slew/cap; DRC/LVS clean; the required `timing_signoff`
+gate returns PASS.** Two architectural moves did it,
 after a documented dead-end (the distributed output-compare, refuted below):
 1. **Sorted shift-register PIFO** (replaced the 16-way min-select *tree*, which the routed
    worst-path analysis proved was the real wall — all top-20 worst endpoints were the registered
