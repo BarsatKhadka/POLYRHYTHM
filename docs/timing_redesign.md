@@ -281,6 +281,52 @@ edge-timing suite `wrap`/`setm`/`a3`/`a13`/`pulse_loopback` + fuzz (RTL==emu) + 
 `timing_signoff` to confirm slow closes at 50 MHz. The gate stays honestly red until a
 corner genuinely passes.
 
+## DEFINITIVE diagnosis (corrects the two-front framing above) — it is the min-select, coupled to the subtract
+After the distributed/relay hardens, I read the *central* design's worst-path endpoints directly, and the
+earlier "broadcast is the worst path" premise was **wrong**. In the central 6×4 harden, **all top-20 worst
+setup endpoints are the PIFO head payload** — `head_mask` (10), `head_values` (7), `head_mode` (2),
+`head_kind` (1); **zero are pins.** The fire→pin broadcast is not even in the top 20. The real −4.53 path is:
+
+> `tb` → (SoC) 32-bit `tb − head_key` subtract → `due`/`fire` → (into PIFO) `pop` → `eff_valid` pop-mask
+> → 16-way 32-bit min-select **tree** → payload mux → `head_*_r`.
+
+i.e. the time-base subtract is **in series with** the min-select tree in one cycle. That single coupled path
+is the slow-corner wall — not the broadcast, and not two independent fronts.
+
+### Everything simple was tried and refuted (the full routed ledger — 6 hardens)
+| # | change | tile | slow WS | why it failed |
+|---|---|---|---|---|
+| 0 | central (SUBMISSION) | 6×4 | **−4.53** | baseline; subtract+min-select coupled path |
+| 1 | distributed, shared `tb` | 4×4 | −5.81 | 1-bit fire broadcast → 32-bit tb broadcast |
+| 2 | distributed, replicated counters | 4×4 | DPL fail | +512 flops overflow 4×4 (area) |
+| 3 | distributed, replicated counters | 6×4 | −6.14 | fits; min-select exposed + congested |
+| 4 | Front-2 relay (register pin-write) | 6×4 | −5.13 | splits the *broadcast*, not the subtract→tree path |
+| 5 | payload-carry through tree | 6×4 | **−7.41** | carrying 34 bits × 4 levels *widens* the tree — worse than the 16:1 mux it removed |
+| — | register-pop (split subtract from tree) | — | (analysis) | **double-pops**: `fire` is a level + delayed pop makes the lingering head fire twice |
+
+### The one correct fix — a TOP-2 pipelined min-select (the focused, multi-day next step)
+The subtract→pop→tree must be same-cycle for single-pop correctness (register-pop double-pops), and the tree
+itself is the depth. The fix that breaks the coupling *without* breaking single-pop: **maintain the top two
+entries (head + next) in registers.** On a pop, *promote* `next → head` (a cheap register move on the
+critical `subtract → fire → promote` path — short), and recompute the new `next` (and the 2nd-best) from the
+full 16-way tree **in the background, pipelined over 2 cycles** (off the critical path, since `next` isn't
+needed until the cycle after the next pop). This is the MCU/output-compare "a few channels ready, refill
+behind" pattern applied to the queue head.
+- **Critical path after:** `tb − head_key` subtract → `fire` → promote (register move). The 16-way tree +
+  payload mux move off-critical (pipelined), so the −4.53 path is cut roughly in half.
+- **Correctness obligations (why it is multi-day, not a drop-in):** an insert with a key smaller than the
+  current `head`/`next` must slot into the top-2 correctly; the pipelined refill must keep up with 1 pop/cycle
+  (serialized same-time appointments — the SETM later-wins pattern); ties break by issue order across the
+  head/next/tree boundary. It must re-pass `pifo_diff` (20k), `pifo_mutation` (5/5), `minsel_z3`, `pifo_z3`,
+  and the `sby` k-induction/BMC — the queue is the formally-verified core, so this is a deliberate,
+  sign-off-gated redesign, scoped here precisely and **not** attempted unattended in a rushed session.
+
+**Session outcome:** the slow-corner bottleneck is now *exactly* located (subtract-in-series-with-min-select,
+terminating at the head payload), every simple lever is refuted with a specific routed/analytic reason, and
+the one correct fix (top-2 pipelined min-select) is precisely designed with its proof obligations. The
+submission stays central@6×4 (−4.53, 50 MHz MET typ+fast), gate honestly red at slow-50 MHz. The 6 routed
+runs are archived in `docs/timing_runs/`.
+
 ## Sources
 - PTP / IEEE 1588 timing-accurate actuation; "act at T" future-timestamp + actuator-delay
   lead-time compensation (industrial automation, precision-agriculture control).

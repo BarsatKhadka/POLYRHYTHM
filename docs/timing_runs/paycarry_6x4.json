@@ -1,0 +1,63 @@
+{
+  "status": "FAIL",
+  "errors": [
+    "timing__setup__ws__corner:nom_slow_1p08V_125C = -7.410055001560418; expected >= 0",
+    "timing__setup__wns__corner:nom_slow_1p08V_125C = -7.410055001560418; expected >= 0",
+    "timing__setup__tns__corner:nom_slow_1p08V_125C = -517.2001497912947; expected 0",
+    "timing__setup_vio__count__corner:nom_slow_1p08V_125C = 85; expected 0",
+    "design__max_slew_violation__count__corner:nom_slow_1p08V_125C = 3; expected 0"
+  ],
+  "corners": {
+    "nom_fast_1p32V_m40C": {
+      "timing__setup__ws": 8.859429884917608,
+      "timing__hold__ws": 0.11374795871613362,
+      "timing__setup__wns": 0,
+      "timing__hold__wns": 0,
+      "timing__setup__tns": 0,
+      "timing__hold__tns": 0,
+      "timing__setup_vio__count": 0,
+      "timing__hold_vio__count": 0,
+      "design__max_slew_violation__count": 0,
+      "design__max_cap_violation__count": 0,
+      "timing__unannotated_net_filtered__count": 0
+    },
+    "nom_slow_1p08V_125C": {
+      "timing__setup__ws": -7.410055001560418,
+      "timing__hold__ws": 0.6229342773485964,
+      "timing__setup__wns": -7.410055001560418,
+      "timing__hold__wns": 0,
+      "timing__setup__tns": -517.2001497912947,
+      "timing__hold__tns": 0,
+      "timing__setup_vio__count": 85,
+      "timing__hold_vio__count": 0,
+      "design__max_slew_violation__count": 3,
+      "design__max_cap_violation__count": 0,
+      "timing__unannotated_net_filtered__count": 0
+    },
+    "nom_typ_1p20V_25C": {
+      "timing__setup__ws": 2.8477292441301674,
+      "timing__hold__ws": 0.2919450319683178,
+      "timing__setup__wns": 0,
+      "timing__hold__wns": 0,
+      "timing__setup__tns": 0,
+      "timing__hold__tns": 0,
+      "timing__setup_vio__count": 0,
+      "timing__hold_vio__count": 0,
+      "design__max_slew_violation__count": 0,
+      "design__max_cap_violation__count": 0,
+      "timing__unannotated_net_filtered__count": 0
+    }
+  },
+  "sources": {
+    "state_out.json": {
+      "path": "runs/wokwi/55-openroad-stapostpnr/state_out.json",
+      "sha256": "6c4b143e4235e53d5d9d406858c58d6ba9b9a94b646ede6aa2cdf8bbc601ea90"
+    },
+    "config.json": {
+      "path": "runs/wokwi/55-openroad-stapostpnr/config.json",
+      "sha256": "592d3570dfb5b1a14c4a1f624885ab3d390864d463f2b58ab33d7040268b3d82"
+    }
+  },
+  "clock_period_ns": 20,
+  "commit": null
+}
