@@ -393,7 +393,7 @@ against the routed-timing budget. The late flag records any appointment that mis
 \midrule
 Sequencer (8 verbs, 32-bit time) & 13{,}502 & $\sim$96\,MHz standalone \\
 Priority queue (16 entries, 34-bit payload) & 106{,}397 & min-select tree depth 4; head now registered (pipelined) \\
-\textbf{Submission SoC (single-thread, flop mem) --- full GDS, 6\texttimes4} & \textbf{306{,}601} & \textbf{routes clean, LVS/DRC clean; 50\,MHz MET at fast ($+9.47$) + typ ($+4.61$), slow $-4.53$\,ns (two-path limit; redesign refuted in 5 hardens)} \\
+\textbf{Submission SoC (single-thread, flop mem) --- full GDS, 6\texttimes4} & \textbf{306{,}601} & \textbf{routes clean, LVS/DRC clean; 50\,MHz MET at fast ($+9.47$) + typ ($+4.61$), slow $-4.53$\,ns (min-select-limited; redesign refuted in 6 hardens)} \\
 Multi-thread SoC (4 threads + reserved queue quota) & 445{,}052 & synthesizes; $\sim$49\% at 6\texttimes4 (the concurrency variant) \\
 \bottomrule
 \end{tabularx}
@@ -451,24 +451,29 @@ emit/recognise round-trips on \emph{both} RTL and the gate netlist, the four-thr
 million-program certifier-soundness check, and the 20{,}000-op queue differential. Functionally the
 decoupling works and is edge-exact.
 
-Then we took it to routed silicon --- and report the honest negative result. Across \emph{five} routed
-hardens the redesign is consistently \emph{worse} than the central design (distributed with a shared time
-base: slow $-5.81$; with a replicated per-pin counter: overflows 4\texttimes4 on area, and $-6.14$ at
-6\texttimes4; a single relay stage: $-5.13$; central at 6\texttimes4: $-4.53$, the best). The worst paths
-told us why, and the finding is the real contribution here: the slow-corner wall is \emph{two
-co-limiting, congestion-coupled deep paths} --- the center$\to$perimeter fire broadcast ($\approx-4.5$) and,
-right behind it, the queue's 32-bit 16-way min-select tree ($\approx-5$ to $-6$ when exposed). Distributing
-the firing only \emph{moves} the bottleneck between them: removing the broadcast exposes the min-select, and
-the extra per-pin area \emph{congests} that tree and makes it worse. Geometrically there is no free lunch ---
-\emph{something} timing-relevant crosses center$\to$perimeter every cycle (the fire bit, or a wider time
-base), so a single lever cannot win. Closing 50\,MHz at the slow corner therefore requires genuinely
-\emph{pipelining both} paths (a two-stage min-select with in-flight-pop threading, and grouped regional
-output relays), a deliberate two-front change to the formally-verified queue --- scoped, with its exact
-hazards, in \texttt{docs/timing\_redesign.md}, and not something to ship half-done. The decoupling of
-shared out-of-order \emph{scheduling} from per-pin \emph{firing} remains a clean idea (it is functionally
-exact), but on a tile-sized die its physical cost does not pay off, and we say so plainly. Until a routed
-corner genuinely passes, the required \texttt{timing\_signoff} gate stays \emph{red at slow-50\,MHz}: we
-never force it green. The current submission is the central design at 6\texttimes4, shipping 50\,MHz MET at
+Then we took it to routed silicon across \emph{six} hardens --- and the data overturned our own premise,
+which is the real contribution here. Every architectural variant is \emph{worse} than the central design
+(distributed, shared time base: slow $-5.81$; replicated per-pin counter: overflows 4\texttimes4 on area,
+$-6.14$ at 6\texttimes4; a relay stage: $-5.13$; carrying the payload through the tree: $-7.41$; central at
+6\texttimes4: $-4.53$, the best). Reading the central design's actual worst-path \emph{endpoints} settled it:
+all twenty of the worst are the queue's registered head \emph{payload} (\texttt{head\_mask},
+\texttt{head\_values}, \texttt{head\_mode}, \texttt{head\_kind}) --- \emph{not a single pin}. The
+center$\to$perimeter fire broadcast we had been attacking is not even in the top twenty. The true critical
+path is the time-base subtract \emph{in series with} the min-select tree: \texttt{tb}\,$\to$\,the 32-bit
+\texttt{tb}$-$\texttt{head\_key} compare\,$\to$\,\texttt{fire}\,$\to$\,\texttt{pop}\,$\to$\,the 16-way
+32-bit min-select\,$\to$\,the payload mux\,$\to$\,the head register. Distributing the firing can only make
+this worse (it adds area that congests the very tree that is the bottleneck), and the obvious decouplings
+fail for concrete reasons we verified: a register between the subtract and the tree \emph{double-pops}
+(\texttt{fire} is a level and the lingering head fires twice), and carrying the payload through the tree
+\emph{widens} it. The one fix that breaks the coupling without breaking single-pop is a \emph{top-2 pipelined
+min-select} --- keep the head and the next-smallest in registers, promote \texttt{next}$\to$\texttt{head} on
+a pop (a cheap register move, the only thing left on the critical path), and recompute the new \texttt{next}
+from the full tree in the background over two cycles. That is a deliberate, sign-off-gated redesign of the
+formally-verified queue (it must re-pass the 20{,}000-op differential, the mutation suite, and the z3/sby
+proofs), scoped precisely in \texttt{docs/timing\_redesign.md} --- not something to ship half-done. The
+decoupling of shared scheduling from per-pin firing remains functionally exact and correct; it simply does
+not pay for itself physically on a tile-sized die, and we say so plainly. Until a routed corner genuinely
+passes, the required \texttt{timing\_signoff} gate stays \emph{red at slow-50\,MHz}: we never force it green. The current submission is the central design at 6\texttimes4, shipping 50\,MHz MET at
 fast ($+9.47$) and typ ($+4.61$) --- the realistic operating corners --- with the slow corner ($-4.53$)
 stated honestly as the caveat; the documented guaranteed-across-PVT fallback is a $\sim$37\,MHz clock (a
 one-line, adjustable Tiny Tapeout change) that closes all three corners with margin. The
