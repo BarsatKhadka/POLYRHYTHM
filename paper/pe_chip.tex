@@ -70,7 +70,7 @@ overruns. The whole chip loads firmware over SPI and emits correct output in sim
 \emph{different} firmwares without any RTL change, three protocols run at once on separate threads each
 decoded independently, and the placed-and-routed layout passes the real Tiny Tapeout flow clean on IHP
 130\,nm with \textbf{setup and hold timing closed at all three PVT corners at 50\,MHz} (slow-corner
-$+3.35$\,ns, from an un-tuned $-20.2$) --- the closure came from redesigning the priority queue as a sorted
+$+3.57$\,ns, from an un-tuned $-20.2$; the required routed-timing gate passes) --- the closure came from redesigning the priority queue as a sorted
 shift-register and precomputing the fire decision, after the routed worst-path data overturned our first
 hypothesis. We were deliberate about the difference between what is \emph{proven}, what is \emph{tested}, and
 what is still \emph{future}, and we credit the prior systems (ARTIQ, XMOS, GPIOCP, Timing-Accurate GPIO)
@@ -396,7 +396,7 @@ against the routed-timing budget. The late flag records any appointment that mis
 \midrule
 Sequencer (8 verbs, 32-bit time) & 13{,}502 & $\sim$96\,MHz standalone \\
 Priority queue (16 entries, 34-bit payload) & --- & \emph{sorted shift-register} (cell[0] is always the min; pop = shift, insert = parallel compare-and-shift) --- replaced the min-select tree \\
-\textbf{Submission SoC (single-thread, flop mem) --- full GDS, 6\texttimes4} & \textbf{358{,}775} & \textbf{routes clean, LVS/DRC clean; 50\,MHz setup+hold MET at ALL THREE corners: fast $+10.41$, typ $+8.97$, slow $+3.35$\,ns} \\
+\textbf{Submission SoC (single-thread, flop mem) --- full GDS, 6\texttimes4} & \textbf{358{,}775} & \textbf{routes clean, LVS/DRC clean, 0 slew; 50\,MHz setup+hold MET at ALL THREE corners (gate PASS): fast $+10.01$, typ $+8.73$, slow $+3.57$\,ns} \\
 Multi-thread SoC (4 threads + reserved queue quota) & 445{,}052 & synthesizes; $\sim$49\% at 6\texttimes4 (the concurrency variant) \\
 \bottomrule
 \end{tabularx}
@@ -447,22 +447,22 @@ so firing is a single registered bit, not a subtract --- and it is edge-exact (t
 the old combinational \texttt{due} on the same tick, so every fire lands on the identical cycle; all
 testbenches confirm). Slow $-0.32 \to +0.79$\,ns.
 \item \textbf{\texttt{any\_valid} = \texttt{cell[0].valid}} (sound by the packed invariant, which we prove)
-removes the last slow 16-way \texttt{nor}-reduction. Slow $+0.79 \to +3.35$\,ns.
+removes the last slow 16-way \texttt{nor}-reduction. Slow $+0.79 \to +3.35$\,ns. A final wire-length pass clears the last marginal post-route slew flags to zero: slow $\to +3.57$\,ns, \emph{0 slew}.
 \end{itemize}
 
-The result is \textbf{setup and hold positive at all three PVT corners at 50\,MHz --- fast $+10.41$, typ
-$+8.97$, slow $+3.35$\,ns, TNS zero everywhere, DRC and LVS clean} --- from an un-tuned $-20.2$\,ns. The
+The result is \textbf{the required \texttt{timing\_signoff} gate returning PASS: setup and hold positive at all
+three PVT corners at 50\,MHz --- fast $+10.01$, typ $+8.73$, slow $+3.57$\,ns, TNS zero, 0 slew/cap, DRC and
+LVS clean} --- from an un-tuned $-20.2$\,ns. The
 new queue is re-verified on the new structure, not grandfathered: the 20{,}000-op differential against an
 independent reference rewritten for the sorted/one-cycle semantics (plus a seeded multi-million-op stress
 campaign), the mutation suite (five shift-register-specific mutants, all killed), a \emph{new} unbounded z3
 proof (the sorted-packed invariant is inductive, the head is the minimum, occupancy is exact, nothing is
 lost), every whole-chip testbench, the pulse- and clocked-loopback round-trips on \emph{both} RTL and the
 gate netlist, the four-thread concurrency, \texttt{dune runtest} over the 41 protocols, and the
-million-program certifier-soundness check. Two residual max-transition (slew) flags on an internal logic
-cone are carried as a \emph{documented waiver}: they are already included in the STA (setup is $+3.35$
-\emph{with} them, so they cause no timing failure), and the physical levers that would force them to zero
-pushed the router into congestion --- clearing two marginal slew flags is not worth distorting the layout,
-so we state them rather than force-fit. The gate is never force-greened.
+million-program certifier-soundness check. The required routed-timing gate returns a clean PASS --- zero
+negative slack, zero slew/cap violations, zero TNS, at every corner --- never force-greened; getting the
+last marginal post-route slew flags to zero needed a middling wire-length-repair setting (500: tighter
+over-buffers into routing congestion, looser leaves a few flags).
 The
 four-thread concurrency variant is functionally verified and synthesizes at 445\,k\,\um{} ($\sim$73\% on
 4\texttimes4); it is the design that would ship on a larger tile. A scaling study
