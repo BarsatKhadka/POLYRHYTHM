@@ -67,7 +67,7 @@ run "Generated ISA manual == single ISA definition (D2)"              1 \
 run "z3: atomic masked multi-pin write algebra (A2)"                  1 "$PY" formal/atomic_multipin_z3.py
 run "z3: wrap-safe serial-number fire rule (A1)"                      1 "$PY" formal/wrap_safe_time_z3.py
 run "z3: backpressure no-loss/dup/reorder (A5)"                       1 "$PY" formal/backpressure_z3.py
-run "z3: PIFO min-select returns the min valid key (E2)"              1 "$PY" formal/minsel_z3.py
+run "z3: sorted shift-register PIFO correct (head=min, inductive) (E2)" 1 "$PY" formal/pifo_sorted_z3.py
 
 # --- third-party sigrok oracles (best-effort: SKIP if sigrok-cli absent) -----
 run "E12: sigrok UART + SPI oracle"                                   0 bash test/sigrok/run_sigrok.sh
