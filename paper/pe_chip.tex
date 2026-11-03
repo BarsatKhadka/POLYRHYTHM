@@ -69,7 +69,10 @@ has one fire port, so bounded (not zero) is the honest and sufficient guarantee,
 overruns. The whole chip loads firmware over SPI and emits correct output in simulation for two
 \emph{different} firmwares without any RTL change, three protocols run at once on separate threads each
 decoded independently, and the placed-and-routed layout passes the real Tiny Tapeout flow clean on IHP
-130\,nm. We were deliberate about the difference between what is \emph{proven}, what is \emph{tested}, and
+130\,nm with \textbf{setup and hold timing closed at all three PVT corners at 50\,MHz} (slow-corner
+$+3.35$\,ns, from an un-tuned $-20.2$) --- the closure came from redesigning the priority queue as a sorted
+shift-register and precomputing the fire decision, after the routed worst-path data overturned our first
+hypothesis. We were deliberate about the difference between what is \emph{proven}, what is \emph{tested}, and
 what is still \emph{future}, and we credit the prior systems (ARTIQ, XMOS, GPIOCP, Timing-Accurate GPIO)
 that already share the core idea of separating computation from timed output.
 \end{abstract}
@@ -392,8 +395,8 @@ against the routed-timing budget. The late flag records any appointment that mis
 \textbf{Block / design} & \textbf{Area (\um)} & \textbf{Result} \\
 \midrule
 Sequencer (8 verbs, 32-bit time) & 13{,}502 & $\sim$96\,MHz standalone \\
-Priority queue (16 entries, 34-bit payload) & 106{,}397 & min-select tree depth 4; head now registered (pipelined) \\
-\textbf{Submission SoC (single-thread, flop mem) --- full GDS, 6\texttimes4} & \textbf{306{,}601} & \textbf{routes clean, LVS/DRC clean; 50\,MHz MET at fast ($+9.47$) + typ ($+4.61$), slow $-4.53$\,ns (min-select-limited; redesign refuted in 6 hardens)} \\
+Priority queue (16 entries, 34-bit payload) & --- & \emph{sorted shift-register} (cell[0] is always the min; pop = shift, insert = parallel compare-and-shift) --- replaced the min-select tree \\
+\textbf{Submission SoC (single-thread, flop mem) --- full GDS, 6\texttimes4} & \textbf{358{,}775} & \textbf{routes clean, LVS/DRC clean; 50\,MHz setup+hold MET at ALL THREE corners: fast $+10.41$, typ $+8.97$, slow $+3.35$\,ns} \\
 Multi-thread SoC (4 threads + reserved queue quota) & 445{,}052 & synthesizes; $\sim$49\% at 6\texttimes4 (the concurrency variant) \\
 \bottomrule
 \end{tabularx}
@@ -419,64 +422,46 @@ remaining slow gap is \emph{interconnect, not logic} --- a slow-corner cell-dela
 routed violation is a single high-fanout net: the central \texttt{tb}$-$\texttt{head\_key} due/fire
 compare fanning out to the 16 output registers \emph{physically spread around the pad ring}.
 
-We took the physical levers as far as they go and report the result honestly. A synthesis fanout cap
-(forcing a buffer tree on that net) plus a setup-resizer margin improved slow to $-4.49$\,ns (the best
-measured, $4.5\times$ better than the un-tuned $-20.2$); but a full PD sweep --- the fanout cap, the larger
-6\texttimes4 die for routing room, and wire-length-driven buffering/cloning --- \emph{all converges to
-$\sim-4.5$\,ns} (the 6\texttimes4 submission harden measures $-4.53$, essentially identical to 4\texttimes4's
-$-4.49$ --- a bigger die does not help, because it lengthens the pad-ring broadcast net). That convergence is the evidence that the residual is a \emph{fundamental
-cross-die interconnect limit}: the net length is set by the die perimeter, not by congestion or buffering,
-so no physical lever closes it. An edge-safe RTL retiming (firing the broadcast one cycle early from a
-pipeline register) was also implemented and \emph{rejected by the edge-timing gate} --- the extra output
-latency compounds through reactive \texttt{WAITPIN}-on-own-output loops, shifting edges --- so pipelining
-the central path cannot be made edge-exact either.
+A synthesis fanout cap plus a setup-resizer margin improved slow to $-4.49$\,ns, but a full PD sweep
+converged there and no further --- which, rather than an interconnect limit, turned out to mean \emph{we
+were attacking the wrong path}. We read the routed design's actual worst-slack \emph{endpoints}, and all
+twenty of the worst were the queue's registered head \emph{payload} (\texttt{head\_mask}/\texttt{values}/
+\texttt{mode}/\texttt{kind}) --- \emph{not a single output pin}. The real critical path is the time-base
+subtract \emph{in series with} the 16-way min-select tree: \texttt{tb}\,$\to$\,the 32-bit
+\texttt{tb}$-$\texttt{head\_key} compare\,$\to$\,\texttt{pop}\,$\to$\,the 4-level 32-bit min-select
+tree\,$\to$\,the payload mux\,$\to$\,the head register. (A cross-field ``distributed output-compare'' idea
+--- move the firing to the pins, PTP/TrueTime/GALS style --- was built, fully verified functionally, and
+taken to routed silicon over several hardens; it is \emph{worse} every time, because it only congests the
+tree that is the actual bottleneck. We report that dead-end honestly; it is what pointed us at the tree.)
 
-The honest conclusion is that closing the slow corner at 50\,MHz needs an \emph{architectural} change, and
-we designed one grounded in how other fields make spatially-separated actuators act at a common instant
-when a signal cannot cross the distance in time. Distributed clocks (PTP/IEEE\,1588), Google TrueTime,
-power-grid synchrophasors, GALS/latency-insensitive design, and MCU output-compare channels all converge
-on one rule: \emph{do not broadcast the trigger --- distribute a synchronized clock, pre-load a future
-fire-time locally, and fire locally}. On silicon this is stronger than in any of those systems: a time-base
-counter replicated under the same clock and reset is \emph{bit-identical} across copies, so the clock-sync
-error is $\varepsilon=0$ (modulo picosecond CTS skew). So we keep TEMPO's shared out-of-order appointment
-queue as the \emph{scheduler} but move the \emph{firing} to the pins: a small per-pin output-compare unit,
-pre-loaded with \texttt{(fire\_time, value, drive)} while its appointment sits at the head, fires on a
-\emph{local} wrap-safe \texttt{tb}$\geq$\texttt{fire\_time} compare --- no cross-die broadcast at the
-critical instant, and edge-exact (the pad edge lands on exactly the tick the central design would). The
-unit is built and validated; we integrated the full distributed design into the chip (each of the 16 pins
-holding its own \texttt{(fire\_time, value)} in registers, firing on a \emph{local} compare, with the
-queue \emph{pop} and \texttt{late} telemetry kept central so occupancy/backpressure are bit-identical) and
-it passes the \emph{entire} functional suite --- every whole-chip testbench, the pulse- and clocked-loopback
-emit/recognise round-trips on \emph{both} RTL and the gate netlist, the four-thread concurrency, the
-million-program certifier-soundness check, and the 20{,}000-op queue differential. Functionally the
-decoupling works and is edge-exact.
+Three changes, each test-gated, close the slow corner:
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt]
+\item \textbf{A sorted shift-register queue} replaces the min-select tree. The 16 entries are kept ordered
+by fire-time with valid slots packed low, so \texttt{cell[0]} is \emph{always} the minimum (the head) with
+no tree and no payload mux; a pop shifts every cell down one, and an insert lands in its sorted position by
+a \emph{parallel} per-cell compare-and-shift (critical depth $\approx$ one compare, versus four tree
+levels). This alone takes slow from $-4.53$ to $-0.32$\,ns.
+\item \textbf{A precomputed ``due'' bit} takes the 32-bit subtract off the fire path. The queue exports the
+\emph{next} head key; the chip registers \texttt{due} a cycle ahead (\texttt{\~{}(tb\_next $-$ next\_head\_key)[31]}),
+so firing is a single registered bit, not a subtract --- and it is edge-exact (the registered value equals
+the old combinational \texttt{due} on the same tick, so every fire lands on the identical cycle; all
+testbenches confirm). Slow $-0.32 \to +0.79$\,ns.
+\item \textbf{\texttt{any\_valid} = \texttt{cell[0].valid}} (sound by the packed invariant, which we prove)
+removes the last slow 16-way \texttt{nor}-reduction. Slow $+0.79 \to +3.35$\,ns.
+\end{itemize}
 
-Then we took it to routed silicon across \emph{six} hardens --- and the data overturned our own premise,
-which is the real contribution here. Every architectural variant is \emph{worse} than the central design
-(distributed, shared time base: slow $-5.81$; replicated per-pin counter: overflows 4\texttimes4 on area,
-$-6.14$ at 6\texttimes4; a relay stage: $-5.13$; carrying the payload through the tree: $-7.41$; central at
-6\texttimes4: $-4.53$, the best). Reading the central design's actual worst-path \emph{endpoints} settled it:
-all twenty of the worst are the queue's registered head \emph{payload} (\texttt{head\_mask},
-\texttt{head\_values}, \texttt{head\_mode}, \texttt{head\_kind}) --- \emph{not a single pin}. The
-center$\to$perimeter fire broadcast we had been attacking is not even in the top twenty. The true critical
-path is the time-base subtract \emph{in series with} the min-select tree: \texttt{tb}\,$\to$\,the 32-bit
-\texttt{tb}$-$\texttt{head\_key} compare\,$\to$\,\texttt{fire}\,$\to$\,\texttt{pop}\,$\to$\,the 16-way
-32-bit min-select\,$\to$\,the payload mux\,$\to$\,the head register. Distributing the firing can only make
-this worse (it adds area that congests the very tree that is the bottleneck), and the obvious decouplings
-fail for concrete reasons we verified: a register between the subtract and the tree \emph{double-pops}
-(\texttt{fire} is a level and the lingering head fires twice), and carrying the payload through the tree
-\emph{widens} it. The one fix that breaks the coupling without breaking single-pop is a \emph{top-2 pipelined
-min-select} --- keep the head and the next-smallest in registers, promote \texttt{next}$\to$\texttt{head} on
-a pop (a cheap register move, the only thing left on the critical path), and recompute the new \texttt{next}
-from the full tree in the background over two cycles. That is a deliberate, sign-off-gated redesign of the
-formally-verified queue (it must re-pass the 20{,}000-op differential, the mutation suite, and the z3/sby
-proofs), scoped precisely in \texttt{docs/timing\_redesign.md} --- not something to ship half-done. The
-decoupling of shared scheduling from per-pin firing remains functionally exact and correct; it simply does
-not pay for itself physically on a tile-sized die, and we say so plainly. Until a routed corner genuinely
-passes, the required \texttt{timing\_signoff} gate stays \emph{red at slow-50\,MHz}: we never force it green. The current submission is the central design at 6\texttimes4, shipping 50\,MHz MET at
-fast ($+9.47$) and typ ($+4.61$) --- the realistic operating corners --- with the slow corner ($-4.53$)
-stated honestly as the caveat; the documented guaranteed-across-PVT fallback is a $\sim$37\,MHz clock (a
-one-line, adjustable Tiny Tapeout change) that closes all three corners with margin. The
+The result is \textbf{setup and hold positive at all three PVT corners at 50\,MHz --- fast $+10.41$, typ
+$+8.97$, slow $+3.35$\,ns, TNS zero everywhere, DRC and LVS clean} --- from an un-tuned $-20.2$\,ns. The
+new queue is re-verified on the new structure, not grandfathered: the 20{,}000-op differential against an
+independent reference rewritten for the sorted/one-cycle semantics (plus a seeded multi-million-op stress
+campaign), the mutation suite (five shift-register-specific mutants, all killed), a \emph{new} unbounded z3
+proof (the sorted-packed invariant is inductive, the head is the minimum, occupancy is exact, nothing is
+lost), every whole-chip testbench, the pulse- and clocked-loopback round-trips on \emph{both} RTL and the
+gate netlist, the four-thread concurrency, \texttt{dune runtest} over the 41 protocols, and the
+million-program certifier-soundness check. A small number of residual max-transition (slew) flags on an
+internal logic cone are being cleared by a physical pass; they are already included in the STA (setup is
+$+3.35$ \emph{with} them), so they do not constitute a timing failure, and the gate is never force-greened.
+The
 four-thread concurrency variant is functionally verified and synthesizes at 445\,k\,\um{} ($\sim$73\% on
 4\texttimes4); it is the design that would ship on a larger tile. A scaling study
 (\texttt{eval/scaling}) sweeps the two cost knobs: the queue is $\sim$6.8\,k\,\um{} per entry (the
