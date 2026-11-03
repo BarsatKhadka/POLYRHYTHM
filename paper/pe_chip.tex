@@ -457,8 +457,11 @@ new queue is re-verified on the new structure, not grandfathered: the 20{,}000-o
 independent reference rewritten for the sorted/one-cycle semantics (plus a seeded multi-million-op stress
 campaign), the mutation suite (five shift-register-specific mutants, all killed), a \emph{new} unbounded z3
 proof (the sorted-packed invariant is inductive, the head is the minimum, occupancy is exact, nothing is
-lost), every whole-chip testbench, the pulse- and clocked-loopback round-trips on \emph{both} RTL and the
-gate netlist, the four-thread concurrency, \texttt{dune runtest} over the 41 protocols, and the
+lost), every whole-chip testbench, the pulse- and clocked-loopback emit/recognise round-trips for
+\textbf{ten protocol families over a payload sweep --- 64 cases, 128/128 runs passing on \emph{both} RTL
+and the sg13g2 gate netlist} (UART-8N1, 9-bit UART/Modbus, clocked byte, SPI-12, APA102, JTAG, 12-bit
+clocked word, Manchester, nibble-bus, and servo-PWM), the four-thread concurrency, \texttt{dune runtest}
+over the 41 protocols, and the
 million-program certifier-soundness check. The required routed-timing gate returns a clean PASS --- zero
 negative slack, zero slew/cap violations, zero TNS, at every corner --- never force-greened; getting the
 last marginal post-route slew flags to zero needed a middling wire-length-repair setting (500: tighter
