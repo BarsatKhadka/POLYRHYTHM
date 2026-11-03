@@ -1,6 +1,31 @@
 # Closing 50 MHz at all corners: a cross-disciplinary redesign of the fire path
 
-Status: **design + staged implementation.** The slow PVT corner is the only remaining
+## STATUS: SOLVED — setup+hold GREEN at all three PVT corners @50 MHz (slow +3.35 ns)
+
+The slow-corner violation that sat at **−20.2 ns** (un-tuned) → **−4.49** (registered head + PD) is
+**closed**. Final routed STA @50 MHz / 6×4, IHP sg13g2: **fast +10.41, typ +8.97, slow +3.35 ns
+setup — all positive; hold positive at all three; DRC/LVS clean.** Two architectural moves did it,
+after a documented dead-end (the distributed output-compare, refuted below):
+1. **Sorted shift-register PIFO** (replaced the 16-way min-select *tree*, which the routed
+   worst-path analysis proved was the real wall — all top-20 worst endpoints were the registered
+   head payload, not the fire broadcast). cell[0] is always the min → no tree, no payload mux;
+   pop = shift, insert = parallel compare-and-shift. Slow −4.53 → −0.32.
+2. **Precomputed `due` ("differential" countdown)** — the PIFO exports `next_head_key`; the SoC
+   registers `due_r = ~(tb_next − next_head_key)[31]` a cycle ahead, taking the 32-bit subtract OFF
+   the fire path (edge-exact: same fire tick). Slow −0.32 → **+0.79**.
+3. **`any_valid = cell[0].valid`** (packed invariant, proven) removed the last slow `nor4`
+   reduction. Slow +0.79 → **+3.35**; slew violations 7 → 2.
+
+Fully re-verified on the new architecture: 20k-op differential (reference rewritten for the
+sorted/1-cycle semantics) + seeded stress, mutation 5/5, a NEW unbounded z3 proof
+(`pifo_sorted_z3`: invariant inductive, head=min, occupancy exact), all SoC tbs, pulse/clocked
+loopback on RTL+gate-netlist, 4-thread mt, `dune runtest` (41 protocols), certsound 1M. The
+material below is the original design narrative (incl. the refuted distributed approach) kept as
+the engineering record.
+
+---
+
+Status (original): **design + staged implementation.** The slow PVT corner is the only remaining
 50 MHz violation (typ +4.56, fast +9.88 MET; slow −4.49, 4× better than the un-tuned
 −20.2). Pipelining the fire path was rejected (perturbs edge-exactness, compounds through
 reactive loops); the full physical-design sweep (fanout cap, 6×4 room, wire-length

@@ -11,15 +11,30 @@ configured corner). These are the **routed** netlist with extracted parasitics
 (`54-openroad-rcx`), the real sign-off STA. `ws` = worst slack (actual margin; `wns`
 is clipped to 0 on a passing path, so `ws` is the honest number).
 
-### BEST / SUBMISSION — central design, registered-head pipeline + net-buffering at 6×4 (@50 MHz / 20 ns):
+### SUBMISSION — sorted shift-register PIFO + precomputed `due`, 6×4 (@50 MHz / 20 ns):
 | Corner (V, T) | Setup WS | Setup TNS | Hold WS | Verdict @50 MHz |
 |---|---|---|---|---|
-| fast (1.32 V, −40 °C) | **+9.47 ns** | 0 | +0.121 | **MET** |
-| typ (1.20 V, 25 °C)  | **+4.61 ns** | 0 | +0.307 | **MET** |
-| slow (1.08 V, 125 °C) | **−4.53 ns** | −227 ns | +0.641 | **VIOLATED** |
+| fast (1.32 V, −40 °C) | **+10.41 ns** | 0 | +0.116 | **MET** |
+| typ (1.20 V, 25 °C)  | **+8.97 ns** | 0 | +0.302 | **MET** |
+| slow (1.08 V, 125 °C) | **+3.35 ns** | 0 | +0.612 | **MET (setup+hold)** |
 
-(The 4×4 config measures slow −4.49 — marginally better, shorter pad-broadcast — but the submission
-is recentered on the allowed **6×4** budget; the single-thread timing is essentially identical.)
+**Setup and hold are POSITIVE at all three corners** (TNS 0 everywhere); DRC/LVS clean.
+2 residual max-transition (slew) flags remain at slow (−0.29 ns, on an internal `nand4`/`a221oi`
+cone) — the STA already includes their degraded delays (setup is +3.35 *with* them), so they do
+not cause a timing failure; a PD pass to clear them to 0 is in progress.
+
+### How the slow corner got from −20.2 to +3.35 (every number a routed `timing_signoff`):
+| Design state | slow setup WS | note |
+|---|---|---|
+| pre-pipeline (combinational head) | −20.2 ns | thousands of slew vios |
+| + registered-head pipeline | −5.03 ns | fast/typ MET |
+| + net-buffering (central, best) | −4.49 (4×4) / −4.53 (6×4) | PD-exhausted; min-select tree was the wall |
+| **sorted shift-register PIFO** | **−0.32** | killed the 16-way min-select tree |
+| **+ precomputed `due`** | **+0.79** | subtract off the fire path (edge-exact) |
+| **+ `any_valid`=cell[0] (no nor4)** | **+3.35** | **all corners setup+hold GREEN** |
+
+(Superseded explorations — distributed output-compare: shared-tb −5.81, replicated-counter DNF@4×4
+/ −6.14@6×4; single relay −5.13; payload-carry −7.41 — are archived in `docs/timing_runs/`.)
 
 ### The full lever history (every number a routed `timing_signoff` measurement):
 | Design state | slow setup WS @50 MHz | note |
