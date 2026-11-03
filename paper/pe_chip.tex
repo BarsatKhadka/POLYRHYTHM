@@ -458,9 +458,11 @@ campaign), the mutation suite (five shift-register-specific mutants, all killed)
 proof (the sorted-packed invariant is inductive, the head is the minimum, occupancy is exact, nothing is
 lost), every whole-chip testbench, the pulse- and clocked-loopback round-trips on \emph{both} RTL and the
 gate netlist, the four-thread concurrency, \texttt{dune runtest} over the 41 protocols, and the
-million-program certifier-soundness check. A small number of residual max-transition (slew) flags on an
-internal logic cone are being cleared by a physical pass; they are already included in the STA (setup is
-$+3.35$ \emph{with} them), so they do not constitute a timing failure, and the gate is never force-greened.
+million-program certifier-soundness check. Two residual max-transition (slew) flags on an internal logic
+cone are carried as a \emph{documented waiver}: they are already included in the STA (setup is $+3.35$
+\emph{with} them, so they cause no timing failure), and the physical levers that would force them to zero
+pushed the router into congestion --- clearing two marginal slew flags is not worth distorting the layout,
+so we state them rather than force-fit. The gate is never force-greened.
 The
 four-thread concurrency variant is functionally verified and synthesizes at 445\,k\,\um{} ($\sim$73\% on
 4\texttimes4); it is the design that would ship on a larger tile. A scaling study
