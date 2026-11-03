@@ -112,7 +112,68 @@ let clk_word12_lsb payload =
   { name = "clk_word12_lsb"; p = 20; levels; sampled; payload;
     semantics = "12-bit clocked word, LSB-first, P=20" }
 
-let protos = [ uart 0x53; clk_byte_msb 0xC3; clk_word12_lsb 0xABC ]
+(* --- more protocols on the same emit/SAMPLE-recover model (clocked / level-coded) --- *)
+
+(* 12-bit clocked word, MSB-first (SPI-like), all sampled. (A sampled window is 4 prog words,
+   so <=12 samples fit the 64-word flop prog-mem; 16-bit SPI needs the SRAM prog-mem variant.) *)
+let spi12_msb payload =
+  let levels = Array.init 12 (fun i -> (payload lsr (11 - i)) land 1) in
+  { name = "spi12_msb"; p = 20; levels; sampled = Array.map (fun _ -> true) levels;
+    payload; semantics = "12-bit clocked word, MSB-first (SPI), P=20" }
+
+(* 9-bit UART / Modbus: start(0) + 9 data(LSB) + stop(1); 9 data windows sampled. *)
+let uart9 payload =
+  let data = Array.init 9 (fun i -> (payload lsr i) land 1) in
+  let levels = Array.concat [ [| 0 |]; data; [| 1 |] ] in
+  let sampled = Array.mapi (fun i _ -> i >= 1 && i <= 9) levels in
+  { name = "uart9_modbus"; p = 40; levels; sampled; payload;
+    semantics = "9-bit UART / Modbus async frame, LSB-first, P=40" }
+
+(* APA102 LED byte: clocked MSB-first, all sampled (distinct period from SPI). *)
+let apa102 payload =
+  let levels = Array.init 8 (fun i -> (payload lsr (7 - i)) land 1) in
+  { name = "apa102_byte"; p = 16; levels; sampled = Array.map (fun _ -> true) levels;
+    payload; semantics = "APA102/clocked LED byte, MSB-first, P=16" }
+
+(* JTAG TDI shift: clocked LSB-first, all sampled. *)
+let jtag payload =
+  let levels = Array.init 8 (fun i -> (payload lsr i) land 1) in
+  { name = "jtag_tdi"; p = 28; levels; sampled = Array.map (fun _ -> true) levels;
+    payload; semantics = "JTAG TDI shift, LSB-first, P=28" }
+
+(* Manchester (IEEE 802.3): each payload bit -> two half-bit windows (1 -> hi,lo; 0 -> lo,hi).
+   Sample BOTH half-windows; the recovered level sequence equals the half-bit pattern. *)
+let manchester payload nbits =
+  let halves = Array.make (nbits * 2) 0 in
+  for i = 0 to nbits - 1 do
+    let b = (payload lsr i) land 1 in
+    halves.(2*i)   <- b;          (* first half  = bit *)
+    halves.(2*i+1) <- 1 - b       (* second half = ~bit *)
+  done;
+  { name = "manchester8"; p = 20; levels = halves; sampled = Array.map (fun _ -> true) halves;
+    payload; semantics = "Manchester (802.3) half-bit windows, P=20" }
+
+(* A protocol family is a constructor + a list of payloads to sweep (edge cases + a few). *)
+let byte_cases   = [ 0x00; 0xFF; 0x55; 0xAA; 0x01; 0x80; 0x53; 0xC3 ]
+let word12_cases = [ 0x000; 0xFFF; 0x555; 0xAAA; 0xABC; 0x001; 0x800 ]
+let _word16_cases = [ 0x0000; 0xFFFF; 0x5555; 0xAAAA; 0xBEEF; 0x0001; 0x8000 ]
+let nib_cases    = [ 0x0; 0xF; 0x5; 0xA; 0x9 ]
+
+(* name each payload variant distinctly so each gets its own hex + manifest entry *)
+let suffix n = Printf.sprintf "_%x" n
+let variants ctor cases =
+  List.map (fun pay -> let pr = ctor pay in { pr with name = pr.name ^ suffix pay }) cases
+
+let protos =
+  variants uart byte_cases
+  @ variants clk_byte_msb byte_cases
+  @ variants spi12_msb word12_cases
+  @ variants uart9 (word12_cases)             (* 9-bit payloads fit in the word12 case set *)
+  @ variants apa102 byte_cases
+  @ variants jtag byte_cases
+  @ variants clk_word12_lsb word12_cases
+  @ variants (fun p -> manchester p 6) [ 0x00; 0x3F; 0x15; 0x2A; 0x29; 0x10 ]  (* 6 bits -> 12 windows, fits *)
+  @ variants (fun p -> { (clk_byte_msb p) with name = "nibble_bus"; p = 24 }) nib_cases
 
 let () =
   let dir = if Array.length Sys.argv > 1 then Sys.argv.(1) else "." in
