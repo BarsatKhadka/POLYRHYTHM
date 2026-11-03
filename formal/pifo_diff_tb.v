@@ -81,6 +81,7 @@ module pifo_diff_tb;
   always #5 clock = ~clock;
 
   integer cyc, errors = 0, checks = 0;
+  integer niters, seed_arg, seed_discard;
   reg [63:0] rnd;
 
   // apply the clock edge to the reference: pop removes the current MINIMUM entry; insert
@@ -115,8 +116,11 @@ module pifo_diff_tb;
   initial begin
     for (i = 0; i < N; i = i + 1) rvalid[i] = 0;
     clear = 1; insert = 0; pop = 0;
+    // stress knobs (backward-compatible defaults: 20000 iters, default $random seed)
+    if (!$value$plusargs("ITERS=%d", niters)) niters = 20000;
+    if ($value$plusargs("SEED=%d", seed_arg)) seed_discard = $random(seed_arg);
     @(negedge clock); @(negedge clock); clear = 0;
-    for (cyc = 0; cyc < 20000; cyc = cyc + 1) begin
+    for (cyc = 0; cyc < niters; cyc = cyc + 1) begin
       rnd = {$random, $random};
       // insert only when a free slot exists (the SoC gates insert by free_found); set the
       // key FIRST so r_free_found below reflects this cycle's state.

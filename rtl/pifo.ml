@@ -99,7 +99,10 @@ let create () =
 
   (* head = cell.(0) (always the min). free_found iff the top cell is empty (packed-low
      invariant). any_valid = OR of all valids. *)
-  let any_valid  = Array.fold_left (fun acc (r : Always.Variable.t) -> acc |: r.value) gnd valid in
+  (* packed invariant (proven in pifo_sorted_z3): cell[0] valid iff the queue is non-empty,
+     so any_valid is just valid[0] -- not a 16-way OR reduction (removes the slow nor4 that
+     left residual max-slew violations; no behaviour change). *)
+  let any_valid  = gv valid 0 in
   let free_found = ~: (gv valid (depth - 1)) in
 
   Circuit.create_exn ~name:"pifo"
