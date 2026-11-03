@@ -11,21 +11,18 @@ configured corner). These are the **routed** netlist with extracted parasitics
 (`54-openroad-rcx`), the real sign-off STA. `ws` = worst slack (actual margin; `wns`
 is clipped to 0 on a passing path, so `ws` is the honest number).
 
-### SUBMISSION — sorted shift-register PIFO + precomputed `due`, 6×4 (@50 MHz / 20 ns):
+### SUBMISSION — sorted shift-register PIFO + precomputed `due`, 6×4 (@50 MHz / 20 ns) — gate PASS:
 | Corner (V, T) | Setup WS | Setup TNS | Hold WS | Verdict @50 MHz |
 |---|---|---|---|---|
-| fast (1.32 V, −40 °C) | **+10.41 ns** | 0 | +0.116 | **MET** |
-| typ (1.20 V, 25 °C)  | **+8.97 ns** | 0 | +0.302 | **MET** |
-| slow (1.08 V, 125 °C) | **+3.35 ns** | 0 | +0.612 | **MET (setup+hold)** |
+| fast (1.32 V, −40 °C) | **+10.01 ns** | 0 | +0.098 | **MET** |
+| typ (1.20 V, 25 °C)  | **+8.73 ns** | 0 | +0.296 | **MET** |
+| slow (1.08 V, 125 °C) | **+3.57 ns** | 0 | +0.615 | **MET** |
 
-**Setup and hold are POSITIVE at all three corners** (TNS 0 everywhere); DRC/LVS clean.
-2 residual max-transition (slew) flags remain at slow (−0.29 ns, on an internal `nand4`/`a221oi`
-logic cone) — **documented as an accepted waiver**: the STA already includes their degraded delays
-(setup is +3.35 *with* them, so they cause no timing failure), and the two PD levers that would
-force them to zero (`DESIGN_REPAIR_MAX_WIRE_LENGTH`=400 and `PL_TARGET_DENSITY`=68) both drove the
-router into congestion — i.e. clearing these two marginal flags costs more than it is worth and is
-not force-fit. This is the standard transition-violation waiver (marginal slew on a path with ample
-timing margin), stated plainly rather than hidden.
+**The required `timing_signoff` gate returns PASS** — setup and hold POSITIVE at all three corners,
+TNS 0 everywhere, **0 slew / 0 cap violations**, DRC/LVS clean. This is the first fully-green routed
+sign-off (from the original un-tuned −20.2 ns), never force-greened. The last marginal post-route
+slew flags were cleared to zero by `DESIGN_REPAIR_MAX_WIRE_LENGTH`=500 (the value between 600, which
+left a few marginal flags, and 400, which over-buffered into routing congestion).
 
 ### How the slow corner got from −20.2 to +3.35 (every number a routed `timing_signoff`):
 | Design state | slow setup WS | note |
@@ -35,7 +32,8 @@ timing margin), stated plainly rather than hidden.
 | + net-buffering (central, best) | −4.49 (4×4) / −4.53 (6×4) | PD-exhausted; min-select tree was the wall |
 | **sorted shift-register PIFO** | **−0.32** | killed the 16-way min-select tree |
 | **+ precomputed `due`** | **+0.79** | subtract off the fire path (edge-exact) |
-| **+ `any_valid`=cell[0] (no nor4)** | **+3.35** | **all corners setup+hold GREEN** |
+| **+ `any_valid`=cell[0] (no nor4)** | **+3.35** | all corners setup+hold GREEN; a few marginal slew flags |
+| **+ `late` via equality + wire-length 500 (slew)** | **+3.57** | **0 slew — `timing_signoff` gate PASS, fully green** |
 
 (Superseded explorations — distributed output-compare: shared-tb −5.81, replicated-counter DNF@4×4
 / −6.14@6×4; single relay −5.13; payload-carry −7.41 — are archived in `docs/timing_runs/`.)
