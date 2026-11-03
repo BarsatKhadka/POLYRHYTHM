@@ -27,10 +27,11 @@ mutate_and_test () { # <sed-expr> <label>
   fi
 }
 echo "=== E16: PIFO RTL mutation testing (differential as oracle) ==="
-mutate_and_test 's/ak <=: bk/ak >=: bk/'                                              "min-select picks MAX instead of MIN"
-mutate_and_test 's/let this = ~: (valid.(i).value) in/let this = (valid.(i).value) in/' "free-slot test inverted"
-mutate_and_test 's/if_ (pop &: head_valid_r.value &: (head_idx_r.value ==:. i))/if_ (pop \&: head_valid_r.value)/' "pop clears regardless of head index"
-mutate_and_test 's/let eff_valid i = valid.(i).value &: (~: (pop &: head_valid_r.value &: (head_idx_r.value ==:. i)))/let eff_valid i = valid.(i).value/' "pipeline: popped slot NOT masked from tree (stale-head double-fire)"
-mutate_and_test 's/mux2 a_wins av bv/mux2 a_wins bv av/'                              "min-select valid flag swapped"
+# Sorted shift-register PIFO mutants (the differential is the oracle):
+mutate_and_test 's/(sh key i) <=: ins_key/(sh key i) >=: ins_key/'                    "sort order reversed (insert position wrong -> not min-first)"
+mutate_and_test 's/else mux2 pop (gv valid (i + 1)) (gv valid i)/else mux2 pop (gv valid i) (gv valid (i + 1))/' "pop shifts the wrong direction (does not remove the head)"
+mutate_and_test 's/let free_found = ~: (gv valid (depth - 1)) in/let free_found = (gv valid (depth - 1)) in/' "free-found inverted"
+mutate_and_test 's/output "head_key" (gv key 0)/output "head_key" (gv key 1)/'        "head reports the 2nd entry, not the min"
+mutate_and_test 's/(~: (before i)) &: (before (i - 1))/(~: (before i))/'              "insert-position (at_pos) ignores the left-neighbor boundary"
 echo "mutation score: $killed/$total killed"
 [ "$killed" = "$total" ] && echo "E16: all mutants killed -- the differential is adequate." || { echo "E16: a mutant SURVIVED -- investigate."; exit 1; }

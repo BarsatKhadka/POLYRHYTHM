@@ -39,7 +39,7 @@ module setm_tb;
     prog[5] = 32'h70000003;
     prog[6] = 32'h00000000;
     prog[7] = 32'h70000002;
-    prog[8] = 32'h00000000;
+    prog[8] = 32'h68010000;  // WAITPIN p8 (uio_in[0]=0, held) wait-HIGH -> halts after one pass
   end
 
   task spi_bit(input b); begin
