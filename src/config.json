@@ -39,8 +39,8 @@
   "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.2,
   "//": "Tighten slew repair so post-route parasitics stay under the max-transition limit",
   "//": "(setup is GREEN at all corners; a few small post-route slew violations remained).",
-  "DESIGN_REPAIR_MAX_SLEW_PCT": 0,
-  "DESIGN_REPAIR_MAX_WIRE_LENGTH": 600,
+  "DESIGN_REPAIR_MAX_SLEW_PCT": 40,
+  "DESIGN_REPAIR_MAX_WIRE_LENGTH": 500,
 
   "//": "RUN_LINTER must stay 1: the tt-gds-action's 'Linter output' step cats the",
   "//": "verilator-lint log under set -e, so with the linter off (no log) the GDS job",
