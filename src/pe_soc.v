@@ -129,9 +129,20 @@ module tt_um_barsat_pe_chip (
   // 2^31-tick horizon (proven in formal/wrap_safe_time_z3.py). This replaces the
   // plain `tb >= head_key`, which broke once the 16-bit counter wrapped. `late` is a
   // sticky host-visible flag recording that an appointment fired after its deadline.
-  wire [31:0] tb_diff = tb - head_key;
-  wire        due     = ~tb_diff[31];
-  wire        fire    = started & head_valid & due;
+  wire [31:0] tb_diff = tb - head_key;     // kept only for the `late` (overdue) status flag
+  // PRECOMPUTED due (slow-corner closer): the 32-bit `tb - head_key` subtract used to sit on the
+  // fire path (fire -> pop -> queue), the last logic-depth limiter. We instead REGISTER `due` a
+  // cycle ahead: the PIFO exports next_head_key (what cell[0] becomes next cycle), and we compute
+  // ~((tb_next) - next_head_key)[31] into `due_r`. Since next_head_key(T) == head_key(T+1) and
+  // tb_next(T) == tb(T+1), due_r(T+1) == ~(tb(T+1) - head_key(T+1))[31] -- bit-identical to the old
+  // combinational `due`, so the fire TICK is unchanged (edge-exact), but the subtract is now off
+  // the fire path (it bounds the due_r register instead). Wrap-safe form preserved (A1).
+  wire [31:0] next_head_key;
+  wire        next_head_valid;
+  reg         due_r;
+  wire [31:0] tb_next = (!started & head_valid) ? 32'd0 : (started ? tb + 32'd1 : tb);
+  wire [31:0] tb_next_diff = tb_next - next_head_key;
+  wire        fire    = started & head_valid & due_r;
   reg         late;
   reg [15:0]  pins;
   reg [7:0]   uio_oe_r;        // A2: uio output-enable is now a register (SETM HIZ releases bits)
@@ -163,15 +174,18 @@ module tt_um_barsat_pe_chip (
       .pop(fire), .head_valid(head_valid), .head_key(head_key),
       .head_mask(head_mask), .head_values(head_values), .head_mode(head_mode),
       .head_kind(head_kind),
-      .any_valid(any_valid), .free_found(free_found));
+      .any_valid(any_valid), .free_found(free_found),
+      .next_head_key(next_head_key), .next_head_valid(next_head_valid));
 
   always @(posedge clk) begin
     if (seq_clear) begin
       started <= 1'b0; tb <= 32'b0; pins <= 16'b0; late <= 1'b0; uio_oe_r <= 8'hFF; contention <= 1'b0;
-      q_occ <= 5'b0; q_hiwater <= 5'b0;
+      q_occ <= 5'b0; q_hiwater <= 5'b0; due_r <= 1'b0;
     end else begin
       if (!started && head_valid) begin started <= 1'b1; tb <= 32'b0; end
       else if (started)              tb <= tb + 32'b1;
+      // precompute `due` for next cycle's head (off the fire path); wrap-safe compare (A1).
+      due_r <= next_head_valid & ~tb_next_diff[31];
       // A2/A3: only an OUTPUT appointment drives pins; a SAMPLE appointment is
       // captured into the RX path (below), not driven.
       if (fire && head_kind == 2'b00) begin

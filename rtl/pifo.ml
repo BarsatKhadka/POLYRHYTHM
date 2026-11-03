@@ -110,7 +110,12 @@ let create () =
     ; output "head_mode" (gv moder 0)
     ; output "head_kind" (gv kindr 0)
     ; output "any_valid" any_valid
-    ; output "free_found" free_found ]
+    ; output "free_found" free_found
+    (* NEXT head (combinational nc of cell 0): what cell[0] WILL be next cycle. Lets the SoC
+       precompute `due` one cycle ahead (tb+1 >= next_head_key), taking the 32-bit subtract OFF
+       the fire path -- the sole remaining slow-corner logic-depth limiter. *)
+    ; output "next_head_key" (nc key ins_key 0)
+    ; output "next_head_valid" (nc_v 0) ]
 
 let () =
   if Array.exists (String.equal "--verilog") Sys.argv

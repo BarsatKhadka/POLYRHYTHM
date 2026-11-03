@@ -1,0 +1,59 @@
+{
+  "status": "FAIL",
+  "errors": [
+    "design__max_slew_violation__count__corner:nom_slow_1p08V_125C = 7; expected 0"
+  ],
+  "corners": {
+    "nom_fast_1p32V_m40C": {
+      "timing__setup__ws": 10.517292223697956,
+      "timing__hold__ws": 0.11654300077082787,
+      "timing__setup__wns": 0,
+      "timing__hold__wns": 0,
+      "timing__setup__tns": 0,
+      "timing__hold__tns": 0,
+      "timing__setup_vio__count": 0,
+      "timing__hold_vio__count": 0,
+      "design__max_slew_violation__count": 0,
+      "design__max_cap_violation__count": 0,
+      "timing__unannotated_net_filtered__count": 0
+    },
+    "nom_slow_1p08V_125C": {
+      "timing__setup__ws": 0.7896048482996767,
+      "timing__hold__ws": 0.6188215670598596,
+      "timing__setup__wns": 0,
+      "timing__hold__wns": 0,
+      "timing__setup__tns": 0,
+      "timing__hold__tns": 0,
+      "timing__setup_vio__count": 0,
+      "timing__hold_vio__count": 0,
+      "design__max_slew_violation__count": 7,
+      "design__max_cap_violation__count": 0,
+      "timing__unannotated_net_filtered__count": 0
+    },
+    "nom_typ_1p20V_25C": {
+      "timing__setup__ws": 7.987990939247595,
+      "timing__hold__ws": 0.3029933611991919,
+      "timing__setup__wns": 0,
+      "timing__hold__wns": 0,
+      "timing__setup__tns": 0,
+      "timing__hold__tns": 0,
+      "timing__setup_vio__count": 0,
+      "timing__hold_vio__count": 0,
+      "design__max_slew_violation__count": 0,
+      "design__max_cap_violation__count": 0,
+      "timing__unannotated_net_filtered__count": 0
+    }
+  },
+  "sources": {
+    "state_out.json": {
+      "path": "runs/wokwi/55-openroad-stapostpnr/state_out.json",
+      "sha256": "da060cfd9ac86354e2caca42b0e2d3a45256f11fab3305016e400138ee3888d4"
+    },
+    "config.json": {
+      "path": "runs/wokwi/55-openroad-stapostpnr/config.json",
+      "sha256": "592d3570dfb5b1a14c4a1f624885ab3d390864d463f2b58ab33d7040268b3d82"
+    }
+  },
+  "clock_period_ns": 20,
+  "commit": null
+}
