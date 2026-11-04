@@ -1,0 +1,3 @@
+b1f68af10599239f25c65fead1346bda1031c351ee51cffc20d6f1c4359b069d  docs/held_out/SEALED_SPEC.md
+sealed_date: 2026-11-04
+commits: 10 held-out protocols (SSI, BiSS-C, I3C-SDR, HUB75, PSI5, DALI, CPPM, HD44780-4bit, SBus, ST7789/MIPI-DBI) fixed before implementation; to be opened Dec 2026 and built as firmware with zero RTL changes.
