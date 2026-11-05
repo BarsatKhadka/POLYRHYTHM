@@ -215,7 +215,8 @@ fire/multi-apply path, so the zero-jitter guarantee is preserved by construction
 checked against \emph{independent} references: USB CRC5 $=\!\mathtt{0x1B}$ and CRC16 $=\!\mathtt{0x7711}$ (the
 exact values the \texttt{usb\_packet} third-party decoder recovered in \S\ref{sec:formal}) and the
 \emph{published} CRC-32 check value $\mathtt{0xCBF43926}$ for \texttt{"123456789"}; the bit-stuffer reproduces
-USB's insert-0-after-five-ones rule bit-exactly (\texttt{test/crc/}). Synthesized, the CRC16 unit is 16 flops
+USB's insert-0-after-\emph{six}-ones rule (USB 2.0 \S7.1.9; \texttt{STUFF\_AFTER} parameterizes it, $=5$ for
+CAN/HDLC), checked bit-exactly on the 5/6/7/8-one and 16-one cross-byte boundary cases (\texttt{test/crc/}). Synthesized, the CRC16 unit is 16 flops
 / 70 cells --- under $0.5\%$ of the SoC --- so the area headroom is ample. \emph{We then carried it all the way
 into the ISA:} a new additive verb \texttt{CRC} (opcode 8; the eight original verbs and their RTL$\equiv$model
 differential fuzz are untouched) that the firmware drives with \texttt{INIT}/\texttt{FEED}/\texttt{READ} modes,
