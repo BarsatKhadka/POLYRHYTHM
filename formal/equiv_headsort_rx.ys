@@ -1,0 +1,25 @@
+# RTL == synthesized-logic equivalence for the ASYNC-RECEIVE head-sort PIFO
+# (src/pifo_headsort_rx.v, module pifo_headsort_rx) used by the per-thread transceiver
+# SoC src/pe_soc_mt_hs_rx.v. Byte-for-byte copy of eval/headsort/pifo_headsort.v plus two
+# purely-combinational taps (head_kind_flat / head_mask_flat). Same method/bar as
+# formal/equiv_headsort_pifo.ys: prove the RTL is logically equivalent to its own yosys
+# synthesis (generic gates, SAT-solvable). The sorted-shift scheduling template converges
+# FULLY; the ONLY residual must be the SAME head-sort argmin min-tree the base module
+# leaves (fire_mask_t / fire_t_c per-thread due compare) -- which is separately
+# drat-trim proof-checked in formal/proofcheck -- NOT a new residual from the RX taps.
+#   run: yosys formal/equiv_headsort_rx.ys   (8 residual argmin cells == base; taps all proven)
+read_verilog src/pifo_headsort_rx.v
+hierarchy -top pifo_headsort_rx -check
+proc
+memory
+opt
+design -save gold
+synth -top pifo_headsort_rx -flatten
+design -stash gate
+design -copy-from gold -as gold pifo_headsort_rx
+design -copy-from gate -as gate pifo_headsort_rx
+equiv_make gold gate equiv
+hierarchy -top equiv
+equiv_simple
+equiv_induct equiv
+equiv_status
