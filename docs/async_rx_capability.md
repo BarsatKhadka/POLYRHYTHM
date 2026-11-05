@@ -46,3 +46,14 @@ shipped submission.
   headroom even at DESIGN_REPAIR_MAX_SLEW_PCT=50. To reach baseline-grade 0-slew: trim the RX FIFOs
   (16->8 deep drops util + frees repair room) or relax the die. Feasibility does NOT require trimming;
   full-clean signoff does. This is a demonstrated capability variant, not the shipped submission.
+
+## THE 4x4 SHOWCASE (rtl/pe_soc_mt_hs_rx_4proto_tb.v) -- verified
+Four threads concurrently RECEIVE four DISTINCT protocol classes on their own pins, each
+host-decoded off its own RX FIFO, each isolated (solo==concurrent bit-identical, owned-bit-only):
+  thread0 UART-8N1 (async serial, pin0): 0x53 / 0x2C
+  thread1 SPI mode-0 (clocked serial, pin2=SCK/pin1=MOSI): 0xA5 / 0xC3
+  thread2 Manchester (line-coded / 10BASE-T class, pin4): 0x3C / 0xF0
+  thread3 pulse-width (DShot/servo class, pin5): 0x9B / 0x66
+Honest notes: pin3 is the RUN line so Manchester data uses pin4 (own(2)); thread3's PWM decode
+is a single width-threshold sample per bit (not a 2-edge TSTAMP subtraction) to fit the 32-word
+thread program -- a genuine pulse-width decode, full 8 bits. All four carry 8-bit payloads.
