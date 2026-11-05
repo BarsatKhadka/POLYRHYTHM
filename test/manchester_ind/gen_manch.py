@@ -16,7 +16,8 @@ def build(frame_bytes):
     return prog
 if __name__=="__main__":
     outdir=sys.argv[1] if len(sys.argv)>1 else "test/manchester_ind"
-    frame=[0x55,0xD5,0xA3]   # preamble, SFD, payload (<=64-word flop: 3*8*2+1=49)
+    import sys as _s
+    frame=[int(x,16) for x in _s.argv[2:]] if len(_s.argv)>2 else [0x55,0xD5,0xA3]
     prog=build(frame)
     with open(f"{outdir}/manch.hex","w") as f:
         for w in prog: f.write("%08x\n"%w)
