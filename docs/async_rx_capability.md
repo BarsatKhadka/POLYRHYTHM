@@ -37,6 +37,12 @@ shipped submission.
    arbiter frame. For jitter-free reactions, schedule the response as a FUTURE
    appointment (advance `now` past tb after RXLD) -- existing verbs, no ISA change.
 
-## Cost / feasibility
-+20.7% cells / +1099 flops (4x capture+FIFO) vs mt_hs. 6x4/50 MHz re-harden: fits
-(passed legalization) -- final signoff numbers pending (src/runs/mt_hs_rx).
+## Cost / feasibility (6x4 / 50 MHz harden, src/runs/mt_hs_rx -- DONE)
++20.7% cells / +1099 flops (4x capture+FIFO) vs mt_hs. FEASIBLE and precheck-PASS:
+- setup WS fast/typ/slow +11.64 / +9.35 / +3.88 ns (WNS 0 all corners); hold positive all corners.
+- route/Magic/KLayout DRC 0, LVS clean, antenna 0, max-cap 0. Official TT precheck PASS.
+- util 0.83 (vs baseline 0.685) -- rides the tile hard. 4 slow-corner max-slew flags (baseline 0):
+  the known waivable class (timing still meets +3.88 ns; DRC/LVS clean). Util at 83% limits slew-repair
+  headroom even at DESIGN_REPAIR_MAX_SLEW_PCT=50. To reach baseline-grade 0-slew: trim the RX FIFOs
+  (16->8 deep drops util + frees repair room) or relax the die. Feasibility does NOT require trimming;
+  full-clean signoff does. This is a demonstrated capability variant, not the shipped submission.
