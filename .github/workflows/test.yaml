@@ -39,6 +39,9 @@ jobs:
 
       - name: upload waveform and test results
         if: success() || failure()
+        continue-on-error: true   # artifact storage quota is a billing limit; a failed
+                                  # upload must not fail the job -- the test result above is
+                                  # the gate, not the debug-artifact upload.
         uses: actions/upload-artifact@v7
         with:
           name: test-results
