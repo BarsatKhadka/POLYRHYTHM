@@ -178,6 +178,7 @@ let trace (prog : Isa.t array) =
           else ((if sel = 1 then cb := c - 1 else ca := c - 1); pc := i.operand)
         | BRPIN -> incr pc
         | SETM -> emits := (!steps, !now) :: !emits; incr pc
+        | CRC -> incr pc
         | WAITPIN -> reactive := true; raise Exit)
      done
    with Exit -> ());

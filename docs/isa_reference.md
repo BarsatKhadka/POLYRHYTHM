@@ -6,7 +6,7 @@
      The isaref drift test (test/isaref) fails CI if this file and the
      Isa definition ever disagree. -->
 
-The instruction set is frozen: 8 verbs, one 32-bit SRAM word per instruction. Every table below is derived from the `Isa` module, so the assembler, the emulator decode, the Hardcaml RTL decoder and this manual cannot drift.
+The instruction set is frozen: 9 verbs, one 32-bit SRAM word per instruction. Every table below is derived from the `Isa` module, so the assembler, the emulator decode, the Hardcaml RTL decoder and this manual cannot drift.
 
 ## Word layout
 
@@ -47,6 +47,7 @@ The instruction set is frozen: 8 verbs, one 32-bit SRAM word per instruction. Ev
 | `BRPIN` | 0101 (5) | pin, level, target | Branch to target when pin currently matches level. |
 | `WAITPIN` | 0110 (6) | pin, level | Stall the sequencer until pin reaches level. |
 | `SETM` | 0111 (7) | operand = mask[15:0], flags[1:0] = mode (Drive/HiZ); accumulator = per-pin values | Atomic multi-pin write (A2): drive every masked pin to its staged accumulator bit on a single cycle, with no observable intermediate state; mode selects active drive or HiZ release of the masked bidirectional pins. |
+| `CRC` | 1000 (8) | flags[1:0] = mode: 0 INIT, 1 FEED (fold accumulator[7:0]), 2 READ (accumulator <- CRC) | Arithmetic coprocessor (CRC16-USB), off the appointment fire path: INIT resets the CRC, FEED folds the low byte of the accumulator in (LSB-first), READ writes the finished CRC back to the accumulator to be shifted out. Zero-jitter is unaffected (no appointment, no time advance). |
 
 ## Representative encodings
 
@@ -62,4 +63,5 @@ Field groups below are `op pin flags operand` (high to low).
 | `BRPIN` | `brpin ~pin:3 ~level:1 ~target:7` | `0101 0011 00000001 0000000000000111` | `0x53010007` | `BRPIN p3, 1, ->7` |
 | `WAITPIN` | `waitpin ~pin:3 ~level:1` | `0110 0011 00000001 0000000000000000` | `0x63010000` | `WAITPIN p3, 1` |
 | `SETM` | `setm ~mask:0x0003 ~mode:Drive ()` | `0111 0000 00000000 0000000000000011` | `0x70000003` | `SETM mask=0x0003 DRIVE` |
+| `CRC` | `crc ~mode:crc_feed` | `1000 0000 00000001 0000000000000000` | `0x80010000` | `CRC FEED` |
 

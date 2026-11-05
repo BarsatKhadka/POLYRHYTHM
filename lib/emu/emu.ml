@@ -52,6 +52,7 @@ type state = {
   mutable cb : int;
   mutable msb_first : bool;
   mutable width : int;        (* frame width for MSB-first shifts *)
+  mutable crc : int;          (* CRC16-USB coprocessor register (opcode CRC) *)
   mutable events : event list; (* built in reverse *)
 }
 
@@ -60,7 +61,7 @@ let default_input (_pin : int) (_t : int) = true
 
 let run ?(input = default_input) ?(max_steps = 100_000) (prog : Isa.t array) =
   let s = { pc = 0; now = 0; shifter = 0; ca = 0; cb = 0;
-            msb_first = false; width = 8; events = [] } in
+            msb_first = false; width = 8; crc = 0xFFFF; events = [] } in
   let emit pin v = s.events <- { t = s.now; pin; v } :: s.events in
   let appts = ref [] in
   let captures = ref [] in
@@ -167,6 +168,17 @@ let run ?(input = default_input) ?(max_steps = 100_000) (prog : Isa.t array) =
               if edge then found := !t else incr t
             done;
             captures := (2, !found) :: !captures);
+         s.pc <- s.pc + 1
+       | CRC ->
+         (* on-chip CRC16-USB coprocessor; off the fire path, [now] unchanged *)
+         (match crc_mode i with
+          | m when m = crc_init -> s.crc <- 0xFFFF
+          | m when m = crc_feed ->
+            s.crc <- s.crc lxor (s.shifter land 0xFF);
+            for _ = 0 to 7 do
+              s.crc <- if s.crc land 1 = 1 then (s.crc lsr 1) lxor 0xA001 else s.crc lsr 1
+            done
+          | _ (* crc_read *) -> s.shifter <- (s.crc lxor 0xFFFF) land 0xFFFF);
          s.pc <- s.pc + 1
       )
     end

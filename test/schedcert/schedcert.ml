@@ -39,6 +39,7 @@ let trace prog =
        incr steps;                               (* one instruction executed *)
        (match i.op with
         | LOAD -> incr pc
+        | CRC -> incr pc
         | SET when is_cfg i -> incr pc
         | SET | SHIFT ->
           emits := (!steps, !now) :: !emits;      (* (exec-step, fire-time) *)

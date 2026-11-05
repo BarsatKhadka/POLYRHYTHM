@@ -16,22 +16,29 @@
    batch and is frozen by A16. This module is the backend that a tiny
    synchronous-dataflow DSL residualizes onto (framework.md). *)
 
-type opcode = LOAD | SET | SHIFT | SETC | BRNZ | BRPIN | WAITPIN | SETM
+(* CRC (opcode 8, ISA-v3 arithmetic batch): the one additive arithmetic verb. It drives
+   the on-chip reflected-LFSR CRC coprocessor (CRC16-USB), OFF the appointment fire path,
+   so zero-jitter is untouched. mode = flags[1:0]: 0=INIT (crc<-0xFFFF), 1=FEED (fold
+   shifter[7:0] in, LSB-first), 2=READ (shifter <- crc^0xFFFF). Does not advance time. *)
+type opcode = LOAD | SET | SHIFT | SETC | BRNZ | BRPIN | WAITPIN | SETM | CRC
 
-let all_opcodes = [ LOAD; SET; SHIFT; SETC; BRNZ; BRPIN; WAITPIN; SETM ]
+let all_opcodes = [ LOAD; SET; SHIFT; SETC; BRNZ; BRPIN; WAITPIN; SETM; CRC ]
 
 let opcode_to_int = function
   | LOAD -> 0 | SET -> 1 | SHIFT -> 2 | SETC -> 3
-  | BRNZ -> 4 | BRPIN -> 5 | WAITPIN -> 6 | SETM -> 7
+  | BRNZ -> 4 | BRPIN -> 5 | WAITPIN -> 6 | SETM -> 7 | CRC -> 8
 
 let opcode_of_int = function
   | 0 -> LOAD | 1 -> SET | 2 -> SHIFT | 3 -> SETC
-  | 4 -> BRNZ | 5 -> BRPIN | 6 -> WAITPIN | 7 -> SETM
+  | 4 -> BRNZ | 5 -> BRPIN | 6 -> WAITPIN | 7 -> SETM | 8 -> CRC
   | n -> invalid_arg (Printf.sprintf "isa: unknown opcode %d" n)
 
 let mnemonic = function
   | LOAD -> "LOAD" | SET -> "SET" | SHIFT -> "SHIFT" | SETC -> "SETC"
-  | BRNZ -> "BRNZ" | BRPIN -> "BRPIN" | WAITPIN -> "WAITPIN" | SETM -> "SETM"
+  | BRNZ -> "BRNZ" | BRPIN -> "BRPIN" | WAITPIN -> "WAITPIN" | SETM -> "SETM" | CRC -> "CRC"
+
+(* CRC verb modes, flags[1:0] *)
+let crc_init = 0 and crc_feed = 1 and crc_read = 2
 
 (* SET value field, flags[1:0]: a pin can be driven low, high, or released. *)
 type value = Low | High | HiZ
@@ -108,6 +115,7 @@ let chain t = field t.flags b_chain 1 = 1
 let ctr_sel t = field t.flags b_ctr_sel 1
 let value_bits t = t.flags land 0b11
 let level t = t.flags land 1
+let crc_mode t = t.flags land 0b11   (* CRC verb mode (flags[1:0]) *)
 
 (* ---- shallow-embedded assembler: build instructions in OCaml ---- *)
 let flag b on = if on then 1 lsl b else 0
@@ -135,6 +143,11 @@ let brpin ~pin ~level ~target =
   { op = BRPIN; pin; flags = level land 1; operand = target land 0x1FF }
 
 let waitpin ~pin ~level = { op = WAITPIN; pin; flags = level land 1; operand = 0 }
+
+(* CRC (arithmetic coprocessor verb): [mode] is crc_init | crc_feed | crc_read. FEED
+   folds the low 8 bits of the accumulator (shifter) into the CRC16; READ writes the
+   finished CRC (crc^0xFFFF) back into the accumulator so it can be SHIFTed out. *)
+let crc ~mode = { op = CRC; pin = 0; flags = mode land 0b11; operand = 0 }
 
 (* SETM (A2): an atomic masked write. [mask] selects the pins to move (one bit per
    pin, 16 pins); the per-pin target levels are staged in the accumulator by a
@@ -192,6 +205,9 @@ let to_string t =
        Printf.sprintf "SETM mask=0x%04X %s%s" t.operand
          (drive_mode_to_string (drive_mode_of_int (t.flags land 0b11)))
          (if chain t then " {chain}" else ""))
+  | CRC ->
+    let m = match crc_mode t with 0 -> "INIT" | 1 -> "FEED" | 2 -> "READ" | _ -> "?" in
+    Printf.sprintf "CRC %s" m
 
 let _ = all_opcodes
 let _ = mnemonic

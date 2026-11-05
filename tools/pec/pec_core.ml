@@ -236,6 +236,7 @@ let trace prog =
            incr pc
          | Tstamp -> incr pc                          (* parallel watcher; no deadline *)
          | RxLoad -> incr pc)                         (* pop RX->acc; no appointment/deadline *)
+       | CRC -> incr pc                              (* arithmetic verb; no appointment/deadline *)
        | WAITPIN -> reactive := true; raise Exit
      done
    with Exit -> ());
@@ -276,6 +277,7 @@ let dis_line t =
   | BRNZ -> Printf.sprintf "BRNZ c%d %d" (ctr_sel t) t.operand
   | BRPIN -> Printf.sprintf "BRPIN p%d %d %d" t.pin (level t) t.operand
   | WAITPIN -> Printf.sprintf "WAITPIN p%d %d" t.pin (level t)
+  | CRC -> Printf.sprintf "CRC %s" (match crc_mode t with 0 -> "INIT" | 1 -> "FEED" | 2 -> "READ" | _ -> "?")
   | SETM -> (
     match setm_kind t with
     | Sample -> Printf.sprintf "SAMPLE 0x%04X" t.operand

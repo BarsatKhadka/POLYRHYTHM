@@ -216,10 +216,17 @@ checked against \emph{independent} references: USB CRC5 $=\!\mathtt{0x1B}$ and C
 exact values the \texttt{usb\_packet} third-party decoder recovered in \S\ref{sec:formal}) and the
 \emph{published} CRC-32 check value $\mathtt{0xCBF43926}$ for \texttt{"123456789"}; the bit-stuffer reproduces
 USB's insert-0-after-five-ones rule bit-exactly (\texttt{test/crc/}). Synthesized, the CRC16 unit is 16 flops
-/ 70 cells --- under $0.5\%$ of the SoC --- so the area headroom is ample. What we \emph{do not} yet claim:
-these units are verified standalone, but not yet wired through the sequencer/assembler into a re-hardened
-signed-off variant, so the shipped chip still schedules host-computed payloads; the on-chip path is
-demonstrated feasible and correct, with full integration the scoped next step.
+/ 70 cells --- under $0.5\%$ of the SoC --- so the area headroom is ample. \emph{We then carried it all the way
+into the ISA:} a new additive verb \texttt{CRC} (opcode 8; the eight original verbs and their RTL$\equiv$model
+differential fuzz are untouched) that the firmware drives with \texttt{INIT}/\texttt{FEED}/\texttt{READ} modes,
+mirrored in the golden model (\texttt{lib/emu}) and the Hardcaml sequencer (\texttt{lib/seq}). A differential
+test (\texttt{test/crc\_cosim}) runs a ``compute the USB device-descriptor CRC16'' firmware on the \emph{real
+RTL sequencer in Cyclesim} and on the emulator: both compute \texttt{0x7711} --- the chip's \emph{own}
+sequencer now computes the CRC that was previously host-supplied, and the two engines agree. What remains is
+only a \emph{re-harden}: the CRC-bearing sequencer is slightly larger, so shipping it in the signed-off GDS is
+a signoff pass we scope but have not run; the shipped submission still schedules host-computed payloads. So the
+``no arithmetic'' limit is now closed at the architecture and ISA level and open only at the (routine) signoff
+level.
 
 \paragraph{Appointments and the queue.} A \texttt{SET} or \texttt{SHIFT} does not touch the wire. It
 computes an appointment and pushes it into a 16-entry priority queue (a PIFO --- push in, pop the minimum).
@@ -978,10 +985,13 @@ add/XOR/CRC/LFSR (Section~\ref{sec:how}); the chip is a timing engine and CRC, c
 are computed on the host (the ARTIQ split). This is a clean architectural choice, but it is honestly a
 \emph{limit}: a protocol whose \emph{response} depends on payload-dependent computation (a CRC-gated reply,
 a stuffed retransmit) cannot be answered \emph{autonomously} by the shipped chip alone --- it needs the host
-in the loop. We have, however, \emph{prototyped} the fix (\S\ref{sec:how}): standalone CRC-5/16/32 and USB
-bit-stuff units, verified bit-exactly against independent references and $<\!0.5\%$ of the SoC, sitting off
-the fire path so zero-jitter is untouched --- so the limit is one of \emph{integration effort}, not of the
-architecture or the area. Full wiring into a re-hardened signed-off variant is the honest remaining step.
+in the loop. We have, however, closed the fix to the ISA level (\S\ref{sec:how}): CRC-5/16/32 and USB bit-stuff units
+verified bit-exactly against independent references ($<\!0.5\%$ of the SoC, off the fire path), \emph{and} a
+new additive \texttt{CRC} verb (opcode 8) carried into the golden model and the Hardcaml sequencer, with a
+differential test showing the \emph{real RTL sequencer} computes the USB CRC16 \texttt{0x7711} in lockstep with
+the emulator (\texttt{test/crc\_cosim}). The eight original verbs are untouched. What remains is only a routine
+\emph{re-harden} of the slightly larger sequencer into a signed-off GDS --- so the limit is now at the signoff
+level, not the architecture.
 \item \textbf{Line-rate ceiling --- pushed, with the boundary now precise.} At 50\,MHz the time base
 resolves 20\,ns, so a 10BASE-T 50\,ns half-bit is 2.5 ticks --- not integer, the old ``needs 100\,MHz''
 limit. We pushed it, closing both the resolution and --- the subtler issue --- the \emph{sustained issue

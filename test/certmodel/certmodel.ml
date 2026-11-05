@@ -84,6 +84,7 @@ let trace prog =
        incr steps;
        match i.op with
        | LOAD -> acc := i.operand; incr pc
+       | CRC -> incr pc
        | SET when is_cfg i -> incr pc
        | SET | SHIFT ->
          emits := { step = !steps; fire = !now; input = false } :: !emits;

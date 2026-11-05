@@ -46,6 +46,7 @@ let default_input (_ : int) (_ : int) = true
 (* returns (rows, events, appts) where events/appts are in execution order *)
 let step_trace ?(input = default_input) ?(max_steps = 100_000) (prog : Isa.t array) =
   let pc = ref 0 and now = ref 0 and shifter = ref 0 and ca = ref 0 and cb = ref 0 in
+  let crc = ref 0xFFFF in
   let msb = ref false and width = ref 8 in
   let rx_fifo = ref [] in
   let rows = ref [] and events = ref [] and appts = ref [] in
@@ -97,6 +98,16 @@ let step_trace ?(input = default_input) ?(max_steps = 100_000) (prog : Isa.t arr
          (match setm_kind i with
           | RxLoad -> (match !rx_fifo with x :: r -> shifter := x; rx_fifo := r | [] -> shifter := 0)
           | _ -> ());
+         incr pc
+       | CRC ->
+         (match crc_mode i with
+          | m when m = crc_init -> crc := 0xFFFF
+          | m when m = crc_feed ->
+            crc := !crc lxor (!shifter land 0xFF);
+            for _ = 0 to 7 do
+              crc := if !crc land 1 = 1 then (!crc lsr 1) lxor 0xA001 else !crc lsr 1
+            done
+          | _ -> shifter := (!crc lxor 0xFFFF) land 0xFFFF);
          incr pc);
       rows := { n = !steps; pc = pc0; instr = i; now_before = now0; now_after = !now;
                 shifter = sh0; ca = ca0; cb = cb0; msb = msb0; width = w0;

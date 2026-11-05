@@ -114,6 +114,7 @@ let trace (c : cov) (prog : Isa.t array) ~input =
        let i = prog.(!pc) in
        (match i.op with
         | LOAD -> bump c "LOAD"; incr pc
+        | CRC -> bump c "CRC"; incr pc
         | SET when is_cfg i -> bump c "SET.cfg"; incr pc
         | SET -> bump c "SET"; now := !now + i.operand; incr pc
         | SHIFT -> bump c "SHIFT"; now := !now + i.operand; incr pc

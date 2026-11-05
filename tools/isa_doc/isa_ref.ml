@@ -74,6 +74,11 @@ let spec = function
     , setm ~mask:0x0003 ~mode:Drive ()
     , "operand = mask[15:0], flags[1:0] = mode (Drive/HiZ); accumulator = per-pin values"
     , "Atomic multi-pin write (A2): drive every masked pin to its staged accumulator bit on a single cycle, with no observable intermediate state; mode selects active drive or HiZ release of the masked bidirectional pins." )
+  | CRC ->
+    ( "crc ~mode:crc_feed"
+    , crc ~mode:crc_feed
+    , "flags[1:0] = mode: 0 INIT, 1 FEED (fold accumulator[7:0]), 2 READ (accumulator <- CRC)"
+    , "Arithmetic coprocessor (CRC16-USB), off the appointment fire path: INIT resets the CRC, FEED folds the low byte of the accumulator in (LSB-first), READ writes the finished CRC back to the accumulator to be shifted out. Zero-jitter is unaffected (no appointment, no time advance)." )
 
 let generate () =
   let b = Buffer.create 4096 in

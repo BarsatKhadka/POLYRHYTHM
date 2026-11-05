@@ -51,7 +51,7 @@ let rand_program () =
 let seen = Hashtbl.create 8
 let op_name = function
   | LOAD -> "LOAD" | SET -> "SET" | SHIFT -> "SHIFT" | SETC -> "SETC"
-  | BRNZ -> "BRNZ" | BRPIN -> "BRPIN" | WAITPIN -> "WAITPIN" | SETM -> "SETM"
+  | BRNZ -> "BRNZ" | BRPIN -> "BRPIN" | WAITPIN -> "WAITPIN" | SETM -> "SETM" | CRC -> "CRC"
 
 let () =
   let seed = (try int_of_string Sys.argv.(1) with _ -> 20261101) in

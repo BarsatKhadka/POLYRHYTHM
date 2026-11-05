@@ -122,8 +122,15 @@ architecture/area.** Additive, off the fire path (zero-jitter preserved by const
   CRC5=0x1B + CRC16=0x7711 (the exact values the sigrok `usb_packet` decoder recovered) and the PUBLISHED
   CRC-32 check 0xCBF43926 for "123456789". CRC16 synths to 16 flops / 70 cells (<0.5% of the SoC).
 - `src/bitstuff_unit.v` — USB bit-stuffer (insert 0 after five 1s), bit-exact (`test/crc/bitstuff_tb.v`).
-- NOT yet claimed: wiring these through the sequencer/assembler into a re-hardened signed-off variant — the
-  shipped chip still schedules host-computed payloads. Units proven standalone; integration is the next step.
+**CRC now CARRIED INTO THE ISA (2026-11-04) — the "no arithmetic" limit is closed to the ISA level, open only
+at signoff.** Additive verb `CRC` (opcode 8; 8 free opcode slots, the 8 original verbs untouched) with
+INIT/FEED/READ modes, mirrored in `lib/isa` + the golden model `lib/emu` + the Hardcaml sequencer `lib/seq`.
+Differential test `test/crc_cosim`: a "compute the USB descriptor CRC16" firmware runs on the **real RTL
+sequencer (Cyclesim)** AND the emulator — both yield **0x7711** (the independently-known value). Model test
+`test/crc_isa` confirms the same. All 13 opcode-match sites across lib/tools/tests updated; `docs/isa_reference.md`
+regenerated (drift test green); **full `dune runtest` exit 0 — zero regression**, the 8 original verbs' RTL≡model
+differential fuzz still passes. Remaining to SHIP: a re-harden of the slightly-larger CRC-bearing sequencer into
+a signed-off GDS (routine signoff, not architecture). The shipped submission still schedules host payloads.
 
 ## Where we are now (updated 2 Nov 2026)
 

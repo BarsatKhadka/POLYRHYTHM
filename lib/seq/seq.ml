@@ -9,6 +9,7 @@ open Hardcaml.Signal
 (* opcodes *)
 let op_load = 0 and op_set = 1 and op_shift = 2 and op_setc = 3
 and op_brnz = 4 and op_brpin = 5 and op_waitpin = 6 and op_setm = 7
+and op_crc = 8   (* arithmetic coprocessor verb (CRC16-USB), off the fire path *)
 
 let create () =
   let clock = input "clock" 1 in
@@ -33,6 +34,7 @@ let create () =
 
   let pc      = Always.Variable.reg spec ~enable:vdd ~width:9 in
   let shifter = Always.Variable.reg spec ~enable:vdd ~width:32 in
+  let crc     = Always.Variable.reg spec ~enable:vdd ~width:16 in  (* CRC16-USB coprocessor *)
   let ctr_a   = Always.Variable.reg spec ~enable:vdd ~width:8 in
   let ctr_b   = Always.Variable.reg spec ~enable:vdd ~width:8 in
   let now     = Always.Variable.reg spec ~enable:vdd ~width:32 in
@@ -89,6 +91,14 @@ let create () =
   let width_mask   = concat_lsb (List.init 32 (fun i -> of_int ~width:6 i <: eff_w)) in
   let shifter_next = mux2 msb_first.value ((lsbs shifter.value @: gnd) &: width_mask)
                                           (gnd @: msbs shifter.value) in
+
+  (* CRC16-USB (reflected poly 0xA001) one-step and byte-feed, combinational; mirrors
+     emu.ml's CRC verb. [gnd @: msbs c] is a 1-bit logical right shift of the 16-bit crc. *)
+  let crc_poly = of_int ~width:16 0xA001 in
+  let crc_step c = mux2 (lsb c) ((gnd @: msbs c) ^: crc_poly) (gnd @: msbs c) in
+  let crc_feed_byte c byte8 =
+    let c0 = c ^: uresize byte8 16 in
+    crc_step (crc_step (crc_step (crc_step (crc_step (crc_step (crc_step (crc_step c0))))))) in
 
   Always.(compile [
     stalled <-- gnd;
@@ -179,6 +189,15 @@ let create () =
               [ now <-- now.value +:. 1
               ; stalled <-- vdd ] ]
           [ stalled <-- vdd ] ]
+    @@ elif (opcode ==:. op_crc)
+      (* CRC verb: value (flags[1:0]) = 0 INIT, 1 FEED (fold shifter[7:0]), 2 READ
+         (accumulator <- crc ^ 0xFFFF). Off the fire path; no time/queue effect. *)
+      [ if_ (value ==:. 0)
+          [ crc <-- of_int ~width:16 0xFFFF ]
+          @@ elif (value ==:. 1)
+            [ crc <-- crc_feed_byte crc.value (select shifter.value 7 0) ]
+          @@ [ shifter <-- uresize (crc.value ^: of_int ~width:16 0xFFFF) 32 ]
+      ; pc <-- pc.value +:. 1 ]
     @@ [ pc <-- pc.value +:. 1 ] ]
     []
   ]);
