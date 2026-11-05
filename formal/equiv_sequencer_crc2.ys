@@ -1,0 +1,21 @@
+# Stronger-recipe RTL==synth equiv for the regenerated CRC sequencer module.
+# Iterates equiv_simple (-undef, deeper seq) and equiv_induct to try to clear the
+# residual combinational-output cells that single-pass induction leaves unproven.
+read_verilog -sv src/sequencer.v
+hierarchy -top sequencer -check
+proc
+memory
+opt -full
+design -save gold
+synth -top sequencer -flatten
+opt -full
+design -stash gate
+design -copy-from gold -as gold sequencer
+design -copy-from gate -as gate sequencer
+equiv_make gold gate equiv
+hierarchy -top equiv
+equiv_simple -undef -seq 10
+equiv_induct -seq 20 equiv
+equiv_simple -undef -seq 10
+equiv_induct -seq 40 equiv
+equiv_status -assert

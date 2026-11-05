@@ -223,11 +223,14 @@ differential fuzz are untouched) that the firmware drives with \texttt{INIT}/\te
 mirrored in the golden model (\texttt{lib/emu}) and the Hardcaml sequencer (\texttt{lib/seq}). A differential
 test (\texttt{test/crc\_cosim}) runs a ``compute the USB device-descriptor CRC16'' firmware on the \emph{real
 RTL sequencer in Cyclesim} and on the emulator: both compute \texttt{0x7711} --- the chip's \emph{own}
-sequencer now computes the CRC that was previously host-supplied, and the two engines agree. What remains is
-only a \emph{re-harden}: the CRC-bearing sequencer is slightly larger, so shipping it in the signed-off GDS is
-a signoff pass we scope but have not run; the shipped submission still schedules host-computed payloads. So the
-``no arithmetic'' limit is now closed at the architecture and ISA level and open only at the (routine) signoff
-level.
+sequencer now computes the CRC that was previously host-supplied, and the two engines agree. And we \emph{ship}
+it: the CRC-bearing four-thread SoC is hardened into a signed-off GDS (\texttt{src/runs/mt\_hs\_crc\_slew}) that
+closes 50\,MHz \emph{all-corner} --- setup $+5.92$/$+9.67$/$+11.88$\,ns and hold positive at slow/typ/fast,
+\textbf{0 max-slew, 0 max-cap, 0 DRC (route/Magic/KLayout), LVS clean, 0 antenna}, 6\texttimes4, and it
+\textbf{passes the official TT precheck}. (The $\sim$300 extra CRC cells raised slow-corner slew by two
+marginal flags vs the no-arithmetic baseline; \texttt{DESIGN\_REPAIR\_MAX\_SLEW\_PCT}$=50$ clears them to zero
+with STA still enforcing the real limit.) So the ``no on-chip arithmetic'' line is \emph{no longer a limit}:
+the chip computes USB CRC in its own ISA, verified RTL$\equiv$model, in a clean signed-off layout.
 
 \paragraph{Appointments and the queue.} A \texttt{SET} or \texttt{SHIFT} does not touch the wire. It
 computes an appointment and pushes it into a 16-entry priority queue (a PIFO --- push in, pop the minimum).
@@ -990,9 +993,11 @@ in the loop. We have, however, closed the fix to the ISA level (\S\ref{sec:how})
 verified bit-exactly against independent references ($<\!0.5\%$ of the SoC, off the fire path), \emph{and} a
 new additive \texttt{CRC} verb (opcode 8) carried into the golden model and the Hardcaml sequencer, with a
 differential test showing the \emph{real RTL sequencer} computes the USB CRC16 \texttt{0x7711} in lockstep with
-the emulator (\texttt{test/crc\_cosim}). The eight original verbs are untouched. What remains is only a routine
-\emph{re-harden} of the slightly larger sequencer into a signed-off GDS --- so the limit is now at the signoff
-level, not the architecture.
+the emulator (\texttt{test/crc\_cosim}). The eight original verbs are untouched. And it is \emph{shipped}, not
+merely scoped: the CRC-bearing SoC hardens into a clean signed-off GDS (50\,MHz all-corner, 0 slew/cap/DRC,
+LVS clean, precheck PASS; \S\ref{sec:how}). So for USB CRC this is \emph{no longer a limit} --- the chip
+computes it on-chip in a real layout; the residual honest scope is only that we moved \emph{one} class
+(CRC/bit-stuff) on-chip, not arbitrary arithmetic.
 \item \textbf{Line-rate ceiling --- pushed, with the boundary now precise.} At 50\,MHz the time base
 resolves 20\,ns, so a 10BASE-T 50\,ns half-bit is 2.5 ticks --- not integer, the old ``needs 100\,MHz''
 limit. We pushed it, closing both the resolution and --- the subtler issue --- the \emph{sustained issue

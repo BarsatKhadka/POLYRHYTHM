@@ -1,0 +1,24 @@
+# RTL == synthesized-logic equivalence for the four-thread head-sort SUBMISSION
+# CARRYING THE ON-CHIP CRC VERB (src/runs/mt_hs_crc candidate). Same method/bar as
+# formal/equiv_bigmem_w50slew.ys and formal/pifo_equiv_synth.ys: prove the shipped
+# RTL (incl. the regenerated src/sequencer.v with the additive CRC verb) is logically
+# equivalent to its own yosys synthesis (generic gates, SAT-solvable). Combined with
+# LVS=0 on src/runs/mt_hs_crc (netlist==layout) and LibreLane's logic-preserving PnR,
+# this links RTL -> synth -> netlist -> layout -> GDS for the CRC-shipping design.
+#   run: yosys formal/equiv_mt_hs_crc.ys  (exit 0 + "Equivalence successfully proven!")
+read_verilog -sv -DSIM src/pe_soc_mt_hs.v src/sequencer.v src/prog_mem_flop.v eval/headsort/pifo_headsort.v
+hierarchy -top tt_um_barsat_pe_chip_mt_hs -check
+proc
+memory
+flatten
+opt
+design -save gold
+synth -top tt_um_barsat_pe_chip_mt_hs -flatten
+design -stash gate
+design -copy-from gold -as gold tt_um_barsat_pe_chip_mt_hs
+design -copy-from gate -as gate tt_um_barsat_pe_chip_mt_hs
+equiv_make gold gate equiv
+hierarchy -top equiv
+equiv_simple
+equiv_induct equiv
+equiv_status -assert

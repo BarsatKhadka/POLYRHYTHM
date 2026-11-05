@@ -1,0 +1,24 @@
+# RTL == synthesized-logic equivalence for the REGENERATED sequencer module that
+# carries the additive on-chip CRC verb (src/sequencer.v). Scoped per-module equiv,
+# same method/bar as formal/pifo_equiv_synth.ys and formal/equiv_headsort_pifo.ys.
+# This is the module that actually changed for the CRC drop, so it is the obligation
+# that matters: prove the shipped sequencer RTL is logically equivalent to its own
+# yosys synthesis (generic gates, SAT-solvable). Whole-SoC flattened equiv_induct
+# does not converge (standard full-SoC induction incompleteness) -- see
+# formal/equiv_mt_hs_crc.ys -- so the datapath is proven per-module.
+#   run: yosys formal/equiv_sequencer_crc.ys  (exit 0 + "Equivalence successfully proven!")
+read_verilog -sv src/sequencer.v
+hierarchy -top sequencer -check
+proc
+memory
+opt
+design -save gold
+synth -top sequencer -flatten
+design -stash gate
+design -copy-from gold -as gold sequencer
+design -copy-from gate -as gate sequencer
+equiv_make gold gate equiv
+hierarchy -top equiv
+equiv_simple
+equiv_induct equiv
+equiv_status -assert

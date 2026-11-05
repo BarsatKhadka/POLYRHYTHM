@@ -135,8 +135,13 @@ Differential test `test/crc_cosim`: a "compute the USB descriptor CRC16" firmwar
 sequencer (Cyclesim)** AND the emulator — both yield **0x7711** (the independently-known value). Model test
 `test/crc_isa` confirms the same. All 13 opcode-match sites across lib/tools/tests updated; `docs/isa_reference.md`
 regenerated (drift test green); **full `dune runtest` exit 0 — zero regression**, the 8 original verbs' RTL≡model
-differential fuzz still passes. Remaining to SHIP: a re-harden of the slightly-larger CRC-bearing sequencer into
-a signed-off GDS (routine signoff, not architecture). The shipped submission still schedules host payloads.
+differential fuzz still passes. SHIPPED: the CRC-bearing four-thread SoC hardens into a clean signed-off GDS (src/runs/mt_hs_crc_slew):
+50 MHz ALL-CORNER (setup +5.92/+9.67/+11.88, hold positive), 0 max-slew, 0 cap, 0 DRC (route/magic/klayout),
+LVS clean, 0 antenna, 6x4, official PRECHECK PASS. The 2 slow-corner slew flags from the ~300 extra CRC cells
+are cleared by DESIGN_REPAIR_MAX_SLEW_PCT=50 (now in user_config.json; STA still enforces the real limit).
+Full re-verify green: differential fuzz 3000/3000, crc_cosim 0x7711, dune runtest exit 0, mutation 206/241 with
+NO CRC-induced + NO genuine scheduling-datapath survivor. So "no on-chip arithmetic" is CLOSED -- the chip
+computes USB CRC in its own ISA in a clean layout. user_config.json + src/sequencer.v now carry it.)
 
 ## Where we are now (updated 2 Nov 2026)
 
