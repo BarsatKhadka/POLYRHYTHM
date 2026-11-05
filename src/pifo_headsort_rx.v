@@ -45,7 +45,8 @@ module pifo_headsort_rx #(
     output wire [N-1:0]           admit_full,  // per-thread FIFO full (backpressure)
     // ---- ADDITIVE taps for the per-thread RX capture path ----
     output wire [KDW*N-1:0]       head_kind_flat, // each thread's head kind
-    output wire [MW*N-1:0]        head_mask_flat  // each thread's head pin mask
+    output wire [MW*N-1:0]        head_mask_flat, // each thread's head pin mask
+    output wire [N-1:0]           thread_empty    // per-thread FIFO empty (count==0): for per-thread WAITPIN sync
 );
     localparam EW = KW+MW+VW+MDW+KDW;          // packed entry width (68)
     localparam AW = (Q <= 1) ? 1 : $clog2(Q);
@@ -73,6 +74,7 @@ module pifo_headsort_rx #(
         for (t = 0; t < N; t = t + 1) begin : HEADS
             assign head_e[t]  = mem[t][rdptr[t]];
             assign hv[t]      = (count[t] != 0);
+            assign thread_empty[t] = (count[t] == 0);   // per-thread WAITPIN sync (vs global)
             assign hkey[t]    = head_e[t][EW-1 -: KW];
             assign hmask[t]   = head_e[t][MW+VW+MDW+KDW-1 -: MW];
             assign hvalues[t] = head_e[t][VW+MDW+KDW-1 -: VW];

@@ -95,6 +95,7 @@ module tt_um_barsat_pe_chip_mt_hs_rx (
   wire [1:0]     head_tid;
   wire [2*N-1:0] head_kind_flat;    // per-thread head kind (RX capture)
   wire [16*N-1:0] head_mask_flat;   // per-thread head mask (RX capture)
+  wire [N-1:0]    thread_empty;     // per-thread FIFO empty -> per-thread WAITPIN sync
 
   // ---- N sequencer contexts + per-thread memories ----
   wire [8:0]  pc        [0:N-1];
@@ -157,7 +158,7 @@ module tt_um_barsat_pe_chip_mt_hs_rx (
     assign is_waitpin[t] = (instr[t][31:28] == 4'd6);   // WAITPIN opcode (arbiter skip)
     sequencer seq_i (
         .clock(clk), .clear(seq_clear), .instr(instr[t]),
-        .pin_in(pin_s2 & own(t[1:0])), .q_ready(thread_ready), .q_empty(~head_valid),  // RX isolation: react only to OWN input pins
+        .pin_in(pin_s2 & own(t[1:0])), .q_ready(thread_ready), .q_empty(thread_empty[t]),  // per-thread WAITPIN sync (decoupled from the global queue)
         .pc(pc[t]), .now(seq_now[t]), .q_write(q_write[t]), .q_delta(),
         .q_pin(q_pin[t]), .q_value(q_value[t]), .q_chain(),
         .q_is_setm(q_is_setm[t]), .q_mask(q_mask[t]), .q_mode(q_mode[t]),
@@ -198,7 +199,7 @@ module tt_um_barsat_pe_chip_mt_hs_rx (
       .ins_mask(ins_mask), .ins_values(ins_values), .ins_mode(ins_mode), .ins_kind(c_kind),
       .any_due(any_due), .fire_mask_t(fire_mask_t), .fire_mask(fire_mask), .fire_values(fire_values),
       .head_valid(head_valid), .head_key(head_key), .head_tid(head_tid), .admit_full(admit_full),
-      .head_kind_flat(head_kind_flat), .head_mask_flat(head_mask_flat));
+      .head_kind_flat(head_kind_flat), .head_mask_flat(head_mask_flat), .thread_empty(thread_empty));
 
   // overdue detection (A2 violation / produced-late): earliest head strictly before tb
   wire [31:0] tb_diff = tb - head_key;
