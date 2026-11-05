@@ -96,6 +96,12 @@ negatives recorded in the paper (new evidence Level 3′): DShot + 10BASE-T Manc
 (self-oracle only); DALI emitted (Manchester verified) but the `dali` PD wouldn't lock on VCD import; LIN/SSI/SPDIF
 decoders exist but no conforming emitter.
 
+**1-Wire NOW community-decoded (2026-11-04, `test/onewire_ind/`):** chip emits a real-timed 1-Wire reset + byte;
+sigrok `onewire_link`/`onewire_network` (COMMUNITY decoder) recovers the byte 4/4 (network layer reads 0xA5 as a
+ROM command). DALI: confirmed the sigrok `dali` PD is non-functional in this build (declares no input channels, no
+output for any input) -- decoder-side, not our emission (verified-correct Manchester). DShot-16 + 10BASE-T: our
+own second-source from-spec decoders (CRC-verified / IEEE, respectively).)
+
 **USB pushed to PACKET level (2026-11-04, `test/sigrok_ext/run_usb_packet.sh`):** the chip now drives a complete
 USB packet incl. a real EOP (SE0 SE0 J, `build_eop` in `test/usb_rtl/gen.ml`), so the independent `usb_packet`
 decoder recovers PID=SETUP/Address 0x0A/Endpoint 0/CRC5 for the token and PID=DATA1 + the 8 device-descriptor
