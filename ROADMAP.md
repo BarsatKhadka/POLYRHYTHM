@@ -109,6 +109,22 @@ of the 50 ns all-same-data worst case; floor is 3 clocks/edge, so 60 MHz = 49.99
 our timing-closed clock). Single-thread remains the full-worst-case-at-50MHz vehicle. Honest tradeoff: weighting
 one lane lowers the others' sustainable issue rate (fire-exactness still holds for what they enqueue in time).
 
+**SUBMISSION PUSHED TO CI (2026-11-04, commit `5b1ee75` on `submission/real-soc-track1`):** the four-thread
+32-word `tt_um_barsat_pe_chip_mt_hs` is now the committed submission (info.yaml/user_config/test harness all
+retargeted). `tt-gds-action` CI: the RTL `test` job PASSED on substance (thread0 UART-0x55 recovered 0x55,
+TESTS=1 PASS=1) — it only shows red because GitHub **artifact-storage quota** is full on the upload step (a
+non-gate, like `docs`=Pages-not-enabled). The `gds` gate (harden→precheck→gl_test) is running. [Housekeeping:
+clear old GitHub Actions artifacts so the badge goes properly green.]
+
+**ARITHMETIC FRONTIER PROTOTYPED (2026-11-04) — the "no on-chip arithmetic" limit is integration-effort, not
+architecture/area.** Additive, off the fire path (zero-jitter preserved by construction; free ISA opcodes 8–15):
+- `src/crc_unit.v` — configurable reflected-LFSR CRC. Verified vs INDEPENDENT refs (`test/crc/crc_tb.v`): USB
+  CRC5=0x1B + CRC16=0x7711 (the exact values the sigrok `usb_packet` decoder recovered) and the PUBLISHED
+  CRC-32 check 0xCBF43926 for "123456789". CRC16 synths to 16 flops / 70 cells (<0.5% of the SoC).
+- `src/bitstuff_unit.v` — USB bit-stuffer (insert 0 after five 1s), bit-exact (`test/crc/bitstuff_tb.v`).
+- NOT yet claimed: wiring these through the sequencer/assembler into a re-hardened signed-off variant — the
+  shipped chip still schedules host-computed payloads. Units proven standalone; integration is the next step.
+
 ## Where we are now (updated 2 Nov 2026)
 
 The **full v2 design is built, hardened, and verified** — not merely planned. The ISA is frozen

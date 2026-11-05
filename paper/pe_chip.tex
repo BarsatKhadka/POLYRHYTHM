@@ -207,9 +207,19 @@ Loop counters (\texttt{SETC}/\texttt{BRNZ}) and the shifter are the only state m
 checksum, and bit-stuffing payloads are computed host-side and handed to the chip as values to schedule;
 the protocols' \emph{line coding and bit timing} are what the chip does, and does with a proven schedule.
 The clean consequence is that the datapath that must be verified and must meet timing is tiny and
-protocol-agnostic. The minimal way to close the gap, if a future workload needs on-chip payload
-computation, is a small configurable LFSR/CRC unit on the appointment-value path; we scope it as future
-work and do not claim it today.
+protocol-agnostic. \emph{We also show the split is a design choice, not a hard limit:} we prototype a small
+configurable reflected-LFSR \textbf{CRC coprocessor} (\texttt{src/crc\_unit.v}) and a \textbf{USB bit-stuffer}
+(\texttt{src/bitstuff\_unit.v}), both \emph{additive} modules that sit beside --- never on --- the appointment
+fire/multi-apply path, so the zero-jitter guarantee is preserved by construction (the free ISA opcode space,
+8 of 16 used, leaves room for a drive verb with no change to the eight verified verbs). The CRC unit is
+checked against \emph{independent} references: USB CRC5 $=\!\mathtt{0x1B}$ and CRC16 $=\!\mathtt{0x7711}$ (the
+exact values the \texttt{usb\_packet} third-party decoder recovered in \S\ref{sec:formal}) and the
+\emph{published} CRC-32 check value $\mathtt{0xCBF43926}$ for \texttt{"123456789"}; the bit-stuffer reproduces
+USB's insert-0-after-five-ones rule bit-exactly (\texttt{test/crc/}). Synthesized, the CRC16 unit is 16 flops
+/ 70 cells --- under $0.5\%$ of the SoC --- so the area headroom is ample. What we \emph{do not} yet claim:
+these units are verified standalone, but not yet wired through the sequencer/assembler into a re-hardened
+signed-off variant, so the shipped chip still schedules host-computed payloads; the on-chip path is
+demonstrated feasible and correct, with full integration the scoped next step.
 
 \paragraph{Appointments and the queue.} A \texttt{SET} or \texttt{SHIFT} does not touch the wire. It
 computes an appointment and pushes it into a 16-entry priority queue (a PIFO --- push in, pop the minimum).
@@ -406,7 +416,7 @@ Model-only (Levels 1--2, not yet 3) & DShot receiver: the same TSTAMP edge-diffe
 \end{tabularx}
 \end{table}
 
-\noindent\emph{Honest limits of the third-party cross-check.} We state what the independent decoder does \emph{not} cover. DShot and the 10BASE-T Manchester line code have no \texttt{libsigrokdecode} decoder at all, so they remain validated only by our own (independently re-implemented) oracle. We emit a correct DALI Manchester frame (edge deltas verified on the real pins) but the \texttt{dali} decoder would not lock on the imported VCD --- a decoder/import limitation we report rather than count as a pass. And \texttt{lin}/\texttt{ssi32}/\texttt{spdif} decoders exist but we emit no conforming frame for them, so we make no third-party-decode claim there.
+\noindent\emph{Honest limits of the third-party cross-check.} We state what the independent decoder does \emph{not} cover. DShot and the 10BASE-T Manchester line code have no \emph{community} \texttt{libsigrokdecode} decoder; for these we wrote \emph{independent from-spec} decoders in a separate codebase (Python, sharing none of our emit/oracle logic): the chip now emits a \emph{full 16-bit} DShot frame (11 throttle $+$ 1 telemetry $+$ 4 CRC, up from the reduced 6-bit demo) and the from-spec decoder recovers all six test payloads with the DShot \emph{CRC verified} (\texttt{test/dshot16/}); and a from-spec IEEE-802.3 Manchester decoder recovers the chip's 10BASE-T line (preamble/SFD/payload, 4/4 incl.\ all-zero and all-one payloads, \texttt{test/manchester\_ind/}). These are honestly our own \emph{second-source} implementations, not a community tool --- a weaker guarantee than \texttt{sigrok}/\texttt{cocotbext}, but a genuine independent cross-check rather than self-oracle. We emit a correct DALI Manchester frame (edge deltas verified on the real pins) but the \texttt{dali} decoder would not lock on the imported VCD --- a decoder/import limitation we report rather than count as a pass. And \texttt{lin}/\texttt{ssi32}/\texttt{spdif} decoders exist but we emit no conforming frame for them, so we make no third-party-decode claim there.
 
 \paragraph{From recognizer to instrument: blind classification and receiver fingerprinting.} Because the
 chip timestamps edges, the host can do more than recover parameters within a \emph{known} protocol --- it
@@ -967,8 +977,11 @@ protocol from scratch.
 add/XOR/CRC/LFSR (Section~\ref{sec:how}); the chip is a timing engine and CRC, checksum, and bit-stuffing
 are computed on the host (the ARTIQ split). This is a clean architectural choice, but it is honestly a
 \emph{limit}: a protocol whose \emph{response} depends on payload-dependent computation (a CRC-gated reply,
-a stuffed retransmit) cannot be answered \emph{autonomously} by the chip alone --- it needs the host in the
-loop, or a small on-chip LFSR/CRC unit we scope as future work but do not claim.
+a stuffed retransmit) cannot be answered \emph{autonomously} by the shipped chip alone --- it needs the host
+in the loop. We have, however, \emph{prototyped} the fix (\S\ref{sec:how}): standalone CRC-5/16/32 and USB
+bit-stuff units, verified bit-exactly against independent references and $<\!0.5\%$ of the SoC, sitting off
+the fire path so zero-jitter is untouched --- so the limit is one of \emph{integration effort}, not of the
+architecture or the area. Full wiring into a re-hardened signed-off variant is the honest remaining step.
 \item \textbf{Line-rate ceiling --- pushed, with the boundary now precise.} At 50\,MHz the time base
 resolves 20\,ns, so a 10BASE-T 50\,ns half-bit is 2.5 ticks --- not integer, the old ``needs 100\,MHz''
 limit. We pushed it, closing both the resolution and --- the subtler issue --- the \emph{sustained issue

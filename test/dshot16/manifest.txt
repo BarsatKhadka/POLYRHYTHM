@@ -1,0 +1,6 @@
+dshot16_t0_tel0 33 0 0 0000
+dshot16_t1000_tel0 33 1000 0 7d0a
+dshot16_t2047_tel1 33 2047 1 ffff
+dshot16_t1234_tel0 33 1234 0 9a47
+dshot16_t1365_tel1 33 1365 1 aabb
+dshot16_t682_tel0 33 682 0 5544
