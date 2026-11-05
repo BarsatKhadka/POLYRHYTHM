@@ -1,9 +1,12 @@
 # SPDX-FileCopyrightText: © 2024 Tiny Tapeout
 # SPDX-License-Identifier: Apache-2.0
 #
-# End-to-end test of the PE-Chip SoC (works for RTL and gate-level sim):
-#   1. load a UART-0x55 appointment program into the on-chip program memory
-#      over the SPI host port (ui_in[0]=sck, [1]=mosi, [2]=cs_n, [3]=run),
+# End-to-end test of the PE-Chip SoC -- zero-jitter 4-thread head-sort variant
+# tt_um_barsat_pe_chip_mt_hs (works for RTL and gate-level sim):
+#   1. load a UART-0x55 appointment program into THREAD 0's program memory (the
+#      first 32-word SPI load slot; threads 1-3 zero-filled) over the SPI host
+#      port (ui_in[0]=sck, [1]=mosi, [2]=cs_n, [3]=run). Thread 0 owns pin mask
+#      0x0001 == pin0 == uo_out[0].
 #   2. switch to run mode,
 #   3. act as an INDEPENDENT UART receiver on uo_out[0] -- self-synchronise to
 #      the start bit, sample 8 data bits at the bit centres, and check 0x55.
@@ -21,7 +24,8 @@ def uart_prog(byte):
     return [0x00000000 | (byte & 0xFF), 0x30000007, 0x100001B2,
             0x200001B2, 0x40000003, 0x100101B2]
 
-MEM_WORDS = 64          # fill the whole program memory so every GL fetch is defined
+MEM_WORDS = 128         # 4 threads x 32 words: thread 0 program first, rest zero-filled
+                        # (fills every per-thread program memory so every GL fetch is defined)
 BIT = 434               # UART bit period in clock cycles (operand 0x1B2 = 434)
 
 

@@ -1,9 +1,9 @@
 {
-  "DESIGN_NAME": "tt_um_barsat_pe_chip",
+  "DESIGN_NAME": "tt_um_barsat_pe_chip_mt_hs",
   "VERILOG_FILES": [
-    "dir::pe_soc.v",
+    "dir::pe_soc_mt_hs.v",
     "dir::sequencer.v",
-    "dir::pifo.v",
+    "dir::pifo_headsort.v",
     "dir::prog_mem_flop.v"
   ],
   "DIE_AREA": "0 0 1289.28 710.64",
