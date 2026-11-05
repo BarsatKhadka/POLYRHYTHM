@@ -1,0 +1,181 @@
+rx	0	idx_offby1	KILLED	cover	L38: '[1]' -> '[0]'	-	-
+rx	1	idx_offby1	KILLED	cover	L39: '[2]' -> '[1]'	-	-
+rx	2	idx_offby1	KILLED	cover	L40: '[3]' -> '[2]'	-	-
+rx	3	const_dec	KILLED	cover	L44: "2'd0" -> "2'd1"	-	-
+rx	4	const_dec	KILLED	cover	L45: "2'd1" -> "2'd2"	-	-
+rx	5	const_dec	KILLED	cover	L46: "2'd2" -> "2'd3"	-	-
+rx	6	const_hex	KILLED	cover	L47: "16'h00E0" -> "16'h00e1"	-	-
+rx	7	op_eq_ne	KILLED	cover	L57: '==' -> '!='	-	-
+rx	8	const_zero_one	KILLED	cover	L59: "1'b0" -> "1'b1"	-	-
+rx	9	const_zero_one	KILLED	cover	L62: "1'b0" -> "1'b1"	-	-
+rx	10	op_add_sub	KILLED	cover	L65: '+' -> '-'	-	-
+rx	11	op_eq_ne	KILLED	cover	L66: '==' -> '!='	-	-
+rx	12	const_dec	KILLED	cover	L66: "6'd31" -> "6'd32"	-	-
+rx	13	const_zero_one	KILLED	cover	L66: "1'b1" -> "1'b0"	-	-
+rx	14	op_add_sub	KILLED	cover	L68: '+' -> '-'	-	-
+rx	15	idx_width	KILLED	cover	L71: '[1:0]' -> '[0:0]'	-	-
+rx	16	idx_width	KILLED	cover	L72: '[4:0]' -> '[3:0]'	-	-
+rx	17	op_or_and	KILLED	cover	L81: '|' -> '&'	-	-
+rx	18	op_add_sub	KILLED	arb2	L86: '+' -> '-'	-	-
+rx	19	idx_width	KILLED	cover	L88: '[1:0]' -> '[0:0]'	-	-
+rx	20	op_add_sub	KILLED	arb2	L131: '+' -> '-'	-	-
+rx	21	const_dec	KILLED	arb2	L131: "2'd1" -> "2'd2"	-	-
+rx	22	idx_width	KILLED	arb2	L131: '[1:0]' -> '[0:0]'	-	-
+rx	23	op_add_sub	SURVIVED	-	L132: '+' -> '-'	E	c2 = cur0 + 2'd2 -> cur0 - 2'd2; (cur0-2) == (cur0+2) mod 4 -> identical WAITPIN-skip candidate (the c1/c3 mutants on L131/L133 ARE killed by arb2)
+rx	24	const_dec	KILLED	arb2	L132: "2'd2" -> "2'd3"	-	-
+rx	25	idx_width	KILLED	arb2	L132: '[1:0]' -> '[0:0]'	-	-
+rx	26	op_add_sub	KILLED	arb2	L133: '+' -> '-'	-	-
+rx	27	const_dec	KILLED	arb2	L133: "2'd3" -> "2'd4"	-	-
+rx	28	idx_width	KILLED	arb2	L133: '[1:0]' -> '[0:0]'	-	-
+rx	29	const_zero_one	KILLED	cover	L137: "1'b1" -> "1'b0"	-	-
+rx	30	const_zero_one	KILLED	arb2	L142: "1'b0" -> "1'b1"	-	-
+rx	31	op_and_or	KILLED	proto	L145: '&' -> '|'	-	-
+rx	32	op_add_sub	KILLED	cover	L148: '+' -> '-'	-	-
+rx	33	op_lt_le	KILLED	cover	L148: '<' -> '<='	-	-
+rx	34	op_eq_ne	KILLED	cover	L149: '==' -> '!='	-	-
+rx	35	op_and_or	KILLED	cover	L149: '&' -> '|'	-	-
+rx	36	idx_width	KILLED	cover	L149: '[1:0]' -> '[0:0]'	-	-
+rx	37	op_eq_ne	KILLED	cover	L153: '==' -> '!='	-	-
+rx	38	op_and_or	KILLED	cover	L153: '&' -> '|'	-	-
+rx	39	idx_width	KILLED	cover	L153: '[1:0]' -> '[0:0]'	-	-
+rx	40	drop_assign	KILLED	cover	L157: 'assign instr[t] = mem_dout;' -> '// DROPPED: assign instr[t] = mem_dout;'	-	-
+rx	41	op_eq_ne	KILLED	cover	L158: '==' -> '!='	-	-
+rx	42	const_dec	KILLED	cover	L158: "4'd6" -> "4'd7"	-	-
+rx	43	drop_assign	KILLED	cover	L158: "assign is_waitpin[t] = (instr[t][31:28] == 4'd6);   // WAITPIN opcode (arbiter skip)" -> "// DROPPED: assign is_waitpin[t] = (instr[t][31:28] == 4'd6);"	-	-
+rx	44	idx_width	SURVIVED	-	L158: '[31:28]' -> '[30:28]'	E	is_waitpin opcode compare drops opcode MSB instr[31]; ISA uses opcodes 0-7 so bit31==0 always -> decode unchanged
+rx	45	idx_width	KILLED	cover	L172: '[3:0]' -> '[2:0]'	-	-
+rx	46	idx_width	SURVIVED	-	L173: '[1:0]' -> '[0:0]'	E	c_value width [1:0]->[0:0]; bit0 (the only bit ins_values uses) preserved, and the dropped bit only feeds ins_mode which is a dead sink in this SoC -> unobservable
+rx	47	idx_width	SURVIVED	-	L176: '[1:0]' -> '[0:0]'	E	c_mode width [1:0]->[0:0]; c_mode feeds ONLY ins_mode (dead sink: no uio_oe release in this variant; also in _unused) -> unobservable
+rx	48	idx_width	SURVIVED	-	L177: '[1:0]' -> '[0:0]'	E	c_kind width [1:0]->[0:0]; only SAMPLE(01)/DRIVE(00) insert (q_write=0 for TSTAMP/RXLD), and they differ only in bit0 -> ins_kind/ins_key unchanged for every inserted appointment
+rx	49	mux_swap	KILLED	cover	L182: '? c_mask : onehot;' -> '? onehot : c_mask;'	-	-
+rx	50	op_and_or	KILLED	cover	L183: '&' -> '|'	-	-
+rx	51	op_eq_ne	SURVIVED	-	L186: '==' -> '!='	E	ins_mode compare/width (c_value==2'b10); ins_mode is a dead sink (no oe-release, in _unused) -> HIZ/mode decode unobservable in this SoC
+rx	52	mux_swap	KILLED	cover	L186: "? c_mode : ((c_value == 2'b10)" -> "? ((c_value == 2'b10 : c_mode)"	-	-
+rx	53	idx_width	SURVIVED	-	L186: '[1:0]' -> '[0:0]'	E	ins_mode compare/width (c_value==2'b10); ins_mode is a dead sink (no oe-release, in _unused) -> HIZ/mode decode unobservable in this SoC
+rx	54	op_add_sub	KILLED	isolation	L187: '+' -> '-'	-	-
+rx	55	op_eq_ne	KILLED	cover	L187: '==' -> '!='	-	-
+rx	56	op_sub_add	KILLED	cover	L205: '-' -> '+'	-	-
+rx	57	op_ne_eq	KILLED	cover	L206: '!=' -> '=='	-	-
+rx	58	op_and_or	KILLED	cover	L206: '&' -> '|'	-	-
+rx	59	idx_offby1	SURVIVED	-	L206: '[31]' -> '[30]'	E	overdue signed-wrap sign bit; |tb-head_key|<2^30 for all sim-reachable times so bit30==bit31 -> late/overdue unchanged
+rx	60	const_hex	KILLED	cover	L210: "8'hFF" -> "8'h00"	-	-
+rx	61	const_zero_one	KILLED	cover	L210: "1'b0" -> "1'b1"	-	-
+rx	62	const_zero_one	KILLED	cover	L212: "1'b1" -> "1'b0"	-	-
+rx	63	op_add_sub	KILLED	cover	L213: '+' -> '-'	-	-
+rx	64	op_and_or	KILLED	cover	L216: '&' -> '|'	-	-
+rx	65	op_or_and	KILLED	cover	L216: '|' -> '&'	-	-
+rx	66	op_or_and	KILLED	cover	L217: '|' -> '&'	-	-
+rx	67	idx_width	SURVIVED	-	L217: '[15:8]' -> '[14:8]'	E	uio-oe update uses fire_mask[15:8]; every own() mask <= pin7 so fire_mask[15:8]==0 identically -> dead
+rx	68	const_zero_one	KILLED	cover	L219: "1'b1" -> "1'b0"	-	-
+rx	69	const_dec	SURVIVED	-	L230: "4'd0" -> "4'd1"	E	oh2idx default index; overwritten whenever any watch bit is set and the watch mask is always one-hot
+rx	70	op_sub_add	KILLED	demo	L231: '-' -> '+'	-	-
+rx	71	op_ge_gt	SURVIVED	-	L231: '>=' -> '>'	E	oh2idx loop >=->> / idx width; skips only pin0 (index==default 0) and kk[3:0]->[2:0] where the watched pin is always <=7
+rx	72	idx_width	SURVIVED	-	L231: '[3:0]' -> '[2:0]'	E	oh2idx loop >=->> / idx width; skips only pin0 (index==default 0) and kk[3:0]->[2:0] where the watched pin is always <=7
+rx	73	op_add_sub	KILLED	cover	L237: '+' -> '-'	-	-
+rx	74	op_lt_le	SURVIVED	-	L237: '<' -> '<='	E	generate bound r<N->r<=N instantiates an extra rxu[4] RX unit nothing in the SoC reads -> unobservable
+rx	75	op_and_or	KILLED	demo	L239: '&' -> '|'	-	-
+rx	76	op_and_or	KILLED	proto	L246: '&' -> '|'	-	-
+rx	77	op_and_or	KILLED	demo	L248: '&' -> '|'	-	-
+rx	78	const_zero_one	SURVIVED	-	L251: "1'b0" -> "1'b1"	E	edge-capture armed reset value; re-seeded by q_arm before any intended TSTAMP
+rx	79	const_zero_one	KILLED	demo	L254: "1'b1" -> "1'b0"	-	-
+rx	80	const_zero_one	KILLED	proto	L258: "1'b0" -> "1'b1"	-	-
+rx	81	op_sub_add	KILLED	rxfifo	L269: '-' -> '+'	-	-
+rx	82	idx_width	KILLED	rxfifo	L269: '[4:0]' -> '[3:0]'	-	-
+rx	83	op_ge_gt	KILLED	rxfifo	L270: '>=' -> '>'	-	-
+rx	84	idx_width	SURVIVED	-	L272: '[1:0]' -> '[0:0]'	E	h_kind width [1:0]->[0:0]; push_s selects SAMPLE(01) vs DRIVE(00) by bit0 and those are the only inserted head kinds -> SAMPLE-push decision unchanged
+rx	85	op_eq_ne	KILLED	demo	L275: '==' -> '!='	-	-
+rx	86	op_and_or	KILLED	demo	L275: '&' -> '|'	-	-
+rx	87	op_and_or	KILLED	4t	L276: '&' -> '|'	-	-
+rx	88	op_add_sub	KILLED	rxfifo	L281: '+' -> '-'	-	-
+rx	89	const_dec	KILLED	rxfifo	L281: "4'd1" -> "4'd2"	-	-
+rx	90	idx_width	KILLED	rxfifo	L281: '[3:0]' -> '[2:0]'	-	-
+rx	91	drop_assign	KILLED	demo	L282: 'assign rx_data_w[r] = rx_head[15:0];               // RXLD: feed RX head back to sequencer' -> '// DROPPED: assign rx_data_w[r] = rx_head[15:0];'	-	-
+rx	92	const_zero_one	KILLED	rxfifo	L285: "1'b0" -> "1'b1"	-	-
+rx	93	op_add_sub	KILLED	demo	L288: '+' -> '-'	-	-
+rx	94	const_dec	KILLED	demo	L288: "5'd1" -> "5'd2"	-	-
+rx	95	idx_width	KILLED	proto	L288: '[3:0]' -> '[2:0]'	-	-
+rx	96	const_zero_one	KILLED	rxfifo	L289: "1'b1" -> "1'b0"	-	-
+rx	97	op_add_sub	KILLED	demo	L290: '+' -> '-'	-	-
+rx	98	const_dec	KILLED	demo	L290: "5'd1" -> "5'd2"	-	-
+rx	99	idx_width	KILLED	rxfifo	L290: '[3:0]' -> '[2:0]'	-	-
+rx	100	const_zero_one	KILLED	rxfifo	L291: "1'b1" -> "1'b0"	-	-
+rx	101	op_sub_add	KILLED	rxfifo	L292: '-' -> '+'	-	-
+rx	102	idx_width	KILLED	rxfifo	L293: '[3:0]' -> '[2:0]'	-	-
+rx	103	op_add_sub	KILLED	rxfifo	L295: '+' -> '-'	-	-
+rx	104	const_dec	KILLED	rxfifo	L295: "5'd2" -> "5'd3"	-	-
+rx	105	const_zero_one	KILLED	rxfifo	L296: "1'b1" -> "1'b0"	-	-
+rx	106	op_add_sub	KILLED	rxfifo	L299: '+' -> '-'	-	-
+rx	107	op_ne_eq	KILLED	rxfifo	L299: '!=' -> '=='	-	-
+rx	108	op_and_or	KILLED	demo	L299: '&' -> '|'	-	-
+rx	109	const_dec	KILLED	rxfifo	L299: "5'd1" -> "5'd2"	-	-
+rx	110	drop_assign	KILLED	cover	L304: 'assign uo_out  = pins[7:0];' -> '// DROPPED: assign uo_out  = pins[7:0];'	-	-
+rx	111	idx_width	KILLED	cover	L304: '[7:0]' -> '[6:0]'	-	-
+rx	112	drop_assign	KILLED	cover	L305: 'assign uio_out = pins[15:8];' -> '// DROPPED: assign uio_out = pins[15:8];'	-	-
+rx	113	idx_width	SURVIVED	-	L305: '[15:8]' -> '[14:8]'	E	uio_out=pins[15:8]->[14:8]; pins[15:8]==0 identically (no thread owns pins>=8) -> upper byte unchanged
+rx	114	drop_assign	KILLED	cover	L306: 'assign uio_oe  = uio_oe_r;' -> '// DROPPED: assign uio_oe  = uio_oe_r;'	-	-
+hsrx	0	mux_swap	KILLED	cover	L52: '? 1 : $clog2(Q)' -> '? $clog2(Q : 1)'	-	-
+hsrx	1	op_add_sub	KILLED	cover	L74: '+' -> '-'	-	-
+hsrx	2	op_lt_le	KILLED	cover	L74: '<' -> '<='	-	-
+hsrx	3	drop_assign	KILLED	cover	L75: 'assign head_e[t]  = mem[t][rdptr[t]];' -> '// DROPPED: assign head_e[t]  = mem[t][rdptr[t]];'	-	-
+hsrx	4	op_ne_eq	KILLED	cover	L76: '!=' -> '=='	-	-
+hsrx	5	drop_assign	KILLED	cover	L76: 'assign hv[t]      = (count[t] != 0);' -> '// DROPPED: assign hv[t]      = (count[t] != 0);'	-	-
+hsrx	6	op_eq_ne	KILLED	demo	L77: '==' -> '!='	-	-
+hsrx	7	drop_assign	KILLED	demo	L77: 'assign thread_empty[t] = (count[t] == 0);   // per-thread WAITPIN sync (vs global)' -> '// DROPPED: assign thread_empty[t] = (count[t] == 0);'	-	-
+hsrx	8	drop_assign	KILLED	cover	L78: 'assign hkey[t]    = head_e[t][EW-1 -: KW];' -> '// DROPPED: assign hkey[t]    = head_e[t][EW-1 -: KW];'	-	-
+hsrx	9	drop_assign	KILLED	cover	L79: 'assign hmask[t]   = head_e[t][MW+VW+MDW+KDW-1 -: MW];' -> '// DROPPED: assign hmask[t]   = head_e[t][MW+VW+MDW+KDW-1 -: MW];'	-	-
+hsrx	10	drop_assign	KILLED	cover	L80: 'assign hvalues[t] = head_e[t][VW+MDW+KDW-1 -: VW];' -> '// DROPPED: assign hvalues[t] = head_e[t][VW+MDW+KDW-1 -: VW];'	-	-
+hsrx	11	drop_assign	KILLED	cover	L81: 'assign hkind[t]   = head_e[t][KDW-1:0];' -> '// DROPPED: assign hkind[t]   = head_e[t][KDW-1:0];'	-	-
+hsrx	12	op_sub_add	KILLED	cover	L83: '-' -> '+'	-	-
+hsrx	13	op_and_or	KILLED	cover	L83: '&' -> '|'	-	-
+hsrx	14	drop_assign	KILLED	cover	L83: 'assign due[t]     = hv[t] & run_en & ~((tb - hkey[t]) >> (KW-1));  // tb>=hkey (wrap-safe), gated by run' -> '// DROPPED: assign due[t]     = hv[t] & run_en & ~((tb - hkey[t]) >> (KW-1));'	-	-
+hsrx	15	op_eq_ne	KILLED	cover	L84: '==' -> '!='	-	-
+hsrx	16	drop_assign	KILLED	cover	L84: 'assign admit_full[t] = (count[t] == Q);' -> '// DROPPED: assign admit_full[t] = (count[t] == Q);'	-	-
+hsrx	17	drop_assign	KILLED	demo	L86: 'assign head_kind_flat[KDW*t +: KDW] = hkind[t];' -> '// DROPPED: assign head_kind_flat[KDW*t +: KDW] = hkind[t];'	-	-
+hsrx	18	drop_assign	KILLED	demo	L87: 'assign head_mask_flat[MW*t  +: MW]  = hmask[t];' -> '// DROPPED: assign head_mask_flat[MW*t  +: MW]  = hmask[t];'	-	-
+hsrx	19	const_zero_one	KILLED	demo	L98: "1'b0" -> "1'b1"	-	-
+hsrx	20	const_zero_one	KILLED	cover	L99: "1'b0" -> "1'b1"	-	-
+hsrx	21	const_zero_one	KILLED	cover	L100: "1'b0" -> "1'b1"	-	-
+hsrx	22	op_add_sub	KILLED	cover	L101: '+' -> '-'	-	-
+hsrx	23	op_lt_le	SURVIVED	-	L101: '<' -> '<='	E	fire for-loop bound k<N->k<=N: extra iteration reads due[N]/h*[N] past the N-element arrays -> no valid lane
+hsrx	24	const_zero_one	KILLED	cover	L103: "1'b1" -> "1'b0"	-	-
+hsrx	25	op_eq_ne	KILLED	cover	L104: '==' -> '!='	-	-
+hsrx	26	op_or_and	KILLED	cover	L105: '|' -> '&'	-	-
+hsrx	27	op_and_or	KILLED	cover	L106: '&' -> '|'	-	-
+hsrx	28	op_or_and	KILLED	cover	L106: '|' -> '&'	-	-
+hsrx	29	drop_assign	KILLED	demo	L111: 'assign fire_mask_t = fire_t_c;' -> '// DROPPED: assign fire_mask_t = fire_t_c;'	-	-
+hsrx	30	drop_assign	KILLED	cover	L112: 'assign fire_mask   = fmask_c;' -> '// DROPPED: assign fire_mask   = fmask_c;'	-	-
+hsrx	31	drop_assign	KILLED	cover	L113: 'assign fire_values = fval_c;' -> '// DROPPED: assign fire_values = fval_c;'	-	-
+hsrx	32	drop_assign	KILLED	cover	L114: 'assign any_due     = |fire_t_c;' -> '// DROPPED: assign any_due     = |fire_t_c;'	-	-
+hsrx	33	mux_swap	KILLED	telemetry	L122: '? a : b;' -> '? b : a;'	-	-
+hsrx	34	op_or_and	KILLED	cover	L125: '|' -> '&'	-	-
+hsrx	35	op_or_and	KILLED	cover	L126: '|' -> '&'	-	-
+hsrx	36	idx_offby1	KILLED	cover	L126: '[2]' -> '[1]'	-	-
+hsrx	37	idx_offby1	KILLED	telemetry	L128: '[2]' -> '[1]'	-	-
+hsrx	38	op_or_and	KILLED	cover	L129: '|' -> '&'	-	-
+hsrx	39	drop_assign	KILLED	cover	L129: 'assign head_valid = v01 | v23;' -> '// DROPPED: assign head_valid = v01 | v23;'	-	-
+hsrx	40	drop_assign	KILLED	cover	L130: 'assign head_key   = min2key(k01, k23, v01, v23);' -> '// DROPPED: assign head_key   = min2key(k01, k23, v01, v23);'	-	-
+hsrx	41	op_and_or	KILLED	telemetry	L132: '&' -> '|'	-	-
+hsrx	42	const_dec	KILLED	telemetry	L132: "2'd0" -> "2'd1"	-	-
+hsrx	43	drop_assign	KILLED	cover	L132: "assign head_tid = (hv[0] & (hkey[0]==head_key)) ? 2'd0 :" -> "// DROPPED: assign head_tid = (hv[0] & (hkey[0]==head_key)) ? 2'd0 :"	-	-
+hsrx	44	op_and_or	KILLED	telemetry	L133: '&' -> '|'	-	-
+hsrx	45	const_dec	KILLED	telemetry	L133: "2'd1" -> "2'd2"	-	-
+hsrx	46	idx_offby1	KILLED	telemetry	L133: '[1]' -> '[0]'	-	-
+hsrx	47	op_and_or	KILLED	telemetry	L134: '&' -> '|'	-	-
+hsrx	48	const_dec	KILLED	telemetry	L134: "2'd2" -> "2'd3"	-	-
+hsrx	49	mux_swap	KILLED	telemetry	L134: "? 2'd2 : 2'd3;" -> "? 2'd3 : 2'd2;"	-	-
+hsrx	50	idx_offby1	KILLED	telemetry	L134: '[2]' -> '[1]'	-	-
+hsrx	51	op_add_sub	KILLED	cover	L140: '+' -> '-'	-	-
+hsrx	52	op_lt_le	SURVIVED	-	L140: '<' -> '<='	E	clear for-loop bound j<N->j<=N: extra iteration clears a nonexistent FIFO lane
+hsrx	53	op_ne_eq	KILLED	cover	L145: '!=' -> '=='	-	-
+hsrx	54	op_add_sub	KILLED	cover	L147: '+' -> '-'	-	-
+hsrx	55	op_eq_ne	KILLED	cover	L147: '==' -> '!='	-	-
+hsrx	56	mux_swap	KILLED	cover	L147: '? 0 : wrptr[ins_tid] + 1;' -> '? wrptr[ins_tid] + 1 : 0;'	-	-
+hsrx	57	op_add_sub	KILLED	cover	L150: '+' -> '-'	-	-
+hsrx	58	op_lt_le	SURVIVED	-	L150: '<' -> '<='	E	pop for-loop bound j<N->j<=N: extra iteration pops a nonexistent FIFO lane
+hsrx	59	op_add_sub	KILLED	cover	L152: '+' -> '-'	-	-
+hsrx	60	op_eq_ne	KILLED	cover	L152: '==' -> '!='	-	-
+hsrx	61	mux_swap	KILLED	cover	L152: '? 0 : rdptr[j] + 1;' -> '? rdptr[j] + 1 : 0;'	-	-
+hsrx	62	op_add_sub	KILLED	cover	L156: '+' -> '-'	-	-
+hsrx	63	op_lt_le	SURVIVED	-	L156: '<' -> '<='	E	count for-loop bound j<N->j<=N: extra iteration updates a nonexistent count lane
+hsrx	64	op_add_sub	KILLED	cover	L158: '+' -> '-'	-	-
+hsrx	65	op_sub_add	KILLED	cover	L159: '-' -> '+'	-	-
