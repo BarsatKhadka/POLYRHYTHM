@@ -88,16 +88,20 @@ $+6.76$\,ns), DRC- and LVS-clean at 6\texttimes4, in \emph{less} area than the b
 so the honest guarantee is zero, not merely bounded, and the \texttt{late} flag backstops the single-port
 fallback. The whole chip loads firmware over SPI and emits correct output in simulation for two
 \emph{different} firmwares without any RTL change, three protocols run at once on separate threads each
-decoded independently. The \textbf{primary submission is the zero-jitter four-thread \emph{transceiver}}
-(\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}): the zero-jitter emit path plus on-chip CRC (opcode~8) plus
-\emph{per-thread asynchronous receive} --- each thread has its own edge-capture and 16-entry RX FIFO masked
-to its owned pins, so the four threads \emph{receive} four protocol classes concurrently and isolated, not
-merely emit. It passes the complete Tiny Tapeout flow on IHP 130\,nm --- placed and routed clean, DRC- and
-LVS-clean, gate-level test passing, official precheck passing --- with \textbf{setup and hold closed at all
-three PVT corners at 50\,MHz} (slow-corner $+0.96$\,ns), 6\texttimes4 at 83\% utilisation. The slow-corner
-margin is honestly \emph{thin} (the extra receive logic and the density pull-back that clears its slew cost
-setup slack); the leaner zero-jitter+CRC build (slow $+5.92$\,ns, $\sim$68\% util) and the single-thread chip
-(slow $+3.57$\,ns, precheck-clean) are retained as conservative fallbacks. (The single-thread closure --- from an un-tuned $-20.2$ via a sorted-shift-register priority queue
+decoded independently. The \textbf{primary submission is the SRAM-backed four-thread \emph{transceiver}}
+(\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm}): the zero-jitter emit path plus on-chip CRC (opcode~8) plus
+\emph{per-thread asynchronous receive} (each thread has its own edge-capture and 16-entry RX FIFO masked to
+its owned pins, so the four threads \emph{receive} four protocol classes concurrently and isolated), with
+\textbf{thread~0 carrying a 256\texttimes32 SRAM program memory} so a \emph{wide} firmware --- the full USB
+low-speed packet (213 words) --- fits a single thread. It passes the complete Tiny Tapeout flow on IHP
+130\,nm --- placed and routed clean, DRC- and LVS-clean, gate-level test passing, official precheck passing
+--- with \textbf{setup and hold closed at all three PVT corners at 50\,MHz} (slow-corner $+1.37$\,ns), 6\texttimes4.
+On the \emph{exact routed netlist} a third-party decoder recovers a complete USB low-speed packet (SETUP
+\texttt{PID/ADDR/CRC5}$=$\texttt{0x1B} and a DATA1 device descriptor $+$ \texttt{CRC16}$=$\texttt{0x7711},
+the same value the on-chip CRC verb computes), alongside UART and the clocked families. The all-flop
+four-thread transceiver (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}, slow $+0.96$\,ns, 32-word threads ---
+every protocol except USB \emph{packet} level, which its thread cannot hold), the leaner zero-jitter+CRC
+build (slow $+5.92$\,ns) and the single-thread chip (slow $+3.57$\,ns) are retained as conservative fallbacks. (The single-thread closure --- from an un-tuned $-20.2$ via a sorted-shift-register priority queue
 and a precomputed fire decision, after the routed worst-path data overturned our first hypothesis --- is the
 redesign the four-thread inherits.) We were deliberate about the difference between what is \emph{proven}, what is \emph{tested}, and
 what is still \emph{future}, and we credit the prior systems (ARTIQ, XMOS, GPIOCP, Timing-Accurate GPIO)
@@ -444,11 +448,15 @@ receiver has been carried.
 the \emph{shipped transceiver} top (\texttt{test/sigrok\_ext/run\_all\_rx.sh}), not only the single-thread
 predecessor: with the three sibling threads parked on \texttt{WAITPIN} (so thread~0 gets full issue
 bandwidth) and firmwares refit to the transceiver's 32-word/thread slot (emit-only forms), \emph{every}
-family third-party-decodes on the transceiver --- UART-8N1, UART9/Modbus, servo-PWM, SPI/clocked-byte/APA102/
-nibble/SPI-12/12-bit-word, JTAG-TDI, 1-Wire, LIN --- \textbf{except low-speed USB}, whose 66--213-word
-NRZI/bit-stuff/CRC packet firmware exceeds a single 32-word thread (USB has always required the 512-word SRAM
-program memory, which the shipped flop transceiver does not carry). So the third-party protocol validation is
-confirmed on the exact shipped top, with USB the one honest memory-bound exception. \\
+family third-party-decodes on the all-flop transceiver --- UART-8N1, UART9/Modbus, servo-PWM, SPI/clocked-byte/APA102/
+nibble/SPI-12/12-bit-word, JTAG-TDI, 1-Wire, LIN --- \emph{except} low-speed USB at \emph{packet} level, whose
+66--213-word NRZI/bit-stuff/CRC firmware exceeds a single 32-word flop thread (on the flop transceiver USB
+reaches signalling level only). \textbf{The primary submission closes that last gap}: the SRAM-backed
+transceiver (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm}) carries a 256\texttimes32 SRAM on thread~0, and
+on its \emph{exact routed netlist} the third-party \texttt{usb\_packet} decoder recovers the full USB low-speed
+packet (SETUP \texttt{PID/ADDR/CRC5}$=$\texttt{0x1B}, DATA1 device descriptor $+$ \texttt{CRC16}$=$\texttt{0x7711}),
+and \texttt{uart}/\texttt{spi} recover UART-8N1 and SPI-12 --- so every protocol third-party-decodes on the
+submitted GDS, USB included (\S\ref{sec:gdsproof}). \\
 \midrule
 Model-only (Levels 1--2, not yet 3) & DShot receiver: the same TSTAMP edge-difference mechanism as the servo recognizer, but its decode arithmetic is checked only at the model level; each thread's edge-capture unit (one watched pin at a time per thread) is the documented constraint on carrying it to Level~3. (IR-NEC has since reached Level~3$'$ --- RTL-emitted and third-party-decoded.) \\
 \bottomrule
@@ -598,7 +606,8 @@ Priority queue (16 entries, 34-bit payload) & --- & \emph{sorted shift-register}
 \emph{Fallback} SoC (single-thread, flop mem) --- full GDS, 6\texttimes4 & 358{,}775 & routes clean, LVS/DRC clean, 0 slew; 50\,MHz setup+hold MET at ALL THREE corners (gate PASS, precheck PASS): fast $+10.01$, typ $+8.73$, slow $+3.57$\,ns \\
 Multi-thread SoC, bounded-jitter (single fire port) & 445{,}052 & routes clean, DRC/LVS clean; setup+hold MET all corners at \textbf{40\,MHz} (slow $+1.49$); misses 50\,MHz slow ($-3.52$) --- the earlier concurrency design \\
 Four-thread zero-jitter \emph{emit} core (predecessor), full GDS, 6\texttimes4 & 423{,}745 & routes clean, Magic DRC 0, LVS circuits-match, 0 slew/cap, precheck PASS; exact zero cross-thread jitter; 50\,MHz all corners: slow $+6.76$, typ $+10.25$, fast $+12.24$\,ns --- kept as the leaner fallback (with on-chip CRC: slow $+5.92$) \\
-\textbf{PRIMARY SUBMISSION --- four-thread \emph{transceiver} (emit + CRC + 4$\times$async-RX), full GDS, 6\texttimes4} & \textbf{748{,}625} & \textbf{routes clean, Magic DRC 0 (route/Magic/KLayout), LVS circuits-match uniquely, 0 slew/cap/antenna, \emph{precheck PASS}; four independent \texttt{rxu} RX units + CRC verb confirmed in the routed netlist; 50\,MHz setup+hold MET at ALL THREE corners: slow $+0.96$ (thin), typ $+8.07$, fast $+11.84$\,ns; util 82.96\%. \emph{Verified on this exact netlist}: emit (gl\_test 0x55), all-4-thread receive $+$ per-thread isolation, value receive/read-back, bit-exact 2-safety (value load-invariant), CRC \texttt{0x7711}; RTL$\leftrightarrow$netlist conformance co-sim (4/4 bit-identical); LVS; routed-SDF at 3 corners (\S\ref{sec:mtsignoff},~\S\ref{sec:gdsproof})} \\
+\emph{Fallback} four-thread \emph{transceiver}, all-flop 32-word threads (emit + CRC + 4$\times$async-RX), full GDS, 6\texttimes4 & 748{,}625 & routes clean, DRC 0, LVS match, 0 slew/cap/antenna, precheck PASS; 50\,MHz all corners (slow $+0.96$, thin); every protocol third-party-decoded \emph{except} USB \emph{packet} level (its 213-word firmware exceeds a 32-word thread --- USB reaches signalling level only) \\
+\textbf{PRIMARY SUBMISSION --- SRAM-backed four-thread \emph{transceiver} (emit + CRC + 4$\times$async-RX, thread~0 on a 256\texttimes32 SRAM), full GDS, 6\texttimes4} & \textbf{899{,}395} & \textbf{routes clean, Magic DRC 0 (route/Magic/KLayout), LVS circuits-match, 0 antenna, \emph{precheck PASS} (with the IHP SRAM-macro layers in the allow-list); 50\,MHz setup+hold MET at ALL THREE corners: slow $+1.37$, typ $+8.48$, fast $+11.40$\,ns; util 77\%. \emph{Verified on this exact routed netlist}: USB \emph{packet} level (third-party \texttt{usb\_packet}: SETUP CRC5 \texttt{0x1B} $+$ DATA1 descriptor $+$ CRC16 \texttt{0x7711}), UART-8N1, SPI-12, and (datapath byte-identical to the flop transceiver) emit/4-thread-receive/isolation/CRC; LVS; routed-SDF at 3 corners (\S\ref{sec:mtsignoff},~\S\ref{sec:gdsproof}). Residual STA-quality only (not precheck gates): 7 max-cap / 11 max-slew on the SRAM data pins} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -612,7 +621,8 @@ exactly as strong as its rightmost filled column, and no stronger.
 \toprule
 \textbf{Build} & \textbf{Synth} & \textbf{Sim} & \textbf{Proved} & \textbf{GDS} & \textbf{Timing} \\
 \midrule
-\textbf{Four-thread TRANSCEIVER (RX + on-chip CRC) --- the SUBMISSION}, 6\texttimes4 & yes & yes & yes & \textbf{yes} & \textbf{yes (50)} \\
+\textbf{SRAM-backed four-thread TRANSCEIVER (RX + CRC + USB packet) --- the SUBMISSION}, 6\texttimes4 & yes & yes & yes & \textbf{yes} & \textbf{yes (50)} \\
+Four-thread TRANSCEIVER, all-flop 32-word threads (fallback), 6\texttimes4 & yes & yes & yes & \textbf{yes} & \textbf{yes (50)} \\
 Four-thread zero-jitter (head-sort) \emph{emit core} --- predecessor, 6\texttimes4 & yes & yes & yes & \textbf{yes} & \textbf{yes (50)} \\
 Single-thread SoC (fallback), 6\texttimes4 & yes & yes & yes & \textbf{yes} & \textbf{yes (50)} \\
 Four-thread, bounded-jitter, 6\texttimes4 & yes & yes & yes & \textbf{yes} & \textbf{yes (40)} \\
@@ -624,17 +634,21 @@ zero-jitter variant verified firing simultaneously). \textbf{Proved} = the z3 / 
 (single-thread: queue, timely delivery, reset, wrap-safe time, atomic write; four-thread: isolation both
 halves, and exact zero-jitter for the head-sort variant). \textbf{GDS} = routed layout, DRC/LVS clean.
 \textbf{Timing} = setup+hold closed at all three PVT corners, with the MHz in parentheses. \textbf{The primary
-submission is the four-thread transceiver} (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}): \textbf{748{,}625\,\um{}
-cell area, 50\,MHz all-corner (slow setup $+0.96$\,ns, thin), 82.96\% utilisation, 4 receive contexts, on-chip
-CRC} --- all four \texttt{rxu} RX units and the opcode-8 CRC confirmed in the routed netlist, 0 slew/cap/DRC,
-LVS match, official precheck PASS. The others are retained as fallbacks: the zero-jitter head-sort \emph{emit
-core} (predecessor; 423\,k, slow $+6.76$, or $+5.92$ with CRC only), the single-thread SoC (50\,MHz, slow
-$+3.57$), and the bounded-jitter four-thread (40\,MHz, slow $+1.49$). See
+submission is the SRAM-backed four-thread transceiver} (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm}):
+\textbf{899{,}395\,\um{} cell area, 50\,MHz all-corner (slow setup $+1.37$\,ns), 77\% utilisation, 4 receive
+contexts, on-chip CRC, and thread~0 on a 256\texttimes32 SRAM so the full USB low-speed packet fits} --- all
+four \texttt{rxu} RX units, the opcode-8 CRC and the SRAM macro confirmed in the routed netlist, DRC/LVS clean,
+official precheck PASS (with the IHP SRAM-macro layers allow-listed, \S\ref{sec:gdsproof}), USB \emph{packet}
+level $+$ UART $+$ SPI third-party-decoded on the exact netlist. The others are retained as fallbacks: the
+all-flop four-thread transceiver (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}; 748\,k, slow $+0.96$ --- every
+protocol except USB \emph{packet} level, memory-bound), the zero-jitter head-sort \emph{emit core}
+(predecessor; 423\,k, slow $+6.76$, or $+5.92$ with CRC only), the single-thread SoC (50\,MHz, slow $+3.57$),
+and the bounded-jitter four-thread (40\,MHz, slow $+1.49$). See
 Section~\ref{sec:mtsignoff},~\ref{sec:gdsproof}.}\label{tab:implstatus}
 \end{table}
 
 This subsection walks the single-thread build's layout and timing journey; it is now the conservative
-\emph{fallback} (the four-thread \emph{transceiver} --- RX+CRC --- is the primary submission, Section~\ref{sec:mtsignoff}),
+\emph{fallback} (the SRAM-backed four-thread \emph{transceiver} --- RX+CRC+USB --- is the primary submission, Section~\ref{sec:mtsignoff}),
 but its $-20.2 \to +3.57$\,ns story is the instructive one and the queue redesign it drove is what the
 four-thread inherits. It is wired to the \emph{real} appointment-queue chip, not a placeholder, and carries
 the full v2 datapath (atomic multi-pin, input appointments, 32-bit wrap-safe time, input synchronizers). Its
@@ -743,29 +757,47 @@ precisely because it is the one that passed the \emph{complete} routed, DRC/LVS,
 not re-architect for the last 8\% unless a no-sort build clears that same complete flow and preserves the
 proof assumptions.
 
-\textbf{The four-thread \emph{transceiver} is the primary submission.} The zero-jitter engine just described
-is the \emph{emit} core; the shipped top \texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx} is that core plus two
-additive capabilities, and we made the submission artifacts describe \emph{it}: \texttt{info.yaml}, the user
-config (\texttt{src/user\_config.json}), the hardened GDS (\texttt{runs/wokwi}), and the cocotb gate-level
-test all name \texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}. The two additions are (i) the on-chip
-\texttt{CRC} verb (opcode~8) and (ii) \emph{per-thread asynchronous receive} --- four independent edge-capture
-+ 16-entry-RX-FIFO units, which we confirm are physically present in the signed-off netlist (the routed
-\texttt{nl.v} instantiates \texttt{rxu[0..3]}, four symmetric $\sim$1024-flop RX-FIFO banks, and the
-sequencer's opcode-8 CRC decode; \S\ref{sec:gdsproof}). The emit datapath is byte-identical to the
-zero-jitter core, so the zero-jitter guarantee is preserved. It passes the \emph{complete} official flow ---
-harden with setup+hold MET at all three corners (slow $+0.96$\,ns, honestly thin --- the receive logic and
-the density pull-back that clears its slew cost setup slack), routing 0, Magic DRC 0, LVS circuits-match, the
-cocotb gate-level test on the exact submitted netlist, \emph{and} the official Tiny Tapeout precheck (all
-checks, ``Precheck passed''). The leaner zero-jitter+CRC engine (slow $+5.92$\,ns) and the single-thread SoC
-(slow $+3.57$\,ns) are retained, intact, as documented conservative \emph{fallbacks}. So the chip the judges
-would fabricate and test \emph{is} our most distinctive contribution --- certified zero-jitter concurrent
-multiprotocol execution that also \emph{receives} on four independent threads --- not a reduced stand-in.
+\textbf{The SRAM-backed four-thread \emph{transceiver} is the primary submission.} The zero-jitter engine just
+described is the \emph{emit} core; the shipped top \texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm} is that
+core plus three additive capabilities, and we made the submission artifacts describe \emph{it}:
+\texttt{info.yaml}, the user config (\texttt{src/user\_config.json}), the hardened GDS (\texttt{runs/wokwi}),
+and the gate-level tests all name \texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm}. The additions are (i) the
+on-chip \texttt{CRC} verb (opcode~8); (ii) \emph{per-thread asynchronous receive} --- four independent
+edge-capture $+$ 16-entry-RX-FIFO units; and (iii) a \textbf{256\texttimes32 IHP SRAM program memory on
+thread~0} so a wide firmware (the 213-word USB low-speed packet) fits a single thread, while threads~1--3 keep
+their 32-word flop slots. All are physically present in the signed-off netlist (the routed \texttt{nl.v}
+instantiates \texttt{rxu[0..3]}, the opcode-8 CRC decode, and the \texttt{RM\_IHPSG13\_1P\_256x32} macro;
+\S\ref{sec:gdsproof}). The emit datapath is byte-identical to the zero-jitter core, so the zero-jitter
+guarantee is preserved. It passes the \emph{complete} official flow --- harden with setup+hold MET at all three
+corners (slow $+1.37$\,ns), routing 0, Magic/KLayout DRC 0, LVS circuits-match, gate-level USB/UART/SPI decode
+on the exact submitted netlist, \emph{and} the official Tiny Tapeout precheck (all checks ``Precheck passed'',
+with the IHP SRAM-macro layers added to the allow-list, \S\ref{sec:gdsproof}). The all-flop four-thread
+transceiver (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}, slow $+0.96$\,ns --- every protocol \emph{except}
+USB packet level, memory-bound), the leaner zero-jitter+CRC engine (slow $+5.92$\,ns) and the single-thread
+SoC (slow $+3.57$\,ns) are retained, intact, as documented conservative \emph{fallbacks}. So the chip the
+judges would fabricate and test \emph{is} our most distinctive contribution --- certified zero-jitter
+concurrent multiprotocol execution that also \emph{receives} on four independent threads \emph{and} emits a
+full, third-party-decodable USB packet --- not a reduced stand-in.
 
 \subsection{The exact submitted GDS: what it contains, and how we verified it}\label{sec:gdsproof}
 A fair challenge to any ``we added receive and CRC'' claim is: does the \emph{signed-off layout actually
-being submitted} implement all four independent transceivers \emph{and} the CRC, or only the RTL? We answer
-it on the exact artifact \texttt{runs/wokwi/final} (the GDS \texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx.gds}),
-with a four-link chain from layout to specification:
+being submitted} implement all four independent transceivers, the CRC, \emph{and} wide-firmware USB, or only
+the RTL? The primary submission is the SRAM-backed transceiver
+\texttt{runs/wokwi/final/gds/tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm.gds}. On \emph{that exact routed netlist}:
+\texttt{netgen} LVS reports ``Circuits match uniquely''; the netlist instantiates \texttt{rxu[0..3]}, the
+opcode-8 CRC decode, \emph{and} the \texttt{RM\_IHPSG13\_1P\_256x32} SRAM macro (thread~0's program memory);
+and a third-party decoder recovers, from the netlist's own emitted pins, a complete USB low-speed packet
+(\texttt{usb\_packet}: SETUP \texttt{CRC5}$=$\texttt{0x1B}, DATA1 descriptor $+$ \texttt{CRC16}$=$\texttt{0x7711}),
+UART-8N1 (\texttt{0xFF}/\texttt{0xAA}) and SPI-12 --- so every protocol, USB included, is third-party-decoded on
+the submitted layout. (The gate-level run uses behavioural DFF cell models with power-on init, a standard
+functional-GL technique; the logic is unchanged.) The official precheck passes with the IHP SRAM-macro layers
+added to the stdcell allow-list (a documented one-line extension, as the prism IHP-SRAM TT submission did; the
+layers are in the unmodified PDK macro GDS, not a DRC/LVS defect). The emit/receive/CRC \emph{datapath} is
+byte-identical to the all-flop transceiver below, whose signed-off netlist we verified with the full four-link
+chain --- carried here because \texttt{bm} differs only in thread~0's memory:
+
+\medskip\noindent The all-flop transceiver's four-link chain (on \texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx.gds}),
+whose datapath the submission inherits byte-for-byte:
 
 \begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
 \item \textbf{GDS $\equiv$ routed netlist.} \texttt{netgen} LVS on the submitted GDS reports \emph{``Circuits

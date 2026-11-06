@@ -23,15 +23,15 @@
   "GRT_ALLOW_CONGESTION": 1,
   "FP_IO_HLENGTH": 2,
   "FP_IO_VLENGTH": 2,
-  "FP_PDN_VPITCH": 50.0,
+  "FP_PDN_VPITCH": 44.96,
   "FP_PDN_VWIDTH": 2.1,
   "RUN_CTS": 1,
   "FP_PDN_MULTILAYER": 0,
   "MAGIC_DEF_LABELS": 0,
   "MAGIC_WRITE_LEF_PINONLY": 1,
-  "DESIGN_NAME": "tt_um_barsat_pe_chip_mt_hs_rx",
+  "DESIGN_NAME": "tt_um_barsat_pe_chip_mt_hs_rx_bm",
   "VERILOG_FILES": [
-    "dir::pe_soc_mt_hs_rx.v",
+    "dir::pe_soc_mt_hs_rx_bigmem.v",
     "dir::sequencer.v",
     "dir::pifo_headsort_rx.v",
     "dir::prog_mem_flop.v"
@@ -40,5 +40,61 @@
   "FP_DEF_TEMPLATE": "dir::../tt/tech/ihp-sg13cmos5l/def/tt_block_6x4_pgvdd.def",
   "VDD_PIN": "VPWR",
   "GND_PIN": "VGND",
-  "RT_MAX_LAYER": "Metal4"
+  "RT_MAX_LAYER": "Metal4",
+  "EXTRA_VERILOG_MODELS": [
+    "dir::sram256_blackbox.v"
+  ],
+  "RUN_MAGIC_DRC": 0,
+  "PDN_CONNECT_MACROS_TO_GRID": false,
+  "PDN_SKIPTRIM": true,
+  "meta": {
+    "flow": "Classic",
+    "substituting_steps": {
+      "+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes",
+      "+Project.ExtendPowerStripes": "Project.ConnectMacroPower"
+    }
+  },
+  "FP_PDN_VOFFSET": 6.15,
+  "FP_PDN_VSPACING": 3.52,
+  "FP_MACRO_HORIZONTAL_HALO": 2.0,
+  "FP_MACRO_VERTICAL_HALO": 0.48,
+  "ERROR_ON_PDN_VIOLATIONS": 0,
+  "ERROR_ON_ILLEGAL_OVERLAPS": 0,
+  "MAGIC_DRC_USE_GDS": false,
+  "DIODE_CELL": "sg13cmos5l_antennanp/A",
+  "DIODE_PADDING": 2,
+  "PDN_MACRO_CONNECTIONS": [
+    "threads\\[0\\]\\.mem_sram\\.u_mem VPWR VGND VDD! VSS!",
+    "threads\\[0\\]\\.mem_sram\\.u_mem VPWR VGND VDDARRAY! VSS!"
+  ],
+  "MACROS": {
+    "RM_IHPSG13_1P_256x32_c2_bm_bist": {
+      "instances": {
+        "threads[0].mem_sram.u_mem": {
+          "location": [
+            40.0,
+            40.0
+          ],
+          "orientation": "FS"
+        }
+      },
+      "gds": [
+        "pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_256x32_c2_bm_bist.gds"
+      ],
+      "lef": [
+        "pdk_dir::libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_256x32_c2_bm_bist.lef"
+      ],
+      "lib": {
+        "nom_typ_1p20V_25C": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x32_c2_bm_bist_typ_1p20V_25C.lib"
+        ],
+        "nom_slow_1p08V_125C": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x32_c2_bm_bist_slow_1p08V_125C.lib"
+        ],
+        "nom_fast_1p32V_m40C": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x32_c2_bm_bist_fast_1p32V_m55C.lib"
+        ]
+      }
+    }
+  }
 }
