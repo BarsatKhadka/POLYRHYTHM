@@ -207,15 +207,15 @@ details the CRC verb and its sign-off). The time base is \textbf{32-bit} with a 
 $\sim$43\,s horizon at 50\,MHz (a 20\,ms servo frame or a full DMX universe fits without the counter
 wrapping); the rule is proved sound across wrap in z3.
 
-\paragraph{What the ISA deliberately omits: arithmetic.} We state this up front rather than let a reader
-discover it: the instruction set has \emph{no datapath arithmetic} --- no add, no XOR, no CRC/LFSR unit.
-Loop counters (\texttt{SETC}/\texttt{BRNZ}) and the shifter are the only state manipulation. This is a
-\emph{deliberate thesis}, not a gap: \textbf{TEMPO is a timing engine, and computation lives on the host}
---- exactly the ARTIQ division of labour (a CPU computes the events; gateware times them). So CRC,
-checksum, and bit-stuffing payloads are computed host-side and handed to the chip as values to schedule;
-the protocols' \emph{line coding and bit timing} are what the chip does, and does with a proven schedule.
-The clean consequence is that the datapath that must be verified and must meet timing is tiny and
-protocol-agnostic. \emph{We also show the split is a design choice, not a hard limit:} we prototype a small
+\paragraph{Arithmetic: the original thesis, and how the submission moves past it.} The \emph{original}
+eight-verb ISA (tag \texttt{isa-v2}) deliberately carried \emph{no datapath arithmetic} --- no add, no XOR,
+no CRC/LFSR; loop counters (\texttt{SETC}/\texttt{BRNZ}) and the shifter were the only state manipulation.
+That was a \emph{deliberate thesis}, not a gap: TEMPO is a timing engine with computation on the host (the
+ARTIQ division of labour --- a CPU computes the events, gateware times them), so the datapath that must be
+verified and meet timing stays tiny and protocol-agnostic. \textbf{The submitted chip moves past that thesis:}
+it adds a ninth additive \texttt{CRC} verb (opcode~8) that computes USB CRC \emph{on-chip}, off the fire path,
+so CRC is no longer host-only --- the rest of this paragraph describes both the original split and that
+on-chip extension, which the submission ships. First, the split as a design choice, not a hard limit: we add a small
 configurable reflected-LFSR \textbf{CRC coprocessor} (\texttt{src/crc\_unit.v}) and a \textbf{USB bit-stuffer}
 (\texttt{src/bitstuff\_unit.v}), both \emph{additive} modules that sit beside --- never on --- the appointment
 fire/multi-apply path, so the zero-jitter guarantee is preserved by construction (the free ISA opcode space,
@@ -231,14 +231,13 @@ differential fuzz are untouched) that the firmware drives with \texttt{INIT}/\te
 mirrored in the golden model (\texttt{lib/emu}) and the Hardcaml sequencer (\texttt{lib/seq}). A differential
 test (\texttt{test/crc\_cosim}) runs a ``compute the USB device-descriptor CRC16'' firmware on the \emph{real
 RTL sequencer in Cyclesim} and on the emulator: both compute \texttt{0x7711} --- the chip's \emph{own}
-sequencer now computes the CRC that was previously host-supplied, and the two engines agree. And we \emph{ship}
-it: the CRC-bearing four-thread SoC is hardened into a signed-off GDS (\texttt{mt\_hs\_crc\_slew}) that
-closes 50\,MHz \emph{all-corner} --- setup $+5.92$/$+9.67$/$+11.88$\,ns and hold positive at slow/typ/fast,
-\textbf{0 max-slew, 0 max-cap, 0 DRC (route/Magic/KLayout), LVS clean, 0 antenna}, 6\texttimes4, and it
-\textbf{passes the official TT precheck}. (The $\sim$300 extra CRC cells raised slow-corner slew by two
-marginal flags vs the no-arithmetic baseline; \texttt{DESIGN\_REPAIR\_MAX\_SLEW\_PCT}$=50$ clears them to zero
-with STA still enforcing the real limit.) So the ``no on-chip arithmetic'' line is \emph{no longer a limit}:
-the chip computes USB CRC in its own ISA, verified RTL$\equiv$model, in a clean signed-off layout.
+sequencer now computes the CRC that was previously host-supplied, and the two engines agree. And the
+\textbf{submitted transceiver ships it}: the opcode-8 CRC decode is confirmed in the signed-off netlist and
+\texttt{crc\_cosim} computes \texttt{0x7711} on the exact synthesised sequencer (\S\ref{sec:mtsignoff},~\ref{sec:gdsproof}).
+(A CRC-only predecessor build first proved the clean all-corner signoff --- slow setup $+5.92$\,ns, 0 slew/cap/DRC,
+LVS clean, precheck PASS --- before the receive logic was added.) So the original ``no on-chip arithmetic''
+line is \emph{no longer the submission's limit}: the shipped chip computes USB CRC in its own ISA, verified
+RTL$\equiv$model.
 
 \emph{And we go one step further into the \textbf{primary submission}:} on top of CRC we add \emph{per-thread
 asynchronous receive} --- each thread gets its own edge-capture (\texttt{TSTAMP}) and a 16-entry RX FIFO,
@@ -613,7 +612,8 @@ exactly as strong as its rightmost filled column, and no stronger.
 \toprule
 \textbf{Build} & \textbf{Synth} & \textbf{Sim} & \textbf{Proved} & \textbf{GDS} & \textbf{Timing} \\
 \midrule
-\textbf{Four-thread ZERO-jitter (head-sort) --- the SUBMISSION}, 6\texttimes4 & yes & yes & yes & \textbf{yes} & \textbf{yes (50)} \\
+\textbf{Four-thread TRANSCEIVER (RX + on-chip CRC) --- the SUBMISSION}, 6\texttimes4 & yes & yes & yes & \textbf{yes} & \textbf{yes (50)} \\
+Four-thread zero-jitter (head-sort) \emph{emit core} --- predecessor, 6\texttimes4 & yes & yes & yes & \textbf{yes} & \textbf{yes (50)} \\
 Single-thread SoC (fallback), 6\texttimes4 & yes & yes & yes & \textbf{yes} & \textbf{yes (50)} \\
 Four-thread, bounded-jitter, 6\texttimes4 & yes & yes & yes & \textbf{yes} & \textbf{yes (40)} \\
 \bottomrule
@@ -623,12 +623,13 @@ synthesizes. \textbf{Sim} = functionally verified in simulation (four-thread: 3-
 zero-jitter variant verified firing simultaneously). \textbf{Proved} = the z3 / exhaustive properties
 (single-thread: queue, timely delivery, reset, wrap-safe time, atomic write; four-thread: isolation both
 halves, and exact zero-jitter for the head-sort variant). \textbf{GDS} = routed layout, DRC/LVS clean.
-\textbf{Timing} = setup+hold closed at all three PVT corners, with the MHz in parentheses. \emph{All three
-builds are routed, DRC/LVS-clean GDS with multi-corner closure, and the submission + fallbacks pass the
-official precheck}: the \textbf{four-thread transceiver (the submission)} at \textbf{50\,MHz} (slow $+0.96$,
-thin), in 749\,k\,\um, with four independent \texttt{rxu} units + CRC confirmed in the routed netlist; the
-zero-jitter emit core (slow $+6.76$, 423\,k; with CRC $+5.92$) and the single-thread SoC (50\,MHz, slow
-$+3.57$) as fallbacks; and the bounded-jitter four-thread at 40\,MHz (slow $+1.49$). See
+\textbf{Timing} = setup+hold closed at all three PVT corners, with the MHz in parentheses. \textbf{The primary
+submission is the four-thread transceiver} (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}): \textbf{748{,}625\,\um{}
+cell area, 50\,MHz all-corner (slow setup $+0.96$\,ns, thin), 82.96\% utilisation, 4 receive contexts, on-chip
+CRC} --- all four \texttt{rxu} RX units and the opcode-8 CRC confirmed in the routed netlist, 0 slew/cap/DRC,
+LVS match, official precheck PASS. The others are retained as fallbacks: the zero-jitter head-sort \emph{emit
+core} (predecessor; 423\,k, slow $+6.76$, or $+5.92$ with CRC only), the single-thread SoC (50\,MHz, slow
+$+3.57$), and the bounded-jitter four-thread (40\,MHz, slow $+1.49$). See
 Section~\ref{sec:mtsignoff},~\ref{sec:gdsproof}.}\label{tab:implstatus}
 \end{table}
 
@@ -1068,18 +1069,19 @@ has not run as atoms.
 \item \textbf{Inference is parameter recovery, not discovery.} When we ``infer'' a UART line's settings,
 we recover parameters \emph{within} a known protocol family; we do not claim to discover an unknown
 protocol from scratch.
-\item \textbf{No on-chip arithmetic --- a deliberate thesis, and therefore a real limit.} The ISA has no
-add/XOR/CRC/LFSR (Section~\ref{sec:how}); the chip is a timing engine and CRC, checksum, and bit-stuffing
-are computed on the host (the ARTIQ split). This is a clean architectural choice, but it is honestly a
-\emph{limit}: a protocol whose \emph{response} depends on payload-dependent computation (a CRC-gated reply,
+\item \textbf{Arithmetic --- the original thesis, and how the submission moves past it.} The original
+eight-verb ISA (Section~\ref{sec:how}) carried \emph{no} datapath arithmetic --- no add/XOR/CRC/LFSR; the
+chip was a pure timing engine and CRC, checksum, and bit-stuffing were computed on the host (the ARTIQ split).
+That was a clean architectural choice, but honestly a \emph{limit}: a protocol whose \emph{response} depends on payload-dependent computation (a CRC-gated reply,
 a stuffed retransmit) cannot be answered \emph{autonomously} by the shipped chip alone --- it needs the host
 in the loop. We have, however, closed the fix to the ISA level (\S\ref{sec:how}): CRC-5/16/32 and USB bit-stuff units
 verified bit-exactly against independent references ($<\!0.5\%$ of the SoC, off the fire path), \emph{and} a
 new additive \texttt{CRC} verb (opcode 8) carried into the golden model and the Hardcaml sequencer, with a
 differential test showing the \emph{real RTL sequencer} computes the USB CRC16 \texttt{0x7711} in lockstep with
 the emulator (\texttt{test/crc\_cosim}). The eight original verbs are untouched. And it is \emph{shipped}, not
-merely scoped: the CRC-bearing SoC hardens into a clean signed-off GDS (50\,MHz all-corner, 0 slew/cap/DRC,
-LVS clean, precheck PASS; \S\ref{sec:how}). So for USB CRC this is \emph{no longer a limit} --- the chip
+merely scoped: the opcode-8 CRC decode is carried into the \emph{submitted transceiver} netlist
+(\S\ref{sec:mtsignoff},~\ref{sec:gdsproof}), which closes 50\,MHz all-corner (slow setup $+0.96$\,ns) with
+0 slew/cap/DRC, LVS clean, precheck PASS. So for USB CRC this is \emph{no longer a limit} --- the chip
 computes it on-chip in a real layout; the residual honest scope is only that we moved \emph{one} class
 (CRC/bit-stuff) on-chip, not arbitrary arithmetic.
 \item \textbf{Line-rate ceiling --- pushed, with the boundary now precise.} At 50\,MHz the time base
