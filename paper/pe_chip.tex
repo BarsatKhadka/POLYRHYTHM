@@ -367,23 +367,14 @@ before implementation), which is the defensible part, but the author is not full
 \section{Results}
 
 \subsection{Breadth: 41 protocol implementations (39 distinct), six families}
-Each protocol is a program generated from the one instruction set, and each is decoded by an oracle
-written independently of the generator --- so when a test passes, it means the actual waveform is
-correct, not merely self-consistent. We state the count so a judge can reproduce it exactly, because it is
-easy to inflate. There are \textbf{41 protocol implementations}, each its own generator + independent
-oracle round-trip, which a reader confirms by running the suites below; \textbf{39 are distinct} (DMX512
-and PS/2 each appear in two suites). They span six genuinely different signalling styles, which matters
-more than the count: the point is that the \emph{same} datapath covers edge-timed, level-sampled,
-period-coded, and parallel protocols. The 41 are: the \textbf{8 core} protocols --- UART, SPI,
-I\textsuperscript{2}C (\texttt{test/emu}, \texttt{test/protocols}), JTAG, PS/2, WS2812, 1-Wire, and the
-sealed held-out Manchester (\texttt{test/sealed}) --- plus the \textbf{33 breadth entries}: 16 in
-\texttt{test/breadth}, 9 in \texttt{test/breadth2} (LIN, MIDI, SDI-12, I2S, PS/2, CAN with bit-stuffing,
-Wiegand, DMX512, DCC), 5 hostile in \texttt{test/breadth3} (DHT22, joybus, Sony SIRC, HX711, TM1637), and 3
-more hostile in \texttt{test/breadth4} (3-wire shared-data SPI, 1-Wire overdrive, HDQ). The table below
-lists a representative core; each entry is generated from the one ISA, checked by an independent oracle, and
-carries an example firmware that also passes the schedulability certifier (Section~\ref{sec:a2}). The
-stretch protocols QSPI, SMBus, low-speed USB and 10BASE-T live in their own suites and are \emph{not}
-included in the 41.
+Each protocol is a program generated from the one instruction set and decoded by an oracle written
+independently of the generator, so a passing test means the actual waveform is correct, not self-consistent.
+There are \textbf{41 implementations} (each a generator + independent-oracle round-trip), \textbf{39 distinct}
+(DMX512 and PS/2 appear twice) --- 8 core (UART, SPI, I\textsuperscript{2}C, JTAG, PS/2, WS2812, 1-Wire,
+sealed held-out Manchester) plus 33 breadth entries across \texttt{test/breadth\{,2,3,4\}} (incl.\ LIN, MIDI,
+I2S, CAN, DMX512, DCC, and hostile cases DHT22, joybus, SIRC, HX711, TM1637, HDQ). What matters more than the
+count is that the \emph{same} datapath spans six signalling families (below). Stretch protocols (QSPI, SMBus,
+low-speed USB, 10BASE-T) live in their own suites and are \emph{not} in the 41.
 
 \begin{table}[H]\centering\small
 \begin{tabularx}{\textwidth}{@{}P{0.27\textwidth}L@{}}
@@ -478,16 +469,12 @@ within a known family set with an edge-exact self-consistency gate and explicit 
 truly novel protocol. It is the capability that makes TEMPO a bus \emph{instrument}, not just an emulator.
 
 \subsection{A bug we found by writing the spec down, and fixed}\label{sec:rebase}
-Writing a precise execution specification (\texttt{docs/execution\_spec.md}) is the kind of exercise that
-pays for itself, because it forces questions the code never asked. It turned up a genuine disagreement
-between our reference emulator and our RTL. When a program hits \texttt{WAITPIN}, the emulator let
-schedule-time advance while waiting; the RTL froze it. The consequence was subtle but real: after the
-wait, the next appointment's \emph{absolute} time was computed from a stale clock, so on the chip it could
-land in the past and never fire. We fixed the sequencer to advance schedule-time during a wait (the
-``queue has drained'' condition guarantees the time base has caught up first, so the two stay in step),
-and we added a test that compares \emph{absolute} fire-times across a \texttt{WAITPIN} between emulator and
-RTL --- they now agree. The reason we mention a bug in a paper at all is that it is the method working:
-specify precisely, attack the spec, fix what breaks, and leave a regression test behind.
+Writing a precise execution spec (\texttt{docs/execution\_spec.md}) turned up a genuine emulator/RTL
+disagreement: at \texttt{WAITPIN} the emulator advanced schedule-time while waiting, the RTL froze it ---
+so the next appointment's \emph{absolute} time was computed from a stale clock and could land in the past and
+never fire. We fixed the sequencer to advance schedule-time during a wait (the queue-drained condition keeps
+the time base in step) and added an absolute-fire-time cross-check across \texttt{WAITPIN}; they now agree.
+We mention it because it is the method working: specify precisely, attack the spec, fix, leave a regression.
 
 \subsection{A whole chip that loads, runs, and reloads}
 The design is not only synthesizable; it functions end to end in simulation. A test loads a program into
@@ -573,41 +560,25 @@ move my edge by a cycle without ever writing my pin. That bounded shift, not exa
 honest and provable isolation guarantee, and the \texttt{late} flag makes any slip observable.
 
 \subsection{Is the shared queue worth it? A matched baseline, answered honestly}\label{sec:baseline}
-The fair objection to all of this is: why a shared out-of-order queue at all --- why not give each of the
-four contexts its own small timer, the way a PIO or an ARTIQ event lane does? We built that baseline and
-measured it in the \emph{same} synthesis flow (\texttt{eval/baseline\_timers}): four independent
-timer/compare/output units, one in-flight event each. The result does \emph{not} flatter the queue, and we
-report it straight. On the metrics where the simple design should win, it wins: the timer bank's scheduling
-fabric is \textbf{18{,}594\,\um{} versus the 16-entry PIFO's 125{,}342\,\um{}} --- the shared queue is
-\textbf{6.7$\times$ larger} ($\sim$24\% of the whole four-thread engine) --- and independent timers have
-\emph{zero} cross-context jitter and lower energy per event, where our shared fire port has the bounded
-13-cycle jitter. So the queue is \emph{not} smaller, \emph{not} lower-jitter, and \emph{not} lower-energy,
-and we say so plainly rather than claim a sharing-saves-area result that is false.
+The fair objection is: why a shared out-of-order queue at all --- why not one small timer per context, like a
+PIO or ARTIQ lane? We built that baseline in the \emph{same} flow (\texttt{eval/baseline\_timers}: four
+independent timer/compare/output units) and report it straight. Where the simple design should win, it does:
+the timer bank's fabric is \textbf{18{,}594\,\um{} vs the 16-entry PIFO's 125{,}342} ($6.7\times$ larger),
+with zero cross-context jitter and lower energy per event. So the queue is \emph{not} smaller, lower-jitter,
+or lower-energy, and we say so.
 
-What the shared queue buys, and a timer bank structurally cannot, is three things, and they are exactly the
-ones this paper is about: (1) \emph{deep, shareable lookahead} --- sixteen future events that any one busy
-context can draw on, versus one event per timer that no other context can borrow; (2) \emph{out-of-order,
-cross-pin scheduling from a single instruction stream} --- one program can interleave events on many pins
-in time order, which a fixed timer-per-pin cannot express; and (3) the single-fire-port \emph{bounded}
-blocking bound that is what \emph{makes compositional accept/reject certification possible in the first
-place} (Section~\ref{sec:a2}). The honest architectural claim, then, is never ``the queue is cheaper'' ---
-it is ``the queue expresses certified concurrent workloads a timer bank cannot,'' and it costs a measured
-$\sim$107\,k\,\um{} over the timer bank to do so. For four independent low-rate periodic signals within
-tolerance, a timer bank is the better engineering choice, and we recommend it there; the queue earns its
-area only when the workload needs shared lookahead, cross-pin ordering, or a certified-feasible combination.
-An ablation (\texttt{eval/ablation\_bc}) makes the real design space, and an honest tradeoff, explicit ---
-and it tempers point (1). There are three shared-queue points worth distinguishing. (A) The 16-entry shared
-PIFO with a single fire port: \emph{deep shareable lookahead} (any busy thread can borrow the full 16 slots)
-but only \emph{bounded} jitter --- 125\,k\,\um. (C) The head-sort / fixed-per-thread multi-apply queue:
-\emph{exact zero} jitter and \emph{smaller} (98\,k, or 90\,k once the global head-sort --- which turns out to
-feed only next-deadline telemetry, not the fire path --- is dropped), but it buys the cheapness by
-\emph{fixing four slots per thread}, which \emph{sacrifices} the shareable depth of point (1). (B) A shared
-dynamic pool with per-thread due comparators recovers \emph{both} shareable depth and zero jitter, but its
-allocator costs 129\,k --- the most of all. So the honest statement is not ``head-sort gives us everything
-cheaper'': it is that \emph{zero-jitter and deep-shareable-lookahead trade off}, and we can have cheap
-zero-jitter with a four-deep per-thread horizon (C/B-nosort), or shareable depth with either bounded jitter
-(A) or a larger zero-jitter queue (B). The shipped zero-jitter concurrency build is C; we state its four-deep
-per-thread horizon as a real limit, not a hidden one.
+What it buys, and a timer bank cannot: (1) \emph{deep shareable lookahead} (16 future events any busy context
+can draw on, vs one per timer); (2) \emph{out-of-order cross-pin scheduling from one instruction stream}; and
+(3) the single-fire-port \emph{bounded} blocking bound that makes compositional accept/reject certification
+possible (\S\ref{sec:a2}). The honest claim is never ``cheaper'' but ``expresses certified concurrent
+workloads a timer bank cannot,'' at $\sim$107\,k\,\um{} over the timer bank. An ablation
+(\texttt{eval/ablation\_bc}) tempers point (1) with a real tradeoff across three queue points: (A) 16-entry
+shared PIFO, single fire port --- deep shareable lookahead but only \emph{bounded} jitter (125\,k); (C) the
+shipped head-sort / fixed-per-thread multi-apply queue --- \emph{exact zero} jitter and smaller (98\,k, 90\,k
+without the telemetry-only global head-sort) but \emph{fixes four slots per thread}, sacrificing shareable
+depth; (B) a shared dynamic pool --- both depth and zero jitter, but the allocator costs 129\,k. So
+\emph{zero-jitter and deep-shareable-lookahead trade off}; the shipped build is C, and we state its four-deep
+per-thread horizon as a real, not hidden, limit.
 
 \subsection{It lays out, and passes the real flow}\label{sec:physical}
 \begin{table}[H]\centering\small
