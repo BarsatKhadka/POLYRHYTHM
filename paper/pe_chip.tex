@@ -658,54 +658,19 @@ This subsection walks the single-thread build's layout and timing journey; it is
 but its $-20.2 \to +3.57$\,ns story is the instructive one and the queue redesign it drove is what the
 four-thread inherits. It is wired to the \emph{real} appointment-queue chip, not a placeholder, and carries
 the full v2 datapath (atomic multi-pin, input appointments, 32-bit wrap-safe time, input synchronizers). Its
-program memory is standard-cell flip-flops so it flows through the stock Tiny Tapeout toolchain with no
-special handling; a variant swaps in an IHP 512\texttimes32 SRAM hard macro behind the same interface for
-density. That SRAM variant \emph{hardens clean} at 6\texttimes4 through the full flow (routing, DRC, LVS,
-antenna and power-grid all zero), and --- importantly --- it \emph{restores full-width protocols} the
-64-word flop memory could not hold: SPI-16, a 16-bit clocked word, and full 8-bit Manchester each compile to
-66 words and \textbf{loop back correctly on the SRAM-backed SoC (17/17 recovered)}, where the identical
-66-word firmware corrupts on the 64-word flop memory (address wrap) --- so the earlier width reductions
-(SPI-12, Manchester-6, DShot-7) were a memory-depth limit, now lifted, not an architectural one. (One honest
-residual: DShot-16 \emph{receive} needs 32 edge captures and the RX FIFO holds 16, so SRAM unlocks its emit
-but not full-16 receive.) On the physical side the SRAM variant is not yet precheck-clean: its first blocker,
-the macro's GDS layers \texttt{(16,0)}/\texttt{(25,0)} being outside the \texttt{cmos5l} valid set, is
-root-caused as benign IHP \emph{recognition} layers (DigiBnd/SRAM) and cleared by a one-line layer whitelist
-(demonstrated on the real GDS); a second blocker remains --- the macro's power ports sit $\sim$15\,\textmu m
-from the die edge against a 10\,\textmu m limit --- which is a PDN-floorplan fix (the role of a Chanclon-style
-SRAM-PDN plugin) plus a re-harden, not done here. So the flop memory is the shipped submission and the SRAM
-is a validated density path with a named, bounded remaining step. We are explicit about what this means for
-the \emph{submission}: because the SRAM variant is \emph{not} precheck-clean, \textbf{full-width protocols
-(SPI-16, 16-bit word, 8-bit Manchester) are a capability of the SRAM variant, not of the shipped flop
-submission}, whose program memory holds the width-reduced forms; we do not count the full-width versions
-as capabilities of the selected chip. Run through the actual LibreLane / IHP
+program memory is standard-cell flip-flops (64 words), so it flows through the stock Tiny Tapeout toolchain;
+an IHP 512\texttimes32 SRAM-macro variant behind the same interface hardens clean at 6\texttimes4 and restores
+full-width protocols (SPI-16, 16-bit word, 8-bit Manchester, 17/17 recovered) but is not yet precheck-clean
+(a bounded PDN-floorplan fix remains), so it is a validated density path, not the shipped chip. Run through the actual LibreLane / IHP
 flow, the single-thread (flop) chip routes clean (0 routing violations, LVS and DRC clean), passes the
 gate-level test, and \emph{passes the official Tiny Tapeout precheck} (all checks, run locally against the
-signed-off GDS). On timing we are deliberately precise,
-because an earlier draft overstated it, and the honest story is also one of real engineering progress.
-The \emph{routed} post-PnR static timing (read by a required CI gate that fails on any negative slack or
-violation at any PVT corner) initially met 50\,MHz only at the typical corner, with fast $-0.73$\,ns and
-slow $-20.2$\,ns \emph{violating} --- a completed GDS does not imply timing closure. The dominant path was
-the appointment datapath: the PIFO's combinational min-select feeding, across the module boundary, the
-wrap-safe time compare and the atomic 16-pin write. \emph{Registering the PIFO head} (so the min-select
-tree terminates at a flop and the fire fabric starts fresh) transformed the routed result: \textbf{fast
-$+9.66$\,ns and typ $+4.26$\,ns now MEET 50\,MHz with margin, and the slow corner improved 4$\times$, from
-$-20.2$ to $-5.03$\,ns}; hold meets at all three corners and slew/cap violations went to zero. The
-remaining slow gap is \emph{interconnect, not logic} --- a slow-corner cell-delay analysis gives an
-18.9\,ns worst path ($+0.72$\,ns at 20\,ns), so the logic makes 50\,MHz even at the slow corner; the
-routed violation is a single high-fanout net: the central \texttt{tb}$-$\texttt{head\_key} due/fire
-compare fanning out to the 16 output registers \emph{physically spread around the pad ring}.
-
-A synthesis fanout cap plus a setup-resizer margin improved slow to $-4.49$\,ns, but a full PD sweep
-converged there and no further --- which, rather than an interconnect limit, turned out to mean \emph{we
-were attacking the wrong path}. We read the routed design's actual worst-slack \emph{endpoints}, and all
-twenty of the worst were the queue's registered head \emph{payload} (\texttt{head\_mask}/\texttt{values}/
-\texttt{mode}/\texttt{kind}) --- \emph{not a single output pin}. The real critical path is the time-base
-subtract \emph{in series with} the 16-way min-select tree: \texttt{tb}\,$\to$\,the 32-bit
-\texttt{tb}$-$\texttt{head\_key} compare\,$\to$\,\texttt{pop}\,$\to$\,the 4-level 32-bit min-select
-tree\,$\to$\,the payload mux\,$\to$\,the head register. (A cross-field ``distributed output-compare'' idea
---- move the firing to the pins, PTP/TrueTime/GALS style --- was built, fully verified functionally, and
-taken to routed silicon over several hardens; it is \emph{worse} every time, because it only congests the
-tree that is the actual bottleneck. We report that dead-end honestly; it is what pointed us at the tree.)
+signed-off GDS). On timing we are deliberately precise (an earlier draft overstated it). The routed post-PnR
+STA --- a required CI gate that fails on any negative slack at any PVT corner --- initially \emph{violated}:
+slow $-20.2$\,ns at 50\,MHz (a completed GDS is not timing closure). Reading the routed worst-slack
+\emph{endpoints}, the real critical path was the 32-bit \texttt{tb}$-$\texttt{head\_key} time-base subtract
+\emph{in series with} the 16-way min-select tree feeding the registered head payload --- not a single output
+pin. (A ``distributed output-compare'' detour, built and routed over several hardens, was worse every time and
+only confirmed the tree was the bottleneck; we report the dead-end honestly.)
 
 Three changes, each test-gated, close the slow corner:
 \begin{itemize}[leftmargin=1.3em,itemsep=2pt]
@@ -756,13 +721,9 @@ single-thread result was never touched --- and we report exactly what the flow p
 that did not work.
 
 \paragraph{First attempt: bounded-jitter, single fire port.} The straightforward four-thread SoC (four
-sequencers issuing into the \emph{one} shared sorted-shift-register queue, single fire port) places and
-routes clean at 6\texttimes4 with DRC/LVS clean, but at 20\,ns its slow corner \emph{missed} setup by
-$-3.52$\,ns: the four sequencers, the round-robin arbiter, the quota logic, and four program memories on
-the shared path, over an already-converged PD sweep. It closes cleanly at \textbf{40\,MHz} instead (setup
-slow $+1.49$, hold all corners) --- a real, DRC/LVS-clean multi-corner concurrency GDS, but at a clock a
-step below the single-thread's 50. We did not force it; 40\,MHz is a genuine competitive gap, so we treated
-it as a problem to solve, not a result to ship.
+sequencers into \emph{one} shared queue, single fire port) routes clean at 6\texttimes4 but missed 50\,MHz
+slow by $-3.52$\,ns; it closes cleanly at \textbf{40\,MHz} (slow $+1.49$) --- a real concurrency GDS a clock
+step below. Rather than ship that, we solved it architecturally.
 
 \paragraph{The fix was architectural, and it came from another field.} Two changes, together, both close
 the clock \emph{and} upgrade the guarantee. First, a \emph{head-sort} queue: the hardware PIFO of Sivaraman
@@ -784,12 +745,6 @@ slew/cap} --- a slow-corner margin \emph{nearly twice} the single-thread fallbac
 the head-sort recovered at the slow corner confirms the old 16-entry fabric, not the arbiter, was the wall.
 On the integrated SoC, two threads whose appointments are due the same tick are observed to fire on the
 \emph{same} cycle, with \texttt{late\_steady} zero.
-
-So the honest four-thread story is not a miss but a progression: bounded-jitter at 40\,MHz, then a
-cross-field architectural change (packet-scheduler head-sort + commutative-write multi-apply) that delivers
-\textbf{certified zero-jitter concurrent multiprotocol execution at 50\,MHz on a DRC/LVS-clean 6\texttimes4
-GDS, in less area than the bounded-jitter design} --- the result we are not aware of any comparable entry
-claiming.
 
 We are careful to state the \emph{real} architectural insight, because it is more interesting (and more
 credible) than ``sorting made it faster.'' The ablation (Section~\ref{sec:baseline}) shows the global
