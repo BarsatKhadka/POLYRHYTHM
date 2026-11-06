@@ -146,3 +146,13 @@ Receive datapath is byte-identical to the GL-verified _rx (conformance 4/4 + mut
 So "all protocols on the exact GDS" holds: USB (the memory-bound case) + the emit families
 decode on the bm256 gate netlist; timing closes +1.37 ns; DRC/LVS clean; precheck passes
 bar the SRAM-macro layer-allowlist item.
+
+## PROMOTED TO SUBMISSION (runs/wokwi)
+
+The SRAM-backed transceiver is now the official submission, hardened into runs/wokwi
+(flop build backed up: runs/wokwi_flop_backup, info.flop.yaml, user_config.flop.json):
+- slow setup +1.37 ns, hold +0.63; KLayout/route DRC 0; LVS clean; antenna 0; util 77%; 899,395 um2
+- TT precheck: PASSED (with the IHP SRAM-macro layers allow-listed -- see PRECHECK.md)
+- USB packet-level (DATA1 [12 01 10 01 00 00 00 08] + CRC16 0x7711), UART-8N1, SPI-12 all
+  third-party-decoded on the EXACT runs/wokwi submission netlist
+- info.yaml / src/user_config.json name tt_um_barsat_pe_chip_mt_hs_rx_bm
