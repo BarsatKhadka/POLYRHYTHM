@@ -18,9 +18,13 @@
 module sigrok_ext_emit_tb;
   reg clk = 0, rst_n = 0;
   reg  [7:0] ui_in = 0;
+  reg        run_loop = 0;   // during run, loop uo_out[0] -> ui_in[0] (thread0's OWN watched pin)
   wire [7:0] uo_out, uio_out, uio_oe;
 
-  // loopback wire (chip TX pin -> chip RX pin), identical to the shipping TBs
+  // loopback: on the transceiver, thread0 watches pin0 = ui_in[0] (own(0)=0x0001), so the
+  // TX->RX loopback must feed ui_in[0], not uio_in[0]/pin8. During run (sck idle, cs high)
+  // ui_in[0] is free to carry the looped-back line. (uio_in loop kept harmless.)
+  wire [7:0] ui_in_eff = run_loop ? {ui_in[7:1], uo_out[0]} : ui_in;
   wire [7:0] uio_in = {7'b0, uo_out[0]};
 
   // 1-bit named alias wires -- these are what we dump, so the VCD has clean,
@@ -33,7 +37,7 @@ module sigrok_ext_emit_tb;
                             // as data, only used to align a reconstructed clock.
 
   tt_um_barsat_pe_chip_mt_hs_rx dut (
-    .ui_in(ui_in), .uo_out(uo_out), .uio_in(uio_in),
+    .ui_in(ui_in_eff), .uo_out(uo_out), .uio_in(uio_in),
     .uio_out(uio_out), .uio_oe(uio_oe), .ena(1'b1), .clk(clk), .rst_n(rst_n));
 
   always #10 clk = ~clk;   // 50 MHz, 20 ns/tick
@@ -81,6 +85,7 @@ module sigrok_ext_emit_tb;
     ui_in[2] = 1; repeat (4) @(negedge clk);
 
     // run: the chip emits the protocol waveform on its pins
+    run_loop = 1;              // enable the pin0 TX->RX loopback (thread0's watched pin)
     ui_in[3] = 1;
     @(negedge clk) MARK = 1'b1;   // run-start timing reference (TB-only)
     repeat (RUNCYC) @(negedge clk);

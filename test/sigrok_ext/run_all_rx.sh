@@ -37,6 +37,7 @@ SIGROK=/opt/homebrew/bin/sigrok-cli
 PREP="$ROOT/test/sigrok_ext/vcd_prep.py"
 LB="$ROOT/test/loopback_rtl"
 PL="$ROOT/test/pulse_loopback"
+PLRX="$ROOT/test/pulse_loopback_rx"
 USBD="$ROOT/test/usb_rtl"
 DUMP=/tmp/sigrok_ext_dump.vcd
 W=/tmp/sigrok_ext_work; mkdir -p "$W"
@@ -55,7 +56,7 @@ echo
 # ---- build firmwares ----
 echo "=== build firmwares (frozen ISA -> .hex) ==="
 dune exec ./test/loopback_rtl/gen.exe -- test/loopback_rtl >/dev/null 2>&1 && echo "  loopback firmwares OK"
-dune exec ./test/pulse_loopback/gen.exe -- test/pulse_loopback >/dev/null 2>&1 && echo "  servo firmwares OK"
+dune exec ./test/pulse_loopback/gen.exe -- test/pulse_loopback >/dev/null 2>&1; dune exec ./test/pulse_loopback_rx/gen.exe -- test/pulse_loopback_rx >/dev/null 2>&1 && echo "  servo firmwares OK (_rx loop_pin=0)"
 dune exec ./test/usb_rtl/gen.exe -- test/usb_rtl >/dev/null 2>&1 && echo "  usb firmwares OK"
 echo
 
@@ -116,7 +117,7 @@ note "UART9 / Modbus    | RTL SoC | sigrok uart (9-bit)   | 0x0BC,1FF,155,0AA,00
 echo "############ [A] servo PWM  (RTL SoC -> sigrok pwm, single pulse tiled) ######"
 for s in 1p00ms:100 1p25ms:125 1p50ms:150 1p75ms:175 2p00ms:200; do
   sn=${s%%:*}; wv=${s##*:}
-  emit /tmp/emit_flop.vvp "$PL/servo_$sn.hex" 10 800
+  emit /tmp/emit_flop.vvp "$PLRX/servo_$sn.hex" 10 3000
   python3 -I "$PREP" "$DUMP" "$W/sv.vcd" --chan LINE0=PWM --lead 2000 --trail 4000 --tile PWM=40000:3 >/dev/null
   expduty=$(python3 -I -c "print('%.2f'%(( $wv +1)*20/40000*100))")
   d=$($SIGROK -i "$W/sv.vcd" -I vcd -P pwm:data=PWM -A pwm=duty-cycle 2>/dev/null | head -1 | sed 's/pwm-1: //;s/%//')
