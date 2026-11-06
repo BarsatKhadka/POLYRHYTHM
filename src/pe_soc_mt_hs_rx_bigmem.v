@@ -179,7 +179,7 @@ module tt_um_barsat_pe_chip_mt_hs_rx_bm (
     end else begin : mem_flop
       prog_mem #(.AW(5), .WORDS(32)) u_mem (
           .clk(clk),
-          .wen((~run) & wr & load_addr[9] & (load_hi == (t-1))),
+          .wen((~run) & wr & load_addr[8] & (load_hi == (t-1))),
           .ren(run),
           .addr({4'b0, (run ? pc[t][4:0] : load_word)}),
           .din(sh), .dout(mem_dout));
