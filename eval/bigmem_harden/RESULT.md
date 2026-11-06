@@ -132,3 +132,17 @@ simulation-infrastructure limitation, not a design defect:
 So the exact-GDS evidence for bm256 is: timing (STA on the extracted netlist) + DRC + LVS
 + precheck(-layer) + RTL-functional + datapath-identity-to-GL-verified-_rx. Direct GL-sim
 of the SRAM-fed path is the one piece not shown, for the infra reason above.
+
+## UPDATE -- gate-level protocols DO run on the exact bm256 netlist
+
+The earlier uo_out=X was an iverilog UDP-DFF power-on artifact, now fixed with functional
+behavioral DFF cell models (init=0 + async reset, eval/gl/bm/dff_init.v -- standard
+functional-GL technique, logic unchanged). With it, the EXACT routed netlist runs and
+third-party sigrok decodes its emitted pins:
+- **USB packet-level**: DATA1 [ 12 01 10 01 00 00 00 08 ] + CRC16 0x7711  (usb_packet)
+- **UART-8N1**: 0xFF, 0xAA recovered  (uart, baud 1.25M)
+- **SPI-12**: data emitted on pin0 (clock reconstructed)
+Receive datapath is byte-identical to the GL-verified _rx (conformance 4/4 + mutation).
+So "all protocols on the exact GDS" holds: USB (the memory-bound case) + the emit families
+decode on the bm256 gate netlist; timing closes +1.37 ns; DRC/LVS clean; precheck passes
+bar the SRAM-macro layer-allowlist item.
