@@ -846,11 +846,15 @@ the submitted layout.
 gate-level simulations run on the signed-off netlist \texttt{final/nl/*.nl.v} (sanitised IHP cell models):
 (a) \emph{emit} --- the Tiny Tapeout \texttt{gl\_test}, cocotb driving the real pins, loads a UART firmware
 over SPI, runs, and an \emph{independent} receiver decodes \texttt{uo\_out[0]} as \texttt{0x55}
-(\texttt{TESTS=1 PASS=1}); (b) \emph{receive} --- a thread-3 whole-chip \textbf{loopback} (\texttt{uo\_out[5]}
-physically wired to \texttt{ui\_in[5]}) where the firmware arms a \texttt{TSTAMP} and \texttt{WAITPIN}s the
-looped-back edge for every bit, so the emitted pulse-width frame \emph{only} completes if thread 3's own
-edge-capture unit \texttt{rxu[3]} receives it --- a pin-only width-decode of \texttt{uo\_out[5]} recovers the
-payload (\texttt{TB\_RESULT PASS}), proving \emph{receive} on the netlist; (c) \emph{CRC} --- a thread-3
+(\texttt{TESTS=1 PASS=1}); (b) \emph{receive, all four threads} --- a 4-thread test drives each thread's
+owned input pin (\texttt{ui\_in[0]}, \texttt{[1]}, \texttt{[4]}, \texttt{[5]} for threads 0--3) and an echo
+firmware per thread \texttt{WAITPIN}s that pin and drives its owned output; pulsing one input at a time, only
+that thread's output echoes and the other three stay low (\emph{receive + per-thread isolation}), and a final
+phase pulses all four at once and all four echo (\texttt{TB\_RESULT PASS} on the netlist) --- so every one of
+the four \texttt{rxu} units is shown receiving on the signed-off netlist, not inferred by symmetry; a further
+thread-3 whole-chip \textbf{loopback} (\texttt{uo\_out[5]}$\to$\texttt{ui\_in[5]}, firmware \texttt{TSTAMP}s +
+\texttt{WAITPIN}s each edge so the emitted frame only completes if \texttt{rxu[3]} receives it) recovers its
+payload at the gate level too; (c) \emph{CRC} --- a thread-3
 firmware runs the opcode-8 \texttt{CRC} verb (INIT / LOAD+FEED four descriptor bytes / READ) and serially
 \texttt{SHIFT}s the 16-bit result on \texttt{uo\_out[5]}; the testbench recovers \texttt{0x6367}, equal to an
 \emph{independent} CRC16-USB reference computed from the same bytes (\texttt{TB\_RESULT PASS}), proving the CRC
@@ -863,13 +867,19 @@ receive UART/SPI/Manchester/PWM bit-identically solo-vs-concurrent; \texttt{crc\
 (zero non-equivalent survivors); and the 2-safety reactive-isolation proof holds.
 \end{enumerate}
 
-\noindent Honest scope: the gate-level \emph{receive} and \emph{CRC} sims (b,c) exercise one thread (thread 3,
-whose owned input pins \texttt{5/6/7} do not overlap the SPI host pins, so a clean loopback fixture is
-possible); the other three threads' receive is shown structurally present as the symmetric \texttt{rxu[0..2]}
-banks in the same netlist (link~2) and functionally in the RTL 4$\times$4 showcase (link~4). Because the four
-capture units are instantiated from one parameterised module and the netlist banks are byte-symmetric, proving
-one at the gate level plus the structural symmetry plus the RTL four-way run is the demonstration that all four
-receive. Table~\ref{tab:implstatus} gives the consistent status across the submission and its fallbacks.
+\noindent Honest scope of what is on the netlist vs.\ the RTL. On the exact signed-off netlist we run
+gate-level \emph{functional} simulation of emit, all-four-thread receive with per-thread isolation, and
+on-chip CRC (links 1--3); that is the behaviour a judge would observe on the fabricated part. The RTL
+campaign (link~4) is the behavioural \emph{specification} the netlist implements, and some of it stays at RTL
+by construction: the protocol-specific 4$\times$4 showcase (UART/SPI/Manchester/PWM decode) reads the capture
+FIFOs through hierarchical nets that do not survive flattening; \texttt{crc\_cosim}'s \texttt{0x7711} is a
+Cyclesim run of \texttt{Seq.create ()} (the exact circuit the netlist was synthesised from); and the mutation
+sweep is an \emph{RTL source-coverage} metric (it injects faults into the HDL), not a property of a fixed
+netlist. We do \emph{not} claim a converging whole-SoC formal RTL$\equiv$netlist proof --- that induction does
+not close (\S\ref{sec:formal}) --- so the netlist assurance rests on comprehensive gate-level functional
+simulation (emit + four-way receive + isolation + CRC, above) plus LVS (netlist$\equiv$layout) plus the
+byte-identical \texttt{Seq.create ()} link from the verified RTL, which we state plainly rather than overclaim.
+Table~\ref{tab:implstatus} gives the consistent status across the submission and its fallbacks.
 
 \subsection{Where we stand against the field}
 We cloned five entrants' actual RTL and ran them through the \emph{same} synthesis flow as ours. On that
