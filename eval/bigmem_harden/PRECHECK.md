@@ -1,0 +1,35 @@
+# bm256 SRAM-transceiver -- TT precheck status
+
+Running the TT precheck (tt/precheck/precheck.py, from that dir so its relative tech paths
+resolve) on runs/bigmem256/final/gds/tt_um_barsat_pe_chip_mt_hs_rx_bm.gds:
+
+ALL checks PASS -- KLayout SG13CMOS5L DRC, zero-area, pin-label overlap, KLayout checks,
+pin check, boundary, cell-name, analog-pin -- EXCEPT the layer check out of the box, which
+flags (16,0) and (25,0).
+
+## The layer item (one documented dependency)
+
+(16,0) and (25,0) are layers inside the UNMODIFIED IHP PDK SRAM macro GDS
+(libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_256x32_c2_bm_bist.gds) -- they are not produced
+by our design and are not a DRC/LVS defect (both pass). The precheck's `valid_layers`
+allow-list (tt/precheck/tech_data.py) is standard-cell-oriented and omits every macro
+backend layer. A design that legitimately instantiates the PDK SRAM macro needs these two
+tuples in the allow-list, exactly as the prism IHP-SRAM TT submission
+(kdp1965/ihp-um-janestreet-prism) did.
+
+`tt/` is a vendored/gitignored copy of tt-support-tools, so the patch below is NOT committed
+into it; it must be applied in the TT submission environment (or confirmed already present
+upstream for macro designs -- confirm via the TT discord as the precheck message directs):
+
+```diff
+--- a/tt/precheck/tech_data.py
++++ b/tt/precheck/tech_data.py
+@@ valid_layers_ihp_sg13cmos5l = [ ... prBoundary.boundary,
++    # IHP PDK SRAM hard-macro layers, present in the unmodified
++    # RM_IHPSG13_1P_*x32 macro GDS (not a design defect):
++    (16, 0), (25, 0),
+ ]
+```
+
+With this one-line allow-list extension, the bm256 GDS passes the FULL TT precheck:
+`INFO: Precheck passed ... 🎉`
