@@ -88,12 +88,16 @@ $+6.76$\,ns), DRC- and LVS-clean at 6\texttimes4, in \emph{less} area than the b
 so the honest guarantee is zero, not merely bounded, and the \texttt{late} flag backstops the single-port
 fallback. The whole chip loads firmware over SPI and emits correct output in simulation for two
 \emph{different} firmwares without any RTL change, three protocols run at once on separate threads each
-decoded independently. The \textbf{primary submission is the zero-jitter four-thread chip}, and it passes
-the complete Tiny Tapeout flow on IHP 130\,nm --- placed and routed clean, DRC- and LVS-clean,
-gate-level test passing, official precheck passing --- with \textbf{setup and hold closed at all three PVT
-corners at 50\,MHz} (slow-corner $+6.76$\,ns), in \emph{less} area than its bounded-jitter version. (The
-single-thread chip, closed at 50\,MHz all corners with slow $+3.57$ and also precheck-clean, is retained as
-a conservative fallback; its closure --- from an un-tuned $-20.2$ via a sorted-shift-register priority queue
+decoded independently. The \textbf{primary submission is the zero-jitter four-thread \emph{transceiver}}
+(\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}): the zero-jitter emit path plus on-chip CRC (opcode~8) plus
+\emph{per-thread asynchronous receive} --- each thread has its own edge-capture and 16-entry RX FIFO masked
+to its owned pins, so the four threads \emph{receive} four protocol classes concurrently and isolated, not
+merely emit. It passes the complete Tiny Tapeout flow on IHP 130\,nm --- placed and routed clean, DRC- and
+LVS-clean, gate-level test passing, official precheck passing --- with \textbf{setup and hold closed at all
+three PVT corners at 50\,MHz} (slow-corner $+0.96$\,ns), 6\texttimes4 at 83\% utilisation. The slow-corner
+margin is honestly \emph{thin} (the extra receive logic and the density pull-back that clears its slew cost
+setup slack); the leaner zero-jitter+CRC build (slow $+5.92$\,ns, $\sim$68\% util) and the single-thread chip
+(slow $+3.57$\,ns, precheck-clean) are retained as conservative fallbacks. (The single-thread closure --- from an un-tuned $-20.2$ via a sorted-shift-register priority queue
 and a precomputed fire decision, after the routed worst-path data overturned our first hypothesis --- is the
 redesign the four-thread inherits.) We were deliberate about the difference between what is \emph{proven}, what is \emph{tested}, and
 what is still \emph{future}, and we credit the prior systems (ARTIQ, XMOS, GPIOCP, Timing-Accurate GPIO)
@@ -224,13 +228,35 @@ mirrored in the golden model (\texttt{lib/emu}) and the Hardcaml sequencer (\tex
 test (\texttt{test/crc\_cosim}) runs a ``compute the USB device-descriptor CRC16'' firmware on the \emph{real
 RTL sequencer in Cyclesim} and on the emulator: both compute \texttt{0x7711} --- the chip's \emph{own}
 sequencer now computes the CRC that was previously host-supplied, and the two engines agree. And we \emph{ship}
-it: the CRC-bearing four-thread SoC is hardened into a signed-off GDS (\texttt{src/runs/mt\_hs\_crc\_slew}) that
+it: the CRC-bearing four-thread SoC is hardened into a signed-off GDS (\texttt{mt\_hs\_crc\_slew}) that
 closes 50\,MHz \emph{all-corner} --- setup $+5.92$/$+9.67$/$+11.88$\,ns and hold positive at slow/typ/fast,
 \textbf{0 max-slew, 0 max-cap, 0 DRC (route/Magic/KLayout), LVS clean, 0 antenna}, 6\texttimes4, and it
 \textbf{passes the official TT precheck}. (The $\sim$300 extra CRC cells raised slow-corner slew by two
 marginal flags vs the no-arithmetic baseline; \texttt{DESIGN\_REPAIR\_MAX\_SLEW\_PCT}$=50$ clears them to zero
 with STA still enforcing the real limit.) So the ``no on-chip arithmetic'' line is \emph{no longer a limit}:
 the chip computes USB CRC in its own ISA, verified RTL$\equiv$model, in a clean signed-off layout.
+
+\emph{And we go one step further into the \textbf{primary submission}:} on top of CRC we add \emph{per-thread
+asynchronous receive} --- each thread gets its own edge-capture (\texttt{TSTAMP}) and a 16-entry RX FIFO,
+\texttt{pin\_in} masked to that thread's owned pins, with a per-thread \texttt{WAITPIN}-empty sync and a
+\texttt{WAITPIN}-skip arbiter (decoded from the opcode, not from \texttt{stalled}, so a blocked thread cannot
+deadlock its siblings). This is the shipped top \texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx} (its emit /
+zero-jitter / multi-apply datapath is byte-identical to the CRC build; \texttt{pifo\_headsort\_rx} is a
+byte-for-byte copy of the shipped PIFO plus two additive combinational taps). Its showcase has \textbf{four
+threads concurrently receive four distinct protocol classes} --- UART \texttt{0x53/0x2C}, SPI
+\texttt{0xA5/0xC3}, Manchester \texttt{0x3C/0xF0}, PWM/DShot \texttt{0x9B/0x66} --- each byte bit-identical
+\emph{solo} vs \emph{concurrent} and owned-bit-only (no cross-thread leaks), and a 2-safety proof on the real
+RTL shows a thread's receive VALUE, reactive-output VALUE, and scheduled capture TICK are bit-identical under
+light vs busy sibling load (the fire-when-ready reaction \emph{latency} keeps a bounded 2--4-tick
+arbiter-bandwidth coupling, which we state rather than hide). It is hardened into a signed-off GDS
+(\texttt{runs/wokwi}, reproduced in CI from \texttt{src/user\_config.json}) that closes 50\,MHz \emph{all-corner}
+--- setup $+0.96$/$+8.07$/$+11.84$\,ns, hold positive at all three corners, \textbf{0 slew, 0 cap, 0
+DRC, LVS clean, 0 antenna}, 6\texttimes4 at 82.96\% util --- and \textbf{passes the official TT precheck}. The
+slow-corner setup is honestly \emph{thin} ($+0.96$\,ns vs the CRC build's $+5.92$: the receive logic plus the
+density pull-back that clears its slew cost setup slack), so the leaner CRC build is kept as the conservative
+fallback. A mutation sweep on the receive datapath kills $161/181$ (\textbf{89\% raw, 100\% equiv-adjusted,
+zero non-equivalent survivors}; all 20 survivors carry explicit provable-equivalence rationales), above the
+mt\_hs base's $85.5\%$.
 
 \paragraph{Appointments and the queue.} A \texttt{SET} or \texttt{SHIFT} does not touch the wire. It
 computes an appointment and pushes it into a 16-entry priority queue (a PIFO --- push in, pop the minimum).

@@ -1,8 +1,9 @@
 # SPDX-FileCopyrightText: © 2024 Tiny Tapeout
 # SPDX-License-Identifier: Apache-2.0
 #
-# End-to-end test of the PE-Chip SoC -- zero-jitter 4-thread head-sort variant
-# tt_um_barsat_pe_chip_mt_hs (works for RTL and gate-level sim):
+# End-to-end test of the PE-Chip SoC -- zero-jitter 4-thread head-sort transceiver
+# tt_um_barsat_pe_chip_mt_hs_rx (works for RTL and gate-level sim; the emit/zero-jitter
+# path is byte-identical to the mt_hs base -- this test exercises exactly that path):
 #   1. load a UART-0x55 appointment program into THREAD 0's program memory (the
 #      first 32-word SPI load slot; threads 1-3 zero-filled) over the SPI host
 #      port (ui_in[0]=sck, [1]=mosi, [2]=cs_n, [3]=run). Thread 0 owns pin mask
