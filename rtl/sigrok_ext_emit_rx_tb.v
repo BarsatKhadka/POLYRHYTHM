@@ -41,6 +41,7 @@ module sigrok_ext_emit_tb;
   reg [1023:0] progfile, vcdfile;
   integer NWORDS, RUNCYC;
   reg [31:0] prog [0:511];
+  reg [31:0] img  [0:127];   // 128-word SPI image: thread0 firmware + parked threads 1-3
   integer wi, bi, k;
 
   task spi_bit(input b); begin
@@ -62,11 +63,21 @@ module sigrok_ext_emit_tb;
     $dumpfile("sigrok_ext_dump.vcd");
     $dumpvars(0, LINE0, LINE1, MARK);
 
-    // reset + load firmware over the host SPI port (run=0)
+    // Build the 128-word SPI image: the protocol firmware runs on THREAD 0 (words 0..31);
+    // threads 1-3 are PARKED on a WAITPIN of their own (undriven=low) pin, so the
+    // WAITPIN-skip arbiter grants thread0 FULL issue bandwidth (otherwise empty siblings
+    // round-robin thread0 down to 1/4 rate and tight emissions underrun).
+    for (k = 0; k < 128; k = k + 1) img[k] = 32'h0;
+    for (k = 0; k < NWORDS && k < 32; k = k + 1) img[k] = prog[k];
+    img[32] = 32'h61010000;   // thread1: WAITPIN pin1==1 (pin1 low -> park)
+    img[64] = 32'h64010000;   // thread2: WAITPIN pin4==1 (pin4 low -> park)
+    img[96] = 32'h65010000;   // thread3: WAITPIN pin5==1 (pin5 low -> park)
+
+    // reset + load all 128 words over the host SPI port (run=0)
     ui_in = 8'b0; ui_in[2] = 1; rst_n = 0;
     repeat (4) @(negedge clk); rst_n = 1; ui_in[2] = 0;
-    for (wi = 0; wi < NWORDS; wi = wi + 1)
-      for (bi = 31; bi >= 0; bi = bi - 1) spi_bit(prog[wi][bi]);
+    for (wi = 0; wi < 128; wi = wi + 1)
+      for (bi = 31; bi >= 0; bi = bi - 1) spi_bit(img[wi][bi]);
     ui_in[2] = 1; repeat (4) @(negedge clk);
 
     // run: the chip emits the protocol waveform on its pins
