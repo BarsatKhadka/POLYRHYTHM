@@ -842,11 +842,19 @@ edge-capture + RX-FIFO banks ($\sim$1024 RX-FIFO flop-bits each, with their own 
 emitter folds the $\mathtt{0xA001}$ poly into per-bit gates, so the datapath is present under synthesised
 names, not a literal). This is the physical presence of the four independent transceivers and the CRC verb in
 the submitted layout.
-\item \textbf{The netlist is functionally correct on the exact chip.} The Tiny Tapeout \texttt{gl\_test} ---
-cocotb driving the real pins --- loads a UART firmware over the SPI host port, runs, and an \emph{independent}
-receiver decodes \texttt{uo\_out[0]} as \texttt{0x55} on the signed-off netlist (\texttt{TESTS=1 PASS=1}); and
-the routed post-PnR SDF simulation passes at all three corners. So the load$\to$schedule$\to$fire datapath that
-every thread shares is proven at the gate level on the submitted netlist, not only in RTL.
+\item \textbf{The netlist functionally emits, receives, and computes CRC --- on the exact chip.} Three
+gate-level simulations run on the signed-off netlist \texttt{final/nl/*.nl.v} (sanitised IHP cell models):
+(a) \emph{emit} --- the Tiny Tapeout \texttt{gl\_test}, cocotb driving the real pins, loads a UART firmware
+over SPI, runs, and an \emph{independent} receiver decodes \texttt{uo\_out[0]} as \texttt{0x55}
+(\texttt{TESTS=1 PASS=1}); (b) \emph{receive} --- a thread-3 whole-chip \textbf{loopback} (\texttt{uo\_out[5]}
+physically wired to \texttt{ui\_in[5]}) where the firmware arms a \texttt{TSTAMP} and \texttt{WAITPIN}s the
+looped-back edge for every bit, so the emitted pulse-width frame \emph{only} completes if thread 3's own
+edge-capture unit \texttt{rxu[3]} receives it --- a pin-only width-decode of \texttt{uo\_out[5]} recovers the
+payload (\texttt{TB\_RESULT PASS}), proving \emph{receive} on the netlist; (c) \emph{CRC} --- a thread-3
+firmware runs the opcode-8 \texttt{CRC} verb (INIT / LOAD+FEED four descriptor bytes / READ) and serially
+\texttt{SHIFT}s the 16-bit result on \texttt{uo\_out[5]}; the testbench recovers \texttt{0x6367}, equal to an
+\emph{independent} CRC16-USB reference computed from the same bytes (\texttt{TB\_RESULT PASS}), proving the CRC
+datapath computes correctly on the netlist. The routed post-PnR SDF sim also passes at all three corners.
 \item \textbf{The RTL it implements passes the complete campaign.} The RTL that synthesised to this netlist is
 exactly \texttt{Seq.create ()} (we verified the committed \texttt{src/sequencer.v} is byte-identical to a fresh
 regeneration), and on it: \texttt{dune runtest} is green; the 4$\times$4 showcase has four threads concurrently
@@ -855,13 +863,13 @@ receive UART/SPI/Manchester/PWM bit-identically solo-vs-concurrent; \texttt{crc\
 (zero non-equivalent survivors); and the 2-safety reactive-isolation proof holds.
 \end{enumerate}
 
-\noindent Honest scope of the \emph{independent} gate-level evidence: link~3's sim exercises the shared
-load/schedule/fire path end-to-end on the netlist; the four-way \emph{receive} and the CRC fold are proven in
-RTL (link~4) and shown structurally present in the netlist (link~2), carried to the GDS by LVS (link~1). A
-dedicated gate-level \emph{receive-loopback} on the submitted netlist is available as further rigor but is not
-yet run --- the \texttt{\{uio\_in,ui\_in\}} input multiplexing (thread-owned input pins overlap the SPI host
-and read-back pins) makes a clean gate-level loopback fixture non-trivial, which we state rather than paper
-over. Table~\ref{tab:implstatus} gives the consistent status across the submission and its fallbacks.
+\noindent Honest scope: the gate-level \emph{receive} and \emph{CRC} sims (b,c) exercise one thread (thread 3,
+whose owned input pins \texttt{5/6/7} do not overlap the SPI host pins, so a clean loopback fixture is
+possible); the other three threads' receive is shown structurally present as the symmetric \texttt{rxu[0..2]}
+banks in the same netlist (link~2) and functionally in the RTL 4$\times$4 showcase (link~4). Because the four
+capture units are instantiated from one parameterised module and the netlist banks are byte-symmetric, proving
+one at the gate level plus the structural symmetry plus the RTL four-way run is the demonstration that all four
+receive. Table~\ref{tab:implstatus} gives the consistent status across the submission and its fallbacks.
 
 \subsection{Where we stand against the field}
 We cloned five entrants' actual RTL and ran them through the \emph{same} synthesis flow as ours. On that

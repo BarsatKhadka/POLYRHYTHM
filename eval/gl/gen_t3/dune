@@ -1,0 +1,3 @@
+(executable
+ (name gen_t3)
+ (libraries isa emu))
