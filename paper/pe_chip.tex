@@ -890,10 +890,14 @@ the identical stimulus, and all four (loopback, 4-thread receive, CRC-\texttt{0x
 produce \emph{bit-identical} verdicts on RTL and on the signed-off netlist, so the netlist conforms to the
 verified RTL on the entire functional campaign. We also run a \textbf{gate-level mutation campaign on the
 netlist itself}: pin-compatible cell swaps (nand2$\leftrightarrow$nor2, and2$\leftrightarrow$or2,
-a21oi$\leftrightarrow$o21ai) injected into the routed netlist, with the GL suite as the detector --- faults
-in the exercised logic are killed (a mutant whose verdict changes from the passing baseline), the netlist
-analogue of the RTL source-mutation sweep (cells outside any test's logic cone survive, the same cone
-limitation any finite test set has). So the netlist assurance is: comprehensive gate-level functional
+a21oi$\leftrightarrow$o21ai) injected into the routed netlist, with the GL suite (loopback + four-way receive
++ CRC) as the detector --- a mutant is killed when its verdict changes from the passing baseline. On a random
+whole-netlist sample the three-test suite kills $2/10$ (and a single loopback test $1/8$): detection on the
+signed-off netlist is real, but the rate is low \emph{by construction} --- most of a 73{,}000-cell netlist
+lies outside any handful of tests' logic cones, and a cell swap is only observable when the stimulus happens
+to drive discriminating inputs through it. This is the netlist analogue of the RTL source-mutation sweep,
+whose 89\% needed many targeted testbenches and thousands of fuzzed vectors; a few gate-level sims (each
+minutes long) cannot match that diversity, which we state rather than inflate. So the netlist assurance is: comprehensive gate-level functional
 simulation (emit + four-way receive + isolation + load-invariance + CRC incl.\ \texttt{0x7711}), plus
 RTL$\equiv$netlist conformance co-simulation, plus a gate-level mutation campaign, plus LVS
 (netlist$\equiv$layout), plus the byte-identical \texttt{Seq.create ()} link from the fully-verified RTL ---

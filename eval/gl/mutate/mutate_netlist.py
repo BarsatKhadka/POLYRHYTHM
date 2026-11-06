@@ -29,7 +29,7 @@ def runsuite(nlfile,tag):
     c=subprocess.run(["iverilog","-g2012","-DSIM","-DFUNCTIONAL","-gspecify","-o",vvp,tb,SANE,nlfile],capture_output=True,text=True)
     if c.returncode!=0: verdicts.append("CFAIL"); continue
     try:
-      r=subprocess.run(["vvp",vvp]+args,capture_output=True,text=True,timeout=240).stdout
+      r=subprocess.run(["vvp",vvp]+args,capture_output=True,text=True,timeout=90).stdout
     except subprocess.TimeoutExpired: verdicts.append("TIMEOUT"); 
     else:
       v=[l for l in r.splitlines() if "TB_RESULT" in l]
