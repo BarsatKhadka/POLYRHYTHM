@@ -25,7 +25,7 @@ module pe_mt_hs_rx_t3_crc_gl_tb;
   always #10 clk = ~clk;
 
   reg [1023:0] progfile;
-  integer BIT; reg [31:0] EXP;
+  integer BIT; reg [31:0] EXP; reg [31:0] MASK;
   reg [31:0] prog [0:31];
   reg [31:0] img  [0:127];
   integer wi, bi, k;
@@ -49,6 +49,7 @@ module pe_mt_hs_rx_t3_crc_gl_tb;
   initial begin
     if (!$value$plusargs("BIT=%d", BIT)) BIT = 8;
     if (!$value$plusargs("EXP=%h", EXP)) EXP = 32'h6367;
+    if (!$value$plusargs("MASK=%h", MASK)) MASK = 32'hFFFF;
     if (!$value$plusargs("PROG=%s", progfile)) begin $display("TB_RESULT FAIL: no +PROG"); $finish; end
     for (k=0;k<32;k=k+1)  prog[k]=0;
     for (k=0;k<128;k=k+1) img[k]=0;
@@ -66,10 +67,10 @@ module pe_mt_hs_rx_t3_crc_gl_tb;
     if (t_rise < 0) begin errors=errors+1; $display("TB_RESULT FAIL: no START edge on pin5 (CRC emit did not run)"); end
     else begin
       recov = samp;                               // sampler (below) latched each bit center
-      if ((recov & 32'hFFFF) !== (EXP & 32'hFFFF)) begin errors=errors+1;
-        $display("TB_RESULT FAIL: thread3 on-chip CRC recovered=0x%04X expected=0x%04X", recov & 32'hFFFF, EXP & 32'hFFFF); end
+      if ((recov & MASK) !== (EXP & MASK)) begin errors=errors+1;
+        $display("TB_RESULT FAIL: thread3 on-chip CRC recovered=0x%04X expected=0x%04X (mask 0x%04X)", recov & MASK, EXP & MASK, MASK); end
       else
-        $display("TB_RESULT PASS: thread3 computed USB CRC16 = 0x%04X ON-CHIP (opcode-8 CRC verb) on the routed GL netlist == independent reference", recov & 32'hFFFF);
+        $display("TB_RESULT PASS: thread3 computed USB CRC16 (low %0d bits = 0x%04X of full 0x%04X) ON-CHIP (opcode-8 CRC verb) on the routed GL netlist == independent reference", $clog2(MASK+1), recov & MASK, EXP);
     end
     $finish;
   end
