@@ -53,15 +53,15 @@ module sigrok_ext_emit_bm_tb;
     // thread 0 (words 0..511): the USB firmware; threads 1-3 parked on WAITPIN of their
     // own (undriven = low) pins so the arbiter grants thread 0 full issue bandwidth.
     for (k = 0; k < 640; k = k + 1) img[k] = 32'h0;
-    for (k = 0; k < NWORDS && k < 512; k = k + 1) img[k] = prog[k];
-    img[512] = 32'h62010000;   // thread1: WAITPIN pin2==1  (pin2 low -> park)
-    img[544] = 32'h63010000;   // thread2: WAITPIN pin3==1  (pin3 low -> park)
-    img[576] = 32'h65010000;   // thread3: WAITPIN pin5==1  (pin5 low -> park)
+    for (k = 0; k < NWORDS && k < 256; k = k + 1) img[k] = prog[k];
+    img[256] = 32'h62010000;   // thread1: WAITPIN pin2==1  (pin2 low -> park)
+    img[288] = 32'h63010000;   // thread2: WAITPIN pin3==1  (pin3 low -> park)
+    img[320] = 32'h65010000;   // thread3: WAITPIN pin5==1  (pin5 low -> park)
 
-    // reset + load all 577 words (through thread3 word0 at addr 576) over host SPI
+    // reset + load all 321 words (through thread3 word0 at addr 320) over host SPI
     ui_in = 8'b0; ui_in[2] = 1; rst_n = 0;
     repeat (4) @(negedge clk); rst_n = 1; ui_in[2] = 0;
-    for (wi = 0; wi < 577; wi = wi + 1)
+    for (wi = 0; wi < 321; wi = wi + 1)
       for (bi = 31; bi >= 0; bi = bi - 1) spi_bit(img[wi][bi]);
     ui_in[2] = 1; repeat (4) @(negedge clk);
 

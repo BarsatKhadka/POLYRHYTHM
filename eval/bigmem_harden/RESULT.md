@@ -49,8 +49,24 @@ at 6x4 / 50 MHz** -- best -0.71 ns (attempt 1). The flop transceiver remains the
 submission (slow +0.96 ns, 0 slew/cap/DRC, precheck PASS). USB-on-the-exact-GDS is thus a
 genuine memory+timing limit at this tile budget, not force-greenable.
 
-The only path that would close it is microarchitectural: register the SRAM read output
-(a pipelined 2-cycle fetch) so the macro clock-to-Q leaves the decode cone. That needs
-sequencer changes and re-verification of the zero-jitter timing analysis -- a larger
-change than a config retune, deferred unless we decide to make the SRAM transceiver the
-submission.
+## Attempt 3 -- right-size to a 256x32 SRAM (src/config_bigmem256.json)
+
+USB needs only 213 words, so the 512x32 was oversized. Swapped to the **256x32** macro
+(416.64 x 118.78 um, 38% shorter) -- same 1-cycle read, NO microarchitecture change, just
+the correct size + a smaller footprint that shortens the SRAM->decode wires. Result:
+
+| check                 | 512x32 (att.1) | **256x32 (att.3)** |
+|-----------------------|----------------|--------------------|
+| setup slow (1p08/125C)| -0.71 ns       | **+1.37 ns (MET)** |
+| setup typ / fast      | +7.22 / +11.14 | +8.48 / +11.40     |
+| hold all corners      | met            | met (+0.63/+0.30/+0.11) |
+| KLayout DRC / route DRC| 0 / 0         | 0 / 0              |
+| LVS                   | clean          | clean              |
+| antenna               | 0              | 0                  |
+| max cap / slew / fanout| 15 / 4 / 385  | 7 / 11 / 392       |
+| illegal overlap       | 22             | 12                 |
+
+**Timing now CLOSES at all corners -- slow +1.37 ns, better than the flop transceiver's
++0.96 ns.** The residual max-slew/cap sit on the SRAM macro's A_DIN/A_DOUT data pins
+(long nets to the corner-placed macro). Attempt 3b retunes to clear them (slew/cap repair
+pct 30, max-wire 200, macro centered) -- result appended below.

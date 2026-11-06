@@ -55,11 +55,11 @@ module tt_um_barsat_pe_chip_mt_hs_rx_bm (
 
   // ---- SPI-slave host loader -------------------------------------------------------
   // Address map (linear write counter):
-  //   0 .. 511  -> thread 0 SRAM (512 words), word = load_addr[8:0]
-  //   512..543  -> thread 1 flop (32 words),  word = load_addr[4:0]
-  //   544..575  -> thread 2 flop
-  //   576..607  -> thread 3 flop
-  // load_addr[9] selects the thread-0 region (low) vs the flop-thread region (high);
+  //   0 .. 255  -> thread 0 SRAM (256 words, holds USB's 213-word packet), word=load_addr[7:0]
+  //   256..287  -> thread 1 flop (32 words),  word = load_addr[4:0]
+  //   288..319  -> thread 2 flop
+  //   320..351  -> thread 3 flop
+  // load_addr[8] selects the thread-0 region (low) vs the flop-thread region (high);
   // within the high region load_addr[6:5] in {0,1,2} picks thread {1,2,3}.
   reg [1:0]  sck_sync;
   reg [31:0] sh;
@@ -80,8 +80,8 @@ module tt_um_barsat_pe_chip_mt_hs_rx_bm (
       if (wr) load_addr <= load_addr + 10'b1;
     end
   end
-  wire       ld_t0      = ~load_addr[9];        // thread-0 SRAM region (0..511)
-  wire [8:0] load_word9 = load_addr[8:0];       // thread-0 SRAM write address
+  wire       ld_t0      = ~load_addr[8];        // thread-0 SRAM region (0..255)
+  wire [7:0] load_word8 = load_addr[7:0];       // thread-0 SRAM write address
   wire [1:0] load_hi    = load_addr[6:5];       // high region -> thread {1,2,3}
   wire [4:0] load_word  = load_addr[4:0];       // flop-thread word
 
@@ -163,18 +163,19 @@ module tt_um_barsat_pe_chip_mt_hs_rx_bm (
     wire thread_ready = (cur == t[1:0]) & admit;
     wire [31:0] mem_dout;
     if (t == 0) begin : mem_sram
-      // thread 0: 512x32 single-port SRAM hard macro (1-cycle registered read, the same
-      // fetch timing the flop memory presents, so the sequencer's two-phase fetch is
-      // unchanged). Holds wide firmwares (USB low-speed packet = 213 words).
-      RM_IHPSG13_1P_512x32_c2_bm_bist u_mem (
+      // thread 0: 256x32 single-port SRAM hard macro (1-cycle registered read, same fetch
+      // timing the flop memory presents, so the sequencer's two-phase fetch is unchanged).
+      // 256 words holds the USB low-speed packet (213 words); right-sized vs the 512 macro
+      // to shrink the footprint (416x119 vs 416x191 um) and the SRAM->decode wire delay.
+      RM_IHPSG13_1P_256x32_c2_bm_bist u_mem (
           .A_CLK(clk), .A_MEN(1'b1),
           .A_WEN((~run) & wr & ld_t0),
           .A_REN(run),
-          .A_ADDR(run ? pc[0][8:0] : load_word9),
+          .A_ADDR(run ? pc[0][7:0] : load_word8),
           .A_DIN(sh), .A_DLY(1'b1), .A_DOUT(mem_dout),
           .A_BM(32'hFFFF_FFFF),
           .A_BIST_CLK(1'b0), .A_BIST_EN(1'b0), .A_BIST_MEN(1'b0), .A_BIST_WEN(1'b0),
-          .A_BIST_REN(1'b0), .A_BIST_ADDR(9'd0), .A_BIST_DIN(32'd0), .A_BIST_BM(32'd0));
+          .A_BIST_REN(1'b0), .A_BIST_ADDR(8'd0), .A_BIST_DIN(32'd0), .A_BIST_BM(32'd0));
     end else begin : mem_flop
       prog_mem #(.AW(5), .WORDS(32)) u_mem (
           .clk(clk),
