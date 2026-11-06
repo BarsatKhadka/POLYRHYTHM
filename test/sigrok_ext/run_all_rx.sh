@@ -38,6 +38,7 @@ PREP="$ROOT/test/sigrok_ext/vcd_prep.py"
 LB="$ROOT/test/loopback_rtl"
 PL="$ROOT/test/pulse_loopback"
 PLRX="$ROOT/test/pulse_loopback_rx"
+CERX="$ROOT/test/clocked_emit_rx"
 USBD="$ROOT/test/usb_rtl"
 DUMP=/tmp/sigrok_ext_dump.vcd
 W=/tmp/sigrok_ext_work; mkdir -p "$W"
@@ -56,7 +57,7 @@ echo
 # ---- build firmwares ----
 echo "=== build firmwares (frozen ISA -> .hex) ==="
 dune exec ./test/loopback_rtl/gen.exe -- test/loopback_rtl >/dev/null 2>&1 && echo "  loopback firmwares OK"
-dune exec ./test/pulse_loopback/gen.exe -- test/pulse_loopback >/dev/null 2>&1; dune exec ./test/pulse_loopback_rx/gen.exe -- test/pulse_loopback_rx >/dev/null 2>&1 && echo "  servo firmwares OK (_rx loop_pin=0)"
+dune exec ./test/pulse_loopback/gen.exe -- test/pulse_loopback >/dev/null 2>&1; dune exec ./test/pulse_loopback_rx/gen.exe -- test/pulse_loopback_rx >/dev/null 2>&1 && echo "  servo firmwares OK (_rx loop_pin=0)"; dune exec ./test/clocked_emit_rx/gen.exe -- test/clocked_emit_rx >/dev/null 2>&1 && echo "  emit-only spi12+uart9 OK (_rx 32-word)"
 dune exec ./test/usb_rtl/gen.exe -- test/usb_rtl >/dev/null 2>&1 && echo "  usb firmwares OK"
 echo
 
@@ -104,7 +105,7 @@ echo "############ [A] UART9 / Modbus  (RTL SoC -> sigrok uart data_bits=9) ####
 u9pass=1
 for p in abc fff 555 aaa 1 800; do
   exp=$(printf '%x' $((0x$p & 0x1ff)))
-  emit /tmp/emit_flop.vvp "$LB/uart9_modbus_$p.hex" 40 1600
+  emit /tmp/emit_flop.vvp "$CERX/uart9_modbus_$p.hex" 20 1600
   python3 -I "$PREP" "$DUMP" "$W/u.vcd" --chan LINE0=TX --mark MARK --uart TX=800:50 --trail 12000 >/dev/null
   d=$($SIGROK -i "$W/u.vcd" -I vcd -P uart:rx=TX:baudrate=1250000:data_bits=9 -A uart=rx-data 2>/dev/null | sed 's/uart-1: //')
   echo "  UART9 0x$(up $p) (9-bit data 0x$(up $exp)):"; check "$exp" "$d" || u9pass=0
@@ -152,16 +153,16 @@ clocked() { # <fam> <P_ns> <bits> <bitorder> <nwords> <runcyc> <payloads...>
   local fam="$1" P="$2" nb="$3" bo="$4" nw="$5" rc="$6"; shift 6
   echo "  -- $fam (P=${P}ns, ${nb}-bit, $bo) --"
   for p in "$@"; do
-    emit /tmp/emit_flop.vvp "$LB/${fam}_$p.hex" "$nw" "$rc"
+    emit /tmp/emit_flop.vvp "${LBDIR:-$LB}/${fam}_$p.hex" "$nw" "$rc"
     python3 -I "$PREP" "$DUMP" "$W/c.vcd" --chan LINE0=MOSI --mark MARK --markclock SCK=$P:50:$nb >/dev/null
     d=$($SIGROK -i "$W/c.vcd" -I vcd -P spi:clk=SCK:mosi=MOSI:bitorder=$bo:wordsize=$nb -A spi=mosi-data 2>/dev/null | sed 's/spi-1: //')
     printf "    0x%s:" "$(up $p)"; check "$p" "$d"
   done
 }
 clocked clk_byte_msb 480 8  msb-first 34 600 0 ff 55 aa 53 c3 80 1
-clocked spi12_msb    400 12 msb-first 50 800 0 fff 555 aaa abc 1 800
+LBDIR="$CERX" clocked spi12_msb 400 12 msb-first 18 1200 0 fff 555 aaa abc 1 800
 clocked apa102_byte  320 8  msb-first 34 600 0 ff 55 aa 53 c3 80 1
-clocked clk_word12_lsb 400 12 lsb-first 50 800 0 fff 555 aaa abc 1 800
+LBDIR="$CERX" clocked clk_word12_lsb 400 12 lsb-first 18 1200 0 fff 555 aaa abc 1 800
 clocked nibble_bus   480 8  msb-first 34 600 0 f 5 a 9
 note "clocked byte      | RTL SoC | sigrok spi (recon clk)| 0x00,FF,55,AA,53,C3,80,01 | PASS (data RTL; clock reconstructed)"
 note "SPI-12            | RTL SoC | sigrok spi (recon clk)| 0x000,FFF,555,AAA,ABC,.. | PASS (data RTL; clock reconstructed)"
