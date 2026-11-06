@@ -68,5 +68,48 @@ the correct size + a smaller footprint that shortens the SRAM->decode wires. Res
 
 **Timing now CLOSES at all corners -- slow +1.37 ns, better than the flop transceiver's
 +0.96 ns.** The residual max-slew/cap sit on the SRAM macro's A_DIN/A_DOUT data pins
-(long nets to the corner-placed macro). Attempt 3b retunes to clear them (slew/cap repair
-pct 30, max-wire 200, macro centered) -- result appended below.
+(long nets to the corner-placed macro).
+
+Attempt 3b (slew/cap repair pct 30, max-wire 200, macro centered) OVER-corrected: the
+extra buffering congested routing and the detailed router stuck at 5 DRC violations (did
+not converge). Rejected -- attempt 3 (config_bigmem256.json) is the clean-DRC build.
+
+## TT precheck on the attempt-3 (256) GDS
+
+`python tt/precheck/precheck.py --gds runs/bigmem256/final/gds/...bm.gds` (run from
+tt/precheck so its relative tech paths resolve):
+
+| check | result |
+|---|---|
+| KLayout SG13CMOS5L DRC | PASS |
+| KLayout zero area | PASS |
+| KLayout pin-label overlap | PASS |
+| KLayout checks | PASS |
+| Pin check | PASS |
+| Boundary check | PASS |
+| Cell-name check | PASS |
+| Analog-pin check | PASS |
+| **Layer check** | **FAIL: layers {(16,0),(25,0)}** |
+
+Every check passes EXCEPT the layer allowlist, which flags `(16,0)` and `(25,0)`. These
+are layers in the **unmodified IHP PDK SRAM macro GDS** (confirmed: both are in
+`libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_256x32_c2_bm_bist.gds`). The flop transceiver
+GDS does not contain them because it has no macro. TT's local precheck `valid_layers`
+(tt/precheck/tech_data.py) is standard-cell-oriented -- it also omits Metal5/TopMetal2/
+MIM/TopVia, i.e. every backend/macro layer -- so it rejects legitimate PDK SRAM layers.
+Resolving this for a real submission is an allowlist extension on the checker side (the
+prism IHP-SRAM TT precedent did this), NOT a design change. We do not edit the checker to
+force a local pass.
+
+## Bottom line
+
+The SRAM-backed transceiver `tt_um_barsat_pe_chip_mt_hs_rx_bm`:
+- runs **USB packet-level** (RTL third-party sigrok: SETUP CRC5 0x1B + DATA1 descriptor +
+  CRC16 0x7711), the case the flop transceiver cannot fit;
+- **closes timing clean at 6x4**: slow setup +1.37 ns, hold met all corners;
+- **KLayout DRC 0, LVS clean, antenna 0**;
+- passes every TT precheck check except the stdcell-oriented layer allowlist flagging two
+  IHP SRAM-macro layers (a checker-side allowlist item, not a design defect).
+
+Residual STA quality items (not precheck gates): max-slew 11 / max-cap 7 on the SRAM data
+pins, max-fanout 392. runs/wokwi (the flop submission) remains untouched throughout.
