@@ -837,9 +837,11 @@ produce \emph{bit-identical} verdicts on RTL and on the signed-off netlist, so t
 verified RTL on the entire functional campaign. We also run a \textbf{gate-level mutation campaign on the
 netlist itself}: pin-compatible cell swaps (nand2$\leftrightarrow$nor2, and2$\leftrightarrow$or2,
 a21oi$\leftrightarrow$o21ai) injected into the routed netlist, with the GL suite (loopback + four-way receive
-+ CRC) as the detector --- a mutant is killed when its verdict changes from the passing baseline. On a random
-whole-netlist sample the three-test suite kills $2/10$ (and a single loopback test $1/8$): detection on the
-signed-off netlist is real, but the rate is low \emph{by construction} --- most of a 73{,}000-cell netlist
++ CRC) as the detector --- a mutant is killed when its verdict changes from the passing baseline. A completed
+random whole-netlist sample (16 pin-compatible swaps) kills $3/16 = 18\%$, and every kill lands in the
+submission's distinctive logic --- two in the CRC test (\texttt{0x7711}) and one in the four-way receive test
+--- confirming those cells are genuinely exercised on the signed-off netlist. Detection is real, but the
+raw rate is low \emph{by construction} --- most of a 73{,}000-cell netlist
 lies outside any handful of tests' logic cones, and a cell swap is only observable when the stimulus happens
 to drive discriminating inputs through it. This is the netlist analogue of the RTL source-mutation sweep,
 whose 89\% needed many targeted testbenches and thousands of fuzzed vectors; a few gate-level sims (each
