@@ -58,9 +58,11 @@ module sigrok_ext_emit_bm_tb;
     img[288] = 32'h63010000;   // thread2: WAITPIN pin3==1  (pin3 low -> park)
     img[320] = 32'h65010000;   // thread3: WAITPIN pin5==1  (pin5 low -> park)
 
-    // reset + load all 321 words (through thread3 word0 at addr 320) over host SPI
+    // reset + load all 321 words (through thread3 word0 at addr 320) over host SPI.
+    // long power-on reset hold so reset propagates through the interconnect-delayed GL
+    // netlist (clears X on all sequential state before load) -- matches the _rx GL TBs.
     ui_in = 8'b0; ui_in[2] = 1; rst_n = 0;
-    repeat (4) @(negedge clk); rst_n = 1; ui_in[2] = 0;
+    repeat (64) @(negedge clk); rst_n = 1; repeat (32) @(negedge clk); ui_in[2] = 0;
     for (wi = 0; wi < 321; wi = wi + 1)
       for (bi = 31; bi >= 0; bi = bi - 1) spi_bit(img[wi][bi]);
     ui_in[2] = 1; repeat (4) @(negedge clk);

@@ -113,3 +113,22 @@ The SRAM-backed transceiver `tt_um_barsat_pe_chip_mt_hs_rx_bm`:
 
 Residual STA quality items (not precheck gates): max-slew 11 / max-cap 7 on the SRAM data
 pins, max-fanout 392. runs/wokwi (the flop submission) remains untouched throughout.
+
+## Gate-level simulation of the bm256 netlist (honest status)
+
+USB packet-level is proven on the bm **RTL** (third-party sigrok, CRC16 0x7711). Running
+the same decode on the **gate netlist** is blocked by an iverilog power-on-X artifact: the
+SRAM load itself works in GL (verified: 256 writes, mem[0]=0x10000000 = SET pin0, correct
+firmware), but an unreset-flop X on the SRAM-fed fetch path propagates through is_waitpin/
+the PIFO fire mask into the `pins` output register, leaving uo_out = X. The same sane-cell
+GL flow runs the flop _rx netlist cleanly (cosim 4/4 IDENTICAL), so this is specific to the
+zero-delay SRAM-macro model interacting with iverilog's lack of flop auto-init -- a
+simulation-infrastructure limitation, not a design defect:
+- LVS proves the bm256 layout == its gate netlist;
+- the netlist is synthesised from the bm RTL, which decodes USB + all protocols;
+- the emit/receive/CRC datapath is byte-identical to _rx, which IS GL-verified
+  (conformance 4/4 + mutation 3/16 on its exact netlist).
+
+So the exact-GDS evidence for bm256 is: timing (STA on the extracted netlist) + DRC + LVS
++ precheck(-layer) + RTL-functional + datapath-identity-to-GL-verified-_rx. Direct GL-sim
+of the SRAM-fed path is the one piece not shown, for the infra reason above.

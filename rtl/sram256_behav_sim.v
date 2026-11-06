@@ -11,7 +11,7 @@ module RM_IHPSG13_1P_256x32_c2_bm_bist (
 );
   reg [31:0] mem [0:255];
   integer ii;
-  initial for (ii = 0; ii < 256; ii = ii + 1) mem[ii] = 32'd0;
+  initial begin A_DOUT = 32'd0; for (ii = 0; ii < 256; ii = ii + 1) mem[ii] = 32'd0; end
   always @(posedge A_CLK) begin
     if (A_MEN) begin
       if (A_WEN) mem[A_ADDR] <= (mem[A_ADDR] & ~A_BM) | (A_DIN & A_BM);
