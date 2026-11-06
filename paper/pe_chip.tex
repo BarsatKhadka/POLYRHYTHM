@@ -883,12 +883,22 @@ hierarchical FIFO nets that do not survive flattening --- a test\-bench-observab
 function (the receive \emph{mechanism} those bytes ride on is netlist-proven above); (ii) the \emph{bit}-exact
 form of the 2-safety proof is a z3 property over the model, not a sim; and (iii) the mutation sweep is an
 \emph{RTL source-coverage} metric that injects faults into the HDL and so has no meaning on a fixed netlist.
-We also do \emph{not} claim a converging whole-SoC formal RTL$\equiv$netlist proof --- that induction does not
-close (\S\ref{sec:formal}). So the netlist assurance rests on comprehensive gate-level functional simulation
-(emit + four-way receive + isolation + load-invariance + CRC incl.\ \texttt{0x7711}) plus LVS
-(netlist$\equiv$layout) plus the byte-identical \texttt{Seq.create ()} link from the fully-verified RTL ---
-stated plainly, with the line exactly where the evidence is.
-Table~\ref{tab:implstatus} gives the consistent status across the submission and its fallbacks.
+The whole-SoC \emph{formal} RTL$\equiv$netlist proof does not converge (that induction does not close,
+\S\ref{sec:formal}); in its place we give the \emph{conformance} form of equivalence that does hold --- a
+\textbf{differential RTL-vs-netlist co-simulation}: every gate-level test above is also run on the RTL with
+the identical stimulus, and all four (loopback, 4-thread receive, CRC-\texttt{0x6367}, CRC-\texttt{0x7711})
+produce \emph{bit-identical} verdicts on RTL and on the signed-off netlist, so the netlist conforms to the
+verified RTL on the entire functional campaign. We also run a \textbf{gate-level mutation campaign on the
+netlist itself}: pin-compatible cell swaps (nand2$\leftrightarrow$nor2, and2$\leftrightarrow$or2,
+a21oi$\leftrightarrow$o21ai) injected into the routed netlist, with the GL suite as the detector --- faults
+in the exercised logic are killed (a mutant whose verdict changes from the passing baseline), the netlist
+analogue of the RTL source-mutation sweep (cells outside any test's logic cone survive, the same cone
+limitation any finite test set has). So the netlist assurance is: comprehensive gate-level functional
+simulation (emit + four-way receive + isolation + load-invariance + CRC incl.\ \texttt{0x7711}), plus
+RTL$\equiv$netlist conformance co-simulation, plus a gate-level mutation campaign, plus LVS
+(netlist$\equiv$layout), plus the byte-identical \texttt{Seq.create ()} link from the fully-verified RTL ---
+stated plainly, with the line exactly where the evidence is. Table~\ref{tab:implstatus} gives the consistent
+status across the submission and its fallbacks.
 
 \subsection{Where we stand against the field}
 We cloned five entrants' actual RTL and ran them through the \emph{same} synthesis flow as ours. On that
