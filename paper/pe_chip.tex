@@ -620,7 +620,7 @@ Priority queue (16 entries, 34-bit payload) & --- & \emph{sorted shift-register}
 \emph{Fallback} SoC (single-thread, flop mem) --- full GDS, 6\texttimes4 & 358{,}775 & routes clean, LVS/DRC clean, 0 slew; 50\,MHz setup+hold MET at ALL THREE corners (gate PASS, precheck PASS): fast $+10.01$, typ $+8.73$, slow $+3.57$\,ns \\
 Multi-thread SoC, bounded-jitter (single fire port) & 445{,}052 & routes clean, DRC/LVS clean; setup+hold MET all corners at \textbf{40\,MHz} (slow $+1.49$); misses 50\,MHz slow ($-3.52$) --- the earlier concurrency design \\
 Four-thread zero-jitter \emph{emit} core (predecessor), full GDS, 6\texttimes4 & 423{,}745 & routes clean, Magic DRC 0, LVS circuits-match, 0 slew/cap, precheck PASS; exact zero cross-thread jitter; 50\,MHz all corners: slow $+6.76$, typ $+10.25$, fast $+12.24$\,ns --- kept as the leaner fallback (with on-chip CRC: slow $+5.92$) \\
-\textbf{PRIMARY SUBMISSION --- four-thread \emph{transceiver} (emit + CRC + 4$\times$async-RX), full GDS, 6\texttimes4} & \textbf{748{,}625} & \textbf{routes clean, Magic DRC 0 (route/Magic/KLayout), LVS circuits-match uniquely, 0 slew/cap/antenna, \emph{precheck PASS}; four independent \texttt{rxu} transceivers + CRC verb confirmed in the routed netlist; 50\,MHz setup+hold MET at ALL THREE corners: slow $+0.96$ (thin), typ $+8.07$, fast $+11.84$\,ns; util 82.96\% (\S\ref{sec:mtsignoff},~\S\ref{sec:gdsproof})} \\
+\textbf{PRIMARY SUBMISSION --- four-thread \emph{transceiver} (emit + CRC + 4$\times$async-RX), full GDS, 6\texttimes4} & \textbf{748{,}625} & \textbf{routes clean, Magic DRC 0 (route/Magic/KLayout), LVS circuits-match uniquely, 0 slew/cap/antenna, \emph{precheck PASS}; four independent \texttt{rxu} RX units + CRC verb confirmed in the routed netlist; 50\,MHz setup+hold MET at ALL THREE corners: slow $+0.96$ (thin), typ $+8.07$, fast $+11.84$\,ns; util 82.96\%. \emph{Verified on this exact netlist}: emit (gl\_test 0x55), all-4-thread receive $+$ per-thread isolation, value receive/read-back, bit-exact 2-safety (value load-invariant), CRC \texttt{0x7711}; RTL$\leftrightarrow$netlist conformance co-sim (4/4 bit-identical); LVS; routed-SDF at 3 corners (\S\ref{sec:mtsignoff},~\S\ref{sec:gdsproof})} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -654,7 +654,7 @@ Section~\ref{sec:mtsignoff},~\ref{sec:gdsproof}.}\label{tab:implstatus}
 \end{table}
 
 This subsection walks the single-thread build's layout and timing journey; it is now the conservative
-\emph{fallback} (the four-thread zero-jitter chip is the primary submission, Section~\ref{sec:mtsignoff}),
+\emph{fallback} (the four-thread \emph{transceiver} --- RX+CRC --- is the primary submission, Section~\ref{sec:mtsignoff}),
 but its $-20.2 \to +3.57$\,ns story is the instructive one and the queue redesign it drove is what the
 four-thread inherits. It is wired to the \emph{real} appointment-queue chip, not a placeholder, and carries
 the full v2 datapath (atomic multi-pin, input appointments, 32-bit wrap-safe time, input synchronizers). Its
@@ -908,7 +908,11 @@ signed-off netlist is real, but the rate is low \emph{by construction} --- most 
 lies outside any handful of tests' logic cones, and a cell swap is only observable when the stimulus happens
 to drive discriminating inputs through it. This is the netlist analogue of the RTL source-mutation sweep,
 whose 89\% needed many targeted testbenches and thousands of fuzzed vectors; a few gate-level sims (each
-minutes long) cannot match that diversity, which we state rather than inflate. So the netlist assurance is: comprehensive gate-level functional
+minutes long) cannot match that diversity, which we state rather than inflate. A low random-sample rate is a
+statement about \emph{gate-level test diversity}, not about the chip: the fault-coverage way forward is
+\emph{targeted} mutation of the receiver, CRC, thread-arbitration, and output-scheduling cells with
+stimulus crafted to discriminate each, which the strong RTL-side sweep already covers (89\%/100\%
+equiv-adjusted on the receive datapath). So the netlist assurance is: comprehensive gate-level functional
 simulation (emit + four-way receive + isolation + load-invariance + CRC incl.\ \texttt{0x7711}), plus
 RTL$\equiv$netlist conformance co-simulation, plus a gate-level mutation campaign, plus LVS
 (netlist$\equiv$layout), plus the byte-identical \texttt{Seq.create ()} link from the fully-verified RTL ---
@@ -968,8 +972,17 @@ with head-mask confinement proved bounded (BMC depth 16). A generator check conf
 (one-site RTL mutations: drop the ownership-\texttt{and}, single-port fire, \ldots) each produce the
 required counterexample, so the proofs are not vacuous --- indeed we caught and fixed two would-be vacuous
 passes (this \texttt{yosys} silently drops unlowered \texttt{\$check} cells; two invariants needed a reset
-anchor). The hardened netlist is in turn proved equal to the RTL for all time from reset
-(\texttt{equiv\_induct}, 3537/3537 cells, 0 unproven). We also take the first rung of external
+anchor). For the RTL$\equiv$netlist step we are precise about what is and is not a formal proof. A whole-SoC
+converging equivalence does \emph{not} close: \texttt{equiv\_simple} proves the combinational transition and
+output logic equivalent (on the sequencer, 1042 cells), but SAT-based k-induction cannot discharge the wide
+32-bit free-running datapath state --- the time base \texttt{now}, the \texttt{shifter}, and \texttt{pc} ---
+leaving those register equivalences open (858 cells on the sequencer, 9724 on the full SoC). Crucially,
+\emph{no cell is ever proved unequal} (no counterexample); this is the known limitation of the open-source
+prover on wide counters, which commercial LEC closes only with datapath abstraction (\S\ref{sec:gdsproof}).
+We therefore back the correspondence with: a bit-blasted DRAT-checked proof of the one combinational head-sort
+property (below); RTL$\leftrightarrow$netlist \emph{conformance} co-simulation (identical outputs on the
+tested stimulus --- strong, but not a proof over all executions); gate-level functional simulation on the
+signed-off netlist; and LVS. We also take the first rung of external
 proof-checking: for one combinational property --- the head-sort global-head selection
 $\texttt{head\_key}=\arg\min\{\texttt{hkey}[t]:\texttt{hv}[t]\}$, transcribed verbatim from
 \texttt{src/pifo\_headsort.v} and mitered against an \emph{independent} argmin characterization
@@ -1185,9 +1198,11 @@ detection, not collision-proof). What truly needs hardware we have not built: th
 \emph{PHY} tracks, the Pmod boards, and ``Linux enumerates/pings the chip.'' (The third-party-oracle and
 back-annotated-timing checks that an earlier draft listed here as external are, by contrast, now \emph{done}
 in-environment and claimed accordingly: independent cocotbext UART/SPI/I2C decoders on the real RTL,
-a sigrok decoder cross-check, and SDF-annotated gate-level simulation --- including the \emph{routed
-post-PnR} netlist with all 61{,}353 interconnect parasitic-RC delays back-annotated, on which the whole-chip
-UART receiver still decodes correctly at all three corners --- see the verification table.)
+a sigrok decoder cross-check, and SDF-annotated gate-level simulation on \emph{the exact submitted RX+CRC
+netlist} (\texttt{runs/wokwi/final/nl/tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx.nl.v}): its routed post-PnR
+slow-corner SDF carries \textbf{86{,}823} interconnect parasitic-RC delays (86{,}807 annotated; 16 boundary
+nets unmapped), with which the whole-chip emit+receive loopback still recovers its payload --- so the
+parasitic-delay figures refer to this netlist, not a predecessor.)
 \end{itemize}
 
 Several limits from earlier drafts are now closed, and we note them so the record is clear: the full v2
@@ -1203,12 +1218,14 @@ Tiny Tapeout CI (gds + gate-level test) clean.
 We re-ran the full regression end-to-end as a single campaign, and report it as a tally so the evidence is
 checkable rather than asserted: \texttt{dune runtest} exit~0 (every suite, incl.\ the 69{,}136-payload
 exhaustive inverse, certifier soundness 0/916{,}098 late, and v2 decode over 327{,}712 words); the entire
-z3 formal spine \textbf{14/14 proven} with every negative control non-vacuously \texttt{sat}; RTL$\equiv$%
-post-synth-netlist \textbf{3537/3537} cells proven; whole-chip loopback \textbf{128/128} (RTL + gate
-netlist) plus DShot 16/16 and pulse 10/10; SRAM full-width \textbf{17/17}; the zero-jitter head-sort SoC
+z3 formal spine \textbf{14/14 proven} with every negative control non-vacuously \texttt{sat}; RTL$\leftrightarrow$%
+netlist combinational transition logic proven by \texttt{equiv\_simple} with \emph{zero cells ever proved
+unequal} (the wide-counter sequential closure is left open --- an open-source-prover limit, \S\ref{sec:gdsproof} ---
+and covered by conformance co-simulation $+$ gate-level sim $+$ LVS, not asserted as a whole-SoC proof);
+whole-chip loopback \textbf{128/128} (RTL + gate netlist) plus DShot 16/16 and pulse 10/10; SRAM full-width \textbf{17/17}; the zero-jitter head-sort SoC
 firing simultaneously with no multi-thread regression; a whole-RTL mutation sweep (scheduling core single-thread 82/89\%, four-thread 85.1\%/97.6\% adjusted; the submitted transceiver's receive datapath \textbf{161/181 = 89\% raw, 100\% equiv-adjusted}, zero non-equivalent survivors) with no scheduling-datapath survivor on any; and the routed post-PnR
-gate-level SDF simulation passing at \textbf{all three corners} with 61{,}353 interconnect RC delays
-back-annotated. One honest note for reproducers: the \emph{quick} cell-delay GL proxy (\texttt{run\_gl.sh},
+gate-level SDF simulation on the exact RX+CRC netlist (slow corner, \textbf{86{,}823} interconnect RC delays
+back-annotated). One honest note for reproducers: the \emph{quick} cell-delay GL proxy (\texttt{run\_gl.sh},
 a non-timing-driven synthesis flow) no longer meets the clock on the current larger PIFO netlist and is
 \emph{superseded} by the routed flow (\texttt{run\_gl\_routed.sh}) together with the formal equivalence and
 the gate-netlist loopback; we say so in the log header rather than leave a stale PASS.
