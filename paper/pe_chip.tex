@@ -892,8 +892,15 @@ is, in its RTL form, a \emph{source-coverage} metric that injects faults into th
 a fixed netlist --- for which we give the gate-level cell-swap campaign below. (The \emph{bit}-exact 2-safety
 property, which the earlier draft left at z3, is now also shown on the netlist by gate-level simulation,
 item (d).)
-The whole-SoC \emph{formal} RTL$\equiv$netlist proof does not converge (that induction does not close,
-\S\ref{sec:formal}); in its place we give the \emph{conformance} form of equivalence that does hold --- a
+To be precise about what ``formal'' covers here: the design's \emph{behavioural} correctness \emph{is}
+formally proved --- thread isolation, the dynamic temporal bound, exact-zero multi-apply jitter, PIFO
+sortedness/min-head, and time-wrap soundness are all machine-checked by \emph{unbounded} z3/k-induction
+(\S\ref{sec:threads},~\ref{sec:a2}), and PIFO RTL$\equiv$synthesis closes by SAT (\texttt{pifo\_equiv\_synth.ys},
+``Equivalence successfully proven''). The one proof obligation that does \emph{not} close is the whole-SoC
+\emph{gate-level} RTL$\equiv$netlist \emph{equivalence} (LEC): its induction does not converge (the wide
+time-base counter's reachable state --- the same obstacle commercial LEC clears only with datapath abstraction;
+open-source \texttt{equiv\_induct}/temporal-induction leaves it open, \S\ref{sec:formal}), with \emph{zero}
+disproven cells. In its place we give the \emph{conformance} form of equivalence that does hold --- a
 \textbf{differential RTL-vs-netlist co-simulation}: every gate-level test above is also run on the RTL with
 the identical stimulus, and all four (loopback, 4-thread receive, CRC-\texttt{0x6367}, CRC-\texttt{0x7711})
 produce \emph{bit-identical} verdicts on RTL and on the signed-off netlist, so the netlist conforms to the
