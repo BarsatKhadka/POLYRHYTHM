@@ -286,14 +286,14 @@ metastable input cannot corrupt a decision; a recognizer still decodes correctly
 cycles of synchronizer latency. The point is that \emph{input} recognition reuses the exact same
 time-ordered-queue machinery as \emph{output} emission --- ``timing is data'' in both directions.
 
-\paragraph{Hardware threads.} Several programs can run as independent contexts (four), each an instance of
-the same sequencer, issuing into the \emph{one} shared appointment queue. A round-robin token grants the
-issue slot in turn (held a full fetch-plus-execute slot, so no thread is starved of its turn), and each
-thread's appointment mask is intersected at issue with a \emph{disjoint} pin-ownership mask. Because the
-masks are disjoint and the queue fires by time, one thread's pins are driven solely by its own
-appointments --- the isolation we prove in Section~\ref{sec:threads}. This is what lets UART, SPI and
-I\textsuperscript{2}C run genuinely at once on one chip, each decoded on its own pins, while the whole
-thing is still one reprogrammable datapath and not three fixed blocks.
+\paragraph{Hardware threads.} Four programs run as independent contexts, each an instance of the same
+sequencer, on a round-robin issue token. Each thread's appointments are masked to a \emph{disjoint} set of
+owned pins, so one thread's pins are driven solely by its own program --- the isolation we prove in
+Section~\ref{sec:threads}. (The single-thread build shares one out-of-order queue across all pins; the shipped
+four-thread build gives each thread its own appointment queue and a disjoint-masked fire port, which is what
+buys exact-zero cross-thread jitter --- the trade is quantified in Section~\ref{sec:baseline}.) This is what
+lets UART, SPI and I\textsuperscript{2}C run at once on one chip, each decoded on its own pins, while the whole
+thing stays one reprogrammable datapath, not three fixed blocks.
 
 \section{How we convince ourselves it is correct}
 
@@ -387,11 +387,9 @@ appointments (timestamp the start edge, sample at the eight bit centres) recover
 through the real RTL, and the host reads it back over the receive port --- no protocol-specific hardware,
 no hand-woven clock recovery.
 
-One precise distinction, because it is easy to overstate: a successful \emph{software} inverse check does
-not by itself mean a protocol has a working \emph{on-chip} receiver. These are four different strengths of
-evidence, and we keep them apart. The exhaustive 69{,}136-payload result above is Level~1 (a model-level
-inverse); it does \emph{not} imply Levels 3--4 for the same protocol. The table says exactly how far each
-receiver has been carried.
+One distinction, because it is easy to overstate: a \emph{software} inverse check is not an \emph{on-chip}
+receiver. The exhaustive 69{,}136-payload result is Level~1 (model-level); the table below separates four
+strengths of evidence and says how far each receiver has actually been carried.
 
 \begin{table}[H]\centering\small
 \begin{tabularx}{\textwidth}{@{}P{3.5cm} L@{}}
