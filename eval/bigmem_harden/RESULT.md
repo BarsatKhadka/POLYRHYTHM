@@ -245,3 +245,17 @@ functional-GL flop-init cells:
 So four independent transceivers AND the CRC are confirmed functional on the exact submitted
 netlist, not only by reference count. (WAITPIN/SHIFT-timed firmwares rescale with the slower
 3-phase fetch -- THR 30->40, BIT 8->12; timed emission like USB is unchanged.)
+
+## Clocked-protocol closure on the bm netlist -- real emitted clock
+
+The reconstructed-clock test technique is fragile under the 3-phase retiming (clk_byte 1/4,
+nibble 0/4 -- the chip emits the data, but a uniform reconstructed clock can't realign for
+alternating patterns). Fix = emit a REAL clock. test/clocked_realclk/gen.ml drives DATA on
+pin0 + a real SCK on pin1 (thread 0 owns both) via timed SET appointments, so the clock
+edges land at time-base times, unaffected by fetch rate. On the EXACT bm netlist, sigrok spi
+decodes with the chip's OWN clock (no reconstruction):
+  rc8_00->00  rc8_ff->FF  rc8_55->55  rc8_aa->AA  rc8_53->53
+-- including the 0x55/0xAA alternating patterns the reconstructed clock could not resolve.
+So the clocked-protocol CAPABILITY is robustly verified on the submission netlist; the
+remaining data-only reconstructed-clock firmwares (clk_byte/nibble/jtag) are the fragile
+technique, not a chip limit.
