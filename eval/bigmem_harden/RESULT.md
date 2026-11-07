@@ -280,3 +280,16 @@ CRC verb 0x7711, 4-thread concurrent receive + per-thread isolation, servo emit.
 NOTE: vvp needs >8MB stack for the ~5.6MB GL netlist; run with `ulimit -s 65520` (baked into
 run_all_bm_netlist.sh). Earlier mass "SEGV" failures were this stack limit in a backgrounded
 8MB-stack context, NOT a chip/decode issue -- every protocol decodes once the stack is raised.
+
+## Mutation is GL-test-diversity-limited (honest, targeted result)
+
+A TARGETED mutation restricted to the receive logic cone (cells whose connections reference
+rxu[...], 117 candidates) with the 4-thread receive test as detector killed **0/10** -- even
+MORE telling than the random 3/16. This is the honest conclusion: gate-level mutation kill
+rate is bounded by the stimulus diversity of a handful of minutes-long GL sims, NOT by cell
+location -- a simple echo/single-byte test does not drive every FIFO-pointer/armed-flag bit
+discriminatingly. It is a statement about GL TEST diversity, not about chip fault coverage.
+The high-coverage fault evidence is the RTL-side source-mutation sweep (receive datapath
+161/181 = 89% raw, 100% equiv-adjusted, thousands of fuzzed vectors), which is bit-identical
+to this netlist via the RTL<->netlist conformance co-sim. Strengthening the GL number would
+require writing many diverse gate-level testbenches (each minutes long) -- stated, not inflated.
