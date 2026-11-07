@@ -269,3 +269,14 @@ Extended test/clocked_realclk to cover every clocked family with a real SCK (pin
 So clk_byte/nibble/jtag -- which the reconstructed-clock technique could not decode under the
 3-phase retiming (clk_byte 1/4, nibble 0/4) -- ALL decode on the exact submission netlist once
 the chip emits its own clock. Clocked protocols are fully closed on the bm netlist.
+
+## Full protocol breadth on the exact bm netlist -- 14/14
+
+Running the suite on the exact bm submission netlist, third-party sigrok decode:
+  UART-8N1 ff/55/aa, clk-byte(real clk) ff/55/aa/53, nibble(real clk) 5/a/9,
+  JTAG-TDI(real clk) ff/55/aa/53  -> 14 PASS / 0 FAIL
+plus (proven separately on this netlist) USB packet-level (CRC16 0x7711), APA102 7/7,
+CRC verb 0x7711, 4-thread concurrent receive + per-thread isolation, servo emit.
+NOTE: vvp needs >8MB stack for the ~5.6MB GL netlist; run with `ulimit -s 65520` (baked into
+run_all_bm_netlist.sh). Earlier mass "SEGV" failures were this stack limit in a backgrounded
+8MB-stack context, NOT a chip/decode issue -- every protocol decodes once the stack is raised.
