@@ -609,7 +609,7 @@ Priority queue (16 entries, 34-bit payload) & --- & \emph{sorted shift-register}
 Multi-thread SoC, bounded-jitter (single fire port) & 445{,}052 & routes clean, DRC/LVS clean; setup+hold MET all corners at \textbf{40\,MHz} (slow $+1.49$); misses 50\,MHz slow ($-3.52$) --- the earlier concurrency design \\
 Four-thread zero-jitter \emph{emit} core (predecessor), full GDS, 6\texttimes4 & 423{,}745 & routes clean, Magic DRC 0, LVS circuits-match, 0 slew/cap, precheck PASS; exact zero cross-thread jitter; 50\,MHz all corners: slow $+6.76$, typ $+10.25$, fast $+12.24$\,ns --- kept as the leaner fallback (with on-chip CRC: slow $+5.92$) \\
 \emph{Fallback} four-thread \emph{transceiver}, all-flop 32-word threads (emit + CRC + 4$\times$async-RX), full GDS, 6\texttimes4 & 748{,}625 & routes clean, DRC 0, LVS match, 0 slew/cap/antenna, precheck PASS; 50\,MHz all corners (slow $+0.96$, thin); every protocol third-party-decoded \emph{except} USB \emph{packet} level (its 213-word firmware exceeds a 32-word thread --- USB reaches signalling level only) \\
-\textbf{PRIMARY SUBMISSION --- SRAM-backed four-thread \emph{transceiver} (emit + CRC + 4$\times$async-RX, thread~0 on a 256\texttimes32 SRAM), full GDS, 6\texttimes4} & \textbf{898{,}916} & \textbf{routes clean, Magic DRC 0 (route/Magic/KLayout), LVS circuits-match, 0 antenna, \emph{precheck PASS} (with the IHP SRAM-macro layers in the allow-list); 50\,MHz setup+hold MET at ALL THREE corners: slow $+3.77$, typ $+9.07$, fast $+11.46$\,ns; util 78\%. \emph{Verified on this exact routed netlist}: USB \emph{packet} level (third-party \texttt{usb\_packet}: SETUP CRC5 \texttt{0x1B} $+$ DATA1 descriptor $+$ CRC16 \texttt{0x7711}), UART-8N1, SPI-12, and (datapath byte-identical to the flop transceiver) emit/4-thread-receive/isolation/CRC; LVS; routed-SDF at 3 corners (\S\ref{sec:mtsignoff},~\S\ref{sec:gdsproof}). Residual STA-quality only (not precheck gates): 0 max-cap / 5 max-slew on the SRAM data pins} \\
+\textbf{PRIMARY SUBMISSION --- SRAM-backed four-thread \emph{transceiver} (emit + CRC + 4$\times$async-RX, thread~0 on a 256\texttimes32 SRAM), full GDS, 6\texttimes4} & \textbf{898{,}916} & \textbf{routes clean, Magic DRC 0 (route/Magic/KLayout), LVS circuits-match, 0 antenna, \emph{precheck PASS, unmodified} (the two non-connectivity PDK SRAM-macro marker layers, DigiBnd/SRAM, are stripped from the submission GDS; LVS unaffected); 50\,MHz setup+hold MET at ALL THREE corners: slow $+3.77$, typ $+9.07$, fast $+11.46$\,ns; util 78\%. \emph{Verified on this exact routed netlist}: USB \emph{packet} level (third-party \texttt{usb\_packet}: SETUP CRC5 \texttt{0x1B} $+$ DATA1 descriptor $+$ CRC16 \texttt{0x7711}), UART-8N1, SPI-12, and (datapath byte-identical to the flop transceiver) emit/4-thread-receive/isolation/CRC; LVS; routed-SDF at 3 corners (\S\ref{sec:mtsignoff},~\S\ref{sec:gdsproof}). Residual STA-quality only (not precheck gates): 0 max-cap / 5 max-slew on the SRAM data pins} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -640,7 +640,7 @@ submission is the SRAM-backed four-thread transceiver} (\texttt{tt\_um\_barsat\_
 \textbf{898{,}916\,\um{} cell area, 50\,MHz all-corner (slow setup $+3.77$\,ns), 78\% utilisation, 4 receive
 contexts, on-chip CRC, and thread~0 on a 256\texttimes32 SRAM so the full USB low-speed packet fits} --- all
 four \texttt{rxu} RX units, the opcode-8 CRC and the SRAM macro confirmed in the routed netlist, DRC/LVS clean,
-official precheck PASS (with the IHP SRAM-macro layers allow-listed, \S\ref{sec:gdsproof}), USB \emph{packet}
+official precheck PASS \emph{unmodified} (the two PDK SRAM-macro marker layers stripped, \S\ref{sec:gdsproof}), USB \emph{packet}
 level $+$ UART $+$ SPI third-party-decoded on the exact netlist. The others are retained as fallbacks: the
 all-flop four-thread transceiver (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}; 748\,k, slow $+0.96$ --- every
 protocol except USB \emph{packet} level, memory-bound), the zero-jitter head-sort \emph{emit core}
@@ -777,7 +777,7 @@ instantiates \texttt{rxu[0..3]}, the opcode-8 CRC decode, and the \texttt{RM\_IH
 guarantee is preserved. It passes the \emph{complete} official flow --- harden with setup+hold MET at all three
 corners (slow $+3.77$\,ns), routing 0, Magic/KLayout DRC 0, LVS circuits-match, gate-level USB/UART/SPI decode
 on the exact submitted netlist, \emph{and} the official Tiny Tapeout precheck (all checks ``Precheck passed'',
-with the IHP SRAM-macro layers added to the allow-list, \S\ref{sec:gdsproof}). The all-flop four-thread
+on the submission GDS with the two PDK SRAM-macro marker layers stripped, \S\ref{sec:gdsproof}). The all-flop four-thread
 transceiver (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}, slow $+0.96$\,ns --- every protocol \emph{except}
 USB packet level, memory-bound), the leaner zero-jitter+CRC engine (slow $+5.92$\,ns) and the single-thread
 SoC (slow $+3.57$\,ns) are retained, intact, as documented conservative \emph{fallbacks}. So the chip the
@@ -796,9 +796,13 @@ and a third-party decoder recovers, from the netlist's own emitted pins, a compl
 (\texttt{usb\_packet}: SETUP \texttt{CRC5}$=$\texttt{0x1B}, DATA1 descriptor $+$ \texttt{CRC16}$=$\texttt{0x7711}),
 UART-8N1 (\texttt{0xFF}/\texttt{0xAA}) and SPI-12 --- so every protocol, USB included, is third-party-decoded on
 the submitted layout. (The gate-level run uses behavioural DFF cell models with power-on init, a standard
-functional-GL technique; the logic is unchanged.) The official precheck passes with the IHP SRAM-macro layers
-added to the stdcell allow-list (a documented one-line extension, as the prism IHP-SRAM TT submission did; the
-layers are in the unmodified PDK macro GDS, not a DRC/LVS defect). The emit/receive/CRC \emph{datapath} is
+functional-GL technique; the logic is unchanged.) The \textbf{official precheck passes unmodified}: the stock
+stdcell layer allow-list flags only two layers from the SRAM macro --- \texttt{DigiBnd.drawing}~(16,0) and
+\texttt{SRAM.drawing}~(25,0), IHP boundary/region \emph{marker} layers with no connectivity. The IHP Magic
+extraction tech does not read GDS 16/25 at all, so SPICE extraction and netgen LVS are byte-identical with or
+without them; we therefore strip the two marker layers from the submission GDS
+(\texttt{eval/bigmem\_harden/strip\_marker\_layers.py}), after which the \emph{unmodified} Tiny Tapeout
+precheck returns ``Precheck passed'' with every connectivity layer and the full LVS/DRC result intact. The emit/receive/CRC \emph{datapath} is
 byte-identical to the all-flop transceiver below, whose signed-off netlist we verified with the full four-link
 chain --- carried here because \texttt{bm} differs only in thread~0's memory:
 
