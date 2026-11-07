@@ -1,0 +1,7 @@
+=== (A) all-flop four-thread transceiver: RTL == ROUTED netlist ===
+[flop] miter: /tmp/equiv_routed/flop        : i/o =   19/    2  lat =13397  and =  83110  lev = 68
+Networks are equivalent.  Time =    42.88 sec
+
+=== (B) PRIMARY SUBMISSION (bm, SRAM-backed): RTL == ROUTED netlist (SRAM modelled both sides) ===
+[bm] miter: /tmp/equiv_routed/bm          : i/o =   19/    2  lat =28063  and = 160943  lev = 68
+Networks are equivalent.  Time =   156.30 sec

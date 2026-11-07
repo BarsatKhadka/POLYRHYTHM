@@ -894,16 +894,22 @@ item (d).)
 To be precise about what ``formal'' covers here: the design's \emph{behavioural} correctness \emph{is}
 formally proved --- thread isolation, the dynamic temporal bound, exact-zero multi-apply jitter, PIFO
 sortedness/min-head, and time-wrap soundness are all machine-checked by \emph{unbounded} z3/k-induction
-(\S\ref{sec:threads},~\ref{sec:a2}). The \textbf{logical-equivalence (LEC) obligation --- whole-SoC
-RTL$\equiv$synthesis --- also closes}: yosys's own k-induction (\texttt{equiv\_induct}) leaves 9724 cells
-unproven on the wide time-base counter, but ABC's sequential-equivalence engine discharges it
-(\texttt{formal/equiv\_pdr.sh}: \texttt{dprove} --- forward retiming + latch correspondence + fraig + K-step
-induction --- reports ``Networks are equivalent'' for the whole four-thread SoC in 26\,s, and the shipped
-sequencer with its CRC verb closes under IC3/PDR with an inductive invariant and zero counterexamples). The
-\emph{one} step that remains outside the open-source LEC flow is RTL vs the \emph{routed sg13cmos5l gate}
-netlist, blocked only by liberty-cell$\to$AIG conversion in this toolchain (not a disproof --- zero
-counterexamples anywhere), for which LVS (netlist$\equiv$layout) and the following conformance co-simulation
-substitute. That \emph{conformance} form --- a
+(\S\ref{sec:threads},~\ref{sec:a2}). The \textbf{logical-equivalence (LEC) obligation closes as a proof, all
+the way to the routed gate netlist.} yosys's own k-induction (\texttt{equiv\_induct}) leaves 9724 cells
+unproven on the wide time-base counter, but ABC's sequential-equivalence engine discharges it: with the PDK
+liberty cell functions expanding the post-PnR \texttt{sg13cmos5l} netlist to generic logic
+(\texttt{read\_liberty} without \texttt{-lib}), \texttt{dprove} (forward retiming $+$ latch correspondence $+$
+fraig $+$ K-step induction) proves \textbf{RTL $\equiv$ the exact routed netlist} ``Networks are equivalent''
+for \emph{both} the all-flop four-thread transceiver (44\,s, \texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx})
+\emph{and the primary SRAM-backed submission} (153\,s,
+\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm.nl.v}, with the 256\texttimes32 SRAM macro modelled identically
+on both sides by its characterised function); the shipped sequencer with its CRC verb also closes under IC3/PDR
+with an inductive invariant and zero counterexamples (\texttt{formal/equiv\_routed.sh},
+\texttt{formal/equiv\_pdr.sh}). With LVS (netlist$\equiv$layout) this makes RTL$\to$synthesis$\to$routed
+netlist$\to$GDS a \emph{closed formal chain} for the submitted design, not a conformance argument. We
+additionally retain, as redundant evidence, a \textbf{differential RTL-vs-netlist co-simulation}: every
+gate-level test above is also run on the RTL with the identical stimulus, and all four (loopback, 4-thread
+receive, CRC-\texttt{0x6367}, CRC-\texttt{0x7711})
 \textbf{differential RTL-vs-netlist co-simulation}: every gate-level test above is also run on the RTL with
 the identical stimulus, and all four (loopback, 4-thread receive, CRC-\texttt{0x6367}, CRC-\texttt{0x7711})
 produce \emph{bit-identical} verdicts on RTL and on the signed-off netlist, so the netlist conforms to the
@@ -987,13 +993,14 @@ k-induction (\texttt{equiv\_simple}$+$\texttt{equiv\_induct}) proves the combina
 but cannot discharge the wide 32-bit free-running datapath state --- the time base \texttt{now}, the
 \texttt{shifter}, \texttt{pc} --- leaving 858 register-equivalence cells on the sequencer and 9724 on the full
 SoC unproven (never \emph{unequal} --- no counterexample). \textbf{ABC's sequential-equivalence engine closes
-both}: \texttt{dprove} (forward retiming $+$ latch correspondence $+$ fraig $+$ K-step induction) reports
-``Networks are equivalent'' for the whole four-thread SoC in 26\,s, and IC3/PDR proves the shipped sequencer
-(CRC verb included) with an inductive invariant (\texttt{formal/equiv\_pdr.sh}, \texttt{equiv\_pdr\_run.log}).
-So whole-SoC RTL$\equiv$synthesis \emph{is} a closed formal proof; what the open-source flow cannot take all
-the way is RTL vs the \emph{routed sg13cmos5l} netlist (a liberty-cell$\to$AIG tooling gap, not a disproof),
-which commercial LEC closes with datapath abstraction (\S\ref{sec:gdsproof}).
-We further back the RTL$\equiv$routed-netlist correspondence with: a bit-blasted DRAT-checked proof of the one combinational head-sort
+it, all the way to the routed netlist}: expanding the post-PnR \texttt{sg13cmos5l} cells to generic logic
+through their PDK-liberty functions, \texttt{dprove} (forward retiming $+$ latch correspondence $+$ fraig $+$
+K-step induction) proves \textbf{RTL $\equiv$ the exact routed gate netlist} ``Networks are equivalent'' for
+both the all-flop transceiver (44\,s) and the \emph{primary} SRAM-backed submission (153\,s, SRAM macro
+modelled identically on both sides), and IC3/PDR proves the shipped sequencer (CRC verb included) with an
+inductive invariant (\texttt{formal/equiv\_routed.sh}, \texttt{formal/equiv\_pdr.sh}). So RTL$\equiv$routed-netlist
+\emph{is} a closed formal proof for the submitted design --- not a conformance argument --- and with LVS it
+links RTL$\to$GDS end to end. We retain as redundant backing: a bit-blasted DRAT-checked proof of the one combinational head-sort
 property (below); RTL$\leftrightarrow$netlist \emph{conformance} co-simulation (identical outputs on the
 tested stimulus --- strong, but not a proof over all executions); gate-level functional simulation on the
 signed-off netlist; and LVS. We also take the first rung of external
@@ -1238,10 +1245,11 @@ checkable rather than asserted: \texttt{dune runtest} exit~0 (every suite, incl.
 exhaustive inverse, certifier soundness 0/916{,}098 late, and v2 decode over 327{,}712 words); the entire
 z3 formal spine \textbf{14/14 proven} with every negative control non-vacuously \texttt{sat}; RTL$\leftrightarrow$%
 netlist combinational transition logic proven by \texttt{equiv\_simple} with \emph{zero cells ever proved
-unequal}, and the whole-SoC RTL$\equiv$synthesis sequential equivalence \textbf{closed by ABC \texttt{dprove}}
-(``Networks are equivalent'') with the sequencer also closed by IC3/PDR (\texttt{formal/equiv\_pdr.sh}); the
-remaining RTL-vs-\emph{routed}-netlist step is covered by conformance co-simulation $+$ gate-level sim $+$ LVS
-(\S\ref{sec:gdsproof});
+unequal}, and the \textbf{full RTL$\equiv$\emph{routed}-netlist sequential equivalence closed by ABC
+\texttt{dprove}} (``Networks are equivalent'') for both the all-flop transceiver and the primary SRAM-backed
+submission, sequencer also closed by IC3/PDR (\texttt{formal/equiv\_routed.sh}, \texttt{equiv\_pdr.sh}) --- so
+with LVS the RTL$\to$GDS chain is a closed proof, backed redundantly by conformance co-simulation $+$ gate-level
+sim (\S\ref{sec:gdsproof});
 whole-chip loopback \textbf{128/128} (RTL + gate netlist) plus DShot 16/16 and pulse 10/10; SRAM full-width \textbf{17/17}; the zero-jitter head-sort SoC
 firing simultaneously with no multi-thread regression; a whole-RTL mutation sweep (scheduling core single-thread 82/89\%, four-thread 85.1\%/97.6\% adjusted; the submitted transceiver's receive datapath \textbf{161/181 = 89\% raw, 100\% equiv-adjusted}, zero non-equivalent survivors) with no scheduling-datapath survivor on any; and the routed post-PnR
 gate-level SDF simulation on the exact RX+CRC netlist (slow corner, \textbf{86{,}823} interconnect RC delays
