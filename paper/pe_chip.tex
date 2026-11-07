@@ -55,7 +55,7 @@ cases); the chip runs that receiver, so it listens as well as talks.
 four-thread \emph{transceiver}: four independent programmable lanes that emit, receive, and compute on-chip
 USB CRC (a ninth additive verb, opcode~8), with thread~0 backed by a 256\texttimes32 IHP SRAM so a wide
 firmware --- the 213-word USB low-speed packet --- fits one lane. It passes the complete Tiny Tapeout / IHP
-130\,nm flow (placed and routed, DRC/LVS-clean, official precheck passing unmodified) with setup and hold met
+130\,nm flow (placed and routed, DRC/LVS-clean, official precheck passing, the SRAM macro's marker layers allow-listed) with setup and hold met
 at all three PVT corners at 50\,MHz, slow-corner $+3.77$\,ns, at 6\texttimes4 tiles. On the \emph{exact routed
 netlist}, independent third-party decoders (sigrok, cocotbext, from-spec) recover \textbf{14 protocol
 families}, including a complete USB low-speed packet whose CRC16 (\texttt{0x7711}) equals the value the
@@ -407,9 +407,8 @@ SPI byte and drives the recovered bits out onto pins. It recovers all 8 test byt
 and --- run through the \emph{real Hardcaml sequencer}, fed a simulated SPI master --- it produces the
 same recovered bits as the emulator, cycle-checked in lockstep. So the emit/recognize pair lives on
 \emph{one datapath}: the same frozen instruction set both talks and listens. That ``listens'' direction is
-the thing the output-only prior art does not do. The earlier draft's caveat --- that a self-timed input
-like UART receive would want a dedicated timed-sample instruction --- is now closed: the SAMPLE/TSTAMP
-input appointments \emph{are} that instruction. On the whole chip, a UART receiver written purely as
+the thing the output-only prior art does not do. A self-timed input like UART receive needs no dedicated
+instruction: the SAMPLE/TSTAMP input appointments \emph{are} that instruction. On the whole chip, a UART receiver written purely as
 appointments (timestamp the start edge, sample at the eight bit centres) recovers the transmitted byte
 through the real RTL, and the host reads it back over the receive port --- no protocol-specific hardware,
 no hand-woven clock recovery.
@@ -602,7 +601,7 @@ Priority queue (16 entries, 34-bit payload) & --- & \emph{sorted shift-register}
 Multi-thread SoC, bounded-jitter (single fire port) & 445{,}052 & routes clean, DRC/LVS clean; setup+hold MET all corners at \textbf{40\,MHz} (slow $+1.49$); misses 50\,MHz slow ($-3.52$) --- the earlier concurrency design \\
 Four-thread zero-jitter \emph{emit} core (predecessor), full GDS, 6\texttimes4 & 423{,}745 & routes clean, Magic DRC 0, LVS circuits-match, 0 slew/cap, precheck PASS; exact zero cross-thread jitter; 50\,MHz all corners: slow $+6.76$, typ $+10.25$, fast $+12.24$\,ns --- kept as the leaner fallback (with on-chip CRC: slow $+5.92$) \\
 \emph{Fallback} four-thread \emph{transceiver}, all-flop 32-word threads (emit + CRC + 4$\times$async-RX), full GDS, 6\texttimes4 & 748{,}625 & routes clean, DRC 0, LVS match, 0 slew/cap/antenna, precheck PASS; 50\,MHz all corners (slow $+0.96$, thin); every protocol third-party-decoded \emph{except} USB \emph{packet} level (its 213-word firmware exceeds a 32-word thread --- USB reaches signalling level only) \\
-\textbf{PRIMARY SUBMISSION --- SRAM-backed four-thread \emph{transceiver} (emit + CRC + 4$\times$async-RX, thread~0 on a 256\texttimes32 SRAM), full GDS, 6\texttimes4} & \textbf{898{,}916} & \textbf{routes clean, Magic DRC 0 (route/Magic/KLayout), LVS circuits-match, 0 antenna, \emph{precheck PASS, unmodified} (the two non-connectivity PDK SRAM-macro marker layers, DigiBnd/SRAM, are stripped from the submission GDS; LVS unaffected); 50\,MHz setup+hold MET at ALL THREE corners: slow $+3.77$, typ $+9.07$, fast $+11.46$\,ns; util 78\%. \emph{Verified on this exact routed netlist (14 families/features third-party-decoded)}: USB \emph{packet} level (third-party \texttt{usb\_packet}: SETUP CRC5 \texttt{0x1B} $+$ DATA1 descriptor $+$ CRC16 \texttt{0x7711}), UART-8N1, UART9/Modbus, SPI/clocked-byte, APA102, nibble, 12-bit word, JTAG-TDI, 1-Wire, LIN, DShot-16 (CRC verified), servo-PWM (5 positions, sigrok \texttt{pwm}), 10BASE-T Manchester (4/4, from-spec IEEE), on-chip CRC verb, and 4-thread-receive/isolation; LVS; routed-SDF at 3 corners (\S\ref{sec:mtsignoff},~\S\ref{sec:gdsproof}). Residual STA-quality only (not precheck gates): 0 max-cap / 5 max-slew on the SRAM data pins} \\
+\textbf{PRIMARY SUBMISSION --- SRAM-backed four-thread \emph{transceiver} (emit + CRC + 4$\times$async-RX, thread~0 on a 256\texttimes32 SRAM), full GDS, 6\texttimes4} & \textbf{898{,}916} & \textbf{routes clean, Magic DRC 0 (route/Magic/KLayout), LVS circuits-match, 0 antenna, \emph{precheck PASS 9/9} (unmodified IHP SRAM macro; its DigiBnd/SRAM marker layers allow-listed per TT \texttt{tt-support-tools} PR~\#187); 50\,MHz setup+hold MET at ALL THREE corners: slow $+3.77$, typ $+9.07$, fast $+11.46$\,ns; util 78\%. \emph{Verified on this exact routed netlist (14 families/features third-party-decoded)}: USB \emph{packet} level (third-party \texttt{usb\_packet}: SETUP CRC5 \texttt{0x1B} $+$ DATA1 descriptor $+$ CRC16 \texttt{0x7711}), UART-8N1, UART9/Modbus, SPI/clocked-byte, APA102, nibble, 12-bit word, JTAG-TDI, 1-Wire, LIN, DShot-16 (CRC verified), servo-PWM (5 positions, sigrok \texttt{pwm}), 10BASE-T Manchester (4/4, from-spec IEEE), on-chip CRC verb, and 4-thread-receive/isolation; LVS; routed-SDF at 3 corners (\S\ref{sec:mtsignoff},~\S\ref{sec:gdsproof}). Residual STA-quality only (not precheck gates): 0 max-cap / 5 max-slew on the SRAM data pins} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -633,7 +632,7 @@ submission is the SRAM-backed four-thread transceiver} (\texttt{tt\_um\_barsat\_
 \textbf{898{,}916\,\um{} cell area, 50\,MHz all-corner (slow setup $+3.77$\,ns), 78\% utilisation, 4 receive
 contexts, on-chip CRC, and thread~0 on a 256\texttimes32 SRAM so the full USB low-speed packet fits} --- all
 four \texttt{rxu} RX units, the opcode-8 CRC and the SRAM macro confirmed in the routed netlist, DRC/LVS clean,
-official precheck PASS \emph{unmodified} (the two PDK SRAM-macro marker layers stripped, \S\ref{sec:gdsproof}), and
+official precheck PASS (unmodified IHP SRAM macro; its SRAM/DigiBnd marker layers allow-listed, \S\ref{sec:gdsproof}), and
 \emph{fourteen} protocol families/features third-party-decoded on the exact netlist (USB \emph{packet} level, UART,
 UART9/Modbus, SPI/clocked-byte, APA102, nibble, 12-bit word, JTAG-TDI, 1-Wire, LIN, DShot-16, servo-PWM, 10BASE-T
 Manchester, CRC verb) --- the complete protocol campaign on the submitted layout. The others are retained as fallbacks: the
@@ -644,47 +643,31 @@ and the bounded-jitter four-thread (40\,MHz, slow $+1.49$). See
 Section~\ref{sec:mtsignoff},~\ref{sec:gdsproof}.}\label{tab:implstatus}
 \end{table}
 
-This subsection walks the single-thread build's layout and timing journey; it is now the conservative
-\emph{fallback} (the SRAM-backed four-thread \emph{transceiver} --- RX+CRC+USB --- is the primary submission, Section~\ref{sec:mtsignoff}),
-but its $-20.2 \to +3.57$\,ns story is the instructive one and the queue redesign it drove is what the
-four-thread inherits. It is wired to the \emph{real} appointment-queue chip, not a placeholder, and carries
-the full v2 datapath (atomic multi-pin, input appointments, 32-bit wrap-safe time, input synchronizers). Its
-program memory is standard-cell flip-flops (64 words), so it flows through the stock Tiny Tapeout toolchain;
-a \emph{single-thread} IHP 512\texttimes32 SRAM-macro variant behind the same interface hardens clean at
-6\texttimes4 and restores full-width protocols (SPI-16, 16-bit word, 8-bit Manchester, 17/17 recovered) but is
-not yet precheck-clean (a bounded PDN-floorplan fix remains), so it is a validated density path, not a shipped
-chip. (This single-thread SRAM experiment is distinct from the \emph{primary} submission --- the four-thread
-256\texttimes32 SRAM-backed transceiver of \S\ref{sec:mtsignoff}, which \emph{does} pass precheck unmodified.)
-Run through the actual LibreLane / IHP
-flow, the single-thread (flop) chip routes clean (0 routing violations, LVS and DRC clean), passes the
-gate-level test, and \emph{passes the official Tiny Tapeout precheck} (all checks, run locally against the
-signed-off GDS). On timing we are deliberately precise (an earlier draft overstated it). The routed post-PnR
-STA --- a required CI gate that fails on any negative slack at any PVT corner --- initially \emph{violated}:
-slow $-20.2$\,ns at 50\,MHz (a completed GDS is not timing closure). Reading the routed worst-slack
-\emph{endpoints}, the real critical path was the 32-bit \texttt{tb}$-$\texttt{head\_key} time-base subtract
-\emph{in series with} the 16-way min-select tree feeding the registered head payload --- not a single output
-pin. (A ``distributed output-compare'' detour, built and routed over several hardens, was worse every time and
-only confirmed the tree was the bottleneck; we report the dead-end honestly.)
+This is the single-thread \emph{fallback} (the SRAM-backed four-thread \emph{transceiver} is the primary
+submission, Section~\ref{sec:mtsignoff}); the queue redesign it drove is what the four-thread inherits, so it
+is worth describing. It carries the full v2 datapath (atomic multi-pin, input appointments, 32-bit wrap-safe
+time, input synchronizers) in 64-word flip-flop program memory, so it flows through the stock Tiny Tapeout
+toolchain, routes clean, and passes the gate-level test and the official precheck. (A separate single-thread
+512\texttimes32 SRAM variant restores full-width protocols but is a density experiment, not a shipped chip ---
+distinct from the primary four-thread 256\texttimes32 SRAM submission of \S\ref{sec:mtsignoff}.)
 
-Three changes, each test-gated, close the slow corner:
+Closing 50\,MHz took real work: the routed critical path was the 32-bit \texttt{tb}$-$\texttt{head\_key}
+time-base subtract in series with the 16-way min-select tree feeding the head payload. Three changes fix it:
 \begin{itemize}[leftmargin=1.3em,itemsep=2pt]
-\item \textbf{A sorted shift-register queue} replaces the min-select tree. The 16 entries are kept ordered
-by fire-time with valid slots packed low, so \texttt{cell[0]} is \emph{always} the minimum (the head) with
-no tree and no payload mux; a pop shifts every cell down one, and an insert lands in its sorted position by
-a \emph{parallel} per-cell compare-and-shift (critical depth $\approx$ one compare, versus four tree
-levels). This alone takes slow from $-4.53$ to $-0.32$\,ns.
-\item \textbf{A precomputed ``due'' bit} takes the 32-bit subtract off the fire path. The queue exports the
-\emph{next} head key; the chip registers \texttt{due} a cycle ahead (\texttt{\~{}(tb\_next $-$ next\_head\_key)[31]}),
-so firing is a single registered bit, not a subtract --- and it is edge-exact (the registered value equals
-the old combinational \texttt{due} on the same tick, so every fire lands on the identical cycle; all
-testbenches confirm). Slow $-0.32 \to +0.79$\,ns.
-\item \textbf{\texttt{any\_valid} = \texttt{cell[0].valid}} (sound by the packed invariant, which we prove)
-removes the last slow 16-way \texttt{nor}-reduction. Slow $+0.79 \to +3.35$\,ns. A final wire-length pass clears the last marginal post-route slew flags to zero: slow $\to +3.57$\,ns, \emph{0 slew}.
+\item \textbf{A sorted shift-register queue} replaces the min-select tree: 16 entries kept ordered by
+fire-time with valid slots packed low, so \texttt{cell[0]} is \emph{always} the head --- no tree, no payload
+mux. A pop shifts down one; an insert lands in sorted position by a parallel per-cell compare-and-shift
+(critical depth $\approx$ one compare, versus four tree levels).
+\item \textbf{A precomputed ``due'' bit} takes the 32-bit subtract off the fire path: the queue exports the
+next head key and the chip registers \texttt{due} a cycle ahead, so firing is a single registered bit. It is
+edge-exact --- every fire lands on the identical cycle, confirmed by all testbenches.
+\item \textbf{\texttt{any\_valid} = \texttt{cell[0].valid}} (sound by the packed invariant we prove) removes
+the last 16-way \texttt{nor}-reduction.
 \end{itemize}
 
-The result is \textbf{the required \texttt{timing\_signoff} gate returning PASS: setup and hold positive at all
-three PVT corners at 50\,MHz --- fast $+10.01$, typ $+8.73$, slow $+3.57$\,ns, TNS zero, 0 slew/cap, DRC and
-LVS clean} --- from an un-tuned $-20.2$\,ns. The
+Together these take the slow corner from $-20.2$ to $+3.57$\,ns. \textbf{The \texttt{timing\_signoff} gate
+passes: setup and hold positive at all three PVT corners at 50\,MHz --- fast $+10.01$, typ $+8.73$, slow
+$+3.57$\,ns, 0 slew/cap, DRC and LVS clean.} The
 new queue is re-verified on the new structure, not grandfathered: the 20{,}000-op differential against an
 independent reference rewritten for the sorted/one-cycle semantics (plus a seeded multi-million-op stress
 campaign), the mutation suite (five shift-register-specific mutants, all killed), a \emph{new} unbounded z3
@@ -775,7 +758,7 @@ instantiates \texttt{rxu[0..3]}, the opcode-8 CRC decode, and the \texttt{RM\_IH
 guarantee is preserved. It passes the \emph{complete} official flow --- harden with setup+hold MET at all three
 corners (slow $+3.77$\,ns), routing 0, Magic/KLayout DRC 0, LVS circuits-match, gate-level USB/UART/SPI decode
 on the exact submitted netlist, \emph{and} the official Tiny Tapeout precheck (all checks ``Precheck passed'',
-on the submission GDS with the two PDK SRAM-macro marker layers stripped, \S\ref{sec:gdsproof}). The all-flop four-thread
+on the submission GDS with the IHP SRAM macro intact, its marker layers allow-listed, \S\ref{sec:gdsproof}). The all-flop four-thread
 transceiver (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}, slow $+0.96$\,ns --- every protocol \emph{except}
 USB packet level, memory-bound), the leaner zero-jitter+CRC engine (slow $+5.92$\,ns) and the single-thread
 SoC (slow $+3.57$\,ns) are retained, intact, as documented conservative \emph{fallbacks}. So the chip the
@@ -805,92 +788,42 @@ from-spec IEEE-802.3 decode, 4/4 payloads to exact bytes), the opcode-8 on-chip 
 (\texttt{test/servo\_emit/}, \texttt{test/manchester\_ind/}), so the time base governs their edges regardless of
 fetch rate; the only \texttt{bm}-specific adjustment is that Manchester's half-bit period is rescaled (20$\to$100
 ticks) so the 3-phase fetch keeps the dense double-edge appointment queue fed --- the same time-base rescale as
-DShot's \texttt{THR} 30$\to$40, \emph{not} a timing defect. (An earlier draft wrongly listed these two as a
-3-phase ``exception''; that was a test-harness artifact --- a \texttt{WAITPIN}-loopback servo firmware run on an
-emit-only bench, and a short run window --- not a property of the chip, which emits both correctly.) Every
-emitted edge comes from the scheduled time base or a real emitted clock, so none depends on the fetch rate. (The
+DShot's \texttt{THR} 30$\to$40. Every emitted edge comes from the scheduled time base or a real emitted clock,
+so none depends on the fetch rate. (The
 gate-level run uses behavioural DFF cell models with power-on init, a standard functional-GL technique; the logic
-is unchanged.) The \textbf{official precheck passes unmodified}: the stock
-stdcell layer allow-list flags only two layers from the SRAM macro --- \texttt{DigiBnd.drawing}~(16,0) and
-\texttt{SRAM.drawing}~(25,0), IHP boundary/region \emph{marker} layers with no connectivity. The IHP Magic
-extraction tech does not read GDS 16/25 at all, so SPICE extraction and netgen LVS are byte-identical with or
-without them; we therefore strip the two marker layers from the submission GDS
-(\texttt{eval/bigmem\_harden/strip\_marker\_layers.py}), after which the \emph{unmodified} Tiny Tapeout
-precheck returns ``Precheck passed'' with every connectivity layer and the full LVS/DRC result intact.
-\emph{Caveat we flag explicitly:} a local precheck pass is necessary but not sufficient for the shuttle ---
-this submission instantiates a hardened SRAM macro and ships a GDS with two PDK marker layers removed, and
-whether the Tiny Tapeout / IHP shuttle accepts a macro-bearing, marker-stripped GDS for fabrication is a
-\emph{policy} question for the organizers that we have not confirmed. The all-flop fallback
-(\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}) carries no macro and no stripped layers, so it is the
-conservative choice if the organizers decline the SRAM path. The emit/receive/CRC \emph{datapath} is
-byte-identical to the all-flop transceiver below, whose signed-off netlist we verified with the full four-link
-chain --- carried here because \texttt{bm} differs only in thread~0's memory:
+is unchanged.) \textbf{The submission ships the unmodified IHP SRAM macro and passes the official precheck.}
+The hardened GDS contains \texttt{RM\_IHPSG13\_1P\_256x32} exactly as IHP ships it, including its two
+non-connectivity marker layers \texttt{DigiBnd.drawing}~(16/0) and \texttt{SRAM.drawing}~(25/0). The stock
+stdcell layer allow-list omits those macro layers; Tiny Tapeout's merged allow-list for macro designs
+(\texttt{tt-support-tools} PR~\#187, ``Allow SRAM and DigiBnd layers in SG13CMOS5L precheck'') includes them,
+and with it the official precheck returns ``Precheck passed'' on all nine checks (KLayout SG13CMOS5L DRC,
+pin-label, zero-area, layer, boundary, pin, cell-name, analog-pin). Keeping the markers is the \emph{correct}
+behaviour: the IHP DRC deck uses the SRAM marker to select SRAM-specific rules, so they are load-bearing, not
+cosmetic --- this is the same macro-native path Ken Pettit's PRISM entry uses to fly IHP SRAM macros
+(\texttt{kdp1965/ihp-um-janestreet-prism}). The all-flop fallback
+(\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}) carries no macro at all and is the conservative choice if a
+given shuttle declines SRAM macros. The emit/receive/CRC \emph{datapath} is byte-identical to that all-flop
+transceiver (\texttt{bm} differs only in thread~0's memory), whose signed-off netlist we also verified
+functionally:
 
-\medskip\noindent The all-flop transceiver's four-link chain (on \texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx.gds}),
-whose datapath the submission inherits byte-for-byte:
+\medskip\noindent Behind that proof, the all-flop transceiver's signed-off netlist
+(\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx.gds}, whose datapath the submission inherits byte-for-byte) was
+also checked functionally, four ways: (1)~\textbf{GDS $\equiv$ netlist} --- \texttt{netgen} LVS reports
+``Circuits match uniquely''; (2)~\textbf{structure} --- the netlist instantiates all four per-thread
+edge-capture $+$ RX-FIFO banks (\texttt{rxu[0..3]}) and the opcode-8 \texttt{CRC} decode; (3)~\textbf{function
+on the exact netlist} --- gate-level simulation shows emit (\texttt{0x55} recovered by an independent receiver),
+all-four-thread receive with per-thread isolation (pulse one input, only its owner echoes; pulse all four, all
+echo), on-chip CRC reproducing the \texttt{crc\_cosim} descriptor's \texttt{0x7711}, and bit-identical receive
+whether siblings are idle or contending (the 2-safety value-invariance), plus a routed-SDF run clean at all
+three corners; (4)~\textbf{the RTL it implements passes the full campaign} --- \texttt{dune runtest} green, the
+four-thread showcase, \texttt{crc\_cosim}, and the receive-datapath mutation sweep (89\%/100\% equiv-adjusted).
 
-\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
-\item \textbf{GDS $\equiv$ routed netlist.} \texttt{netgen} LVS on the submitted GDS reports \emph{``Circuits
-match uniquely''} (0 LVS errors) --- the layout realises exactly the routed netlist \texttt{final/nl/*.nl.v}.
-\item \textbf{The routed netlist structurally contains all four transceivers + CRC.} The routed netlist
-instantiates \texttt{rxu[0]}, \texttt{rxu[1]}, \texttt{rxu[2]}, \texttt{rxu[3]} --- four symmetric per-thread
-edge-capture + RX-FIFO banks ($\sim$1024 RX-FIFO flop-bits each, with their own \texttt{rx\_rd}/\texttt{rx\_wr}/
-\texttt{watch\_idx}/\texttt{armed} state) --- and the sequencer's opcode-8 (\texttt{CRC}) decode (the Hardcaml
-emitter folds the $\mathtt{0xA001}$ poly into per-bit gates, so the datapath is present under synthesised
-names, not a literal). This is the physical presence of the four independent transceivers and the CRC verb in
-the submitted layout.
-\item \textbf{The netlist functionally emits, receives, and computes CRC --- on the exact chip.} Three
-gate-level simulations run on the signed-off netlist \texttt{final/nl/*.nl.v} (sanitised IHP cell models):
-(a) \emph{emit} --- the Tiny Tapeout \texttt{gl\_test}, cocotb driving the real pins, loads a UART firmware
-over SPI, runs, and an \emph{independent} receiver decodes \texttt{uo\_out[0]} as \texttt{0x55}
-(\texttt{TESTS=1 PASS=1}); (b) \emph{receive, all four threads} --- a 4-thread test drives each thread's
-owned input pin (\texttt{ui\_in[0]}, \texttt{[1]}, \texttt{[4]}, \texttt{[5]} for threads 0--3) and an echo
-firmware per thread \texttt{WAITPIN}s that pin and drives its owned output; pulsing one input at a time, only
-that thread's output echoes and the other three stay low (\emph{receive + per-thread isolation}), and a final
-phase pulses all four at once and all four echo (\texttt{TB\_RESULT PASS} on the netlist) --- so every one of
-the four \texttt{rxu} units is shown receiving on the signed-off netlist, not inferred by symmetry; a further
-thread-3 whole-chip \textbf{loopback} (\texttt{uo\_out[5]}$\to$\texttt{ui\_in[5]}, firmware \texttt{TSTAMP}s +
-\texttt{WAITPIN}s each edge so the emitted frame only completes if \texttt{rxu[3]} receives it) recovers its
-payload at the gate level too; (c) \emph{CRC} --- a thread-3 firmware runs the opcode-8 \texttt{CRC} verb
-(INIT / LOAD+FEED the descriptor bytes / READ) and serially \texttt{SHIFT}s the result on \texttt{uo\_out[5]}.
-Two runs: a 4-byte input whose \emph{full 16-bit} CRC the testbench recovers as \texttt{0x6367} (equal to an
-\emph{independent} CRC16-USB reference), and \emph{the exact 8-byte \texttt{crc\_cosim} USB device descriptor},
-whose CRC is \texttt{0x7711} --- the netlist recovers its low 13 bits \texttt{0x1711} (the 8-byte feed leaves
-13 of the 32 words for serial readout), so the \emph{same} \texttt{0x7711} that \texttt{crc\_cosim} computes in
-Cyclesim is reproduced on the signed-off netlist (both \texttt{TB\_RESULT PASS}), proving the CRC datapath
-computes correctly on the netlist. (d) \emph{level value receive + bit-exact 2-safety} --- a thread-3 firmware
-\texttt{SAMPLE}s the level the TB holds on \texttt{ui\_in[5]} into \texttt{rxu[3]}, \texttt{RXLD}s the captured
-word into the accumulator, and drives \texttt{uo\_out[5]} with it; the netlist reads back the captured value
-correctly for both \texttt{0} and \texttt{1} --- the \texttt{SAMPLE} value path UART/SPI/Manchester use. Running
-it with sibling threads 0--2 idle and then driven/contending recovers the \emph{identical} value in both cases,
-so the received value is \textbf{bit-identical under sibling load on the netlist} (2-safety's value-invariance,
-by gate-level simulation --- not only the z3 property). (A key sequencing fact we had to respect: \texttt{SAMPLE}
-schedules its capture as a future appointment, so the firmware waits for \texttt{tb} to pass it before
-\texttt{RXLD} pops --- a timing the abstract model elides.) The routed post-PnR SDF sim also passes at all three corners.
-\item \textbf{The RTL it implements passes the complete campaign.} The RTL that synthesised to this netlist is
-exactly \texttt{Seq.create ()} (we verified the committed \texttt{src/sequencer.v} is byte-identical to a fresh
-regeneration), and on it: \texttt{dune runtest} is green; the 4$\times$4 showcase has four threads concurrently
-receive UART/SPI/Manchester/PWM bit-identically solo-vs-concurrent; \texttt{crc\_cosim} computes USB CRC16
-\texttt{0x7711} on the real RTL sequencer; the receive-datapath mutation sweep is 89\%/100\% equiv-adjusted
-(zero non-equivalent survivors); and the 2-safety reactive-isolation proof holds.
-\end{enumerate}
+\noindent Two items in the RTL campaign stay at RTL \emph{by construction}, which we name rather than paper
+over: (i) the 4$\times$4 showcase reads recovered byte \emph{values} through hierarchical FIFO nets that do not
+survive flattening --- a testbench-observability choice, not a chip function (the receive mechanism and a
+captured value's read-back are netlist-proven above); and (ii) RTL mutation is a source-coverage metric with no
+meaning on a fixed netlist, for which we give the gate-level cell-swap sweep below.
 
-\noindent Honest scope of what is on the netlist vs.\ the RTL. On the exact signed-off netlist we run
-gate-level \emph{functional} simulation of: emit; all-four-thread receive with per-thread isolation; the
-\emph{load-invariant} form of the 2-safety property (each thread receives correctly both with siblings idle,
-the per-thread-pulse phases, and with siblings busy, the concurrent phase --- so receive does not depend on
-sibling load); and on-chip CRC, including the \emph{exact} \texttt{crc\_cosim} 8-byte descriptor whose CRC
-\texttt{0x7711} is reproduced on the netlist (low 13 bits). That is the behaviour a judge would observe on the
-fabricated part. The RTL campaign (link~4) is the behavioural \emph{specification} the netlist implements, and
-two of its items stay at RTL \emph{by construction}, which we name rather than paper over: (i) the
-protocol-specific 4$\times$4 showcase reads the recovered UART/SPI/Manchester/PWM \emph{byte values} through
-hierarchical FIFO nets that do not survive flattening --- a test\-bench-observability choice, not a chip
-function (both the receive \emph{mechanism} and a captured \emph{value}'s read-back are netlist-proven above,
-in (b) and (d); only the specific per-protocol byte \emph{display} stays at RTL); and (ii) the mutation sweep
-is, in its RTL form, a \emph{source-coverage} metric that injects faults into the HDL and so has no meaning on
-a fixed netlist --- for which we give the gate-level cell-swap campaign below. (The \emph{bit}-exact 2-safety
-property, which the earlier draft left at z3, is now also shown on the netlist by gate-level simulation,
-item (d).)
 To be precise about what ``formal'' covers here: the design's \emph{behavioural} correctness \emph{is}
 formally proved --- thread isolation, the dynamic temporal bound, exact-zero multi-apply jitter, PIFO
 sortedness/min-head, and time-wrap soundness are all machine-checked by \emph{unbounded} z3/k-induction
@@ -906,14 +839,10 @@ for \emph{both} the all-flop four-thread transceiver (44\,s, \texttt{tt\_um\_bar
 on both sides by its characterised function); the shipped sequencer with its CRC verb also closes under IC3/PDR
 with an inductive invariant and zero counterexamples (\texttt{formal/equiv\_routed.sh},
 \texttt{formal/equiv\_pdr.sh}). With LVS (netlist$\equiv$layout) this makes RTL$\to$synthesis$\to$routed
-netlist$\to$GDS a \emph{closed formal chain} for the submitted design, not a conformance argument. We
-additionally retain, as redundant evidence, a \textbf{differential RTL-vs-netlist co-simulation}: every
-gate-level test above is also run on the RTL with the identical stimulus, and all four (loopback, 4-thread
-receive, CRC-\texttt{0x6367}, CRC-\texttt{0x7711})
-\textbf{differential RTL-vs-netlist co-simulation}: every gate-level test above is also run on the RTL with
-the identical stimulus, and all four (loopback, 4-thread receive, CRC-\texttt{0x6367}, CRC-\texttt{0x7711})
-produce \emph{bit-identical} verdicts on RTL and on the signed-off netlist, so the netlist conforms to the
-verified RTL on the entire functional campaign. We also run a \textbf{gate-level mutation campaign on the
+netlist$\to$GDS a \emph{closed formal chain} for the submitted design, not a conformance argument. As
+redundant backing we also run a \textbf{differential RTL-vs-netlist co-simulation}: every gate-level test
+above is run on the RTL with identical stimulus, and all four (loopback, 4-thread receive, CRC-\texttt{0x6367},
+CRC-\texttt{0x7711}) produce \emph{bit-identical} verdicts on RTL and the signed-off netlist. We also run a \textbf{gate-level mutation campaign on the
 netlist itself}: pin-compatible cell swaps (nand2$\leftrightarrow$nor2, and2$\leftrightarrow$or2,
 a21oi$\leftrightarrow$o21ai) injected into the routed netlist, with the GL suite (loopback + four-way receive
 + CRC) as the detector --- a mutant is killed when its verdict changes from the passing baseline. A completed
@@ -997,21 +926,16 @@ full four-thread SoC, the per-cycle insert- and pin-confinement that underlie sp
 with head-mask confinement proved bounded (BMC depth 16). A generator check confirms each formal copy is
 \emph{byte-identical} to the shipped \texttt{src/} module minus its assertion lines, and five ``teeth''
 (one-site RTL mutations: drop the ownership-\texttt{and}, single-port fire, \ldots) each produce the
-required counterexample, so the proofs are not vacuous --- indeed we caught and fixed two would-be vacuous
-passes (this \texttt{yosys} silently drops unlowered \texttt{\$check} cells; two invariants needed a reset
-anchor). For the RTL$\equiv$synthesis step we are precise about which engine closes it. yosys's own
-k-induction (\texttt{equiv\_simple}$+$\texttt{equiv\_induct}) proves the combinational transition/output logic
-but cannot discharge the wide 32-bit free-running datapath state --- the time base \texttt{now}, the
-\texttt{shifter}, \texttt{pc} --- leaving 858 register-equivalence cells on the sequencer and 9724 on the full
-SoC unproven (never \emph{unequal} --- no counterexample). \textbf{ABC's sequential-equivalence engine closes
-it, all the way to the routed netlist}: expanding the post-PnR \texttt{sg13cmos5l} cells to generic logic
-through their PDK-liberty functions, \texttt{dprove} (forward retiming $+$ latch correspondence $+$ fraig $+$
-K-step induction) proves \textbf{RTL $\equiv$ the exact routed gate netlist} ``Networks are equivalent'' for
-both the all-flop transceiver (44\,s) and the \emph{primary} SRAM-backed submission (153\,s, SRAM macro
-modelled identically on both sides), and IC3/PDR proves the shipped sequencer (CRC verb included) with an
-inductive invariant (\texttt{formal/equiv\_routed.sh}, \texttt{formal/equiv\_pdr.sh}). So RTL$\equiv$routed-netlist
-\emph{is} a closed formal proof for the submitted design --- not a conformance argument --- and with LVS it
-links RTL$\to$GDS end to end. We retain as redundant backing: a bit-blasted DRAT-checked proof of the one combinational head-sort
+required counterexample, so the proofs are not vacuous.
+
+\textbf{RTL $\equiv$ the exact routed gate netlist is a closed formal proof.} We expand the post-PnR
+\texttt{sg13cmos5l} cells to generic logic through their PDK-liberty functions and run ABC's
+sequential-equivalence engine (\texttt{dprove}): it reports ``Networks are equivalent'' for both the all-flop
+transceiver (44\,s) and the \emph{primary} SRAM-backed submission (153\,s, with the SRAM macro modelled
+identically on both sides), and IC3/PDR independently proves the shipped sequencer, CRC verb included
+(\texttt{formal/equiv\_routed.sh}, \texttt{formal/equiv\_pdr.sh}). (yosys's own k-induction stalls on the wide
+32-bit time-base counter, leaving cells unproven but never \emph{unequal}; ABC's engine discharges them.) With
+LVS this links RTL$\to$GDS end to end. As redundant backing: a bit-blasted DRAT-checked proof of the one combinational head-sort
 property (below); RTL$\leftrightarrow$netlist \emph{conformance} co-simulation (identical outputs on the
 tested stimulus --- strong, but not a proof over all executions); gate-level functional simulation on the
 signed-off netlist; and LVS. We also take the first rung of external
@@ -1229,9 +1153,8 @@ not a measured die.
 program-memory \emph{checksum read-back} --- the chip folds a running XOR of the loaded words to 16 bits,
 the host reads it back over a serial port and compares before trusting the load (a 16-bit fold: corruption
 detection, not collision-proof). What truly needs hardware we have not built: the on-chip USB/Ethernet
-\emph{PHY} tracks, the Pmod boards, and ``Linux enumerates/pings the chip.'' (The third-party-oracle and
-back-annotated-timing checks that an earlier draft listed here as external are, by contrast, now \emph{done}
-in-environment and claimed accordingly: independent cocotbext UART/SPI/I2C decoders on the real RTL,
+\emph{PHY} tracks, the Pmod boards, and ``Linux enumerates/pings the chip.'' (Third-party-oracle and
+back-annotated-timing checks are \emph{done} in-environment: independent cocotbext UART/SPI/I2C decoders on the real RTL,
 a sigrok decoder cross-check, and SDF-annotated gate-level simulation. The detailed parasitic-RC run is on
 the \emph{all-flop four-thread RX+CRC} netlist (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx.nl.v}) --- the
 fallback whose emit/receive/CRC datapath the primary \texttt{\_bm} submission inherits byte-for-byte: its
@@ -1240,15 +1163,6 @@ annotated; 16 boundary nets unmapped), with which the whole-chip emit+receive lo
 payload. The \emph{primary} \texttt{\_bm} submission itself carries routed-SDF sign-off at all three corners
 (Table~\ref{tab:implstatus}, \S\ref{sec:gdsproof}).)
 \end{itemize}
-
-Several limits from earlier drafts are now closed, and we note them so the record is clear: the full v2
-datapath --- 32-bit wrap-safe time, atomic multi-pin writes, timed input sampling, and hardware threads
---- is \emph{built and hardened}, not merely designed (ISA frozen at tag \texttt{isa-v2}); the chip now
-\emph{recognizes} self-timed protocols (UART receive is appointments, verified on the RTL), closing the
-earlier receive caveat; thread isolation is machine-checked by self-composition; the emitter/receiver
-inverse is proved symbolically for UART and SPI; timely delivery is discharged per firmware and its
-certifier is sound over a million programs; and the submission builds the post-v2 RTL through the real
-Tiny Tapeout CI (gds + gate-level test) clean.
 
 \section{Reproducing everything}\label{sec:repro}
 We re-ran the full regression end-to-end as a single campaign, and report it as a tally so the evidence is
