@@ -227,3 +227,21 @@ killed -- real functional kills (a21oi->o21ai, nand2->nor2 FAILs on the receive 
 by-construction low random-sample rate as the flop netlist (most of a 73k-cell netlist lies
 outside any one test's cone). Mutation is now on the EXACT bm submission netlist, not the
 flop netlist.
+
+## Full campaign on the EXACT bm submission netlist (gate-level)
+
+All verified on runs/wokwi/final/nl/...bm.nl.v (the 3-phase submission netlist), with
+functional-GL flop-init cells:
+- **4 independent RX units -- concurrent receive + per-thread isolation**: each of threads
+  0/1/2/3 echoes ONLY its own pulsed input pin (0/2/4/5), siblings silent, and all four
+  echo concurrently -- TB_RESULT PASS (rtl/pe_mt_hs_rx_bm_4rx_gl_tb.v). (The 4rx test drops
+  CS during run so pin2 = ui_in[2] = CS is free for thread1's receive.)
+- **on-chip CRC verb (opcode 8)**: thread3 computes USB CRC16 0x7711 and emits it; the
+  independent reference matches -- TB_RESULT PASS (rtl/pe_mt_hs_rx_bm_t3_crc_gl_tb.v, BIT=12;
+  the SHIFT emit rescales 8->12 under the 3-phase fetch).
+- **USB packet-level**: SETUP CRC5 0x1B + DATA1 descriptor + CRC16 0x7711 (sigrok usb_packet).
+- **UART-8N1** (0xFF/0xAA) and **SPI-12** emit (sigrok uart/spi).
+- thread-3 receive loopback PASS; mutation 3/16 (receive detector).
+So four independent transceivers AND the CRC are confirmed functional on the exact submitted
+netlist, not only by reference count. (WAITPIN/SHIFT-timed firmwares rescale with the slower
+3-phase fetch -- THR 30->40, BIT 8->12; timed emission like USB is unchanged.)
