@@ -925,14 +925,17 @@ lies outside any handful of tests' logic cones, and a cell swap is only observab
 to drive discriminating inputs through it. This is the netlist analogue of the RTL source-mutation sweep,
 whose 89\% needed many targeted testbenches and thousands of fuzzed vectors; a few gate-level sims (each
 minutes long) cannot match that diversity, which we state rather than inflate. A low random-sample rate is a
-statement about \emph{gate-level test diversity}, not about the chip: the fault-coverage way forward is
-\emph{targeted} mutation of the receiver, CRC, thread-arbitration, and output-scheduling cells with
-stimulus crafted to discriminate each, which the strong RTL-side sweep already covers (89\%/100\%
-equiv-adjusted on the receive datapath). So the netlist assurance is: comprehensive gate-level functional
-simulation (emit + four-way receive + isolation + load-invariance + CRC incl.\ \texttt{0x7711}), plus
-RTL$\equiv$netlist conformance co-simulation, plus a gate-level mutation campaign, plus LVS
-(netlist$\equiv$layout), plus the byte-identical \texttt{Seq.create ()} link from the fully-verified RTL ---
-stated plainly, with the line exactly where the evidence is. Table~\ref{tab:implstatus} gives the consistent
+statement about \emph{gate-level test diversity}, not about the chip. Crucially, this random-sample rate is
+\emph{no longer the load-bearing number for logical assurance}: now that RTL$\equiv$routed-netlist is a
+\emph{closed formal proof} (\texttt{dprove}, \S\ref{sec:gdsproof}), the netlist is guaranteed to implement
+exactly the RTL we fault-tested at the source level (89\%/100\% equiv-adjusted on the receive datapath, plus
+the unbounded z3 spine). A netlist cell-swap is a \emph{manufacturing}-fault model, a different axis from
+logical correctness and the proper domain of the fab's production test; our gate-level sweep is a spot-check of
+test-bench observability, not the correctness argument. So the netlist assurance is, in order of strength:
+\textbf{a formal RTL$\equiv$netlist equivalence proof} and the z3 behavioural spine; then comprehensive
+gate-level functional simulation (emit + four-way receive + isolation + load-invariance + CRC incl.\
+\texttt{0x7711}); then LVS (netlist$\equiv$layout) and the byte-identical \texttt{Seq.create ()} link; with the
+gate-level cell-swap sweep as a redundant spot-check, stated plainly. Table~\ref{tab:implstatus} gives the consistent
 status across the submission and its fallbacks.
 
 \subsection{Where we stand against the field}
