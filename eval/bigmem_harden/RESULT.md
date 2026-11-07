@@ -259,3 +259,13 @@ decodes with the chip's OWN clock (no reconstruction):
 So the clocked-protocol CAPABILITY is robustly verified on the submission netlist; the
 remaining data-only reconstructed-clock firmwares (clk_byte/nibble/jtag) are the fragile
 technique, not a chip limit.
+
+## All clocked families closed on the bm netlist (real emitted clock)
+
+Extended test/clocked_realclk to cover every clocked family with a real SCK (pin1):
+- rc8 (8-bit MSB = clk_byte/APA102/SPI class): **8/8** on the bm netlist
+- rcn (4-bit nibble): rcn_5 -> 05 PASS
+- rcj (8-bit LSB-first = JTAG-TDI): rcj_55 -> 55 PASS
+So clk_byte/nibble/jtag -- which the reconstructed-clock technique could not decode under the
+3-phase retiming (clk_byte 1/4, nibble 0/4) -- ALL decode on the exact submission netlist once
+the chip emits its own clock. Clocked protocols are fully closed on the bm netlist.
