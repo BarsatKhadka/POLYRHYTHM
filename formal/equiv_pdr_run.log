@@ -1,0 +1,7 @@
+=== (1) sequencer (shipped, incl. opcode-8 CRC verb): RTL == synthesis ===
+[seq] AIG: /tmp/equiv_pdr/seq            : i/o =   68/    2  lat =  228  and =   3857  lev = 52
+Networks are equivalent.  Time =     0.14 sec
+
+=== (2) whole four-thread head-sort SoC: RTL == synthesis ===
+[soc] AIG: /tmp/equiv_pdr/soc            : i/o =   19/    2  lat =11118  and =  69037  lev = 56
+Networks are equivalent.  Time =    25.75 sec
