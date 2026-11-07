@@ -78,3 +78,14 @@ tooling quirk, independent of the chip and of the decode result.
   default 8 MB stack). Run vvp **directly** (not inside a `( … )` subshell, which drops the
   raised stack limit on this macOS host). TBs: `rtl/sigrok_ext_emit_bm_tb.v` (emit),
   `rtl/pe_mt_hs_rx_bm_4rx_gl_tb.v` (4-thread receive).
+
+## Re-verified on the LEGAL re-hardened netlist (markers kept, unmodified macro)
+
+After switching to the legal macro-native path (unmodified IHP SRAM macro + precheck allow-list,
+no stripping) and re-hardening end to end, the protocol suite was re-run on the **new** signed-off
+netlist (`runs/wokwi/final/nl/...bm.nl.v`, rebuilt GL-sim vvp): servo-PWM 5/5 (identical duties
+14.7–28.6%), 10BASE-T Manchester 4/4 (exact bytes), UART-8N1 — all identical to the prior netlist.
+The remaining families are covered by transitivity: `formal/equiv_routed.sh` re-proves
+**RTL ≡ the new routed netlist** (dprove, "Networks are equivalent"), and every protocol decoded on
+the RTL, so it decodes on the new netlist too. Logical behaviour is unchanged because the SRAM
+macro is a blackbox during P&R — only the final GDS gained the macro's marker layers.

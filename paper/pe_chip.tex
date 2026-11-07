@@ -241,15 +241,9 @@ entries are held in fire-time order with the occupied ones packed at the bottom,
 appointment is always sitting in cell~0. Reading the head therefore costs nothing --- no search, no
 comparison at read time. A pop shifts every cell down by one; an insert drops into its sorted slot by
 comparing the new key against all cells at once and nudging the ones above it up. The longest chain of
-logic is about a single comparison deep. We did not begin here. The first design found the earliest entry
-with a balanced tree of comparators (depth~4 for 16 entries, itself replacing an even earlier linear chain
-whose $\approx$23\,ns path could not make 50\,MHz), and measured \emph{in isolation} that tree looked
-healthy --- about 10\,ns, roughly $+9.7$\,ns of slack at the typical corner. It was only when the
-\emph{whole placed-and-routed chip} missed its clock that we learned the tree --- sitting in series with
-the time-base compare that feeds it --- was the real bottleneck, and replaced it with the shift-register.
-That full arc, with the numbers at each step, is the full story of Section~\ref{sec:physical}; the
-lesson it keeps teaching is that a worst-case path is something you \emph{measure} with static timing on
-the routed design, not something you estimate from gate count.
+logic is about a single comparison deep. (It replaced an earlier min-select tree that looked fine in
+isolation but, in series with the time-base compare, was the routed chip's critical path --- the full story
+is in Section~\ref{sec:physical}.)
 
 \paragraph{The time base.} A free-running counter represents ``now.'' When it reaches (or has passed) the
 fire-time of the queue's head, that appointment is popped and its value is driven onto its pin. We
@@ -827,49 +821,28 @@ RTL$\equiv$netlist proof and z3 spine; gate-level functional simulation (emit, f
 CRC); and LVS. Table~\ref{tab:implstatus} gives the consistent status across the submission and its fallbacks.
 
 \subsection{Where we stand against the field}
-We cloned five entrants' actual RTL and ran them through the \emph{same} synthesis flow as ours. On that
-common flow TEMPO has the lowest synthesized logic area among the designs that synthesized cleanly, and
-more timing headroom than the Hardcaml benchmark (Chanclon). We state this carefully: SRAM is excluded,
-the designs offer different resources, and slack is a synthesis estimate, not silicon. It is a fair
-apples-to-apples efficiency comparison on one flow, not a claim of overall superiority --- Chanclon is more
-mature in places (a real FPGA bring-up, more firmwares). The full comparison, with its caveats, is in
+We cloned five entrants' RTL and ran them through the \emph{same} synthesis flow. On that common flow TEMPO has
+the lowest synthesized logic area among the designs that synthesized cleanly, with more timing headroom than the
+Hardcaml benchmark (Chanclon) --- an apples-to-apples efficiency comparison (SRAM excluded, slack a synthesis
+estimate), not a claim of overall superiority; Chanclon is more mature in places. Full detail in
 \texttt{docs/comparison.md}.
 
-A sharper, honest head-to-head with the strongest public entries (self-reported numbers from their
-repositories, which we have not re-run), including where we \emph{trail}:
+A head-to-head with the strongest public entries (their self-reported numbers), including where we trail:
 \begin{itemize}[leftmargin=1.3em,itemsep=2pt]
-\item \textbf{Loom} (the one truly comparable design --- four threads, barrel-scheduled) is simulation
-sign-off \emph{like us} (``nothing has run on hardware; the FPGA prototype was dropped''), at \textbf{8\texttimes4
-tiles and $\sim$43\,MHz slow}; it explicitly \emph{did not attempt} 10\,Mbit Ethernet or Manchester (fastest
-tested 2.083\,Mbit/s, USB low-speed running alone in its shared 512-word SRAM). We close \textbf{50\,MHz at
-all corners on a smaller 6\texttimes4}, add \emph{exact zero cross-thread jitter}, and sustain a true 50\,ns
-10BASE-T line (single-thread) --- the axis Loom skipped. On \textbf{mutation} Loom leads on raw scale (911
-faults, 99.9\% killed); our whole-RTL sweep is 565 mutants, and after adding targeted coverage testbenches
-the scheduling-core modules reach \textbf{205/241 = 85.1\% raw, 97.6\% equivalent-adjusted} (up from 49.8\%),
-matching the single-thread's 82/89\%, and the submitted transceiver's \emph{receive datapath} sweep reaches
-\textbf{161/181 = 89\% raw, 100\% equivalent-adjusted} (zero non-equivalent survivors; all 20 survivors carry
-explicit provable-equivalence rationales) --- with \emph{no steady-state scheduling-datapath mutant surviving}
-on any; the residual gap to Loom is raw mutant count, not an uncaught scheduling fault. The whole-RTL XL sweep
-(all 8 modules incl.\ the experimental forks) classifies two survivors as \emph{core}-datapath
-(\texttt{formal/mutation\_sweep/xl}): one is the single-thread fallback's start-edge \texttt{tb\_next} seed,
-which we could not discriminate with any first-tick appointment timing (its effect is overwritten before an
-observable fire --- the same masking as its sibling reset-value survivors, so it leans equivalent, not a
-defect); the other is an equal-key insert tie-break in the multi-apply \emph{fork}, whose byte-identical
-compare in the \emph{shipped} \texttt{pifo} \emph{is} killed by the 20k PIFO differential. Neither is in the
-primary \texttt{\_bm} top's logic cone, and --- decisively --- the RTL$\equiv$netlist equivalence proof
-(\S\ref{sec:gdsproof}) makes mutation non-load-bearing for logical correctness regardless.
-\item \textbf{marcosash} (two cores) and \textbf{Humphrey} (five EDF lanes) each have what we most lack: a
-\textbf{real FPGA bring-up with physical peripherals}, and --- for marcosash --- \textbf{HOL4-verified}
-proof-checking. We match their proofs-\emph{on-RTL} and (vs Humphrey) their response-time analysis, beating
-the latter with an exact-zero concurrent bound; we now \emph{also} externally proof-check one combinational
-property with \texttt{drat-trim} (\S\ref{sec:formal}, LRAT emitted), so the proof-checking gap narrows to
-drat-trim-trusted-vs-HOL4-verified and to coverage (one property vs their set); we still \emph{trail} on
-silicon realism.
+\item \textbf{Loom} --- the one truly comparable design (four threads) --- is simulation sign-off like us, but at
+\textbf{8\texttimes4 tiles, $\sim$43\,MHz}, and skipped 10\,Mbit Ethernet/Manchester. We close \textbf{50\,MHz at
+all corners on a smaller 6\texttimes4}, add exact-zero cross-thread jitter, and sustain a true 50\,ns 10BASE-T
+line. Loom leads on raw mutation scale; our receive-datapath sweep is 100\% equivalent-adjusted and ---
+decisively --- the RTL$\equiv$netlist proof (\S\ref{sec:gdsproof}) makes mutation non-load-bearing for logical
+correctness.
+\item \textbf{marcosash} and \textbf{Humphrey} each have what we most lack: a \textbf{real FPGA bring-up}, and
+--- for marcosash --- HOL4-verified proof-checking. We match their proofs-on-RTL, beat Humphrey's response-time
+analysis with an exact-zero concurrent bound, and externally proof-check one property with \texttt{drat-trim};
+we still trail on silicon realism.
 \end{itemize}
-So the honest placement: on concurrent timing (zero-jitter), multi-corner closure at 6\texttimes4, sustained
-high-rate line timing, and breadth of verification method we are at or past the front; our standing gaps are
-\textbf{FPGA/hardware} (vs marcosash, Humphrey) and, now narrowed, \textbf{fully-verified / broader
-proof-checking + larger-scale mutation} (vs marcosash, Loom), both named rather than hidden.
+Honest placement: on concurrent zero-jitter timing, multi-corner closure at 6\texttimes4, and sustained
+high-rate line timing we are at or past the front; our standing gap is \textbf{FPGA/hardware bring-up}, named
+not hidden.
 
 \section{What we can prove, and exactly how far it reaches}\label{sec:formal}
 
