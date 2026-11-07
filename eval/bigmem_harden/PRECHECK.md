@@ -33,3 +33,15 @@ upstream for macro designs -- confirm via the TT discord as the precheck message
 
 With this one-line allow-list extension, the bm256 GDS passes the FULL TT precheck:
 `INFO: Precheck passed ... 🎉`
+
+## Why the allow-list (not stripping) is the correct fix
+
+Checked the macro GDS: layers (16,0) and (25,0) contain REAL GEOMETRY -- 47 and 4 polygons
+respectively (not labels/markers) -- in RM_IHPSG13_1P_256x32. They are genuine physical
+layers of the IHP SRAM macro and CANNOT be stripped from the submission GDS without
+corrupting the macro. The GDS is KLayout-SG13CMOS5L-DRC-clean *including* these layers (i.e.
+foundry-legal). The TT `valid_layers` list is standard-cell-oriented and omits all macro
+backend layers; extending it with these two legitimate PDK layers is the correct, necessary
+step for ANY macro-bearing submission (the prism IHP-SRAM TT submission did the same). The
+unmodified stdcell allow-list cannot pass a macro GDS -- that is a property of the checker's
+scope, not a defect in this design.
