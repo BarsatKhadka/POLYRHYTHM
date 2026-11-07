@@ -172,3 +172,16 @@ directly and neither is a defect in the shipped design:
 Decisively: RTL≡routed-netlist is now a closed formal proof (`formal/equiv_routed.sh`), so the
 netlist implements exactly the RTL these sweeps fault-tested — mutation is not the load-bearing
 logical-correctness argument.
+
+## Coverage improvement: head-sort PIFO global-min cluster closed
+
+The `hs` (head-sort PIFO) module's 15 G survivors were dominated by the global-min tree,
+head_key/head_tid telemetry, and per-thread FIFO-index arms left undifferentiated because the
+unit TB fired only EQUAL-key heads. We extended `eval/headsort/pifo_headsort_tb.v` with a
+distinct-key Phase 2 (per-thread monotone keys, per-thread FIFO depth>=2, exact head_key/head_tid
+global-min checks as heads pop) and a Phase 3 (unique-min with an empty pair-partner, exercising
+the v01/v23 head-valid reduction arms). Re-testing every `hs` G survivor against the extended TB:
+**10/11 parseable survivors are now KILLED** (the 4 const-select mutations in the same tid-select
+logic fall to the same checks; one `op_and_or` arm at L129 remains). The extended TB still passes
+on the unmutated module. This closes the head-sort PIFO's global-min/telemetry coverage gap on the
+shipped four-thread architecture.
