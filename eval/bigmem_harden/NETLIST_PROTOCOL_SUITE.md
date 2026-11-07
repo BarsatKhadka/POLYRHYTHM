@@ -5,6 +5,14 @@ World-class verification, run on the gate-level netlist of the primary submissio
 (sigrok `libsigrokdecode`, from-spec Python, cocotbext). "exact netlist" = the signed-off
 `final/nl/*.nl.v` that LVS-matches `runs/wokwi/final/gds/*_bm.gds`.
 
+## Scope of "complete"
+
+"Complete" here means the **protocol** campaign: all 14 signalling families/features emit and
+third-party-decode on the exact submitted netlist. Two *verification-method* items remain openly
+unsettled and are NOT claimed to pass — whole-SoC formal RTL≡netlist equivalence (non-converging
+on wide counters; needs commercial LEC) and gate-level random mutation (test-diversity-limited).
+See "Honest remaining limits" below; the paper states both as open (§5.9, "Honest limits").
+
 ## PASS on the bm netlist — 14 families/features (complete protocol campaign)
 
 | # | Protocol / feature | Decoder | Recovered |
@@ -46,6 +54,13 @@ regardless of fetch rate. The real causes:
   **half-bit period rescale** (`MANCH_T` 20→100 ticks) so the slower 3-phase fetch keeps the
   dense double-edge appointment queue fed — the same time-base rescale as DShot's `THR` 30→40.
   Verified deterministic (3/3 identical runs, 133 transitions, exact bytes).
+
+**Clean single end-to-end run** (committed `test/servo_emit/run_bm.sh` logic, one invocation):
+servo 5/5 + Manchester 4/4 = **9 PASS / 0 FAIL** — see `servo_manchester_bm_endtoend.log`.
+Launch note: the 31 MB netlist vvp needs the full 64 MB main-thread stack; fork it from a
+lightly-loaded shell with `ulimit -s 65520` already set. On this macOS host vvp can segfault
+(exit 139) at startup when fork-exec'd after a heavy script preamble — a stack-allocation
+tooling quirk, independent of the chip and of the decode result.
 
 ## Honest remaining limits (verification-method, not protocol)
 

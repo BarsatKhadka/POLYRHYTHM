@@ -1,0 +1,13 @@
+######## END-TO-END: servo + Manchester on EXACT bm netlist ########
+  servo 1p00ms: duty=14.727541% PASS
+  servo 1p25ms: duty=18.409426% PASS
+  servo 1p50ms: duty=22.091311% PASS
+  servo 1p75ms: duty=25.773196% PASS
+  servo 2p00ms: duty=28.571429% PASS
+  manch 55 D5 A3: PASS
+  manch 55 D5 00: PASS
+  manch 55 D5 FF: PASS
+  manch 55 D5 3C: PASS
+######## TOTAL: 9 PASS / 0 FAIL (servo 5 + Manchester 4 = 9) ########
+
+[exited with code 0]

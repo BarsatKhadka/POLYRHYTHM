@@ -44,17 +44,19 @@ done
 
 echo "======== 10BASE-T Manchester (pure SET-delay, T=100) on bm netlist ========"
 # half-bit rescaled 20->100 so the 3-phase fetch keeps the dense double-edge queue fed.
-for pl in "55 D5 A3" "55 D5 00" "55 D5 FF" "55 D5 3C"; do
-  MANCH_T=100 python3 -I "$ROOT/test/manchester_ind/gen_manch.py" "$ROOT/test/manchester_ind" $pl >/dev/null 2>&1
+# preamble 0x55 + SFD 0xD5 fixed; iterate the payload byte only, so no multi-token
+# word-splitting is needed (works whether this is run under bash or sourced into zsh).
+for b in A3 00 FF 3C; do
+  MANCH_T=100 python3 -I "$ROOT/test/manchester_ind/gen_manch.py" "$ROOT/test/manchester_ind" 55 D5 $b >/dev/null 2>&1
   sync; sleep 0.5   # $readmemh must see the fully-written hex (write-then-read flush)
   NW=$(grep -c . "$ROOT/test/manchester_ind/manch.hex")
   emit "$ROOT/test/manchester_ind/manch.hex" "$NW" 22000; rc=$?
-  if [ $rc -ne 0 ]; then echo "  manch [$pl]: VVP EXIT $rc"; continue; fi
-  if python3 -I "$ROOT/test/manchester_ind/decode_manch.py" "$DUMP" $pl >/dev/null 2>&1; then
-    echo "  manch [$pl]: PASS (from-spec IEEE decode)"
+  if [ $rc -ne 0 ]; then echo "  manch [55 D5 $b]: VVP EXIT $rc"; continue; fi
+  if python3 -I "$ROOT/test/manchester_ind/decode_manch.py" "$DUMP" 55 D5 $b >/dev/null 2>&1; then
+    echo "  manch [55 D5 $b]: PASS (from-spec IEEE decode)"
   else
-    got=$(python3 -I "$ROOT/test/manchester_ind/decode_manch.py" "$DUMP" $pl 2>&1 | tail -1)
-    echo "  manch [$pl]: FAIL ($got)"
+    got=$(python3 -I "$ROOT/test/manchester_ind/decode_manch.py" "$DUMP" 55 D5 $b 2>&1 | tail -1)
+    echo "  manch [55 D5 $b]: FAIL ($got)"
   fi
 done
 echo "DONE"

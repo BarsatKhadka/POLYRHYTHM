@@ -40,14 +40,15 @@ done
 echo "### 10BASE-T Manchester (pure SET-delay, from-spec IEEE decode) ###"
 # Half-bit rescaled to T=100 (MANCH_T) so the 3-phase fetch keeps the dense double-edge queue
 # fed -- the same time-base rescale as DShot THR 30->40.
-for pl in "55 D5 A3" "55 D5 00" "55 D5 FF" "55 D5 3C"; do
-  MANCH_T=100 python3 -I "$ROOT/test/manchester_ind/gen_manch.py" "$ROOT/test/manchester_ind" $pl >/dev/null 2>&1
+# preamble 0x55 + SFD 0xD5 fixed; iterate the payload byte only (no multi-token word-split).
+for b in A3 00 FF 3C; do
+  MANCH_T=100 python3 -I "$ROOT/test/manchester_ind/gen_manch.py" "$ROOT/test/manchester_ind" 55 D5 $b >/dev/null 2>&1
   sync; sleep 0.5   # ensure $readmemh sees the fully-written hex (write-then-read flush)
   NW=$(grep -c . "$ROOT/test/manchester_ind/manch.hex")
   emit "$ROOT/test/manchester_ind/manch.hex" "$NW" 22000
-  if python3 -I "$ROOT/test/manchester_ind/decode_manch.py" "$DUMP" $pl >/dev/null 2>&1; then
-    pass=$((pass+1)); echo "  manch [$pl]: PASS"
-  else fail=$((fail+1)); echo "  manch [$pl]: FAIL"; fi
+  if python3 -I "$ROOT/test/manchester_ind/decode_manch.py" "$DUMP" 55 D5 $b >/dev/null 2>&1; then
+    pass=$((pass+1)); echo "  manch [55 D5 $b]: PASS"
+  else fail=$((fail+1)); echo "  manch [55 D5 $b]: FAIL"; fi
 done
 
 echo "### clocked byte (rc8, real clock, 8-bit msb) ###"
