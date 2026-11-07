@@ -293,3 +293,14 @@ The high-coverage fault evidence is the RTL-side source-mutation sweep (receive 
 161/181 = 89% raw, 100% equiv-adjusted, thousands of fuzzed vectors), which is bit-identical
 to this netlist via the RTL<->netlist conformance co-sim. Strengthening the GL number would
 require writing many diverse gate-level testbenches (each minutes long) -- stated, not inflated.
+
+## FINAL native submission artifact (runs/wokwi/final) -- complete
+
+The filtered-macro re-harden produced runs/wokwi/final with a netlist BYTE-IDENTICAL
+(md5 4bba6949d5acd9950ec42cef31bb79d4) to the netlist the full GL campaign ran on -- the
+filtered macro GDS only changes streamout, not synthesis -- so every GL result holds verbatim:
+  - USB packet-level (CRC16 0x7711), UART/clk-byte/nibble/JTAG breadth 14/14, APA102 7/7,
+    on-chip CRC verb 0x7711, 4-thread concurrent receive + per-thread isolation.
+Signoff on the native artifact: slow setup +3.77 ns all-corner, DRC 0, route-DRC 0, LVS 0,
+antenna 0; and the UNMODIFIED Tiny Tapeout precheck PASSES (native flow output, no post-strip,
+stock tech_data.py). This is the complete, self-consistent submission.
