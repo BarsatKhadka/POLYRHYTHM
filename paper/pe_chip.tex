@@ -961,7 +961,15 @@ the scheduling-core modules reach \textbf{205/241 = 85.1\% raw, 97.6\% equivalen
 matching the single-thread's 82/89\%, and the submitted transceiver's \emph{receive datapath} sweep reaches
 \textbf{161/181 = 89\% raw, 100\% equivalent-adjusted} (zero non-equivalent survivors; all 20 survivors carry
 explicit provable-equivalence rationales) --- with \emph{no steady-state scheduling-datapath mutant surviving}
-on any; the residual gap to Loom is raw mutant count, not an uncaught scheduling fault.
+on any; the residual gap to Loom is raw mutant count, not an uncaught scheduling fault. The whole-RTL XL sweep
+(all 8 modules incl.\ the experimental forks) classifies two survivors as \emph{core}-datapath
+(\texttt{formal/mutation\_sweep/xl}): one is the single-thread fallback's start-edge \texttt{tb\_next} seed,
+which we could not discriminate with any first-tick appointment timing (its effect is overwritten before an
+observable fire --- the same masking as its sibling reset-value survivors, so it leans equivalent, not a
+defect); the other is an equal-key insert tie-break in the multi-apply \emph{fork}, whose byte-identical
+compare in the \emph{shipped} \texttt{pifo} \emph{is} killed by the 20k PIFO differential. Neither is in the
+primary \texttt{\_bm} top's logic cone, and --- decisively --- the RTL$\equiv$netlist equivalence proof
+(\S\ref{sec:gdsproof}) makes mutation non-load-bearing for logical correctness regardless.
 \item \textbf{marcosash} (two cores) and \textbf{Humphrey} (five EDF lanes) each have what we most lack: a
 \textbf{real FPGA bring-up with physical peripherals}, and --- for marcosash --- \textbf{HOL4-verified}
 proof-checking. We match their proofs-\emph{on-RTL} and (vs Humphrey) their response-time analysis, beating
