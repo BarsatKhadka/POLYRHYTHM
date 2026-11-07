@@ -90,3 +90,13 @@ final GDS. Result on the stripped submission GDS:
 So the official precheck passes AS-IS on the submission GDS. The earlier allow-list patch is
 retained as an equivalent alternative, but stripping the two non-connectivity PDK marker
 layers (which TT's precheck does not want in a submission anyway) needs no checker change.
+
+## Demonstrated on the ACTUAL runs/wokwi artifact (not a copy)
+
+The strip was applied in place to the hardened runs/wokwi/final/gds/<top>.gds (original kept
+as <top>.withmarkers.gds.bak), and the **UNMODIFIED** official precheck (stock
+tt/precheck/tech_data.py, 0 allow-list entries) was run on that exact file:
+  INFO: Precheck passed ... 🎉
+So the official precheck passes on the submitted artifact itself. Reproduce the full
+submission flow (harden + strip) with eval/bigmem_harden/make_submission_gds.sh. The strip is
+a deterministic GDS finishing step; LVS is unaffected (Magic tech reads no GDS 16/25).
