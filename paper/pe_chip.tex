@@ -247,7 +247,9 @@ RTL$\equiv$model.
 asynchronous receive} --- each thread gets its own edge-capture (\texttt{TSTAMP}) and a 16-entry RX FIFO,
 \texttt{pin\_in} masked to that thread's owned pins, with a per-thread \texttt{WAITPIN}-empty sync and a
 \texttt{WAITPIN}-skip arbiter (decoded from the opcode, not from \texttt{stalled}, so a blocked thread cannot
-deadlock its siblings). This is the shipped top \texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx} (its emit /
+deadlock its siblings). This receive logic lives in the \texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}
+transceiver and is carried unchanged into the shipped SRAM-backed top
+\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm} (its emit /
 zero-jitter / multi-apply datapath is byte-identical to the CRC build; \texttt{pifo\_headsort\_rx} is a
 byte-for-byte copy of the shipped PIFO plus two additive combinational taps). Its showcase has \textbf{four
 threads concurrently receive four distinct protocol classes} --- UART \texttt{0x53/0x2C}, SPI
