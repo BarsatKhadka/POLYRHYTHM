@@ -12,8 +12,9 @@ SRAM=ROOT+"/rtl/sram256_behav_sim.v"; FW="/tmp/t3fw/dshot7_55.hex"
 OUT="/tmp/mutbm"; os.makedirs(OUT,exist_ok=True)
 src=open(NL).read()
 ARGS=["+PROG="+FW,"+NBITS=3","+THR=40","+EXP=5"]
+# pin-compatible swaps only (same port list), so a swap tests FUNCTION, not pin-compat
 pairs=[("sg13cmos5l_nand2_1","sg13cmos5l_nor2_1"),("sg13cmos5l_and2_1","sg13cmos5l_or2_1"),
-       ("sg13cmos5l_a21oi_1","sg13cmos5l_o21ai_1"),("sg13cmos5l_mux2_1","sg13cmos5l_xnor2_1")]
+       ("sg13cmos5l_a21oi_1","sg13cmos5l_o21ai_1")]
 cands=[]
 for a,b in pairs:
   for m in re.finditer(r'(?m)^\s*'+re.escape(a)+r'\s+(\S+)\s*\(',src): cands.append((m.start(),a,b,m.group(1)))

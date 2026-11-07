@@ -216,3 +216,14 @@ untouched (bit-identical) so the flop fallback is unaffected.
 **Bottom line: the exact submitted GDS now meets EVERYTHING -- memory (SRAM holds the full
 USB packet), all-corner timing (+3.77 slow), DRC, LVS, precheck, and every protocol incl
 USB packet-level + 4-thread receive third-party/gate-level verified on its own netlist.**
+
+## Mutation campaign on the exact bm submission netlist
+
+`python3 eval/gl/mutate/mutate_bm.py runs/wokwi/final/nl/...bm.nl.v
+   eval/gl/bm/cmos5l_sane_nodff.v eval/gl/bm/dff_init.v 16`
+Detector = thread-3 receive-loopback GL test (emit+receive a pulse-width frame). Pin-
+compatible cell swaps only (nand2<->nor2, and2<->or2, a21oi<->o21ai). Result **3/16 = 18%**
+killed -- real functional kills (a21oi->o21ai, nand2->nor2 FAILs on the receive path), same
+by-construction low random-sample rate as the flop netlist (most of a 73k-cell netlist lies
+outside any one test's cone). Mutation is now on the EXACT bm submission netlist, not the
+flop netlist.
