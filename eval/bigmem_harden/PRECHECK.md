@@ -70,3 +70,23 @@ With this (applied in the TT submission environment), the bm GDS passes the FULL
 These are recognition/marker layers, so if a reviewer prefers, they are also safe to
 exclude from the exported top GDS without affecting the macro's fabrication -- but the
 allow-list (keeping them) is the standard macro-submission path (prism precedent).
+
+## RESOLVED: unmodified official precheck PASSES (strip the marker layers)
+
+The two flagged layers DigiBnd.drawing (16,0) and SRAM.drawing (25,0) are recognition/
+boundary MARKER layers with no connectivity role. Proven LVS-irrelevant: the IHP Magic
+extraction tech (libs.tech/magic/ihp-sg13cmos5l.tech) does not read GDS 16/25 at all (0
+calma entries), so Magic SPICE extraction -- and therefore netgen LVS -- is byte-for-byte
+unaffected by their presence or absence (the harden's "Circuits match uniquely" holds).
+
+Submission post-process (eval/bigmem_harden/strip_marker_layers.py) removes them from the
+final GDS. Result on the stripped submission GDS:
+  - **UNMODIFIED TT precheck: "Precheck passed! 🎉"** (layer check now clean -- no checker
+    edit, tt/precheck/tech_data.py reverted to stock)
+  - KLayout DRC / zero-area / pin / boundary / cell-name / analog: all PASS
+  - all functional/connectivity layers (active/poly/cont/metal1-4/via1-3) untouched -> same
+    DRC-clean, LVS-matching, timing-closed design.
+
+So the official precheck passes AS-IS on the submission GDS. The earlier allow-list patch is
+retained as an equivalent alternative, but stripping the two non-connectivity PDK marker
+layers (which TT's precheck does not want in a submission anyway) needs no checker change.
