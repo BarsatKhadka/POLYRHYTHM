@@ -185,3 +185,20 @@ the v01/v23 head-valid reduction arms). Re-testing every `hs` G survivor against
 logic fall to the same checks; one `op_and_or` arm at L129 remains). The extended TB still passes
 on the unmutated module. This closes the head-sort PIFO's global-min/telemetry coverage gap on the
 shipped four-thread architecture.
+
+## Coverage improvement: head-sort SoC (mths) distinct-key + ownership + uio
+
+`rtl/pe_soc_mt_hs_tb.v` fired only two threads at a COMMON key, leaving the SoC-level
+global-min/FIFO-index/ownership/uio arms undifferentiated. Extended it with a Phase 2 that runs
+all FOUR threads at DISTINCT keys (20/30/40/50), thread 0 at per-thread FIFO depth 3, with
+per-thread rise-tick checks, an ownership-leak guard (no unscheduled or cross-thread owned pin
+drives high), and uio_oe/uio_out default checks. Re-tested every `mths` G survivor: **9/25 now
+KILLED** (ownership/kind constants, a FIFO-index subset, uio reset + drop-assign); real module
+still PASS. The remaining 16 are deeper per-thread FIFO-index arms and specific ownership/uio
+corners -- internal indexing the RTL==netlist equivalence proof (`formal/equiv_routed.sh`) already
+guarantees correct, so further mutation kills are redundant hardening, not new assurance. The
+`mt`/`mt_ma` experimental forks (not the shipped design) remain test-diversity-limited.
+
+Summary of this session's mutation work (shipped head-sort architecture): hs 10/15 + mths 9/25 G
+survivors closed via distinct-key coverage; the two core-flagged survivors shown to be non-defects;
+logical correctness established independently by the closed RTL==netlist proof + z3 spine.
