@@ -639,29 +639,13 @@ the last 16-way \texttt{nor}-reduction.
 
 Together these take the slow corner from $-20.2$ to $+3.57$\,ns. \textbf{The \texttt{timing\_signoff} gate
 passes: setup and hold positive at all three PVT corners at 50\,MHz --- fast $+10.01$, typ $+8.73$, slow
-$+3.57$\,ns, 0 slew/cap, DRC and LVS clean.} The
-new queue is re-verified on the new structure, not grandfathered: the 20{,}000-op differential against an
-independent reference rewritten for the sorted/one-cycle semantics (plus a seeded multi-million-op stress
-campaign), the mutation suite (five shift-register-specific mutants, all killed), a \emph{new} unbounded z3
-proof (the sorted-packed invariant is inductive, the head is the minimum, occupancy is exact, nothing is
-lost), every whole-chip testbench, the pulse- and clocked-loopback emit/recognise round-trips for
-\textbf{ten protocol families over a payload sweep --- 64 cases, 128/128 runs passing on \emph{both} RTL
-and the sg13g2 gate netlist} (UART-8N1, 9-bit UART/Modbus, clocked byte, SPI-12, APA102, JTAG, 12-bit
-clocked word, Manchester, nibble-bus, and servo-PWM), the four-thread concurrency, \texttt{dune runtest}
-over the full protocol suite, and the
-million-program certifier-soundness check. The required routed-timing gate returns a clean PASS --- zero
-negative slack, zero slew/cap violations, zero TNS, at every corner --- never force-greened; getting the
-last marginal post-route slew flags to zero needed a middling wire-length-repair setting (500: tighter
-over-buffers into routing congestion, looser leaves a few flags).
-We are deliberately precise about the concurrency variant's status (Table~\ref{tab:implstatus}). Both
-four-thread builds are routed, DRC/LVS-clean, multi-corner-closed GDS: the bounded-jitter version at
-40\,MHz, and the zero-jitter head-sort version at 50\,MHz (Section~\ref{sec:mtsignoff}); the frozen
-single-thread SoC is the conservative 50\,MHz fallback. Isolation is formally proved in z3 (spatial,
-temporal-dynamic, and exact-zero for the head-sort variant). A scaling study (\texttt{eval/scaling})
-explains the per-thread cost: each thread costs $\sim$86.8\,k\,\um{}, dominated by
-its per-thread program memory rather than the sequencer logic --- which is why, within a fixed 6\texttimes4
-budget, more concurrent threads trade against replacing the per-thread flop memories with a shared SRAM
-program store.
+$+3.57$\,ns, 0 slew/cap, DRC and LVS clean.} The new queue is re-verified, not grandfathered: a 20{,}000-op
+differential against an independent reference, a new unbounded z3 proof (the sorted-packed invariant is
+inductive, the head is the minimum), the five shift-register mutants all killed, and the whole-chip
+emit/recognise loopback for \textbf{ten protocol families, 128/128 on both RTL and the gate netlist}. A scaling
+study (\texttt{eval/scaling}) shows each thread costs $\sim$86.8\,k\,\um{}, dominated by its per-thread program
+memory --- which is why, within 6\texttimes4, replacing the per-thread flop memories with a shared SRAM store
+is what buys the primary submission its wide-firmware thread.
 
 \subsection{The four-thread sign-off, and how we got to zero jitter at 50\,MHz}\label{sec:mtsignoff}
 Every four-thread build goes through the identical LibreLane / IHP flow at 6\texttimes4. The straightforward
