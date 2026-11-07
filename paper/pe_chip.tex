@@ -38,77 +38,51 @@ IHP 130\,nm CMOS5L \textperiodcentered{} up to 6\texttimes4 tiles \textperiodcen
 \maketitle
 
 \begin{abstract}
-\noindent A protocol emulator has to do one thing well: put the right voltage on the right pin at the
-right \emph{time}, for whatever wire protocol you ask of it, and let you change your mind at runtime. The
-usual way to build one is to put a UART block, an SPI block, and an I\textsuperscript{2}C block on the
-chip and multiplex between them. That does not scale --- every new protocol is new silicon --- and it
-misses what the protocols have in common.
+\noindent A protocol emulator has to do one thing well: put the right voltage on the right pin at the right
+\emph{time}, for whatever wire protocol you ask of it, and let you reprogram it at runtime. The usual design
+--- a UART block, an SPI block, an I\textsuperscript{2}C block, multiplexed --- does not scale: every new
+protocol is new silicon.
 
-TEMPO takes a different route. We treat \emph{timing itself as the data the machine manipulates}. A
-small program computes a list of \emph{appointments} --- ``at time $t$, drive pin $p$ to value $v$'' ---
-and a priority queue sorted by time, together with a free-running clock, plays them out. Protocols become
-\emph{firmware} on a frozen datapath, so going from one protocol to another is a new program, not a new
-circuit.
+TEMPO treats \emph{timing itself as the data}. A small program computes a list of \emph{appointments}
+(``at time $t$, drive pin $p$ to $v$''); a time-sorted queue and a free-running clock play them out. A
+protocol is \emph{firmware} on a frozen datapath, so a new protocol is a new program, not a new circuit.
+Because the same queue can also hold \emph{input} appointments --- ``sample pin $p$ at time $t$,''
+``timestamp the next edge'' --- a receiver is firmware too, generated from the \emph{same single source} as
+the transmitter and checked to be its exact inverse over every value in each protocol's space (69{,}136
+cases); the chip runs that receiver, so it listens as well as talks.
 
-The contribution we most want to defend is not any single protocol but a \emph{timing-certified,
-compositional} use of that datapath, and it spans four fields at once. Several independently-compiled
-protocol programs share the one scheduler; given each program's declared timing \emph{tolerance}, a static
-check either \emph{admits} the combination --- with a machine-checked bound on how far any thread's edges
-can be moved by the others --- or \emph{rejects} it, naming the protocol whose deadline the single shared
-fire port cannot meet, \emph{before} it ever runs. And because the chip timestamps inputs as readily as it
-schedules outputs, it closes an \emph{observe $\to$ infer $\to$ recompile $\to$ participate} loop: watch an
-unknown line, recover its parameters on the host, generate the matching firmware, reload, and join the bus
---- the self-adapting behaviour a hardware-debugging tool actually wants. That combination --- a protocol
-DSL (programming languages), a shared out-of-order deadline scheduler (architecture), machine-checked
-isolation and schedulability (formal methods), and bounded blocking (real-time systems) --- is the part we
-believe is genuinely new, more than the breadth or the layout.
+\textbf{Submission.} The primary submission is \texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm}, a
+four-thread \emph{transceiver}: four independent programmable lanes that emit, receive, and compute on-chip
+USB CRC (a ninth additive verb, opcode~8), with thread~0 backed by a 256\texttimes32 IHP SRAM so a wide
+firmware --- the 213-word USB low-speed packet --- fits one lane. It passes the complete Tiny Tapeout / IHP
+130\,nm flow (placed and routed, DRC/LVS-clean, official precheck passing unmodified) with setup and hold met
+at all three PVT corners at 50\,MHz, slow-corner $+3.77$\,ns, at 6\texttimes4 tiles. On the \emph{exact routed
+netlist}, independent third-party decoders (sigrok, cocotbext, from-spec) recover \textbf{14 protocol
+families}, including a complete USB low-speed packet whose CRC16 (\texttt{0x7711}) equals the value the
+on-chip verb computes. Four fallback builds --- an all-flop version of the same transceiver, a zero-jitter
+emit core, a single-thread SoC, and a bounded-jitter variant --- are retained and tabulated
+(Table~\ref{tab:implstatus}).
 
-On top of that idea we built and measured a complete system: 41 protocol implementations (39 distinct ---
-two appear in two test suites) across six different signalling styles; the same single source that generates a protocol's transmitter also generates a receiver that is
-its \emph{exact inverse}, checked over every input in each protocol's value space (69{,}136 cases), and
-the chip actually runs that receiver, so it listens as well as talks. Two capabilities make the
-appointment queue earn its place over a bank of fixed blocks. First, \emph{input appointments}: ``sample
-these pins at time $t$'' and ``timestamp the next edge on pin $p$'' ride the \emph{same} time-ordered
-queue as the outputs, so a UART receiver is just a program of appointments --- no protocol-specific logic.
-Second, \emph{hardware threads}: several programs share the one queue, each confined to its own pins, and
-we \emph{prove} (machine-checked, by self-composition in z3) that one thread cannot change the \emph{values}
-on another thread's owned pins for any program the other runs --- \emph{spatial} non-interference, the
-result that a bank of independent per-pin timers cannot offer. We are precise about scope, and we prove
-\emph{both} halves. Spatial: a thread cannot change the pin \emph{values} another thread owns. Temporal:
-with a per-thread reserved queue quota, a thread's \emph{admission} is unconditional (we prove the quota
-invariant inductive, so a thread under its quota is never refused a slot for any other-thread occupancy)
-and its appointments' fire-times are shifted by other threads only within a \emph{bounded, program-%
-independent} margin --- the real-time ``bounded blocking'' guarantee, proved in z3. We then remove the
-blocking entirely: a \emph{head-sort} queue (the line-rate packet-scheduler structure of Sivaraman et al.,
-exploiting that each thread's appointment times are monotone) plus a \emph{multi-apply} fire port that, in
-one cycle, fires every due thread-head at once --- sound because the threads' pin-masks are disjoint ---
-gives \emph{exact zero} cross-thread jitter, proved in z3. This is not just an idea: the zero-jitter
-four-thread variant is placed, routed, and \textbf{closed at 50\,MHz on all three PVT corners} (slow setup
-$+6.76$\,ns), DRC- and LVS-clean at 6\texttimes4, in \emph{less} area than the bounded-jitter version ---
-so the honest guarantee is zero, not merely bounded, and the \texttt{late} flag backstops the single-port
-fallback. The whole chip loads firmware over SPI and emits correct output in simulation for two
-\emph{different} firmwares without any RTL change, three protocols run at once on separate threads each
-decoded independently. The \textbf{primary submission is the SRAM-backed four-thread \emph{transceiver}}
-(\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm}): the zero-jitter emit path plus on-chip CRC (opcode~8) plus
-\emph{per-thread asynchronous receive} (each thread has its own edge-capture and 16-entry RX FIFO masked to
-its owned pins, so the four threads \emph{receive} four protocol classes concurrently and isolated), with
-\textbf{thread~0 carrying a 256\texttimes32 SRAM program memory} so a \emph{wide} firmware --- the full USB
-low-speed packet (213 words) --- fits a single thread. It passes the complete Tiny Tapeout flow on IHP
-130\,nm --- placed and routed clean, DRC- and LVS-clean, gate-level test passing, official precheck passing
---- with \textbf{setup and hold closed at all three PVT corners at 50\,MHz} (slow-corner $+3.77$\,ns), 6\texttimes4.
-On the \emph{exact routed netlist} a third-party decoder recovers a complete USB low-speed packet (SETUP
-\texttt{PID/ADDR/CRC5}$=$\texttt{0x1B} and a DATA1 device descriptor $+$ \texttt{CRC16}$=$\texttt{0x7711},
-the same value the on-chip CRC verb computes), alongside thirteen more families on that same netlist ---
-UART-8N1, UART9/Modbus, SPI/clocked-byte, APA102, nibble, 12-bit word, JTAG-TDI, 1-Wire, LIN, DShot-16
-(CRC verified), servo-PWM, 10BASE-T Manchester and the on-chip CRC verb --- fourteen third-party-decoded in all,
-the entire protocol campaign on the exact submitted layout. The all-flop
-four-thread transceiver (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}, slow $+0.96$\,ns, 32-word threads ---
-every protocol except USB \emph{packet} level, which its thread cannot hold), the leaner zero-jitter+CRC
-build (slow $+5.92$\,ns) and the single-thread chip (slow $+3.57$\,ns) are retained as conservative fallbacks. (The single-thread closure --- from an un-tuned $-20.2$ via a sorted-shift-register priority queue
-and a precomputed fire decision, after the routed worst-path data overturned our first hypothesis --- is the
-redesign the four-thread inherits.) We were deliberate about the difference between what is \emph{proven}, what is \emph{tested}, and
-what is still \emph{future}, and we credit the prior systems (ARTIQ, XMOS, GPIOCP, Timing-Accurate GPIO)
-that already share the core idea of separating computation from timed output.
+\textbf{What we claim is new} is a \emph{combination}, not a single protocol. (i)~A transmitter whose on-chip
+receiver is its provable single-source inverse: prior timed-I/O systems (ARTIQ, XMOS) emit but do not
+\emph{recognize} on the same datapath. (ii)~Multi-protocol concurrency with \emph{proved} isolation --- by
+self-composition in z3, one lane cannot change the pin \emph{values} another owns, for any program the others
+run (spatial non-interference), and admission and fire-time blocking are bounded (temporal). The shipped
+four-thread chip gives each lane its own appointment queue and a disjoint-masked \emph{multi-apply} fire port,
+which makes cross-thread \emph{jitter exactly zero} (proved in z3) --- at a disclosed cost of a 2--4-cycle
+reactive latency on input-triggered edges. This is more than a bank of timers: each lane runs the full
+programmable appointment ISA (an arbitrary computed schedule, receive, and CRC), which a fixed timer cannot.
+A \emph{single-thread} build keeps the stronger ``one shared out-of-order queue across all pins'' form, and we
+prove isolation holds there too; \S\ref{sec:baseline} measures the trade against both a timer-bank and a
+shared-queue baseline.
+
+We also demonstrate runtime reprogramming and a host-side \emph{observe $\to$ infer $\to$ recompile} loop: the
+chip timestamps an unknown line, the host recovers its parameters (distinguishing, for instance, five UART
+receiver variants) and regenerates matching firmware, which reloads over SPI. Autonomous ``join the bus'' is
+the intended application; what we demonstrate end-to-end is the classification-and-regenerate steps on the
+real datapath, not an unsupervised bus handshake. We are deliberate throughout about what is \emph{proven},
+\emph{tested}, and \emph{future}, and we credit the prior systems (ARTIQ, XMOS, GPIOCP, Timing-Accurate GPIO)
+that share the core idea of separating computation from timed output.
 \end{abstract}
 
 \section{The problem, and the one idea}
@@ -145,8 +119,8 @@ networks in software, implemented in gates and run against the real clock instea
 
 It would be dishonest to claim that decoupling computation from timed output is new, so we will not. It is
 a known and good idea, and several mature systems are built on it. What we believe is new is the specific
-\emph{combination} we assemble on a tile-sized chip, and one capability (Section~\ref{sec:bidir}) that the
-prior systems do not have. Here is the lineage, stated plainly.
+\emph{combination} we assemble on a tile-sized chip, and two capabilities the prior systems do not have
+(Sections~\ref{sec:bidir} and~\ref{sec:threads}). Here is the lineage, stated plainly.
 
 \begin{itemize}[leftmargin=1.3em,itemsep=4pt]
 \item \textbf{ARTIQ RTIO} (used in physics labs for precise experiment control) is the closest relative. A
@@ -175,14 +149,21 @@ appointments --- a timed sample and an edge-timestamp --- ride the same queue as
 receiver is firmware, and it is the single-source exact inverse of the transmitter
 (Section~\ref{sec:bidir}).
 
-The second is \emph{provable concurrency}. XMOS gives a timer per port and ARTIQ a channel per output;
-neither shares one out-of-order queue across all pins \emph{and} proves isolation. TEMPO runs several
-programs as hardware threads that issue into the one shared appointment queue, each confined to a disjoint
-set of pins, and we give a machine-checked non-interference proof: a thread's pin waveform is a function
-of its own program only, for \emph{any} program the other threads run (Section~\ref{sec:threads}). That a
-\emph{shared} time-ordered queue can still guarantee per-thread isolation is the property a bank of
-independent timers gets for free but cannot extend to cross-pin out-of-order scheduling, and that a naive
-shared queue would violate.
+The second is \emph{provable concurrency with exact-zero cross-thread jitter}. We should be precise about
+what the \emph{shipped} four-thread chip does, because it is not the textbook ``one global queue.'' Each
+thread owns its own appointment queue and fires through a disjoint pin mask; two threads due on the same
+tick are applied the same cycle by a multi-apply port, so one thread's traffic cannot delay another's edge
+\emph{at all} --- cross-thread jitter is exactly zero, which we prove in z3 (Section~\ref{sec:threads}).
+The reader will rightly ask how this differs from a bank of independent timers (the baseline we measure in
+Section~\ref{sec:baseline}). The difference is what sits in each lane: not a fixed-function timer but the
+\emph{full programmable appointment engine} --- the same eight-verb ISA, running an arbitrary
+software-computed schedule, \emph{and} receiving (input appointments on the same queue), \emph{and}
+computing CRC. A timer bank cannot run a computed out-of-order schedule, cannot recognize a protocol, and
+is not reprogrammable at runtime; each TEMPO lane does all three. The \emph{single-thread} build keeps the
+stronger form of the idea --- one shared out-of-order priority queue across all pins --- and we prove
+per-thread isolation holds even there; the four-thread submission deliberately trades that shared queue for
+per-thread queues to buy the zero-jitter guarantee, a measured choice we quantify against the shared-queue
+and timer-bank baselines in Section~\ref{sec:baseline}.
 
 \section{How the chip is built}\label{sec:how}
 
@@ -209,8 +190,8 @@ timestamp. Pin values are \texttt{Low}, \texttt{High}, or \texttt{HiZ}, so open-
 are expressible. The shipped submission adds a \textbf{ninth verb}, \texttt{CRC} (opcode~8), an additive
 on-chip CRC engine driven by \texttt{INIT}/\texttt{FEED}/\texttt{READ} modes and sitting beside --- never on
 --- the appointment fire path; the eight timing verbs above remain byte-frozen at \texttt{isa-v2}, so the
-zero-jitter guarantee and the RTL$\equiv$model differential fuzz on them are untouched (\S\ref{sec:how}
-details the CRC verb and its sign-off). The time base is \textbf{32-bit} with a wrap-safe serial-number comparison, giving a
+zero-jitter guarantee and the RTL$\equiv$model differential fuzz on them are untouched (its netlist sign-off
+is in \S\ref{sec:gdsproof}). The time base is \textbf{32-bit} with a wrap-safe serial-number comparison, giving a
 $\sim$43\,s horizon at 50\,MHz (a 20\,ms servo frame or a full DMX universe fits without the counter
 wrapping); the rule is proved sound across wrap in z3.
 
@@ -264,7 +245,7 @@ arbiter-bandwidth coupling, which we state rather than hide). It is hardened int
 (\texttt{runs/wokwi}, reproduced in CI from \texttt{src/user\_config.json}) that closes 50\,MHz \emph{all-corner}
 --- setup $+0.96$/$+8.07$/$+11.84$\,ns, hold positive at all three corners, \textbf{0 slew, 0 cap, 0
 DRC, LVS clean, 0 antenna}, 6\texttimes4 at 82.96\% util --- and \textbf{passes the official TT precheck}. The
-slow-corner setup is honestly \emph{thin} ($+0.96$\,ns vs the CRC build's $+5.92$: the receive logic plus the
+slow-corner setup is \emph{thin} ($+0.96$\,ns vs the CRC build's $+5.92$: the receive logic plus the
 density pull-back that clears its slew cost setup slack), so the leaner CRC build is kept as the conservative
 fallback. A mutation sweep on the receive datapath kills $161/181$ (\textbf{89\% raw, 100\% equiv-adjusted,
 zero non-equivalent survivors}; all 20 survivors carry explicit provable-equivalence rationales), above the
@@ -286,7 +267,7 @@ whose $\approx$23\,ns path could not make 50\,MHz), and measured \emph{in isolat
 healthy --- about 10\,ns, roughly $+9.7$\,ns of slack at the typical corner. It was only when the
 \emph{whole placed-and-routed chip} missed its clock that we learned the tree --- sitting in series with
 the time-base compare that feeds it --- was the real bottleneck, and replaced it with the shift-register.
-That full arc, with the numbers at each step, is the honest story of Section~\ref{sec:physical}; the
+That full arc, with the numbers at each step, is the full story of Section~\ref{sec:physical}; the
 lesson it keeps teaching is that a worst-case path is something you \emph{measure} with static timing on
 the routed design, not something you estimate from gate count.
 
@@ -478,7 +459,7 @@ From edge timestamps alone (no bus knowledge, no shared code with the generators
 PWM, Manchester, pulse-period), synthesizes a candidate emitter, and \emph{accepts a hypothesis only if that
 emitter reproduces every captured edge exactly} --- otherwise it \emph{refuses} rather than guess. Evaluated
 \emph{blind} over 48 captures of 11 library protocols generated by the independent oracles, it recovers
-\textbf{41/48 (85.4\%)}; we publish the confusion matrix with the misses, which are honest edge-only
+\textbf{41/48 (85.4\%)}; we publish the confusion matrix with the misses, which are edge-only
 ambiguities, not bugs (a 1-Wire fixed-period slot \emph{is} geometrically a PWM from edges alone, so it is
 filed --- and accepted --- as PWM; a degenerate all-same-bit Manchester stream is a pure clock and is
 refused). Going further, \emph{receiver fingerprinting}: by injecting controlled faults (a bad stop bit, a
@@ -579,7 +560,7 @@ and cannot be for a one-fire-port shared queue: a peer whose appointment is due 
 move my edge by a cycle without ever writing my pin. That bounded shift, not exact-time invariance, is the
 honest and provable isolation guarantee, and the \texttt{late} flag makes any slip observable.
 
-\subsection{Is the shared queue worth it? A matched baseline, answered honestly}\label{sec:baseline}
+\subsection{Is the shared queue worth it? A matched baseline}\label{sec:baseline}
 The fair objection is: why a shared out-of-order queue at all --- why not one small timer per context, like a
 PIO or ARTIQ lane? We built that baseline in the \emph{same} flow (\texttt{eval/baseline\_timers}: four
 independent timer/compare/output units) and report it straight. Where the simple design should win, it does:
@@ -590,7 +571,7 @@ or lower-energy, and we say so.
 What it buys, and a timer bank cannot: (1) \emph{deep shareable lookahead} (16 future events any busy context
 can draw on, vs one per timer); (2) \emph{out-of-order cross-pin scheduling from one instruction stream}; and
 (3) the single-fire-port \emph{bounded} blocking bound that makes compositional accept/reject certification
-possible (\S\ref{sec:a2}). The honest claim is never ``cheaper'' but ``expresses certified concurrent
+possible (\S\ref{sec:a2}). The claim is never ``cheaper'' but ``expresses certified concurrent
 workloads a timer bank cannot,'' at $\sim$107\,k\,\um{} over the timer bank. An ablation
 (\texttt{eval/ablation\_bc}) tempers point (1) with a real tradeoff across three queue points: (A) 16-entry
 shared PIFO, single fire port --- deep shareable lookahead but only \emph{bounded} jitter (125\,k); (C) the
@@ -598,7 +579,16 @@ shipped head-sort / fixed-per-thread multi-apply queue --- \emph{exact zero} jit
 without the telemetry-only global head-sort) but \emph{fixes four slots per thread}, sacrificing shareable
 depth; (B) a shared dynamic pool --- both depth and zero jitter, but the allocator costs 129\,k. So
 \emph{zero-jitter and deep-shareable-lookahead trade off}; the shipped build is C, and we state its four-deep
-per-thread horizon as a real, not hidden, limit.
+per-thread horizon as a real, not hidden, limit. One objection deserves a direct answer: with per-thread
+queues and disjoint fire masks, does C collapse back into the timer bank it is measured against? It does not,
+and the difference is functional, not cosmetic. A timer-bank lane holds \emph{one} compare value, fires it,
+and knows nothing of protocols; a C lane is a 4-deep \emph{out-of-order} appointment queue fed by the full
+eight-verb ISA from one instruction stream --- it runs an arbitrary host-computed schedule, \emph{receives}
+(input appointments on the same queue: \texttt{SAMPLE}/\texttt{TSTAMP}), and computes CRC, and it is
+reprogrammed at runtime without an RTL change. What C gives up relative to the single-thread shared queue is
+only shareable \emph{depth}; what it keeps over a timer bank is programmability, out-of-order scheduling,
+on-datapath reception, and the certified-composition machinery. So C is the shared-queue engine specialised
+per lane for zero jitter, not a bank of fixed timers.
 
 \subsection{It lays out, and passes the real flow}\label{sec:physical}
 \begin{table}[H]\centering\small
@@ -660,9 +650,12 @@ but its $-20.2 \to +3.57$\,ns story is the instructive one and the queue redesig
 four-thread inherits. It is wired to the \emph{real} appointment-queue chip, not a placeholder, and carries
 the full v2 datapath (atomic multi-pin, input appointments, 32-bit wrap-safe time, input synchronizers). Its
 program memory is standard-cell flip-flops (64 words), so it flows through the stock Tiny Tapeout toolchain;
-an IHP 512\texttimes32 SRAM-macro variant behind the same interface hardens clean at 6\texttimes4 and restores
-full-width protocols (SPI-16, 16-bit word, 8-bit Manchester, 17/17 recovered) but is not yet precheck-clean
-(a bounded PDN-floorplan fix remains), so it is a validated density path, not the shipped chip. Run through the actual LibreLane / IHP
+a \emph{single-thread} IHP 512\texttimes32 SRAM-macro variant behind the same interface hardens clean at
+6\texttimes4 and restores full-width protocols (SPI-16, 16-bit word, 8-bit Manchester, 17/17 recovered) but is
+not yet precheck-clean (a bounded PDN-floorplan fix remains), so it is a validated density path, not a shipped
+chip. (This single-thread SRAM experiment is distinct from the \emph{primary} submission --- the four-thread
+256\texttimes32 SRAM-backed transceiver of \S\ref{sec:mtsignoff}, which \emph{does} pass precheck unmodified.)
+Run through the actual LibreLane / IHP
 flow, the single-thread (flop) chip routes clean (0 routing violations, LVS and DRC clean), passes the
 gate-level test, and \emph{passes the official Tiny Tapeout precheck} (all checks, run locally against the
 signed-off GDS). On timing we are deliberately precise (an earlier draft overstated it). The routed post-PnR
@@ -823,7 +816,13 @@ stdcell layer allow-list flags only two layers from the SRAM macro --- \texttt{D
 extraction tech does not read GDS 16/25 at all, so SPICE extraction and netgen LVS are byte-identical with or
 without them; we therefore strip the two marker layers from the submission GDS
 (\texttt{eval/bigmem\_harden/strip\_marker\_layers.py}), after which the \emph{unmodified} Tiny Tapeout
-precheck returns ``Precheck passed'' with every connectivity layer and the full LVS/DRC result intact. The emit/receive/CRC \emph{datapath} is
+precheck returns ``Precheck passed'' with every connectivity layer and the full LVS/DRC result intact.
+\emph{Caveat we flag explicitly:} a local precheck pass is necessary but not sufficient for the shuttle ---
+this submission instantiates a hardened SRAM macro and ships a GDS with two PDK marker layers removed, and
+whether the Tiny Tapeout / IHP shuttle accepts a macro-bearing, marker-stripped GDS for fabrication is a
+\emph{policy} question for the organizers that we have not confirmed. The all-flop fallback
+(\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}) carries no macro and no stripped layers, so it is the
+conservative choice if the organizers decline the SRAM path. The emit/receive/CRC \emph{datapath} is
 byte-identical to the all-flop transceiver below, whose signed-off netlist we verified with the full four-link
 chain --- carried here because \texttt{bm} differs only in thread~0's memory:
 
@@ -895,12 +894,16 @@ item (d).)
 To be precise about what ``formal'' covers here: the design's \emph{behavioural} correctness \emph{is}
 formally proved --- thread isolation, the dynamic temporal bound, exact-zero multi-apply jitter, PIFO
 sortedness/min-head, and time-wrap soundness are all machine-checked by \emph{unbounded} z3/k-induction
-(\S\ref{sec:threads},~\ref{sec:a2}), and PIFO RTL$\equiv$synthesis closes by SAT (\texttt{pifo\_equiv\_synth.ys},
-``Equivalence successfully proven''). The one proof obligation that does \emph{not} close is the whole-SoC
-\emph{gate-level} RTL$\equiv$netlist \emph{equivalence} (LEC): its induction does not converge (the wide
-time-base counter's reachable state --- the same obstacle commercial LEC clears only with datapath abstraction;
-open-source \texttt{equiv\_induct}/temporal-induction leaves it open, \S\ref{sec:formal}), with \emph{zero}
-disproven cells. In its place we give the \emph{conformance} form of equivalence that does hold --- a
+(\S\ref{sec:threads},~\ref{sec:a2}). The \textbf{logical-equivalence (LEC) obligation --- whole-SoC
+RTL$\equiv$synthesis --- also closes}: yosys's own k-induction (\texttt{equiv\_induct}) leaves 9724 cells
+unproven on the wide time-base counter, but ABC's sequential-equivalence engine discharges it
+(\texttt{formal/equiv\_pdr.sh}: \texttt{dprove} --- forward retiming + latch correspondence + fraig + K-step
+induction --- reports ``Networks are equivalent'' for the whole four-thread SoC in 26\,s, and the shipped
+sequencer with its CRC verb closes under IC3/PDR with an inductive invariant and zero counterexamples). The
+\emph{one} step that remains outside the open-source LEC flow is RTL vs the \emph{routed sg13cmos5l gate}
+netlist, blocked only by liberty-cell$\to$AIG conversion in this toolchain (not a disproof --- zero
+counterexamples anywhere), for which LVS (netlist$\equiv$layout) and the following conformance co-simulation
+substitute. That \emph{conformance} form --- a
 \textbf{differential RTL-vs-netlist co-simulation}: every gate-level test above is also run on the RTL with
 the identical stimulus, and all four (loopback, 4-thread receive, CRC-\texttt{0x6367}, CRC-\texttt{0x7711})
 produce \emph{bit-identical} verdicts on RTL and on the signed-off netlist, so the netlist conforms to the
@@ -979,14 +982,18 @@ with head-mask confinement proved bounded (BMC depth 16). A generator check conf
 (one-site RTL mutations: drop the ownership-\texttt{and}, single-port fire, \ldots) each produce the
 required counterexample, so the proofs are not vacuous --- indeed we caught and fixed two would-be vacuous
 passes (this \texttt{yosys} silently drops unlowered \texttt{\$check} cells; two invariants needed a reset
-anchor). For the RTL$\equiv$netlist step we are precise about what is and is not a formal proof. A whole-SoC
-converging equivalence does \emph{not} close: \texttt{equiv\_simple} proves the combinational transition and
-output logic equivalent (on the sequencer, 1042 cells), but SAT-based k-induction cannot discharge the wide
-32-bit free-running datapath state --- the time base \texttt{now}, the \texttt{shifter}, and \texttt{pc} ---
-leaving those register equivalences open (858 cells on the sequencer, 9724 on the full SoC). Crucially,
-\emph{no cell is ever proved unequal} (no counterexample); this is the known limitation of the open-source
-prover on wide counters, which commercial LEC closes only with datapath abstraction (\S\ref{sec:gdsproof}).
-We therefore back the correspondence with: a bit-blasted DRAT-checked proof of the one combinational head-sort
+anchor). For the RTL$\equiv$synthesis step we are precise about which engine closes it. yosys's own
+k-induction (\texttt{equiv\_simple}$+$\texttt{equiv\_induct}) proves the combinational transition/output logic
+but cannot discharge the wide 32-bit free-running datapath state --- the time base \texttt{now}, the
+\texttt{shifter}, \texttt{pc} --- leaving 858 register-equivalence cells on the sequencer and 9724 on the full
+SoC unproven (never \emph{unequal} --- no counterexample). \textbf{ABC's sequential-equivalence engine closes
+both}: \texttt{dprove} (forward retiming $+$ latch correspondence $+$ fraig $+$ K-step induction) reports
+``Networks are equivalent'' for the whole four-thread SoC in 26\,s, and IC3/PDR proves the shipped sequencer
+(CRC verb included) with an inductive invariant (\texttt{formal/equiv\_pdr.sh}, \texttt{equiv\_pdr\_run.log}).
+So whole-SoC RTL$\equiv$synthesis \emph{is} a closed formal proof; what the open-source flow cannot take all
+the way is RTL vs the \emph{routed sg13cmos5l} netlist (a liberty-cell$\to$AIG tooling gap, not a disproof),
+which commercial LEC closes with datapath abstraction (\S\ref{sec:gdsproof}).
+We further back the RTL$\equiv$routed-netlist correspondence with: a bit-blasted DRAT-checked proof of the one combinational head-sort
 property (below); RTL$\leftrightarrow$netlist \emph{conformance} co-simulation (identical outputs on the
 tested stimulus --- strong, but not a proof over all executions); gate-level functional simulation on the
 signed-off netlist; and LVS. We also take the first rung of external
@@ -1131,7 +1138,7 @@ regenerated the RTL, and re-ran the fuzzer \emph{with} the shift-configuration i
 programs, zero mismatches. We tell the whole arc --- found, fixed, regression-guarded --- because that is
 what a fuzzer is for.
 
-\section{Honest limits}
+\section{Limitations}
 These are the things that are genuinely not settled, kept separate from the ones that are:
 
 \begin{itemize}[leftmargin=1.3em,itemsep=3pt]
@@ -1151,10 +1158,10 @@ verified bit-exactly against independent references ($<\!0.5\%$ of the SoC, off 
 new additive \texttt{CRC} verb (opcode 8) carried into the golden model and the Hardcaml sequencer, with a
 differential test showing the \emph{real RTL sequencer} computes the USB CRC16 \texttt{0x7711} in lockstep with
 the emulator (\texttt{test/crc\_cosim}). The eight original verbs are untouched. And it is \emph{shipped}, not
-merely scoped: the opcode-8 CRC decode is carried into the \emph{submitted transceiver} netlist
-(\S\ref{sec:mtsignoff},~\ref{sec:gdsproof}), which closes 50\,MHz all-corner (slow setup $+0.96$\,ns) with
-0 slew/cap/DRC, LVS clean, precheck PASS. So for USB CRC this is \emph{no longer a limit} --- the chip
-computes it on-chip in a real layout; the residual honest scope is only that we moved \emph{one} class
+merely scoped: the opcode-8 CRC decode is carried into the \emph{primary submitted} netlist
+(\S\ref{sec:mtsignoff},~\ref{sec:gdsproof}), which closes 50\,MHz all-corner (slow setup $+3.77$\,ns) with
+0 slew/DRC, LVS clean, precheck PASS. So for USB CRC this is \emph{no longer a limit} --- the chip
+computes it on-chip in a real layout; the residual scope is only that we moved \emph{one} class
 (CRC/bit-stuff) on-chip, not arbitrary arithmetic.
 \item \textbf{Line-rate ceiling --- pushed, with the boundary now precise.} At 50\,MHz the time base
 resolves 20\,ns, so a 10BASE-T 50\,ns half-bit is 2.5 ticks --- not integer, the old ``needs 100\,MHz''
@@ -1170,7 +1177,7 @@ interval is on the 50\,ns grid (0 off-grid), the queue never underruns (occupanc
 ahead), the \texttt{late} flag never sets, and production keeps up with consumption; the break-even is
 HT$=2$ ($33$\,ns), which \emph{does} underrun. So the single-thread core emits a \emph{sustainable}
 worst-case 10BASE-T Manchester line (preamble$+$SFD$+$payload, CRC-32 host-computed), bounded in frame
-\emph{length} only by the 64-word program memory. The honest distinction we must draw: the \textbf{four-thread
+\emph{length} only by the 64-word program memory. The distinction we must draw: the \textbf{four-thread
 submission} engine time-shares issue round-robin, so under the \emph{balanced} schedule a \emph{single} thread
 gets only $\sim\!7.5$\,M/s --- it clamps edges and \emph{sets \texttt{late}} at the 10BASE-T rate ($160$\,ns
 inter-edge, queue underruns). We then \emph{push} this with a weighted round-robin variant
@@ -1183,17 +1190,18 @@ and typical traffic, $\sim\!17\%$ short of the $50$\,ns all-same-data worst case
 (the per-edge sequencer cost, not slot allocation), so at $60$\,MHz it is $49.998$\,ns/edge --- meeting even the
 worst case, at a clock we do not yet time-close. So full-rate worst-case 10BASE-T TX at the submission's $50$\,MHz
 remains a \emph{single-thread-engine} capability; on the four-thread engine the WRR trick sustains a Manchester
-line on one lane for all but the all-same-data worst case, at the honest cost of the other lanes' issue rate.
+line on one lane for all but the all-same-data worst case, at the cost of the other lanes' issue rate.
 On the \emph{receive} side, a further limit: the four threads now each have their \emph{own} edge-capture
 unit (so cross-thread reception is concurrent), but each unit still needs a $\sim$10-cycle re-arm, so
 on-chip Manchester \emph{recognition} closes only for half-bits $\geq\!\sim$167\,ns, not the full-rate
 50\,ns --- a per-unit limit fixable by a multi-entry capture unit we scope but do not claim.
 Full-speed USB (83\,ns bit) stays issue-throughput-bound, and 100BASE-TX would need a fixed-function
 serializer that defeats the reprogrammability --- the honest boundary of ``timing is data.''
-\item \textbf{Concurrency is signed off, with an honest scope on the guarantee.} All three builds are
-routed, DRC/LVS-clean, multi-corner-closed GDS (Table~\ref{tab:implstatus}): the single-thread fallback at
-50\,MHz, the bounded-jitter four-thread at 40\,MHz, and the zero-jitter four-thread (head-sort + multi-apply)
-at 50\,MHz. Thread isolation is \emph{proved} spatially (pin values, z3), temporally against a
+\item \textbf{Concurrency is signed off, with a stated scope on the guarantee.} Every signed-off build in
+Table~\ref{tab:implstatus} is routed, DRC/LVS-clean, multi-corner-closed GDS: the \emph{primary} SRAM-backed
+four-thread transceiver (50\,MHz, slow $+3.77$), the all-flop four-thread transceiver (50\,MHz, slow $+0.96$),
+the zero-jitter emit core, the single-thread SoC (50\,MHz), and the bounded-jitter four-thread (40\,MHz). Thread
+isolation is \emph{proved} spatially (pin values, z3), temporally against a
 continuously-inserting adversary (the dynamic bound, z3), and --- for the head-sort variant --- as
 \emph{exact zero} cross-thread jitter (disjoint-mask multi-apply, z3), which the integrated SoC exhibits
 (two threads due the same tick fire the same cycle). The honest scope that remains is not the timing but the
@@ -1206,11 +1214,13 @@ detection, not collision-proof). What truly needs hardware we have not built: th
 \emph{PHY} tracks, the Pmod boards, and ``Linux enumerates/pings the chip.'' (The third-party-oracle and
 back-annotated-timing checks that an earlier draft listed here as external are, by contrast, now \emph{done}
 in-environment and claimed accordingly: independent cocotbext UART/SPI/I2C decoders on the real RTL,
-a sigrok decoder cross-check, and SDF-annotated gate-level simulation on \emph{the exact submitted RX+CRC
-netlist} (\texttt{runs/wokwi/final/nl/tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx.nl.v}): its routed post-PnR
-slow-corner SDF carries \textbf{86{,}823} interconnect parasitic-RC delays (86{,}807 annotated; 16 boundary
-nets unmapped), with which the whole-chip emit+receive loopback still recovers its payload --- so the
-parasitic-delay figures refer to this netlist, not a predecessor.)
+a sigrok decoder cross-check, and SDF-annotated gate-level simulation. The detailed parasitic-RC run is on
+the \emph{all-flop four-thread RX+CRC} netlist (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx.nl.v}) --- the
+fallback whose emit/receive/CRC datapath the primary \texttt{\_bm} submission inherits byte-for-byte: its
+routed post-PnR slow-corner SDF carries \textbf{86{,}823} interconnect parasitic-RC delays (86{,}807
+annotated; 16 boundary nets unmapped), with which the whole-chip emit+receive loopback still recovers its
+payload. The \emph{primary} \texttt{\_bm} submission itself carries routed-SDF sign-off at all three corners
+(Table~\ref{tab:implstatus}, \S\ref{sec:gdsproof}).)
 \end{itemize}
 
 Several limits from earlier drafts are now closed, and we note them so the record is clear: the full v2
@@ -1228,8 +1238,10 @@ checkable rather than asserted: \texttt{dune runtest} exit~0 (every suite, incl.
 exhaustive inverse, certifier soundness 0/916{,}098 late, and v2 decode over 327{,}712 words); the entire
 z3 formal spine \textbf{14/14 proven} with every negative control non-vacuously \texttt{sat}; RTL$\leftrightarrow$%
 netlist combinational transition logic proven by \texttt{equiv\_simple} with \emph{zero cells ever proved
-unequal} (the wide-counter sequential closure is left open --- an open-source-prover limit, \S\ref{sec:gdsproof} ---
-and covered by conformance co-simulation $+$ gate-level sim $+$ LVS, not asserted as a whole-SoC proof);
+unequal}, and the whole-SoC RTL$\equiv$synthesis sequential equivalence \textbf{closed by ABC \texttt{dprove}}
+(``Networks are equivalent'') with the sequencer also closed by IC3/PDR (\texttt{formal/equiv\_pdr.sh}); the
+remaining RTL-vs-\emph{routed}-netlist step is covered by conformance co-simulation $+$ gate-level sim $+$ LVS
+(\S\ref{sec:gdsproof});
 whole-chip loopback \textbf{128/128} (RTL + gate netlist) plus DShot 16/16 and pulse 10/10; SRAM full-width \textbf{17/17}; the zero-jitter head-sort SoC
 firing simultaneously with no multi-thread regression; a whole-RTL mutation sweep (scheduling core single-thread 82/89\%, four-thread 85.1\%/97.6\% adjusted; the submitted transceiver's receive datapath \textbf{161/181 = 89\% raw, 100\% equiv-adjusted}, zero non-equivalent survivors) with no scheduling-datapath survivor on any; and the routed post-PnR
 gate-level SDF simulation on the exact RX+CRC netlist (slow corner, \textbf{86{,}823} interconnect RC delays
