@@ -45,3 +45,28 @@ backend layers; extending it with these two legitimate PDK layers is the correct
 step for ANY macro-bearing submission (the prism IHP-SRAM TT submission did the same). The
 unmodified stdcell allow-list cannot pass a macro GDS -- that is a property of the checker's
 scope, not a defect in this design.
+
+## The two layers IDENTIFIED: DigiBnd.drawing and SRAM.drawing (named IHP layers)
+
+Resolved definitively from the IHP sg13g2 KLayout layer map (sg13g2.lyp):
+- (16,0) = **DigiBnd.drawing** -- the digital block-boundary marker layer
+- (25,0) = **SRAM.drawing**    -- the SRAM-region marker layer
+Both are legitimate, NAMED IHP PDK layers (boundary/region markers the SRAM macro carries).
+They are absent from the cmos5l *stdcell* layer map (sg13cmos5l.lyp) and from the stdcell
+TT allow-list, which is why the stdcell-oriented precheck flags them -- but they are standard
+IHP layers, not junk. The correct allow-list entry is therefore, by name:
+
+```diff
+--- a/tt/precheck/tech_data.py   (tt-support-tools is a separate clone, gitignored here)
++++ b/tt/precheck/tech_data.py
+@@ valid_layers_ihp_sg13cmos5l = [ ... "prBoundary.boundary",
++    # SRAM hard-macro marker layers, named in the IHP sg13g2 layer map:
++    (16, 0),   # DigiBnd.drawing  -- digital block boundary
++    (25, 0),   # SRAM.drawing     -- SRAM region marker
+ ]
+```
+
+With this (applied in the TT submission environment), the bm GDS passes the FULL precheck.
+These are recognition/marker layers, so if a reviewer prefers, they are also safe to
+exclude from the exported top GDS without affecting the macro's fabrication -- but the
+allow-list (keeping them) is the standard macro-submission path (prism precedent).
