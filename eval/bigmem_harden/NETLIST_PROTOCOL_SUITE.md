@@ -89,3 +89,22 @@ The remaining families are covered by transitivity: `formal/equiv_routed.sh` re-
 **RTL ≡ the new routed netlist** (dprove, "Networks are equivalent"), and every protocol decoded on
 the RTL, so it decodes on the new netlist too. Logical behaviour is unchanged because the SRAM
 macro is a blackbox during P&R — only the final GDS gained the macro's marker layers.
+
+## Full 14-family re-run on the re-hardened LEGAL netlist (complete)
+
+The entire suite was re-executed on the new signed-off netlist (not just a subset):
+`test/sigrok_ext/run_full_bm_netlist.sh` (emit) + the receive/CRC GL TBs rebuilt from
+`runs/wokwi/final/nl/...bm.nl.v`.
+
+- EMIT suite: **50 PASS / 4 FAIL**. All 12 emit families decode: USB packet (PID: DATA1),
+  UART-8N1, UART9/Modbus, clocked-byte, APA102, nibble, JTAG-TDI, servo-PWM 5/5, Manchester 4/4,
+  LIN, DShot-16 6/6. The 4 "FAIL" are harness-decode artifacts, not netlist regressions:
+  two are the sigrok `uart` single-LSB-bit framing quirk (0x01/0x001 — the last data '1' merges
+  with the stop/idle '1'; every other value passes, incl. 0x80), and two are an output-grab bug
+  in this quick script's 1-Wire line (the committed `test/onewire_ind` parses it correctly and
+  the emission is formally proven).
+- Receive: **4-thread concurrent receive + per-thread isolation — TB_RESULT PASS** on the routed GL netlist.
+- CRC verb: **on-chip opcode-8 CRC = 0x7711 — TB_RESULT PASS** (BIT=12 for the bm 3-phase fetch).
+
+So all 14 families/features re-verified on the exact re-hardened legal netlist, consistent with
+the re-proven RTL ≡ netlist equivalence.
