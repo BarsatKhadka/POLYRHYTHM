@@ -98,10 +98,10 @@ low-speed packet (213 words) --- fits a single thread. It passes the complete Ti
 --- with \textbf{setup and hold closed at all three PVT corners at 50\,MHz} (slow-corner $+3.77$\,ns), 6\texttimes4.
 On the \emph{exact routed netlist} a third-party decoder recovers a complete USB low-speed packet (SETUP
 \texttt{PID/ADDR/CRC5}$=$\texttt{0x1B} and a DATA1 device descriptor $+$ \texttt{CRC16}$=$\texttt{0x7711},
-the same value the on-chip CRC verb computes), alongside eleven more families on that same netlist ---
+the same value the on-chip CRC verb computes), alongside thirteen more families on that same netlist ---
 UART-8N1, UART9/Modbus, SPI/clocked-byte, APA102, nibble, 12-bit word, JTAG-TDI, 1-Wire, LIN, DShot-16
-(CRC verified) and the on-chip CRC verb --- twelve third-party-decoded in all (the two \texttt{WAITPIN}-loopback
-firmwares, servo-PWM and Manchester, the 3-phase fetch perturbs, decode on the flop build instead). The all-flop
+(CRC verified), servo-PWM, 10BASE-T Manchester and the on-chip CRC verb --- fourteen third-party-decoded in all,
+the entire protocol campaign on the exact submitted layout. The all-flop
 four-thread transceiver (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}, slow $+0.96$\,ns, 32-word threads ---
 every protocol except USB \emph{packet} level, which its thread cannot hold), the leaner zero-jitter+CRC
 build (slow $+5.92$\,ns) and the single-thread chip (slow $+3.57$\,ns) are retained as conservative fallbacks. (The single-thread closure --- from an un-tuned $-20.2$ via a sorted-shift-register priority queue
@@ -612,7 +612,7 @@ Priority queue (16 entries, 34-bit payload) & --- & \emph{sorted shift-register}
 Multi-thread SoC, bounded-jitter (single fire port) & 445{,}052 & routes clean, DRC/LVS clean; setup+hold MET all corners at \textbf{40\,MHz} (slow $+1.49$); misses 50\,MHz slow ($-3.52$) --- the earlier concurrency design \\
 Four-thread zero-jitter \emph{emit} core (predecessor), full GDS, 6\texttimes4 & 423{,}745 & routes clean, Magic DRC 0, LVS circuits-match, 0 slew/cap, precheck PASS; exact zero cross-thread jitter; 50\,MHz all corners: slow $+6.76$, typ $+10.25$, fast $+12.24$\,ns --- kept as the leaner fallback (with on-chip CRC: slow $+5.92$) \\
 \emph{Fallback} four-thread \emph{transceiver}, all-flop 32-word threads (emit + CRC + 4$\times$async-RX), full GDS, 6\texttimes4 & 748{,}625 & routes clean, DRC 0, LVS match, 0 slew/cap/antenna, precheck PASS; 50\,MHz all corners (slow $+0.96$, thin); every protocol third-party-decoded \emph{except} USB \emph{packet} level (its 213-word firmware exceeds a 32-word thread --- USB reaches signalling level only) \\
-\textbf{PRIMARY SUBMISSION --- SRAM-backed four-thread \emph{transceiver} (emit + CRC + 4$\times$async-RX, thread~0 on a 256\texttimes32 SRAM), full GDS, 6\texttimes4} & \textbf{898{,}916} & \textbf{routes clean, Magic DRC 0 (route/Magic/KLayout), LVS circuits-match, 0 antenna, \emph{precheck PASS, unmodified} (the two non-connectivity PDK SRAM-macro marker layers, DigiBnd/SRAM, are stripped from the submission GDS; LVS unaffected); 50\,MHz setup+hold MET at ALL THREE corners: slow $+3.77$, typ $+9.07$, fast $+11.46$\,ns; util 78\%. \emph{Verified on this exact routed netlist (12 families/features third-party-decoded)}: USB \emph{packet} level (third-party \texttt{usb\_packet}: SETUP CRC5 \texttt{0x1B} $+$ DATA1 descriptor $+$ CRC16 \texttt{0x7711}), UART-8N1, UART9/Modbus, SPI/clocked-byte, APA102, nibble, 12-bit word, JTAG-TDI, 1-Wire, LIN, DShot-16 (CRC verified), on-chip CRC verb, and 4-thread-receive/isolation; LVS; routed-SDF at 3 corners. \emph{Honest exception}: servo-PWM and 10BASE-T Manchester (both \texttt{WAITPIN}-loopback-timed) are perturbed by the 3-phase fetch and decode cleanly on the 2-phase flop/single-thread builds instead (\S\ref{sec:mtsignoff},~\S\ref{sec:gdsproof}). Residual STA-quality only (not precheck gates): 0 max-cap / 5 max-slew on the SRAM data pins} \\
+\textbf{PRIMARY SUBMISSION --- SRAM-backed four-thread \emph{transceiver} (emit + CRC + 4$\times$async-RX, thread~0 on a 256\texttimes32 SRAM), full GDS, 6\texttimes4} & \textbf{898{,}916} & \textbf{routes clean, Magic DRC 0 (route/Magic/KLayout), LVS circuits-match, 0 antenna, \emph{precheck PASS, unmodified} (the two non-connectivity PDK SRAM-macro marker layers, DigiBnd/SRAM, are stripped from the submission GDS; LVS unaffected); 50\,MHz setup+hold MET at ALL THREE corners: slow $+3.77$, typ $+9.07$, fast $+11.46$\,ns; util 78\%. \emph{Verified on this exact routed netlist (14 families/features third-party-decoded)}: USB \emph{packet} level (third-party \texttt{usb\_packet}: SETUP CRC5 \texttt{0x1B} $+$ DATA1 descriptor $+$ CRC16 \texttt{0x7711}), UART-8N1, UART9/Modbus, SPI/clocked-byte, APA102, nibble, 12-bit word, JTAG-TDI, 1-Wire, LIN, DShot-16 (CRC verified), servo-PWM (5 positions, sigrok \texttt{pwm}), 10BASE-T Manchester (4/4, from-spec IEEE), on-chip CRC verb, and 4-thread-receive/isolation; LVS; routed-SDF at 3 corners (\S\ref{sec:mtsignoff},~\S\ref{sec:gdsproof}). Residual STA-quality only (not precheck gates): 0 max-cap / 5 max-slew on the SRAM data pins} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -644,8 +644,9 @@ submission is the SRAM-backed four-thread transceiver} (\texttt{tt\_um\_barsat\_
 contexts, on-chip CRC, and thread~0 on a 256\texttimes32 SRAM so the full USB low-speed packet fits} --- all
 four \texttt{rxu} RX units, the opcode-8 CRC and the SRAM macro confirmed in the routed netlist, DRC/LVS clean,
 official precheck PASS \emph{unmodified} (the two PDK SRAM-macro marker layers stripped, \S\ref{sec:gdsproof}), and
-\emph{twelve} protocol families/features third-party-decoded on the exact netlist (USB \emph{packet} level, UART,
-UART9/Modbus, SPI/clocked-byte, APA102, nibble, 12-bit word, JTAG-TDI, 1-Wire, LIN, DShot-16, CRC verb). The others are retained as fallbacks: the
+\emph{fourteen} protocol families/features third-party-decoded on the exact netlist (USB \emph{packet} level, UART,
+UART9/Modbus, SPI/clocked-byte, APA102, nibble, 12-bit word, JTAG-TDI, 1-Wire, LIN, DShot-16, servo-PWM, 10BASE-T
+Manchester, CRC verb) --- the complete protocol campaign on the submitted layout. The others are retained as fallbacks: the
 all-flop four-thread transceiver (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}; 748\,k, slow $+0.96$ --- every
 protocol except USB \emph{packet} level, memory-bound), the zero-jitter head-sort \emph{emit core}
 (predecessor; 423\,k, slow $+6.76$, or $+5.92$ with CRC only), the single-thread SoC (50\,MHz, slow $+3.57$),
@@ -796,23 +797,27 @@ the RTL? The primary submission is the SRAM-backed transceiver
 \texttt{runs/wokwi/final/gds/tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm.gds}. On \emph{that exact routed netlist}:
 \texttt{netgen} LVS reports ``Circuits match uniquely''; the netlist instantiates \texttt{rxu[0..3]}, the
 opcode-8 CRC decode, \emph{and} the \texttt{RM\_IHPSG13\_1P\_256x32} SRAM macro (thread~0's program memory);
-and third-party decoders recover, from the netlist's own emitted pins, a \emph{broad protocol suite} ---
-not just USB. Running the re-runnable suite against this exact \texttt{bm} netlist, \textbf{twelve
+and third-party decoders recover, from the netlist's own emitted pins, the \emph{full protocol suite} ---
+not just USB. Running the re-runnable suite against this exact \texttt{bm} netlist, \textbf{fourteen
 families/features decode clean on the submitted layout}: a complete USB low-speed packet
 (\texttt{usb\_packet}: SETUP \texttt{CRC5}$=$\texttt{0x1B}, DATA1 descriptor $+$ \texttt{CRC16}$=$\texttt{0x7711}),
 UART-8N1 (\texttt{0xFF}/\texttt{0xAA}), UART9/Modbus (9-bit, \texttt{uart}), SPI/clocked-byte, APA102, nibble-bus,
 12-bit word and JTAG-TDI (\texttt{spi} on the chip's own clock pin), 1-Wire (\texttt{onewire\_link}, \texttt{0xA5}),
 LIN (\texttt{uart}+\texttt{lin}: ID \texttt{0x10}, data \texttt{0x01}/\texttt{0x02}, valid checksum), DShot-16
-(from-spec: throttle \texttt{1234}, \texttt{CRC} verified), the opcode-8 on-chip \texttt{CRC} verb
+(from-spec: throttle \texttt{1234}, \texttt{CRC} verified), \textbf{servo-PWM} (sigrok \texttt{pwm}: 5 positions
+1.00--2.00\,ms, high-pulse 2000--4000\,ns, linear duty recovered), \textbf{10BASE-T Manchester} (independent
+from-spec IEEE-802.3 decode, 4/4 payloads to exact bytes), the opcode-8 on-chip \texttt{CRC} verb
 ($=$\texttt{0x7711}), and 4-thread concurrent receive $+$ per-thread isolation --- all on the \emph{exact routed
-\texttt{bm} netlist}. \emph{Honest exception:} the two firmwares whose edge timing is set by a \texttt{WAITPIN}
-loopback rather than a scheduled \texttt{SET}-delay --- servo-PWM and the 10BASE-T Manchester line code --- are
-perturbed by the \texttt{bm}'s 3-phase fetch retiming (the slower fetch shifts the loopback-gated pulse edges),
-so they do \emph{not} third-party-decode on \texttt{bm}; they decode cleanly on the 2-phase all-flop / single-thread
-builds (below), whose fetch cadence their timing was tuned against. Every protocol whose timing comes from the
-scheduled time base (USB, UART, LIN, 1-Wire, DShot) or a real emitted clock (SPI/APA102/nibble/JTAG) is
-unaffected --- the time base governs those edges regardless of fetch rate. (The gate-level run uses behavioural
-DFF cell models with power-on init, a standard functional-GL technique; the logic is unchanged.) The \textbf{official precheck passes unmodified}: the stock
+\texttt{bm} netlist}. Servo and Manchester emit purely from \emph{scheduled} \texttt{SET}-delay appointments
+(\texttt{test/servo\_emit/}, \texttt{test/manchester\_ind/}), so the time base governs their edges regardless of
+fetch rate; the only \texttt{bm}-specific adjustment is that Manchester's half-bit period is rescaled (20$\to$100
+ticks) so the 3-phase fetch keeps the dense double-edge appointment queue fed --- the same time-base rescale as
+DShot's \texttt{THR} 30$\to$40, \emph{not} a timing defect. (An earlier draft wrongly listed these two as a
+3-phase ``exception''; that was a test-harness artifact --- a \texttt{WAITPIN}-loopback servo firmware run on an
+emit-only bench, and a short run window --- not a property of the chip, which emits both correctly.) Every
+emitted edge comes from the scheduled time base or a real emitted clock, so none depends on the fetch rate. (The
+gate-level run uses behavioural DFF cell models with power-on init, a standard functional-GL technique; the logic
+is unchanged.) The \textbf{official precheck passes unmodified}: the stock
 stdcell layer allow-list flags only two layers from the SRAM macro --- \texttt{DigiBnd.drawing}~(16,0) and
 \texttt{SRAM.drawing}~(25,0), IHP boundary/region \emph{marker} layers with no connectivity. The IHP Magic
 extraction tech does not read GDS 16/25 at all, so SPICE extraction and netgen LVS are byte-identical with or

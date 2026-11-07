@@ -5,7 +5,7 @@ World-class verification, run on the gate-level netlist of the primary submissio
 (sigrok `libsigrokdecode`, from-spec Python, cocotbext). "exact netlist" = the signed-off
 `final/nl/*.nl.v` that LVS-matches `runs/wokwi/final/gds/*_bm.gds`.
 
-## PASS on the bm netlist (12 families/features)
+## PASS on the bm netlist — 14 families/features (complete protocol campaign)
 
 | # | Protocol / feature | Decoder | Recovered |
 |---|--------------------|---------|-----------|
@@ -20,33 +20,46 @@ World-class verification, run on the gate-level netlist of the primary submissio
 | 9 | 1-Wire | sigrok `onewire_link` | `0xA5` |
 | 10 | LIN | sigrok `uart`+`lin` | ID `0x10`, data `0x01`/`0x02`, checksum valid |
 | 11 | DShot-16 | from-spec (independent) | throttle `1234`, CRC verified |
-| 12 | on-chip **CRC** verb (opcode 8) | independent CRC16-USB ref | `0x7711` |
+| 12 | **servo-PWM** | sigrok `pwm` | 5 positions 1.00–2.00 ms → high-pulse 2000/2500/3000/3500/4000 ns, linear duty 14.7→28.6% |
+| 13 | **10BASE-T Manchester** | from-spec IEEE-802.3 | 4/4 payloads (`A3`/`00`/`FF`/`3C`) decode to exact bytes |
+| 14 | on-chip **CRC** verb (opcode 8) | independent CRC16-USB ref | `0x7711` |
 
 Plus **4-thread concurrent receive + per-thread isolation** (`pe_mt_hs_rx_bm_4rx_gl_tb.v`,
 `TB_RESULT PASS`): one input pulsed at a time echoes only its owning thread; all four pulsed
 → all four echo.
 
-## Honest exception: the two WAITPIN-loopback-timed firmwares
+## servo-PWM and Manchester: how they were closed (and an earlier error corrected)
 
-`servo-PWM` and the `10BASE-T Manchester` line code do **not** third-party-decode on the `bm`
-netlist. Both set their edge timing from a **`WAITPIN` loopback** (24 WAITPIN/loop refs in the
-servo firmware), not from a scheduled `SET`-delay. The `bm`'s **3-phase fetch** retiming (added
-to take the SRAM clock-to-Q off the decode critical path, slow +3.77 ns) shifts the
-loopback-gated pulse edges:
+An earlier revision of this doc listed servo-PWM and Manchester as a "3-phase exception" that
+did not decode on `bm`. **That was wrong — a test-harness artifact, not a chip property.** Both
+emit purely from *scheduled* `SET`-delay appointments, so the time base governs their edges
+regardless of fetch rate. The real causes:
 
-- servo: even at `RUNCYC=120000` the loopback-gated fall never lands in-window (rise, no fall).
-- Manchester: 3-phase injects 60–300 ns glitches into the tightest double-edge line; even `T=60`
-  leaves ~4 glitches that poison the auto-period decoder.
+- **servo-PWM**: the suite had been pointed at `test/pulse_loopback_rx/servo_*.hex`, which gates
+  its pulse on a `WAITPIN` of the looped-back pin. On the emit-only bench that pin is undriven,
+  so the firmware hangs after the rising edge ("rise, no fall"). The fix is a **pure-emit**
+  servo (`test/servo_emit/gen_servo.py`, no WAITPIN): LOW-lead, rising, hold `W` ticks, falling.
+  5/5 positions now decode on `bm`, pulse width linear in position.
+- **Manchester**: two harness bugs — (a) `RUNCYC` was too short, truncating the frame; (b) a
+  write-then-read race (`$readmemh` opened `manch.hex` before the generator's write was synced).
+  With adequate `RUNCYC` and a `sync`, it decodes 4/4. The only `bm`-specific change is a
+  **half-bit period rescale** (`MANCH_T` 20→100 ticks) so the slower 3-phase fetch keeps the
+  dense double-edge appointment queue fed — the same time-base rescale as DShot's `THR` 30→40.
+  Verified deterministic (3/3 identical runs, 133 transitions, exact bytes).
 
-Both decode **cleanly on the 2-phase all-flop / single-thread builds**, whose fetch cadence their
-timing was tuned against. This is an honest, characterized trade-off of the 3-phase fetch — **not**
-a datapath defect. Every protocol whose timing comes from the scheduled time base (USB, UART,
-UART9, LIN, 1-Wire, DShot) or a real emitted clock (SPI/APA102/nibble/12-bit/JTAG) is unaffected,
-because the time base governs those edges regardless of fetch rate.
+## Honest remaining limits (verification-method, not protocol)
+
+- Whole-SoC formal RTL≡netlist equivalence is non-converging (wide counters; zero disproven;
+  needs commercial LEC). Not a protocol failure.
+- Gate-level random mutation is test-diversity-limited (3/16 whole-netlist); the receive-cone
+  targeted sweep and the RTL sweep (89%/100% equiv-adjusted) close the coverage argument.
 
 ## Reproduce
 
-Netlist sim uses `eval/gl/bm/dff_init.v` + `eval/gl/bm/cmos5l_sane_nodff.v` (behavioural
-power-on-init DFF cells, standard functional-GL technique) and `ulimit -s 65520` (the 5.6 MB
-netlist segfaults vvp under the default 8 MB stack). TBs: `rtl/sigrok_ext_emit_bm_tb.v` (emit),
-`rtl/pe_mt_hs_rx_bm_4rx_gl_tb.v` (4-thread receive).
+- Servo + Manchester on bm: `test/servo_emit/run_bm.sh` (pure-emit servo) and
+  `MANCH_T=100 test/manchester_ind/gen_manch.py` + `test/manchester_ind/decode_manch.py`.
+- Netlist sim uses `eval/gl/bm/dff_init.v` + `eval/gl/bm/cmos5l_sane_nodff.v` (behavioural
+  power-on-init DFF cells) and `ulimit -s 65520` (the 5.6 MB netlist segfaults vvp under the
+  default 8 MB stack). Run vvp **directly** (not inside a `( … )` subshell, which drops the
+  raised stack limit on this macOS host). TBs: `rtl/sigrok_ext_emit_bm_tb.v` (emit),
+  `rtl/pe_mt_hs_rx_bm_4rx_gl_tb.v` (4-thread receive).

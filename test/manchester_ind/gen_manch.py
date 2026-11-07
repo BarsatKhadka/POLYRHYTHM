@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 # Emit a Manchester frame (preamble 0x55 + SFD 0xD5 + payload) on uo_out[0], IEEE 802.3:
 # bit0=HIGH then LOW, bit1=LOW then HIGH, LSB-first. 2 SET/bit. T=half-bit ticks.
-import sys
-T=20; PIN=0
+import sys, os
+# Half-bit period in ticks. Default 20 suits the 2-phase flop build; the 3-phase-fetch bm
+# netlist needs a wider T so the sequencer keeps the appointment queue fed (set MANCH_T).
+T=int(os.environ.get("MANCH_T","20")); PIN=0
 def SET(pin,hi,d): return (1<<28)|(pin<<24)|((1 if hi else 0)<<16)|(d&0xFFFF)
 def manch_bits(byte):  # LSB-first
     return [(byte>>i)&1 for i in range(8)]
