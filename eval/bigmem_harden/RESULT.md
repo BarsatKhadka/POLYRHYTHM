@@ -156,3 +156,35 @@ The SRAM-backed transceiver is now the official submission, hardened into runs/w
 - USB packet-level (DATA1 [12 01 10 01 00 00 00 08] + CRC16 0x7711), UART-8N1, SPI-12 all
   third-party-decoded on the EXACT runs/wokwi submission netlist
 - info.yaml / src/user_config.json name tt_um_barsat_pe_chip_mt_hs_rx_bm
+
+## CORRECTED 4-thread submission (loader fix) -- honest final status
+
+After the loader fix (threads 1-3 now load), the submission was re-hardened. The fix
+perturbed a design already at the 6x4 edge. An 8-config P&R sweep (density 42/48/50/55 x
+macro-halo 2/0.48 .. 4/2 x setup-margin) found a hard tradeoff:
+- macro halo 2/0.48 (decode cells near the macro): slow setup **+1.37 ns** but 3-10 routing
+  DRC (congestion around the macro);
+- macro halo 4/2 (clears routing): **0 DRC / LVS clean** but slow setup **-0.118 ns**
+  (the halo pushes the SRAM A_DOUT -> decode logic apart; the resizer cannot recover it --
+  margin bumps left it at -0.118).
+
+So with the CORRECT 4-thread loader, no config in the sweep gives BOTH slow-setup > 0 AND
+0 DRC simultaneously; the SRAM-fed critical path floors slow setup at -0.118 in every
+0-DRC build. The shipped runs/wokwi is the 0-DRC build (density 55 + halo 4/2):
+
+| check | result |
+|---|---|
+| KLayout/route DRC, LVS, antenna | 0 / clean / 0 |
+| slow setup / hold | **-0.118 ns (MISS)** / +0.63 ns |
+| typ / fast setup | +7.5 / +10.7 ns |
+| rxu[0..3] + SRAM macro | structurally present in the netlist |
+| RECEIVE (thread3 loopback, GL) | PASS (emit+receive, recovered 0x5) |
+| USB packet-level (GL) | DATA1 + CRC16 0x7711 |
+| precheck | PASS (SRAM layers allow-listed) |
+
+**Honest:** the corrected SRAM transceiver meets everything -- all protocols incl USB,
+receive, DRC, LVS, precheck -- EXCEPT slow-corner setup, which misses by 0.118 ns. Not
+force-greened. Closing all-corner needs either a fetch-pipeline microarch tweak (register
+the SRAM read, re-verify zero-jitter) or floorplan work beyond config tuning. The all-flop
+transceiver (tt_um_barsat_pe_chip_mt_hs_rx, +0.96 all-corner, no USB-packet) remains the
+conservative all-corner-clean alternative.
