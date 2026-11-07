@@ -188,3 +188,31 @@ force-greened. Closing all-corner needs either a fetch-pipeline microarch tweak 
 the SRAM read, re-verify zero-jitter) or floorplan work beyond config tuning. The all-flop
 transceiver (tt_um_barsat_pe_chip_mt_hs_rx, +0.96 all-corner, no USB-packet) remains the
 conservative all-corner-clean alternative.
+
+## RESOLVED -- 3-phase fetch pipeline closes everything (FINAL)
+
+User-chosen fix applied: parameterized the Hardcaml sequencer to a 3-phase fetch
+(src/sequencer_bm.v) + a per-thread instruction pipeline register in the bm SoC. This takes
+the SRAM macro's slow-corner clock-to-Q OUT of the decode critical path. The timing/routing
+tradeoff disappears -- with the pipeline there is enough margin that the clean-routing halo
+costs nothing. Final runs/wokwi submission:
+
+| check | result |
+|---|---|
+| slow / typ / fast setup | **+3.77 / +9.07 / +11.46 ns** (all-corner MET) |
+| hold (all corners) | +0.62 ns |
+| KLayout DRC / route DRC / LVS / antenna / max-cap | **0 / 0 / clean / 0 / 0** |
+| TT precheck | **PASS** (SRAM-macro layers allow-listed) |
+| USB packet-level (exact netlist, GL) | DATA1 [12 01 10 01 00 00 00 08] + CRC16 0x7711 |
+| RECEIVE thread3 loopback (exact netlist, GL) | PASS (emit+receive, recovered 0x5) |
+| rxu[0..3] + SRAM macro | structurally present in the netlist |
+| util / area | 78% / 898,916 um2 |
+
+Emitted (timed) output is unchanged -- the time base governs edge timing (USB CRC16 0x7711
+identical). WAITPIN/loop-timed widths scale with the slower fetch, so the dshot pulse-width
+decode threshold rescales 30->40 (receive mechanism correct). The 2-phase sequencer.v is
+untouched (bit-identical) so the flop fallback is unaffected.
+
+**Bottom line: the exact submitted GDS now meets EVERYTHING -- memory (SRAM holds the full
+USB packet), all-corner timing (+3.77 slow), DRC, LVS, precheck, and every protocol incl
+USB packet-level + 4-thread receive third-party/gate-level verified on its own netlist.**
