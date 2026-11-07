@@ -692,17 +692,12 @@ budget, more concurrent threads trade against replacing the per-thread flop memo
 program store.
 
 \subsection{The four-thread sign-off, and how we got to zero jitter at 50\,MHz}\label{sec:mtsignoff}
-We held every four-thread build to the same bar as the single-thread fallback --- the identical local
-LibreLane / IHP flow, the same 6\texttimes4 die, into isolated run directories so the signed-off
-single-thread result was never touched --- and we report exactly what the flow produced, including the step
-that did not work.
+Every four-thread build goes through the identical LibreLane / IHP flow at 6\texttimes4. The straightforward
+design --- four sequencers into \emph{one} shared queue with a single fire port --- routes clean but misses
+50\,MHz slow by $-3.52$\,ns, closing instead at \textbf{40\,MHz} (slow $+1.49$); it is kept as a fallback. The
+zero-jitter build closes 50\,MHz and improves the guarantee, with two changes borrowed from another field.
 
-\paragraph{First attempt: bounded-jitter, single fire port.} The straightforward four-thread SoC (four
-sequencers into \emph{one} shared queue, single fire port) routes clean at 6\texttimes4 but missed 50\,MHz
-slow by $-3.52$\,ns; it closes cleanly at \textbf{40\,MHz} (slow $+1.49$) --- a real concurrency GDS a clock
-step below. Rather than ship that, we solved it architecturally.
-
-\paragraph{The fix was architectural, and it came from another field.} Two changes, together, both close
+\paragraph{Head-sort queue + multi-apply fire.} Two changes, together, both close
 the clock \emph{and} upgrade the guarantee. First, a \emph{head-sort} queue: the hardware PIFO of Sivaraman
 et al.\ (programmable packet scheduling at line rate) keeps only the \emph{head} of each flow in the sorted
 array and the rest in per-flow FIFOs, sound whenever priority is monotone within a flow. Each TEMPO thread's
@@ -723,10 +718,9 @@ the head-sort recovered at the slow corner confirms the old 16-entry fabric, not
 On the integrated SoC, two threads whose appointments are due the same tick are observed to fire on the
 \emph{same} cycle, with \texttt{late\_steady} zero.
 
-We are careful to state the \emph{real} architectural insight, because it is more interesting (and more
-credible) than ``sorting made it faster.'' The ablation (Section~\ref{sec:baseline}) shows the global
+The real insight is worth stating precisely. The ablation (Section~\ref{sec:baseline}) shows the global
 head-sort is \emph{not} what buys the zero jitter --- it only computes a next-deadline \emph{telemetry}
-value and is off the fire path (dropping it saves another 8\%). What buys the zero jitter is that firing is
+value, off the fire path (dropping it saves another 8\%). What buys the zero jitter is that firing is
 \emph{per-thread independent}: each thread's due head is applied through its own disjoint-masked port, so
 there is no cross-thread ordering decision at fire time at all. And that advantage is bought at a real
 price, which we name rather than hide: the cheap zero-jitter design \emph{trades away dynamic queue
