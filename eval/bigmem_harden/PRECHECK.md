@@ -100,3 +100,13 @@ tt/precheck/tech_data.py, 0 allow-list entries) was run on that exact file:
 So the official precheck passes on the submitted artifact itself. Reproduce the full
 submission flow (harden + strip) with eval/bigmem_harden/make_submission_gds.sh. The strip is
 a deterministic GDS finishing step; LVS is unaffected (Magic tech reads no GDS 16/25).
+
+## FINAL: native flow output passes the unmodified precheck (no post-strip)
+
+src/user_config.json now feeds LibreLane a FILTERED macro GDS (pdk_overrides/sram/, markers
+removed; LEF/LIB unchanged). A full harden with this config produces runs/wokwi/final/gds
+NATIVELY free of (16,0)/(25,0). On that native flow artifact (stock tt/precheck/tech_data.py,
+0 allow-list entries):
+  slow +3.77, DRC 0, route-DRC 0, LVS 0, antenna 0; **unmodified precheck "Precheck passed 🎉"**.
+So the official precheck passes on the flow's own output, not a stripped copy -- the macro's
+marker layers never enter the merged GDS. LVS is unaffected (Magic tech reads no GDS 16/25).
