@@ -184,7 +184,14 @@ module tt_um_barsat_pe_chip_mt_hs_rx_bm (
           .addr({4'b0, (run ? pc[t][4:0] : load_word)}),
           .din(sh), .dout(mem_dout));
     end
-    assign instr[t] = mem_dout;
+    // Instruction pipeline register: splits the memory read-data -> decode path into two
+    // cycles (mem clock-to-Q -> instr_q, then instr_q -> decode). With the 3-phase fetch
+    // sequencer this takes the SRAM macro's slow-corner clock-to-Q out of the decode
+    // critical path (fixes slow-corner setup); emitted timing is unchanged (the time base,
+    // not the fetch rate, governs edge timing).
+    reg [31:0] instr_q;
+    always @(posedge clk) if (reset) instr_q <= 32'b0; else instr_q <= mem_dout;
+    assign instr[t] = instr_q;
     assign is_waitpin[t] = (instr[t][31:28] == 4'd6);   // WAITPIN opcode (arbiter skip)
     sequencer seq_i (
         .clock(clk), .clear(seq_clear), .instr(instr[t]),

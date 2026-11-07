@@ -11,7 +11,7 @@ ROOT="/Users/barsat/PE-Chip"; TB=ROOT+"/rtl/pe_mt_hs_rx_bm_t3_loopback_gl_tb.v"
 SRAM=ROOT+"/rtl/sram256_behav_sim.v"; FW="/tmp/t3fw/dshot7_55.hex"
 OUT="/tmp/mutbm"; os.makedirs(OUT,exist_ok=True)
 src=open(NL).read()
-ARGS=["+PROG="+FW,"+NBITS=3","+THR=30","+EXP=5"]
+ARGS=["+PROG="+FW,"+NBITS=3","+THR=40","+EXP=5"]
 pairs=[("sg13cmos5l_nand2_1","sg13cmos5l_nor2_1"),("sg13cmos5l_and2_1","sg13cmos5l_or2_1"),
        ("sg13cmos5l_a21oi_1","sg13cmos5l_o21ai_1"),("sg13cmos5l_mux2_1","sg13cmos5l_xnor2_1")]
 cands=[]

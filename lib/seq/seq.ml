@@ -11,7 +11,15 @@ let op_load = 0 and op_set = 1 and op_shift = 2 and op_setc = 3
 and op_brnz = 4 and op_brpin = 5 and op_waitpin = 6 and op_setm = 7
 and op_crc = 8   (* arithmetic coprocessor verb (CRC16-USB), off the fire path *)
 
-let create () =
+(* [fetch_phases] = cycles per instruction fetch. 2 (default) suits a 1-cycle registered
+   memory read (flop program memory). 3 suits a SRAM hard-macro whose slow-corner
+   clock-to-Q, plus one SoC-side instruction pipeline register, needs an extra wait cycle so
+   decode starts from a settled (registered) instruction -- splitting SRAM-clk->reg and
+   reg->decode into separate cycles. Emitted timing is unchanged either way: the time base,
+   not the fetch rate, governs edge timing. *)
+let create ?(fetch_phases = 2) () =
+  let exec_phase = fetch_phases - 1 in
+  let pw = if fetch_phases > 2 then 2 else 1 in
   let clock = input "clock" 1 in
   let clear = input "clear" 1 in
   let instr = input "instr" 32 in      (* fetched word from program SRAM *)
@@ -50,7 +58,7 @@ let create () =
      phase 0 presents [pc] to the SRAM and phase 1 decodes/executes the returned
      word. Correct for the real macro; the appointment timing is unchanged
      because the time base, not the fetch rate, governs edge timing. *)
-  let fetch_phase = Always.Variable.reg spec ~enable:vdd ~width:1 in
+  let fetch_phase = Always.Variable.reg spec ~enable:vdd ~width:pw in
 
   let q_write = Always.Variable.wire ~default:gnd in
   let q_delta = Always.Variable.wire ~default:(zero 16) in
@@ -102,8 +110,11 @@ let create () =
 
   Always.(compile [
     stalled <-- gnd;
-    fetch_phase <-- (~: (fetch_phase.value));
-    if_ (fetch_phase.value ==:. 1) [
+    (if fetch_phases <= 2
+     then fetch_phase <-- (~: (fetch_phase.value))
+     else fetch_phase <-- (mux2 (fetch_phase.value ==:. exec_phase)
+                                 (zero pw) (fetch_phase.value +:. 1)));
+    if_ (fetch_phase.value ==:. exec_phase) [
     if_ (opcode ==:. op_load)
       [ shifter <-- uresize operand 32
       ; pc <-- pc.value +:. 1 ]

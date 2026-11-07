@@ -12,7 +12,7 @@ project:
   top_module: tt_um_barsat_pe_chip_mt_hs_rx_bm
   source_files:
   - pe_soc_mt_hs_rx_bigmem.v
-  - sequencer.v
+  - sequencer_bm.v
   - pifo_headsort_rx.v
   - prog_mem_flop.v
   - sram256_blackbox.v

@@ -1,5 +1,5 @@
 {
-  "PL_TARGET_DENSITY_PCT": 55,
+  "PL_TARGET_DENSITY_PCT": 50,
   "CLOCK_PERIOD": 20,
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
@@ -32,7 +32,7 @@
   "DESIGN_NAME": "tt_um_barsat_pe_chip_mt_hs_rx_bm",
   "VERILOG_FILES": [
     "dir::pe_soc_mt_hs_rx_bigmem.v",
-    "dir::sequencer.v",
+    "dir::sequencer_bm.v",
     "dir::pifo_headsort_rx.v",
     "dir::prog_mem_flop.v"
   ],
