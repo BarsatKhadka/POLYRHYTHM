@@ -15,7 +15,6 @@ project:
   - sequencer_bm.v
   - pifo_headsort_rx.v
   - prog_mem_flop.v
-  - sram256_blackbox.v
 pinout:
   ui[0]: host_sck
   ui[1]: host_mosi
