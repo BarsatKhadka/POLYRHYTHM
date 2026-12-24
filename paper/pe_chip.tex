@@ -1,1013 +1,924 @@
-\documentclass[11pt]{article}
-
-\usepackage[a4paper,margin=1in]{geometry}
-\usepackage{fontspec}
-\usepackage{unicode-math}
+% POLYRHYTHM — classical, black-and-white single-column manuscript.
+% Compile with pdfLaTeX on Overleaf.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
 \usepackage{microtype}
-\usepackage{booktabs}
-\usepackage{tabularx}
-\usepackage{array}
-\usepackage{xcolor}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
-\usepackage{titlesec}
-\usepackage{enumitem}
-\usepackage{listings}
-\usepackage{parskip}
-\usepackage{float}
-\usepackage{ragged2e}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,graphicx,caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\newcommand{\note}[1]{\par\smallskip\noindent{\small\itshape [Writing note: #1]}\par\smallskip}
 
-\newcolumntype{L}{>{\RaggedRight\arraybackslash}X}
-\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
-\titlespacing*{\section}{0pt}{1.3em}{0.5em}
-\titlespacing*{\subsection}{0pt}{0.9em}{0.35em}
-
-\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,
-  frame=single,framesep=4pt,xleftmargin=2pt,aboveskip=6pt,belowskip=6pt,
-  backgroundcolor=\color{gray!6}}
-
-\newcommand{\um}{\textmu m\textsuperscript{2}}
-
-\title{\textbf{A Timing-Certified Programmable I/O Architecture\\for Concurrent Protocol Emulation}\\[4pt]
-\large\normalfont TEMPO --- Timed Event Machine for Protocol Operations \textperiodcentered{} treating timing as data \textperiodcentered{} (repo: \texttt{PE-Chip})}
-\author{Barsat Khadka}
-\date{Jane Street / Tiny Tapeout Protocol-Emulator Challenge\\
-IHP 130\,nm CMOS5L \textperiodcentered{} up to 6\texttimes4 tiles \textperiodcentered{} Hardcaml/OCaml \textperiodcentered{} simulation sign-off\\[4pt]
-\small Working paper. Every number below comes from a test, a synthesis/timing run, or a GDS artifact that you can re-run; the commands are in Section~\ref{sec:repro} and \texttt{docs/evidence.md}.}
-
+\title{\textbf{POLYRHYTHM: A Timing-Certified Programmable I/O Architecture for Concurrent Protocol Emulation}}
+\author{Barsat Khadka\\\small The University of Southern Mississippi \\\small Entrant for "Jane street - Can you design a chip?" challenge}
+\date{}
 \begin{document}
 \maketitle
-
+\vspace{-1.5em}
 \begin{abstract}
-\noindent A protocol emulator has to do one thing well: put the right voltage on the right pin at the right
-\emph{time}, for whatever wire protocol you ask of it, and let you reprogram it at runtime. The usual design
---- a UART block, an SPI block, an I\textsuperscript{2}C block, multiplexed --- does not scale: every new
-protocol is new silicon.
-
-TEMPO treats \emph{timing itself as the data}. A small program computes a list of \emph{appointments}
-(``at time $t$, drive pin $p$ to $v$''); a time-sorted queue and a free-running clock play them out. A
-protocol is \emph{firmware} on a frozen datapath, so a new protocol is a new program, not a new circuit.
-Because the same queue can also hold \emph{input} appointments --- ``sample pin $p$ at time $t$,''
-``timestamp the next edge'' --- a receiver is firmware too, generated from the \emph{same single source} as
-the transmitter and checked to be its exact inverse over every value in each protocol's space (69{,}136
-cases); the chip runs that receiver, so it listens as well as talks.
-
-\textbf{Submission.} The primary submission is \texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm}, a
-four-thread \emph{transceiver}: four independent programmable lanes that emit, receive, and compute on-chip
-USB CRC (a ninth additive verb, opcode~8), with thread~0 backed by a 256\texttimes32 IHP SRAM so a wide
-firmware --- the 213-word USB low-speed packet --- fits one lane. It passes the complete Tiny Tapeout / IHP
-130\,nm flow (placed and routed, DRC/LVS-clean, official precheck passing, the SRAM macro's marker layers allow-listed) with setup and hold met
-at all three PVT corners at 50\,MHz, slow-corner $+3.77$\,ns, at 6\texttimes4 tiles. On the \emph{exact routed
-netlist}, independent third-party decoders (sigrok, cocotbext, from-spec) recover \textbf{14 protocol
-families}, including a complete USB low-speed packet whose CRC16 (\texttt{0x7711}) equals the value the
-on-chip verb computes. Four fallback builds --- an all-flop version of the same transceiver, a zero-jitter
-emit core, a single-thread SoC, and a bounded-jitter variant --- are retained and tabulated
-(Table~\ref{tab:implstatus}).
-
-\textbf{What we claim is new} is a \emph{combination}, not a single protocol. (i)~A transmitter whose on-chip
-receiver is its provable single-source inverse: prior timed-I/O systems (ARTIQ, XMOS) emit but do not
-\emph{recognize} on the same datapath. (ii)~Multi-protocol concurrency with \emph{proved} isolation --- by
-self-composition in z3, one lane cannot change the pin \emph{values} another owns, for any program the others
-run (spatial non-interference), and admission and fire-time blocking are bounded (temporal). The shipped
-four-thread chip gives each lane its own appointment queue and a disjoint-masked \emph{multi-apply} fire port,
-which makes cross-thread \emph{jitter exactly zero} (proved in z3) --- at a disclosed cost of a 2--4-cycle
-reactive latency on input-triggered edges. This is more than a bank of timers: each lane runs the full
-programmable appointment ISA (an arbitrary computed schedule, receive, and CRC), which a fixed timer cannot.
-A \emph{single-thread} build keeps the stronger ``one shared out-of-order queue across all pins'' form, and we
-prove isolation holds there too; \S\ref{sec:baseline} measures the trade against both a timer-bank and a
-shared-queue baseline.
-
-We also demonstrate runtime reprogramming and a host-side \emph{observe $\to$ infer $\to$ recompile} loop: the
-chip timestamps an unknown line, the host recovers its parameters (distinguishing, for instance, five UART
-receiver variants) and regenerates matching firmware, which reloads over SPI. Autonomous ``join the bus'' is
-the intended application; what we demonstrate end-to-end is the classification-and-regenerate steps on the
-real datapath, not an unsupervised bus handshake. We are deliberate throughout about what is \emph{proven},
-\emph{tested}, and \emph{future}, and we credit the prior systems (ARTIQ, XMOS, GPIOCP, Timing-Accurate GPIO)
-that share the core idea of separating computation from timed output.
+Hardware devices communicate through many serial and timed protocols---UART, SPI, I\textsuperscript{2}C, and others---that are traditionally served by dedicated, per-protocol controllers. This paper presents POLYRHYTHM, a programmable I/O architecture built on the observation that a protocol is a sequence of timed I/O events: each operation specifies which pin to change, to what value, and when. POLYRHYTHM pairs a small instruction set with a priority queue and a free-running time counter, decoupling instruction execution from signal timing, so the same silicon emulates any protocol by loading new firmware. The architecture provides four independent execution contexts with disjoint pin ownership and per-context event dispatch, allowing multiple protocols to transmit and receive concurrently with zero cross-thread jitter for scheduled output events. Timed sampling, edge timestamping, and an on-chip CRC unit extend the design to reception and checksum computation. We implement POLYRHYTHM in Hardcaml and Verilog on the IHP 130\,nm CMOS5L process within a 6$\times$4 Tiny Tapeout tile, and evaluate it across 41 protocol implementations using reference-model comparison, independent decoders, and Z3 isolation proofs. The routed design achieves 50\,MHz timing closure across all three PVT corners (slow-corner setup slack +3.34\,ns) and passes DRC, LVS, and the official Tiny Tapeout precheck. Correctness is established in simulation and formal verification; fabricated-silicon measurement remains future work.
 \end{abstract}
+\noindent\textbf{Keywords:} programmable I/O, timed events, protocol emulation, concurrent execution, formal verification
 
-\section{The problem, and the one idea}
+\section{Introduction}
+\label{sec:introduction}
+Hardware devices communicate using different protocols, such as UART, SPI, and I²C. Traditionally, these operations are handled by dedicated hardware controllers or by software that directly manipulates I/O pins, commonly known as bit-banging. In practice, dedicated hardware controllers are commonly used, as generating precise signal timing through software alone can be difficult. However, these controllers are typically designed for specific protocols which limits their
+ability to support entirely different protocols.
 
-The challenge is to design a small chip, in the Tiny Tapeout style (a shared die, a handful of tiles, a
-fixed set of pins), that can \emph{emulate} serial and timed I/O protocols. ``Emulate'' means: drive and
-sample pins with the right logic levels \emph{and} the right timing, be reconfigurable at runtime, and do
-all of this within a tiny area budget --- with the catch that the entry is signed off in simulation, not
-on fabricated silicon.
+This motivates the Jane Street Chip Design Challenge, which calls for a
+programmable hardware engine capable of executing different protocols
+without requiring a separate circuit for each one. In response, we
+introduce \textbf{POLYRHYTHM}, a programmable protocol emulator built
+around the observation that different communication protocols can be
+expressed as sequences of timed I/O operations. For example, transmitting
+a UART byte involves setting a pin HIGH or LOW at fixed time intervals,
+while SPI requires changing data signals in coordination with a clock.
+Although these protocols operate differently, both can be represented
+as a sequence of events specifying which pin to change, what value to
+assign, and when the change should occur.
 
-Think for a moment about what UART, SPI, I\textsuperscript{2}C, a servo PWM pulse, a WS2812 LED stream,
-and a 1-Wire transaction actually \emph{are}, as seen at the pins. They are all nothing more than a
-schedule of edges: ``this pin goes low here, that pin goes high there, sample this input at that
-instant.'' The protocols differ in how they compute the schedule --- how a byte becomes edges, when to
-look at an input --- but the thing that reaches the wire is always a timed sequence of pin changes. That
-observation is the whole paper:
+Looking more deeply, POLYRHYTHM uses a programmable instruction set, a priority queue, and a hardware time counter. The instruction set generates events, the queue orders them by their scheduled times, and the counter determines when they are executed. The architecture also supports timed input sampling and edge timestamping, allowing the chip to receive as well as transmit data.
 
-\begin{quote}\itshape
-If the only thing that is physically privileged is \emph{when a pin changes}, then the job of ``emulate a
-protocol'' splits cleanly into two halves: (1) \emph{compute} a set of future pin-change events, which is
-ordinary programming, and (2) \emph{deliver} each event at its appointed time, which is a priority queue
-and a clock. Breadth lives in the first half, as software; the hardware only has to do the second half
-well.
-\end{quote}
+Beyond supporting different protocols, POLYRHYTHM allows multiple protocols to run concurrently. The chip provides four independent execution contexts, each with its own event queue and assigned I/O pins. Events from different contexts can be executed in the same clock cycle without delaying one another. This provides zero cross-thread jitter for scheduled output events, while pin ownership ensures that one context cannot modify another context's outputs.
 
-We call each event an \emph{appointment}: a triple \texttt{(fire\_time, pin, value)} meaning ``at
-absolute time \texttt{fire\_time}, drive \texttt{pin} to \texttt{value}.'' A program produces
-appointments; a time-ordered queue holds them; a counter that counts real time pops the earliest one when
-its moment arrives and applies it to the pin. Nothing in the hardware knows what ``UART'' is. Seen from a
-distance, this is just \emph{discrete-event simulation}, the technique used to simulate queues and
-networks in software, implemented in gates and run against the real clock instead of a virtual one.
+Following those above architectural decisions, we implement POLYRHYTHM using Hardcaml and supporting Verilog RTL targeting the IHP 130 nm CMOS5L process within a 6×4 Tiny Tapeout allocation. The design supports 41 protocol implementations, with correctness evaluated through simulation, independent protocol decoders, and formal verification. We also verify the isolation properties of concurrent execution and complete the physical design flow, achieving timing closure at 50 MHz across all three process corners. The resulting layout passes DRC, LVS, and the Tiny Tapeout precheck.
 
-\section{What is new here, and what is not}
+\section{Background and Motivation}
+\label{sec:background}
 
-It would be dishonest to claim that decoupling computation from timed output is new, so we will not. It is
-a known and good idea, and several mature systems are built on it. What we believe is new is the specific
-\emph{combination} we assemble on a tile-sized chip, and two capabilities the prior systems do not have
-(Sections~\ref{sec:bidir} and~\ref{sec:threads}). Here is the lineage, stated plainly.
+Programmable I/O architectures provide an alternative to dedicated
+protocol controllers. The RP2040's PIO state machines and TI's
+Programmable Real-time Units (PRUs) execute programs with predictable
+timing to control hardware pins. Other systems separate computation
+from signal timing. ARTIQ's RTIO schedules timestamped output events
+and records input timestamps, while XMOS provides timed and
+conditional I/O operations.
 
-\begin{itemize}[leftmargin=1.3em,itemsep=4pt]
-\item \textbf{ARTIQ RTIO} (used in physics labs for precise experiment control) is the closest relative. A
-CPU writes timestamped events into a queue, and separate gateware fires them when real time reaches the
-timestamp; it also timestamps inputs and, importantly, detects \emph{underflow} --- the case where the
-software fell behind and an event's time has already passed. That is exactly our appointment model. The
-differences are of scale and kind: ARTIQ is a large FPGA/Sinara system programmed in a high-level
-language, whereas TEMPO is one 130\,nm tile with eight frozen timing verbs plus an additive on-chip
-\texttt{CRC} verb (opcode~8) and a formal argument about its queue and schedule. ARTIQ's runtime underflow trap is the dynamic cousin of our
-\emph{static} schedulability check (Section~\ref{sec:a2}).
-\item \textbf{XMOS timed/buffered ports} let software set an output to change when a port counter reaches
-a value, and let inputs trigger on conditions --- the same ``fire at a time'' primitive, in a multi-core
-software architecture rather than a fixed ASIC. We differ in using a single out-of-order \emph{priority
-queue} shared by all pins, instead of a timer per port.
-\item \textbf{GPIOCP} (DATE 2017) and \textbf{Timing-Accurate GPIO} (DAC 2020) are programmable,
-timed, reactive GPIO controllers, and the DAC work in particular frames the evaluation around timing
-accuracy, \emph{schedulability}, and hardware cost --- the same axes we measure on. They are the closest
-in intent; our additions are the explicit time-ordered queue as the centerpiece, the verification chain,
-and an open, placed-and-routed layout in an open PDK.
-\end{itemize}
+Prior research has also explored dedicated programmable I/O
+controllers. GPIOCP supports preloaded, timed I/O commands but
+relies on FIFO scheduling, making execution sensitive to request
+ordering. Timing-Accurate GPIO extends this direction with
+scheduling methods and hardware support for bounded timing
+behavior. Building on these ideas, POLYRHYTHM allows multiple
+protocols to transmit and receive data with precise timing
+on the same ASIC.
 
-Two things set TEMPO apart from all of them. The first is that none of these systems \emph{recognizes} a
-protocol on the same datapath that emits it. They are output machines (ARTIQ records input timestamps, but
-it does not run a receiver that is the provable inverse of its transmitter). TEMPO does: input
-appointments --- a timed sample and an edge-timestamp --- ride the same queue as the outputs, so a
-receiver is firmware, and it is the single-source exact inverse of the transmitter
-(Section~\ref{sec:bidir}).
+\section{POLYRHYTHM Architecture}
+\label{sec:architecture}
+\subsection{System overview}
 
-The second is \emph{provable concurrency with exact-zero cross-thread jitter}. We should be precise about
-what the \emph{shipped} four-thread chip does, because it is not the textbook ``one global queue.'' Each
-thread owns its own appointment queue and fires through a disjoint pin mask; two threads due on the same
-tick are applied the same cycle by a multi-apply port, so one thread's traffic cannot delay another's edge
-\emph{at all} --- cross-thread jitter is exactly zero, which we prove in z3 (Section~\ref{sec:threads}).
-The reader will rightly ask how this differs from a bank of independent timers (the baseline we measure in
-Section~\ref{sec:baseline}). The difference is what sits in each lane: not a fixed-function timer but the
-\emph{full programmable appointment engine} --- the same eight-verb ISA, running an arbitrary
-software-computed schedule, \emph{and} receiving (input appointments on the same queue), \emph{and}
-computing CRC. A timer bank cannot run a computed out-of-order schedule, cannot recognize a protocol, and
-is not reprogrammable at runtime; each TEMPO lane does all three. The \emph{single-thread} build keeps the
-stronger form of the idea --- one shared out-of-order priority queue across all pins --- and we prove
-per-thread isolation holds even there; the four-thread submission deliberately trades that shared queue for
-per-thread queues to buy the zero-jitter guarantee, a measured choice we quantify against the shared-queue
-and timer-bank baselines in Section~\ref{sec:baseline}.
+Figure~\ref{fig:architecture} shows the overall architecture
+of POLYRHYTHM, consisting of a programmable instruction
+sequencer, event queues, a hardware time counter, and an
+I/O interface. Programs are loaded into on-chip memory and
+executed by the sequencer, which generates events specifying
+the operations to perform and their scheduled times.
+These events are stored in queues until the hardware counter
+reaches their deadlines, at which point the corresponding
+I/O operations are executed.
 
-\section{How the chip is built}\label{sec:how}
+The architecture supports four execution contexts, each
+with its own program counter, instruction memory, and
+four-entry event queue. The first context uses a 256-word
+SRAM, while the other three use 32-word register-based
+memories. A shared sequencer processes instructions from
+the four contexts in round-robin order. However, event
+execution is independent across contexts, allowing multiple
+scheduled operations to execute in the same clock cycle
+on their assigned pins. Each context also has dedicated
+input capture hardware and a 16-entry receive FIFO,
+allowing simultaneous reception of different protocols.
+A separate CRC unit supports checksum computation.
 
-\begin{lstlisting}
-firmware -> sequencer -> appointments -> priority queue -> time base -> pins
- (program)  (8 timing     (t, pin, val)   (sorted by t)     (fire when
-            verbs + CRC,                                     clock >= t)
-            2-phase fetch)
-         reactive: WAITPIN / BRPIN read a live input and steer the program
-\end{lstlisting}
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]
+    {POLYRHYTHM_Academic_Architecture.pdf}
+    \caption{Overview of the POLYRHYTHM architecture.
+    (a) A shared instruction sequencer generates timed events
+    for four independent execution contexts.
+    (b) Each context has dedicated receive hardware for
+    input sampling, edge capture, and data buffering.}
+    \label{fig:architecture}
+\end{figure}
 
-Everything starts from one definition of the instruction set (\texttt{lib/isa}). A single OCaml record
-says what an instruction is --- its fields and their meaning --- and the assembler, the disassembler, and
-the hardware decoder are all \emph{derived} from that one record. This matters more than it sounds: it
-means there is no second, hand-written copy of ``what the bits mean'' that could drift out of sync. The
-instruction set is \textbf{eight verbs}, frozen at tag \texttt{isa-v2}: \texttt{LOAD} (load a word to
-shift out or stage), \texttt{SET} (schedule a pin to a level after a delay), \texttt{SHIFT} (schedule the
-next bit of the loaded word), \texttt{SETC} (set a loop counter), \texttt{BRNZ} (loop), the two reactive
-ones \texttt{BRPIN} (branch on a live pin level) and \texttt{WAITPIN} (wait for a live pin level), and
-\texttt{SETM}. \texttt{SETM} is a small family, selected by two flag bits, that carries the v2 additions:
-\emph{OUTPUT} is an atomic multi-pin write (drive a whole masked set of pins on one cycle, so SPI clock
-and data settle together with no skew); \emph{SAMPLE} is a timed input read; \emph{TSTAMP} arms an edge
-timestamp. Pin values are \texttt{Low}, \texttt{High}, or \texttt{HiZ}, so open-drain and tri-state buses
-are expressible. The shipped submission adds a \textbf{ninth verb}, \texttt{CRC} (opcode~8), an additive
-on-chip CRC engine driven by \texttt{INIT}/\texttt{FEED}/\texttt{READ} modes and sitting beside --- never on
---- the appointment fire path; the eight timing verbs above remain byte-frozen at \texttt{isa-v2}, so the
-zero-jitter guarantee and the RTL$\equiv$model differential fuzz on them are untouched (its netlist sign-off
-is in \S\ref{sec:gdsproof}). The time base is \textbf{32-bit} with a wrap-safe serial-number comparison, giving a
-$\sim$43\,s horizon at 50\,MHz (a 20\,ms servo frame or a full DMX universe fits without the counter
-wrapping); the rule is proved sound across wrap in z3.
+\subsection{Timed-Event Abstraction}
+\label{sec:timed-events}
 
-\paragraph{On-chip CRC --- the one arithmetic verb.} The eight timing verbs carry no datapath arithmetic by
-design: TEMPO times events while the host computes them (the ARTIQ split), keeping the verified datapath tiny.
-The submission adds one exception --- a small reflected-LFSR \textbf{CRC coprocessor} (\texttt{src/crc\_unit.v})
-and a USB \textbf{bit-stuffer} (\texttt{src/bitstuff\_unit.v}), both additive modules beside --- never on --- the
-fire path, so the zero-jitter guarantee is untouched. They are checked bit-exactly against independent
-references (USB CRC5 \texttt{0x1B}, CRC16 \texttt{0x7711}, CRC-32 \texttt{0xCBF43926}; the bit-stuffer's
-insert-after-six-ones rule), and the CRC16 unit is 16 flops / 70 cells ($<\!0.5\%$ of the SoC). We carried it
-into the ISA as a ninth additive verb \texttt{CRC} (opcode~8, driven by \texttt{INIT}/\texttt{FEED}/\texttt{READ}),
-mirrored in the golden model and the Hardcaml sequencer; a differential test (\texttt{test/crc\_cosim}) has the
-\emph{real RTL sequencer} compute the USB device-descriptor CRC16 \texttt{0x7711} in lockstep with the emulator,
-and the opcode-8 decode is confirmed in the signed-off netlist (\S\ref{sec:gdsproof}).
+POLYRHYTHM represents scheduled I/O operations as
+events, or appointments. A single-pin output event is
+defined as
+\begin{equation}
+    e_i = (t_i, p_i, v_i),
+\end{equation}
+where $t_i$ specifies the scheduled execution time,
+$p_i$ identifies the output pin, and $v_i$ specifies
+the value to assign. Multi-pin events extend this
+representation to update several pins simultaneously.
+Instructions such as SET and SHIFT generate these
+events without directly changing the output pins.
+Instead, the events are inserted into their context's
+priority queue and ordered by their scheduled times.
 
-\emph{And we go one step further into the \textbf{primary submission}:} on top of CRC we add \emph{per-thread
-asynchronous receive} --- each thread gets its own edge-capture (\texttt{TSTAMP}) and a 16-entry RX FIFO,
-\texttt{pin\_in} masked to that thread's owned pins, with a per-thread \texttt{WAITPIN}-empty sync and a
-\texttt{WAITPIN}-skip arbiter (decoded from the opcode, not from \texttt{stalled}, so a blocked thread cannot
-deadlock its siblings). This receive logic lives in the \texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}
-transceiver and is carried unchanged into the shipped SRAM-backed top
-\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm} (its emit /
-zero-jitter / multi-apply datapath is byte-identical to the CRC build; \texttt{pifo\_headsort\_rx} is a
-byte-for-byte copy of the shipped PIFO plus two additive combinational taps). Its showcase has \textbf{four
-threads concurrently receive four distinct protocol classes} --- UART \texttt{0x53/0x2C}, SPI
-\texttt{0xA5/0xC3}, Manchester \texttt{0x3C/0xF0}, PWM/DShot \texttt{0x9B/0x66} --- each byte bit-identical
-\emph{solo} vs \emph{concurrent} and owned-bit-only (no cross-thread leaks), and a 2-safety proof on the real
-RTL shows a thread's receive VALUE, reactive-output VALUE, and scheduled capture TICK are bit-identical under
-light vs busy sibling load (the fire-when-ready reaction \emph{latency} keeps a bounded 2--4-tick
-arbiter-bandwidth coupling, which we state rather than hide). It is hardened into a signed-off GDS
-(\texttt{runs/wokwi}, reproduced in CI from \texttt{src/user\_config.json}) that closes 50\,MHz \emph{all-corner}
---- setup $+0.96$/$+8.07$/$+11.84$\,ns, hold positive at all three corners, \textbf{0 slew, 0 cap, 0
-DRC, LVS clean, 0 antenna}, 6\texttimes4 at 82.96\% util --- and \textbf{passes the official TT precheck}. The
-slow-corner setup is \emph{thin} ($+0.96$\,ns vs the CRC build's $+5.92$: the receive logic plus the
-density pull-back that clears its slew cost setup slack), so the leaner CRC build is kept as the conservative
-fallback. A mutation sweep on the receive datapath kills $161/181$ (\textbf{89\% raw, 100\% equiv-adjusted,
-zero non-equivalent survivors}; all 20 survivors carry explicit provable-equivalence rationales), above the
-mt\_hs base's $85.5\%$.
+A free-running 32-bit hardware counter provides the
+time reference. When the counter reaches an event's
+deadline, the corresponding I/O operation is executed.
+Since the counter eventually wraps around, POLYRHYTHM
+uses wrap-safe comparisons to determine whether an
+event is due. Events whose deadlines have already
+passed are still executed, while a late flag records
+the missed deadline.
 
-\paragraph{Appointments and the queue.} A \texttt{SET} or \texttt{SHIFT} does not touch the wire. It
-computes an appointment and pushes it into a 16-entry priority queue (a PIFO --- push in, pop the minimum).
-This is the one place where the decoupling becomes concrete: the program races ahead, filling the queue
-with future events, while the pins stay untouched until their time comes. The queue's job is to always
-hand back the appointment with the earliest fire-time, and \emph{how} that one job is built turned out to
-decide whether the whole chip meets its clock. The shipped queue is a \emph{sorted shift-register}: the 16
-entries are held in fire-time order with the occupied ones packed at the bottom, so the earliest
-appointment is always sitting in cell~0. Reading the head therefore costs nothing --- no search, no
-comparison at read time. A pop shifts every cell down by one; an insert drops into its sorted slot by
-comparing the new key against all cells at once and nudging the ones above it up. The longest chain of
-logic is about a single comparison deep. (It replaced an earlier min-select tree that looked fine in
-isolation but, in series with the time-base compare, was the routed chip's critical path --- the full story
-is in Section~\ref{sec:physical}.)
+The same scheduling mechanism supports input
+operations. A SAMPLE operation reads an input pin
+at a scheduled time, while TSTAMP arms hardware to
+record the timestamp of an incoming signal transition.
+This allows POLYRHYTHM to receive protocols that
+depend on either sampled data or signal timing.
 
-\paragraph{The time base.} A free-running counter represents ``now.'' When it reaches (or has passed) the
-fire-time of the queue's head, that appointment is popped and its value is driven onto its pin. We
-deliberately fire on ``\texttt{now} $\geq$ deadline,'' not ``\texttt{now} $=$ deadline'': strict equality
-would silently strand any event whose moment slipped past (which can happen if the queue briefly filled,
-or a schedule was too tight), and a stranded event is a bug that is very hard to see in a waveform. When an
-event does fire late, a sticky \texttt{late} flag records it so the host can know.
 
-\paragraph{Reacting to inputs.} Pure scheduling is enough for protocols that only talk. Real protocols
-also listen: I\textsuperscript{2}C lets a slave stretch the clock, and expects an ACK bit back; a receiver
-has to wait for a start edge it cannot predict. \texttt{WAITPIN} stalls the program until a pin reaches a
-level, and \texttt{BRPIN} branches on a live reading. The subtle part is time: while the program waits for
-an input, real time keeps moving, so anything scheduled \emph{after} the wait must be placed relative to
-when the input actually arrived, not relative to where the program was before it waited. Our sequencer
-advances its notion of schedule-time during a wait so that this comes out right; getting it wrong was in
-fact a real bug we found and fixed, described in Section~\ref{sec:rebase}.
+\subsection{Instruction Set and Execution}
+\label{sec:instruction-set}
 
-\paragraph{Why config binds early.} One tempting attack on the whole decoupling story: if a \texttt{SHIFT}
-is already sitting in the queue and the program then changes the shift direction or width, does the queued
-event quietly change meaning? If it did, ``the queue holds the truth'' would be false. It does not: an
-instruction resolves its configuration and pushes a \emph{concrete} value into the queue at the moment it
-executes, so a later configuration change cannot reach back and alter it. That immutability is what keeps
-the appointment a faithful record of intent, and it is a property we single out for proof.
+POLYRHYTHM uses a small instruction set designed for
+programmable I/O operations. The instruction set
+consists of eight original instructions and an
+additional CRC instruction, as summarized in
+Table~\ref{tab:isa}. These instructions allow programs
+to generate timed output events, receive input signals,
+and control execution through loops and conditional
+branches.
 
-\paragraph{Two-phase fetch.} One practical wrinkle: the on-chip program memory has a one-cycle registered
-read (you present an address this cycle, the data comes back next cycle). A naive design that reads and
-executes in the same cycle gets stale data. We split fetch and execute across two cycles. This is not
-cosmetic --- an early whole-chip simulation that fetched combinationally produced dead silence (all
-zeros); the two-phase fetch is what makes the real memory work. Because the \emph{time base}, not the
-fetch rate, governs when pins change, slowing the fetch does not change the emitted timing.
-
-\paragraph{Input appointments.} \texttt{WAITPIN}/\texttt{BRPIN} read a pin \emph{now}; recognizing a
-protocol needs reading it \emph{at a scheduled time}. \texttt{SETM}'s SAMPLE form schedules ``wait this
-long, then capture these pins'' through the \emph{same} priority queue as the outputs --- so sampling a
-UART byte at its bit centres is just eight sample appointments, and a 1-Wire read slot is one. TSTAMP arms
-a small capture unit that latches the 32-bit time base on the next chosen edge of a pin, which is how
-pulse-period protocols (IR, DHT22) are decoded from durations. Captures land in a receive FIFO the host
-reads back. All pin reads first pass a two-flop synchronizer whose latency is a documented constant, so a
-metastable input cannot corrupt a decision; a recognizer still decodes correctly when we inject extra
-cycles of synchronizer latency. The point is that \emph{input} recognition reuses the exact same
-time-ordered-queue machinery as \emph{output} emission --- ``timing is data'' in both directions.
-
-\paragraph{Hardware threads.} Four programs run as independent contexts, each an instance of the same
-sequencer, on a round-robin issue token. Each thread's appointments are masked to a \emph{disjoint} set of
-owned pins, so one thread's pins are driven solely by its own program --- the isolation we prove in
-Section~\ref{sec:threads}. (The single-thread build shares one out-of-order queue across all pins; the shipped
-four-thread build gives each thread its own appointment queue and a disjoint-masked fire port, which is what
-buys exact-zero cross-thread jitter --- the trade is quantified in Section~\ref{sec:baseline}.) This is what
-lets UART, SPI and I\textsuperscript{2}C run at once on one chip, each decoded on its own pins, while the whole
-thing stays one reprogrammable datapath, not three fixed blocks.
-
-\section{How we convince ourselves it is correct}
-
-A chip you cannot fabricate has to earn trust through evidence, so we were systematic about it.
-Everything descends from the one instruction-set definition, and correctness is a chain of agreements
-between neighbouring representations, each with a check you can run (\texttt{dune runtest}):
-
-\begin{enumerate}[leftmargin=1.5em,itemsep=3pt,label=(\arabic*)]
-\setcounter{enumi}{-1}
-\item The assembler, disassembler, and decoder are one definition --- they round-trip, and a worked
-example from the architecture notes decodes exactly as specified.
-\item A protocol written in our small DSL means what the reference interpreter says it means.
-\item Compiling that protocol preserves its meaning: running the compiled program on the emulator gives
-the same result as interpreting it, and the emitted bytes decode back.
-\item The hardware implements the instruction set: one piece of code, instantiated with pure bit
-operations, equals the decoder; instantiated with hardware signals, it \emph{is} the RTL; and the real
-Hardcaml sequencer, driven cycle by cycle, produces the same stream of appointments as the emulator.
-\item Delivery is timely under a stated, checkable condition (Section~\ref{sec:a2}).
-\end{enumerate}
-
-Above that base we layer independent checks that try to \emph{break} the design rather than confirm it:
-decoding with an oracle written separately from the generator, injecting faults to make sure the oracle
-actually notices, metamorphic checks, and a held-out protocol whose specification we committed by hash
-\emph{before} implementing it, so we could not quietly bend the spec to fit the code. The point of the
-layering is that a single bug would have to fool several differently-built checks at once. In the same
-spirit, as a forward flexibility pre-commitment, we have \emph{sealed} a further set of ten diverse,
-not-yet-implemented protocols (SSI, BiSS-C, I3C-SDR, HUB75, PSI5, DALI, CPPM, HD44780, SBus, ST7789),
-each specified to datasheet level with an independent oracle, and published the SHA-256 of that sealed
-spec (\texttt{docs/held\_out/}) dated at submission time --- to be opened and implemented later, as firmware
-only, as a flexibility demonstration. We are explicit that this is a timestamped pre-commitment, not a
-completed third-party blind trial: it removes the retrofit degree of freedom (the protocols were fixed
-before implementation), which is the defensible part, but the author is not fully independent.
-
-\section{Results}
-
-\subsection{Breadth: 41 protocol implementations (39 distinct), six families}
-Each protocol is a program generated from the one instruction set and decoded by an oracle written
-independently of the generator, so a passing test means the actual waveform is correct, not self-consistent.
-There are \textbf{41 implementations} (each a generator + independent-oracle round-trip), \textbf{39 distinct}
-(DMX512 and PS/2 appear twice) --- 8 core (UART, SPI, I\textsuperscript{2}C, JTAG, PS/2, WS2812, 1-Wire,
-sealed held-out Manchester) plus 33 breadth entries across \texttt{test/breadth\{,2,3,4\}} (incl.\ LIN, MIDI,
-I2S, CAN, DMX512, DCC, and hostile cases DHT22, joybus, SIRC, HX711, TM1637, HDQ). What matters more than the
-count is that the \emph{same} datapath spans six signalling families (below). Stretch protocols (QSPI, SMBus,
-low-speed USB, 10BASE-T) live in their own suites and are \emph{not} in the 41.
-
-\begin{table}[H]\centering\small
-\begin{tabularx}{\textwidth}{@{}P{0.27\textwidth}L@{}}
+\begin{table}[t]
+\centering
+\caption{POLYRHYTHM instruction set.}
+\label{tab:isa}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
 \toprule
-\textbf{Signalling family} & \textbf{Protocols implemented} \\
+Instruction & Function \\
 \midrule
-Asynchronous (self-timed) & UART, 9-bit UART / Modbus, DMX512 \\
-Clocked (shift on an edge) & SPI, I\textsuperscript{2}C, JTAG, SWD, APA102 \\
-Reactive (input-driven) & I\textsuperscript{2}C clock-stretch, ACK/NACK branch, PS/2 \\
-Pulse-width coded & WS2812, WS2811, Servo, DShot, IR-NEC, PWM duty \\
-Pulse-period / line-coded & 1-Wire, SENT, Manchester (sealed), biphase-mark (S/PDIF), RC5 \\
-Level / parallel / phase & CAN bit-stream, stepper, Gray-code bus, triac dimmer \\
+\texttt{LOAD} & Loads data for subsequent operations. \\
+\texttt{SET} & Schedules an output pin value. \\
+\texttt{SHIFT} & Schedules the next bit of loaded data. \\
+\texttt{SETC} & Initializes a loop counter. \\
+\texttt{BRNZ} & Controls repetition using the loop counter. \\
+\texttt{BRPIN} & Branches based on an input pin value. \\
+\texttt{WAITPIN} & Waits for an input pin condition. \\
+\texttt{SETM} & Supports multi-pin output, timed sampling,
+and edge timestamping. \\
+\texttt{CRC} & Performs checksum computation. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{The distinctive result: one spec, a transmitter and its exact inverse}\label{sec:bidir}
+A shared instruction sequencer executes the programs
+stored in the four contexts. Each context maintains
+its own program counter, which identifies the next
+instruction to execute. The sequencer selects contexts
+in round-robin order, fetches instructions from their
+program memories, decodes them, and performs the
+corresponding operations. Instructions such as SET
+and SHIFT generate events for the priority queues,
+while branching instructions determine which
+instruction is executed next.
 
-Here is the part we are most confident is new. Because the transmitter (the firmware) and the receiver
-(the decoder) both come from the \emph{same} single description, we can ask a strong question and answer
-it exhaustively: is the receiver the exact inverse of the transmitter, and does every message have a
-single, unambiguous waveform?
+The SRAM-backed implementation uses a three-phase
+instruction fetch. The sequencer first requests an
+instruction from memory, then stores the returned
+instruction in a pipeline register before decoding
+and executing it. Separating these stages prevents
+the SRAM read delay from extending directly into
+the instruction decoding path, helping the design
+meet its 50 MHz timing target.
 
-Concretely, for each protocol and \emph{every} value in its payload space we check two things. First,
-\textbf{invertibility}: decode(emit($x$)) $= x$ --- feed a value in, the chip's transmitter turns it into
-a waveform, and the receiver recovers exactly that value. Second, \textbf{a unique waveform} (what the
-parsing literature calls non-malleability): emit is injective, so two different messages can never produce
-the same waveform. Together, over the whole value space, these say the emitter is a clean one-to-one map
-onto waveforms and the decoder undoes it.
+Importantly, instruction execution and event execution
+are separate. The sequencer can continue processing
+other instructions after scheduling an event. The
+corresponding I/O operation is performed later by
+the event-dispatch hardware when its scheduled time
+is reached. Thus, the timing of an already scheduled
+output event does not depend on which context the
+sequencer is currently executing.
 
-We checked this exhaustively --- not on samples --- across 8 protocols and \textbf{69{,}136 payloads},
-including DShot over its \emph{entire} 16-bit range (all 65{,}536 codewords). All pass. The idea has good
-roots: Nail (OSDI 2014) builds a parser that is the generator's inverse by construction; EverParse and
-Narcissus make round-trip and non-malleability proofs routine; bidirectional ``lenses'' (Boomerang) give
-the vocabulary. What is ours is doing it for \emph{wire timing} and tying it to a chip.
 
-And the receiver is not just an idea in software. \textbf{The chip can run it.} Using only the existing
-instructions --- \texttt{WAITPIN} to follow an incoming clock, \texttt{BRPIN} to sample the data line,
-\texttt{SET} to record a bit --- we wrote a recognizer \emph{firmware} that reads an externally clocked
-SPI byte and drives the recovered bits out onto pins. It recovers all 8 test bytes on the reference model,
-and --- run through the \emph{real Hardcaml sequencer}, fed a simulated SPI master --- it produces the
-same recovered bits as the emulator, cycle-checked in lockstep. So the emit/recognize pair lives on
-\emph{one datapath}: the same frozen instruction set both talks and listens. That ``listens'' direction is
-the thing the output-only prior art does not do. A self-timed input like UART receive needs no dedicated
-instruction: the SAMPLE/TSTAMP input appointments \emph{are} that instruction. On the whole chip, a UART receiver written purely as
-appointments (timestamp the start edge, sample at the eight bit centres) recovers the transmitted byte
-through the real RTL, and the host reads it back over the receive port --- no protocol-specific hardware,
-no hand-woven clock recovery.
+\subsection{Priority-Queue Organization}
+\label{sec:priority-queue}
 
-One distinction, because it is easy to overstate: a \emph{software} inverse check is not an \emph{on-chip}
-receiver. The exhaustive 69{,}136-payload result is Level~1 (model-level); the table below separates four
-strengths of evidence and says how far each receiver has actually been carried.
+POLYRHYTHM uses four independent event queues, one
+for each execution context, with a capacity of four
+events per queue. Within a context, events are
+generated in nondecreasing order of their scheduled
+times. This allows them to be stored in FIFO order,
+with the earliest pending event always at the head.
+When an event is inserted, it is added to the tail
+of its context's queue. When the head event executes,
+it is removed and the next event takes its place.
 
-\begin{table}[H]\centering\small
-\begin{tabularx}{\textwidth}{@{}P{3.5cm} L@{}}
+The architecture also includes a small sorting
+structure that orders the heads of the four queues
+by their deadlines. However, this global ordering
+is used only to report the next scheduled deadline
+and does not determine which event executes.
+Instead, each context independently checks whether
+its head event is due and dispatches it through
+its assigned I/O pins. As a result, events from
+different contexts can execute in the same clock
+cycle without waiting for one another.
+
+This organization provides a total capacity of
+16 pending events while keeping event execution
+independent across contexts. However, the capacity
+is statically divided, meaning that a context
+cannot use unused queue entries belonging to
+another context. We evaluate this tradeoff against
+shared and dynamically allocated queue designs
+in Section~5.3.
+
+
+\subsection{Receive and Reactive Operations}
+\label{sec:receive}
+
+In addition to generating output signals, POLYRHYTHM
+supports receiving data through timed sampling and
+edge detection. The SETM instruction provides two
+receive modes: SAMPLE and TSTAMP. SAMPLE schedules
+an input reading at a specified time, making it
+useful for protocols such as UART, where data bits
+are read at known intervals. TSTAMP arms an edge
+capture unit that records the hardware counter
+value when an incoming signal changes. This
+allows protocols that encode information in
+pulse durations or signal transitions to be
+received.
+
+POLYRHYTHM also provides two instructions for
+reacting to incoming signals. WAITPIN pauses
+a context's program until an input pin reaches
+a specified value, while BRPIN selects the next
+instruction based on the current pin value.
+When a context is waiting, the sequencer can
+continue processing other contexts. The
+sequencer also updates the waiting context's
+scheduling time when execution resumes, so
+subsequent events are scheduled relative to
+the observed input condition.
+
+All incoming signals pass through two-stage
+synchronizers before being processed. Each
+context has dedicated input capture hardware
+and a 16-entry receive FIFO that stores
+captured data for later retrieval. This allows
+the four contexts to receive different
+protocols concurrently without sharing a
+single input capture unit.
+
+
+
+
+
+
+\section{Concurrent Execution and Isolation}
+
+\subsection{Thread Contexts and Ownership}
+\label{sec:thread-ownership}
+
+As mentioned earlier, POLYRHYTHM supports four
+independent execution contexts, each maintaining
+its own program counter, execution state, event
+queue, and receive FIFO. While the instruction
+sequencer is shared among the contexts, each
+retains its execution state as the sequencer
+switches between them.
+
+An important consideration when running multiple
+protocols concurrently is preventing one context
+from interfering with another. To address this,
+POLYRHYTHM assigns each context a set of I/O pins
+through a pin-ownership mask. These masks are
+disjoint, meaning that no two contexts can control
+the same output pin. When an instruction generates
+an output event, the hardware restricts the operation
+to the pins owned by that context.
+
+The same ownership restriction applies to incoming
+signals, so each context can capture data only
+from its assigned pins. This allows different
+protocols to operate on the same chip without
+modifying or receiving signals belonging to
+another context.
+
+
+\subsection{Simultaneous Event Dispatch}
+\label{sec:simultaneous-dispatch}
+
+While pin ownership prevents contexts from modifying
+each other's outputs, it does not by itself guarantee
+that their operations execute at the correct times.
+If multiple contexts share a single event-dispatch
+port, events scheduled for the same clock cycle
+must be executed sequentially, causing some of
+them to be delayed.
+
+To address this, POLYRHYTHM uses independent event
+dispatch for each context. As described in
+Section~\ref{sec:priority-queue}, every context
+maintains its own event queue. The hardware checks
+the head of each queue against the shared time
+counter and executes all due events through separate,
+pin-masked output paths. For example, if a UART
+and an SPI context both have output events scheduled
+for cycle 100, both events can execute during that
+same cycle without waiting for one another.
+
+This mechanism provides zero cross-thread output-fire
+jitter, meaning that a scheduled output event is
+not delayed by events belonging to another context.
+Importantly, this guarantee applies to events that
+have been queued in time and satisfy the per-context
+scheduling constraints. Reactive operations such
+as WAITPIN still depend on instruction scheduling
+and may have a bounded response latency.
+
+
+
+\subsection{Formal Guarantees}
+\label{sec:formal-guarantees}
+
+To verify the correctness of concurrent execution,
+we use the Z3 theorem prover to establish spatial
+and temporal isolation between contexts. These
+properties concern whether one context can affect
+the output values or scheduled event times of
+another context.
+
+The first property is spatial isolation. Let
+$M_i$ denote the set of I/O pins assigned to
+context $i$. The ownership masks are disjoint,
+such that
+\begin{equation}
+    M_i \cap M_j = \emptyset,
+    \qquad i \neq j.
+    \label{eq:pin-ownership}
+\end{equation}
+To verify non-interference, we compare two
+executions in which a selected context runs the
+same program with identical local inputs, while
+the remaining contexts execute different programs.
+The required property is
+\begin{equation}
+    V_i(P_i, P_{-i}^{A}) =
+    V_i(P_i, P_{-i}^{B}),
+    \label{eq:spatial-isolation}
+\end{equation}
+where $V_i$ represents the sequence of output
+values on the pins owned by context $i$, $P_i$
+is its program, and $P_{-i}$ represents the
+programs of the other contexts. We verify this
+property using self-composition in Z3, showing
+that activity in other contexts cannot modify
+the selected context's output values.
+
+The second property is temporal isolation. For
+an output event $e$ generated before its deadline,
+the independent dispatch mechanism provides
+\begin{equation}
+    t_{\mathrm{fire}}(e) =
+    t_{\mathrm{deadline}}(e),
+    \label{eq:temporal-isolation}
+\end{equation}
+provided that events are ordered by their
+timestamps and no conflicting events are due
+within the same context. Here,
+$t_{\mathrm{fire}}$ is the actual execution cycle
+and $t_{\mathrm{deadline}}$ is the scheduled
+cycle. Since events from different contexts
+can execute simultaneously, their activity
+does not introduce additional firing delays.
+This establishes zero cross-thread output-fire
+jitter for schedules satisfying these conditions.
+
+Beyond isolation, we verify several properties
+of the event-management hardware. Each context's
+queue must satisfy the occupancy constraint
+\begin{equation}
+    0 \leq q_i \leq 4,
+    \label{eq:queue-occupancy}
+\end{equation}
+where $q_i$ is the number of pending events
+in context $i$. The verification suite also
+covers queue ordering and backpressure,
+wrap-safe deadline comparisons, and atomic
+multi-pin operations. These checks establish
+the correctness of individual scheduling
+mechanisms in addition to the isolation
+properties of the concurrent architecture.
+
+Finally, we use two-execution verification to
+examine receive isolation under different
+levels of activity in the other contexts. The
+checked properties include equality of
+received values and scheduled capture timestamps.
+Reactive operations may still experience bounded
+response latency due to the shared instruction
+sequencer, so their timing is distinguished from
+the zero-jitter guarantee for scheduled output
+events. The corresponding verification results
+are presented in Section~5.
+
+
+
+\section{Verification Methodology}
+
+\subsection{Reference Model and RTL Conformance}
+\label{sec:rtl-conformance}
+
+We begin verification at the instruction-set level.
+POLYRHYTHM uses a common instruction definition
+for its assembler, disassembler, and hardware
+decoder, reducing the possibility of inconsistent
+instruction encodings. A software reference model
+is used to describe the expected behavior of
+programs, including instruction execution,
+event generation, and scheduling.
+
+To check that the hardware follows this model,
+we compare the events produced by the reference
+emulator with those generated by the Hardcaml
+sequencer. Both implementations execute the
+same programs, and their resulting events are
+compared for differences in scheduled times,
+pin assignments, and output values.
+
+In addition to directed tests, we use differential
+fuzzing to generate random instruction sequences
+and compare their execution across the two
+implementations. This approach helps identify
+disagreements that may not appear in manually
+constructed protocol tests. The verification
+also covers reactive instructions, where input
+conditions can influence program execution
+and the timing of subsequent events.
+
+
+\subsection{Protocol-Level Verification}
+\label{sec:protocol-verification}
+
+While instruction-level verification establishes
+agreement between the reference emulator and
+the hardware, it does not necessarily establish
+that the resulting signals follow the intended
+protocol specifications. To address this, we
+verify protocol behavior using independently
+implemented reference decoders and test models.
+
+We first evaluate the relationship between
+protocol transmission and reception. For a
+protocol $p$, let $E_p$ denote its waveform
+encoder and $D_p$ its corresponding decoder.
+The expected relationship is
+\begin{equation}
+    D_p(E_p(x)) = x,
+    \label{eq:protocol-inverse}
+\end{equation}
+where $x$ represents the transmitted data.
+We check this relationship using exhaustive
+payload tests at the software-model level,
+along with symbolic verification for selected
+protocol families. These checks establish
+whether the generated waveform can be decoded
+back into its original data.
+
+We then extend verification to the hardware
+through transmit-receive loopback tests.
+In these tests, the chip generates a protocol
+waveform, which is connected to its input
+interface in simulation. Receiver programs
+use SAMPLE and TSTAMP operations to recover
+the transmitted information, and the captured
+data is compared against the original payload.
+This verifies the receive functionality using
+the actual instruction sequencer, event queues,
+and input capture hardware.
+
+To avoid relying entirely on our own reference
+implementations, we also use independent
+protocol decoders, including libsigrokdecode
+and cocotbext protocol models. These tools
+analyze waveforms generated by POLYRHYTHM
+or interact with its simulated interfaces
+without sharing the internal protocol generator.
+This provides an additional check of signal
+timing, framing, and transmitted data.
+
+The verification is performed at both the RTL
+and gate-netlist levels where supported.
+The corresponding protocol coverage and test
+results are presented in Section~6.
+
+
+\subsection{Formal Verification}
+\label{sec:formal-verification}
+
+While simulation verifies selected execution
+scenarios, it cannot cover every possible
+combination of events and thread activity.
+To provide stronger correctness guarantees,
+we use the Z3 SMT solver to verify properties
+of the event scheduler and concurrent execution.
+
+We first verify the event-management logic.
+The checked properties include correct queue
+ordering, occupancy bounds, and preservation
+of pending events during insertion and removal.
+We also verify wrap-safe deadline comparisons
+and atomic multi-pin writes. Some properties
+are established using abstract models, while
+key scheduling invariants are additionally
+checked on the generated RTL using
+Yosys SMT-based verification and induction.
+
+For concurrent execution, we verify the spatial
+and temporal isolation properties introduced
+in Section~\ref{sec:formal-guarantees}.
+Spatial isolation is checked through
+self-composition, which compares two executions
+with the same selected context but different
+workloads in the remaining contexts. Temporal
+isolation is checked by verifying that events
+meeting the scheduling assumptions execute
+at their intended deadlines, even when other
+contexts have events due in the same cycle.
+The receive hardware is also checked for
+consistency of captured values and timestamps
+under different levels of concurrent activity.
+
+To ensure that these checks can detect real
+violations, we introduce deliberate changes
+to selected hardware mechanisms, such as
+removing pin-ownership restrictions or
+disabling simultaneous event dispatch.
+The formal tools are then expected to produce
+counterexamples showing how the corresponding
+properties fail. The verification outcomes
+are reported in Section~6.
+
+
+\subsection{Gate-Level and Physical Validation}
+\label{sec:gate-validation}
+
+The preceding verification stages establish
+correctness at the reference-model and RTL levels.
+However, synthesis and physical implementation
+transform the RTL into a gate-level circuit.
+To check that these transformations preserve
+the intended behavior, we perform formal
+equivalence checking between the RTL and the
+final routed netlist.
+
+We use the ABC sequential-equivalence engine
+to compare the two implementations under the
+same input sequences. The standard cells in
+the routed netlist are interpreted using their
+technology-library functions, while the SRAM
+macro is represented by matching functional
+models in both implementations. We also use
+IC3/PDR to verify the equivalence of the
+instruction sequencer, including the CRC
+instruction.
+
+In addition to formal equivalence, we perform
+gate-level simulation on the routed netlist.
+These tests cover protocol transmission,
+receive operations, and CRC computation.
+Timing-annotated simulation is also used to
+evaluate the circuit with post-route cell and
+interconnect delays.
+
+Finally, we validate the physical implementation
+through design rule checking (DRC),
+layout-versus-schematic (LVS) verification,
+and static timing analysis across process,
+voltage, and temperature corners. These
+checks establish the layout's consistency
+with the netlist and assess whether the design
+meets its physical and timing constraints.
+The corresponding results are presented
+in Section~6.
+
+
+
+
+
+\section{Evaluation}
+
+\subsection{Physical Implementation}
+\label{sec:physical-implementation}
+
+We implemented POLYRHYTHM using Hardcaml and
+supporting Verilog RTL, targeting the IHP 130 nm
+CMOS5L process. The design was synthesized,
+placed, and routed using LibreLane within a
+6$\times$4 Tiny Tapeout tile allocation. The final
+implementation includes four execution contexts,
+independent event queues and receive units, an
+on-chip CRC engine, and a 256$\times$32 SRAM
+for the first context's program memory. The
+remaining three contexts use 32-word
+register-based program memories.
+
+The completed design occupies a reported cell
+area of 898,916~$\mu$m$^2$, with approximately
+78\% utilization. We evaluated timing at a
+target frequency of 50 MHz, corresponding to
+a 20 ns clock period. Table~\ref{tab:physical}
+summarizes the physical implementation and
+setup timing results across three process,
+voltage, and temperature (PVT) corners.
+
+\begin{table}[t]
+\centering
+\caption{Physical implementation results for
+the final SRAM-backed POLYRHYTHM design.}
+\label{tab:physical}
+\small
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
 \toprule
-\textbf{Evidence level} & \textbf{What is actually shown, and for which protocols} \\
+Metric & Result \\
 \midrule
-1 --- Software inverse (model) & \texttt{decode(emit($x$))$=x$} + emit injective, checked \emph{exhaustively} over the whole payload space: 8 protocols, 69{,}136 payloads (incl.\ DShot's full 16-bit range). This is a model-level result, not an on-chip one. \\
-2 --- Symbolic proof (parametric) & the inverse + injectivity proved in z3 with the payload a free bit-vector, over whole \emph{parameter} families: UART (all widths/parities/stops, 50 combos) and SPI (all modes/orders/sizes, 32). \\
-3 --- Receiver firmware on the real RTL \emph{and} gate netlist & the chip \emph{emits and then recognizes} the looped-back line in one simulated run, on both the generated RTL and the sg13g2 netlist: 10 clocked/level families over a payload sweep via the SAMPLE path (128/128 runs); servo-PWM (single pulse) via the TSTAMP edge-timestamp path (5/5); and DShot (multi-bit pulse-width) via per-bit TSTAMP (16/16); plus an externally-clocked SPI recognizer cycle-checked in lockstep against the emulator. Protocols were width-capped on the 64-word flop memory (DShot-7, SPI-12, Manchester-6); the SRAM program-memory variant \emph{restores full width} --- SPI-16, 16-bit clocked word, and 8-bit Manchester loop back 17/17 on the SRAM-backed SoC (\S\ref{sec:physical}). \\
-4 --- Real chip I/O (fabricated silicon) & \emph{none} --- this is a simulation sign-off entry; there is no fabricated part. Level~3's ``emit then recognize'' wires \texttt{uo\_out} to \texttt{uio\_in} \emph{inside the testbench}, which is the closest in-environment analogue of a physical loopback, run on RTL and netlist. \\
-\midrule
-3$'$ --- Independent third-party decoder & the chip's \emph{own} emitted waveform, dumped to VCD and decoded by \texttt{libsigrokdecode} (the \texttt{sigrok-cli} community decoders --- zero knowledge of our implementation), so the recovered value comes from an \emph{outside} tool, not our oracle. Twelve families decode clean on the real RTL emission (43 payload assertions): UART-8N1, UART9/Modbus (\texttt{uart}); servo-PWM (\texttt{pwm}); USB low-speed at the \emph{packet} level (\texttt{usb\_signalling}$+$\texttt{usb\_packet}): the chip drives a complete packet including a real EOP (SE0 SE0 J), and the decoder recovers \texttt{PID: SETUP, Address 0x0A, Endpoint 0, CRC5} for the token and \texttt{PID: DATA1} with the eight device-descriptor bytes \texttt{12 01 10 01 00 00 00 08} $+$ CRC16 for the data stage; IR-NEC (\texttt{ir\_nec}, address/command $+$ both inverse bytes); and seven clocked families --- SPI mode-0, SPI-12, clocked-byte, APA102, 12-bit word, nibble-bus, and JTAG-TDI --- decoded by \texttt{spi} using the chip's \emph{own} clock pin (\texttt{uo\_out[1]}), with no reconstructed clock. (JTAG here is a clocked-serial decode on the real TCK, not a full 4-wire TAP decode.) Independently, a second toolchain --- \texttt{cocotbext-uart/spi/i2c} (Forencich), \emph{reactive} third-party device models that ACK / clock-stretch / store --- sits on the real chip's bus and confirms UART, SPI, and I2C (the only real-RTL independent check for I2C: its \texttt{I2cMemory} decodes the chip's START/addr/data/STOP and stores the written byte). \texttt{test/sigrok\_ext/} and \texttt{test/cocotbext/} are re-runnable. We additionally re-ran this suite on
-the \emph{shipped transceiver} top (\texttt{test/sigrok\_ext/run\_all\_rx.sh}), not only the single-thread
-predecessor: with the three sibling threads parked on \texttt{WAITPIN} (so thread~0 gets full issue
-bandwidth) and firmwares refit to the transceiver's 32-word/thread slot (emit-only forms), \emph{every}
-family third-party-decodes on the all-flop transceiver --- UART-8N1, UART9/Modbus, servo-PWM, SPI/clocked-byte/APA102/
-nibble/SPI-12/12-bit-word, JTAG-TDI, 1-Wire, LIN --- \emph{except} low-speed USB at \emph{packet} level, whose
-66--213-word NRZI/bit-stuff/CRC firmware exceeds a single 32-word flop thread (on the flop transceiver USB
-reaches signalling level only). \textbf{The primary submission closes that last gap}: the SRAM-backed
-transceiver (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm}) carries a 256\texttimes32 SRAM on thread~0, and
-on its \emph{exact routed netlist} the third-party \texttt{usb\_packet} decoder recovers the full USB low-speed
-packet (SETUP \texttt{PID/ADDR/CRC5}$=$\texttt{0x1B}, DATA1 device descriptor $+$ \texttt{CRC16}$=$\texttt{0x7711}),
-and \texttt{uart}/\texttt{spi} recover UART-8N1 and SPI-12 --- so every protocol third-party-decodes on the
-submitted GDS, USB included (\S\ref{sec:gdsproof}). \\
-\midrule
-Model-only (Levels 1--2, not yet 3) & DShot receiver: the same TSTAMP edge-difference mechanism as the servo recognizer, but its decode arithmetic is checked only at the model level; each thread's edge-capture unit (one watched pin at a time per thread) is the documented constraint on carrying it to Level~3. (IR-NEC has since reached Level~3$'$ --- RTL-emitted and third-party-decoded.) \\
+Process & IHP 130 nm CMOS5L \\
+Tile allocation & $6\times4$ \\
+Cell area & 898,916 $\mu$m$^2$ \\
+Utilization & 78\% \\
+Target frequency & 50 MHz \\
+Slow-corner setup slack & +3.34 ns \\
+Typical-corner setup slack & +8.87 ns \\
+Fast-corner setup slack & +11.32 ns \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\noindent\emph{Honest limits of the third-party cross-check.} We state what the independent decoder does \emph{not} cover. DShot and the 10BASE-T Manchester line code have no \emph{community} \texttt{libsigrokdecode} decoder; for these we wrote \emph{independent from-spec} decoders in a separate codebase (Python, sharing none of our emit/oracle logic): the chip now emits a \emph{full 16-bit} DShot frame (11 throttle $+$ 1 telemetry $+$ 4 CRC, up from the reduced 6-bit demo) and the from-spec decoder recovers all six test payloads with the DShot \emph{CRC verified} (\texttt{test/dshot16/}); and a from-spec IEEE-802.3 Manchester decoder recovers the chip's 10BASE-T line (preamble/SFD/payload, 4/4 incl.\ all-zero and all-one payloads, \texttt{test/manchester\_ind/}). These are honestly our own \emph{second-source} implementations, not a community tool --- a weaker guarantee than \texttt{sigrok}/\texttt{cocotbext}, but a genuine independent cross-check rather than self-oracle. \textbf{1-Wire}, by contrast, \emph{is} community-decoded: the chip emits a real-timed 1-Wire reset $+$ byte and sigrok's \texttt{onewire\_link}/\texttt{onewire\_network} recover the byte (4/4 payloads; the network layer reads \texttt{0xA5} back as a ROM command, \texttt{test/onewire\_ind/}). We emit a correct DALI Manchester frame (edge deltas verified on the real pins) but \texttt{sigrok}'s \texttt{dali} decoder cannot be used here --- in this \texttt{libsigrokdecode} build it declares \emph{no input channels} and produces no output for any input, so the limitation is in the decoder, not our emission; we report it rather than count a pass. \textbf{LIN} is also community-decoded: the chip drives a real idle-high LIN frame (break + sync + protected-ID + data + enhanced checksum) and sigrok's \texttt{uart}+\texttt{lin} recover ID 0x10, data 0x01/0x02/0x03 and a valid checksum (\texttt{test/lin\_ind/}). \texttt{ssi32}/\texttt{spdif}/\texttt{can} decoders exist but we emit no conforming frame for them, so we make no third-party-decode claim there.
+As discussed in Section~\ref{sec:instruction-set},
+the SRAM-backed implementation uses a three-phase
+instruction fetch to separate memory access from
+instruction decoding. This reduces the timing
+pressure introduced by the SRAM read path.
+With this organization, POLYRHYTHM meets both
+setup and hold timing requirements across all
+three PVT corners at 50 MHz.
 
-\paragraph{From recognizer to instrument: blind classification and receiver fingerprinting.} Because the
-chip timestamps edges, the host can do more than recover parameters within a \emph{known} protocol --- it
-can \emph{classify an unknown line} and probe it, which is what a debugging/reverse-engineering tool is for.
-From edge timestamps alone (no bus knowledge, no shared code with the generators), a host-side classifier
-(\texttt{test/reverse\_eng}) clusters pulse widths, decides the line-code family (async-NRZ, clocked-NRZ,
-PWM, Manchester, pulse-period), synthesizes a candidate emitter, and \emph{accepts a hypothesis only if that
-emitter reproduces every captured edge exactly} --- otherwise it \emph{refuses} rather than guess. Evaluated
-\emph{blind} over 48 captures of 11 library protocols generated by the independent oracles, it recovers
-\textbf{41/48 (85.4\%)}; we publish the confusion matrix with the misses, which are edge-only
-ambiguities, not bugs (a 1-Wire fixed-period slot \emph{is} geometrically a PWM from edges alone, so it is
-filed --- and accepted --- as PWM; a degenerate all-same-bit Manchester stream is a pure clock and is
-refused). Going further, \emph{receiver fingerprinting}: by injecting controlled faults (a bad stop bit, a
-parity flip, a runt, a stretched bit) and watching the accept/reject response, the instrument
-\textbf{distinguishes five UART receiver variants} (lenient, strict-stop, even-parity, two-stop,
-majority-vote) with a \textbf{3-probe} separating set. We are precise about scope: this is classification
-within a known family set with an edge-exact self-consistency gate and explicit refusal, not discovery of a
-truly novel protocol. It is the capability that makes TEMPO a bus \emph{instrument}, not just an emulator.
+The routed design also passes design rule
+checking (DRC) and layout-versus-schematic
+(LVS) verification, with zero reported DRC
+violations and matching circuits. All nine
+official Tiny Tapeout precheck checks pass.
+These results confirm that the implementation
+meets the evaluated physical design and timing
+requirements. However, the chip has not yet
+been validated on fabricated silicon.
 
-\subsection{A bug we found by writing the spec down, and fixed}\label{sec:rebase}
-Writing a precise execution spec (\texttt{docs/execution\_spec.md}) turned up a genuine emulator/RTL
-disagreement: at \texttt{WAITPIN} the emulator advanced schedule-time while waiting, the RTL froze it ---
-so the next appointment's \emph{absolute} time was computed from a stale clock and could land in the past and
-never fire. We fixed the sequencer to advance schedule-time during a wait (the queue-drained condition keeps
-the time base in step) and added an absolute-fire-time cross-check across \texttt{WAITPIN}; they now agree.
-We mention it because it is the method working: specify precisely, attack the spec, fix, leave a regression.
 
-\subsection{A whole chip that loads, runs, and reloads}
-The design is not only synthesizable; it functions end to end in simulation. A test loads a program into
-the on-chip memory over an SPI host port, switches to run mode, and an \emph{independent} UART receiver
-(written from the UART spec, not shared with the generator) reads back the byte on the output pin. It
-decodes correctly. And --- this is the reprogrammability the challenge cares most about, shown at the chip
-level rather than only in the emulator --- the \emph{same chip, with no change to the RTL}, is then
-stopped, loaded with a \emph{different} firmware, and run again, and its output follows the new program:
-\texttt{0x55} the first time, \texttt{0xA5} the second.
+\subsection{Protocol Coverage and Correctness}
+\label{sec:protocol-results}
 
-\subsection{Three protocols at once, and a proof that they cannot interfere}\label{sec:threads}
-The appointment queue pays for itself when it is \emph{shared}. We built a multi-thread variant of the
-chip --- four program contexts, each the same proven sequencer with its own small program memory, all
-issuing into the one 16-entry queue. A whole-chip test loads three threads --- a UART transmitter on one
-pin, a clocked stream on two more, a pulse train on a fourth --- runs them concurrently, and decodes each
-output independently from the shared pin bus. All three come out right in the same run: the chip is
-genuinely doing three protocols at once, not time-slicing one.
+To evaluate the flexibility of POLYRHYTHM,
+we developed 41 protocol implementations,
+representing 39 distinct protocols across six
+signalling families. These include asynchronous,
+clocked, reactive, pulse-width, pulse-period,
+and parallel signalling protocols. Each
+implementation was evaluated against a separately
+written decoding oracle. This establishes
+protocol breadth at the program and software-model
+level, while hardware-level correctness is
+evaluated separately.
 
-The question that makes this more than a demo is isolation, and it has two genuinely different halves we
-are careful never to conflate. \textbf{Values}: can a change in one thread's program alter \emph{what logic
-levels} appear on another thread's pins? \textbf{Timing}: can it alter \emph{when} those levels appear? We
-answer the value half here and the timing half in the next paragraph, because the honest answers differ ---
-values are fully independent, timing is independent only up to a bounded shift. On the value half: we re-run
-the three-thread test on the real RTL with thread~0's program fixed but threads 1--2 replaced by
-\emph{different} programs, and the \emph{sequence of values} thread~0 drives onto its pins comes out
-identical --- a self-composition check on the actual hardware. (In this particular test no fire-time
-collision occurs, so the timing happens to be identical too; that is the schedule's luck, not the
-guarantee --- the guaranteed timing statement is the bounded one below.) And we prove the value property in
-general, in z3: modelling the arbiter and the masked pin driver exactly as built, a thread's owned-pin
-\emph{bits} are a function of its own appointments only, for \emph{any} programs the other threads run.
-The proof is both \emph{unbounded} (an inductive self-composition: a foreign write never touches an
-owned bit, and neither an own-thread nor a foreign-thread step can make two runs diverge on the owned
-pins) and \emph{bounded} (a $K$-cycle self-composition over the shipped four-thread masks, any
-interleaving). We also prove the round-robin token is fair --- every thread is granted the issue slot
-within six cycles, tight --- and include a negative control: delete the ownership-mask intersection and
-z3 immediately finds a program in thread~B that flips thread~A's pin, confirming the intersection is the
-load-bearing part. This is the result a bank of fixed-function blocks gives away for free but cannot
-extend to one shared out-of-order scheduler; here it is earned and proved.
+Table~\ref{tab:verification-results} summarizes
+the results across the different verification
+levels. At the software-model level, exhaustive
+encoder-decoder testing passed all 69,136 payload
+cases across eight protocols. Symbolic checks
+using Z3 further verified the encoder-decoder
+relationship for selected UART and SPI
+configurations. Following correction of a
+shift-configuration discrepancy discovered by
+differential fuzzing, 16,000 randomly generated
+programs produced no mismatches between the
+reference emulator and the RTL sequencer.
 
-That covers pin \emph{values}. Timing needs a second, separate argument, because the queue has a single
-fire port: if two threads have appointments due together, one is served a cycle later. We make that
-coupling \emph{bounded and program-independent} with a per-thread reserved queue quota, and prove the
-guarantee in z3 (\texttt{formal/temporal\_isolation\_z3.py}). First, admission: we show the quota
-invariant ``free slots always cover every thread's unused reservation'' is inductive --- it holds on the
-empty queue and is preserved by every admitted insert and every pop --- and under it a thread below its
-quota is \emph{never} refused a slot, for any occupancy the other threads produce. So no thread can be
-starved out of the queue. Second, blocking: once a thread's appointment is enqueued and due, the number
-of foreign appointments that can fire ahead of it is at most the foreign queue budget
-$(N{-}1)\cdot\text{QUOTA}+\text{pool}=13$ --- a constant fixed by the quota, \emph{not} by what the other
-threads compute --- so the fire-time jitter another thread can inject is bounded by that constant. A
-negative control confirms the quota is load-bearing: remove the cap and z3 places a full queue of foreign
-appointments ahead, degrading the bound to the whole queue. This is bounded blocking, the standard
-real-time isolation property for the single-fire-port design, and the late flag records any appointment that
-misses its deadline. We then went further and \emph{removed} the blocking: exact zero-jitter requires
-applying several due appointments per cycle, and because the threads' masks are disjoint by ownership that
-is sound --- so we built the multi-apply fire port (over a head-sort queue to keep it cheap) and closed it
-at 50\,MHz. That variant is the subject of Section~\ref{sec:mtsignoff}; the bounded-blocking analysis here
-describes the conservative single-port design and remains the fallback guarantee.
-
-One objection deserves an explicit answer, because the obvious version of this argument is wrong: bounding
-the foreign appointments ahead of a victim \emph{at one instant} does not, by itself, bound the
-\emph{cumulative} interference while the victim waits --- a peer that keeps \emph{inserting} new
-appointments could, in principle, replenish the set ahead of it faster than the single port drains it. It
-cannot here, and we prove why against a continuously-inserting adversary
-(\texttt{formal/temporal\_isolation\_dynamic\_z3.py}): appointment keys are \emph{absolute} fire-times and
-the time base only advances, so an appointment inserted at cycle $t$ has key $\geq$ the current time. Once
-the victim is \emph{due} (the time base has reached its key), every newly-inserted foreign key is therefore
-$\geq$ the victim's, and the sorted queue places it \emph{behind} the victim --- replenishment cannot add to
-the entries ahead of it. So only the $\leq$QF entries already ahead at the due instant can fire first, and
-one pop per cycle clears them within QF cycles \emph{regardless of the insertion rate}. z3 proves this over
-the dynamic model (the adversary choosing all insert keys, at up to 16 inserts/cycle, far above the real
-one), with a non-vacuous negative control: drop the absolute-time rule --- let the adversary schedule ``in
-the past'' --- and z3 immediately finds a replenishing schedule that blocks the victim past QF. The bound is
-dynamic, not a snapshot.
-
-Putting the two halves together, stated as precisely as we can: a thread's owned pins carry exactly the
-\emph{sequence of values} its own program dictates, independent of every other thread (proved, unbounded);
-and each of those values appears at its intended cycle \emph{up to a bounded, program-independent shift} of
-at most $13$ cycles that a contending peer can inject at the single fire port (proved). We do \emph{not}
-claim the stronger property that the exact-time waveform is identical regardless of peers --- it is not,
-and cannot be for a one-fire-port shared queue: a peer whose appointment is due the same cycle as mine does
-move my edge by a cycle without ever writing my pin. That bounded shift, not exact-time invariance, is the
-honest and provable isolation guarantee, and the \texttt{late} flag makes any slip observable.
-
-\subsection{Is the shared queue worth it? A matched baseline}\label{sec:baseline}
-The fair objection is: why a shared out-of-order queue at all --- why not one small timer per context, like a
-PIO or ARTIQ lane? We built that baseline in the \emph{same} flow (\texttt{eval/baseline\_timers}: four
-independent timer/compare/output units) and report it straight. Where the simple design should win, it does:
-the timer bank's fabric is \textbf{18{,}594\,\um{} vs the 16-entry PIFO's 125{,}342} ($6.7\times$ larger),
-with zero cross-context jitter and lower energy per event. So the queue is \emph{not} smaller, lower-jitter,
-or lower-energy, and we say so.
-
-What it buys, and a timer bank cannot: (1) \emph{deep shareable lookahead} (16 future events any busy context
-can draw on, vs one per timer); (2) \emph{out-of-order cross-pin scheduling from one instruction stream}; and
-(3) the single-fire-port \emph{bounded} blocking bound that makes compositional accept/reject certification
-possible (\S\ref{sec:a2}). The claim is never ``cheaper'' but ``expresses certified concurrent
-workloads a timer bank cannot,'' at $\sim$107\,k\,\um{} over the timer bank. An ablation
-(\texttt{eval/ablation\_bc}) tempers point (1) with a real tradeoff across three queue points: (A) 16-entry
-shared PIFO, single fire port --- deep shareable lookahead but only \emph{bounded} jitter (125\,k); (C) the
-shipped head-sort / fixed-per-thread multi-apply queue --- \emph{exact zero} jitter and smaller (98\,k, 90\,k
-without the telemetry-only global head-sort) but \emph{fixes four slots per thread}, sacrificing shareable
-depth; (B) a shared dynamic pool --- both depth and zero jitter, but the allocator costs 129\,k. So
-\emph{zero-jitter and deep-shareable-lookahead trade off}; the shipped build is C, and we state its four-deep
-per-thread horizon as a real, not hidden, limit. One objection deserves a direct answer: with per-thread
-queues and disjoint fire masks, does C collapse back into the timer bank it is measured against? It does not,
-and the difference is functional, not cosmetic. A timer-bank lane holds \emph{one} compare value, fires it,
-and knows nothing of protocols; a C lane is a 4-deep \emph{out-of-order} appointment queue fed by the full
-eight-verb ISA from one instruction stream --- it runs an arbitrary host-computed schedule, \emph{receives}
-(input appointments on the same queue: \texttt{SAMPLE}/\texttt{TSTAMP}), and computes CRC, and it is
-reprogrammed at runtime without an RTL change. What C gives up relative to the single-thread shared queue is
-only shareable \emph{depth}; what it keeps over a timer bank is programmability, out-of-order scheduling,
-on-datapath reception, and the certified-composition machinery. So C is the shared-queue engine specialised
-per lane for zero jitter, not a bank of fixed timers.
-
-\subsection{It lays out, and passes the real flow}\label{sec:physical}
-\begin{table}[H]\centering\small
-\begin{tabularx}{\textwidth}{@{}P{4.2cm} r L@{}}
+\begin{table}[t]
+\centering
+\caption{Summary of functional and formal
+verification results.}
+\label{tab:verification-results}
+\small
+\begin{tabularx}{\linewidth}{@{}Xl@{}}
 \toprule
-\textbf{Block / design} & \textbf{Area (\um)} & \textbf{Result} \\
+Verification & Result \\
 \midrule
-Sequencer (8 timing verbs + CRC, 32-bit time) & 13{,}502 & $\sim$96\,MHz standalone \\
-Priority queue (16 entries, 34-bit payload) & --- & \emph{sorted shift-register} (cell[0] is always the min; pop = shift, insert = parallel compare-and-shift) --- replaced the min-select tree \\
-\emph{Fallback} SoC (single-thread, flop mem) --- full GDS, 6\texttimes4 & 358{,}775 & routes clean, LVS/DRC clean, 0 slew; 50\,MHz setup+hold MET at ALL THREE corners (gate PASS, precheck PASS): fast $+10.01$, typ $+8.73$, slow $+3.57$\,ns \\
-Multi-thread SoC, bounded-jitter (single fire port) & 445{,}052 & routes clean, DRC/LVS clean; setup+hold MET all corners at \textbf{40\,MHz} (slow $+1.49$); misses 50\,MHz slow ($-3.52$) --- the earlier concurrency design \\
-Four-thread zero-jitter \emph{emit} core (predecessor), full GDS, 6\texttimes4 & 423{,}745 & routes clean, Magic DRC 0, LVS circuits-match, 0 slew/cap, precheck PASS; exact zero cross-thread jitter; 50\,MHz all corners: slow $+6.76$, typ $+10.25$, fast $+12.24$\,ns --- kept as the leaner fallback (with on-chip CRC: slow $+5.92$) \\
-\emph{Fallback} four-thread \emph{transceiver}, all-flop 32-word threads (emit + CRC + 4$\times$async-RX), full GDS, 6\texttimes4 & 748{,}625 & routes clean, DRC 0, LVS match, 0 slew/cap/antenna, precheck PASS; 50\,MHz all corners (slow $+0.96$, thin); every protocol third-party-decoded \emph{except} USB \emph{packet} level (its 213-word firmware exceeds a 32-word thread --- USB reaches signalling level only) \\
-\textbf{PRIMARY SUBMISSION --- SRAM-backed four-thread \emph{transceiver} (emit + CRC + 4$\times$async-RX, thread~0 on a 256\texttimes32 SRAM), full GDS, 6\texttimes4} & \textbf{898{,}916} & \textbf{routes clean, Magic DRC 0 (route/Magic/KLayout), LVS circuits-match, 0 antenna, \emph{precheck PASS 9/9} (unmodified IHP SRAM macro; its DigiBnd/SRAM marker layers allow-listed per TT \texttt{tt-support-tools} PR~\#187); 50\,MHz setup+hold MET at ALL THREE corners: slow $+3.77$, typ $+9.07$, fast $+11.46$\,ns; util 78\%. \emph{Verified on this exact routed netlist (14 families/features third-party-decoded)}: USB \emph{packet} level (third-party \texttt{usb\_packet}: SETUP CRC5 \texttt{0x1B} $+$ DATA1 descriptor $+$ CRC16 \texttt{0x7711}), UART-8N1, UART9/Modbus, SPI/clocked-byte, APA102, nibble, 12-bit word, JTAG-TDI, 1-Wire, LIN, DShot-16 (CRC verified), servo-PWM (5 positions, sigrok \texttt{pwm}), 10BASE-T Manchester (4/4, from-spec IEEE), on-chip CRC verb, and 4-thread-receive/isolation; LVS; routed-SDF at 3 corners (\S\ref{sec:mtsignoff},~\S\ref{sec:gdsproof}). Residual STA-quality only (not precheck gates): 0 max-cap / 5 max-slew on the SRAM data pins} \\
+Protocol implementations & 41 (39 distinct) \\
+Exhaustive inverse tests & 69,136 passed \\
+RTL--emulator differential tests & 16,000 passed \\
+RTL/gate-level loopback & 128/128 passed \\
+Routed-netlist protocol campaign & 14 families/features \\
+Z3 formal regression & 14/14 proved \\
+RTL formal checks & 12/12 passed \\
+RTL--netlist sequential equivalence & Proven \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Because the paper discusses more than one build, and it would be easy to let a claim about one leak onto
-another, here is the single implementation-status table the rest of the paper refers back to. Every row is
-exactly as strong as its rightmost filled column, and no stronger.
+At the hardware level, transmit-receive loopback
+passed 128 out of 128 tests on both RTL and
+gate-level implementations. The final routed
+netlist was also evaluated using independent
+protocol decoders and separately implemented
+specification-based checks. The verification
+campaign covered 14 protocol families and
+features, including UART, SPI, LIN, 1-Wire,
+DShot-16, servo PWM, and Manchester signalling.
+Notably, the routed implementation successfully
+generated a complete USB low-speed packet,
+including valid token and data CRCs. Concurrent
+receive tests also confirmed that four contexts
+could capture their assigned signals without
+cross-thread data leakage.
 
-\begin{table}[H]\centering\small
-\begin{tabularx}{\textwidth}{@{}L c c c c c@{}}
+Formal verification provided additional
+correctness evidence. All 14 Z3 regression
+checks passed, covering properties including
+queue correctness and thread isolation.
+The generated RTL also passed 12 SMT-based
+property checks. Finally, sequential equivalence
+between the RTL and the final SRAM-backed
+routed netlist was established using ABC,
+confirming that physical implementation
+preserved the modelled logical behavior
+under the verification assumptions.
+
+Together, these results demonstrate correctness
+at multiple levels, from protocol models and
+instruction execution to the routed gate-level
+implementation. The results are based on
+simulation and formal verification; no
+fabricated-silicon measurements are reported.
+
+
+\subsection{Matched Baselines and Ablations}
+\label{sec:queue-ablations}
+
+To evaluate the cost and benefits of the event
+scheduler, we compare POLYRHYTHM against a
+baseline consisting of four independent
+timer/compare units. We also evaluate three
+queue organizations: a shared 16-entry priority
+queue with a single dispatch port (A), a
+dynamically shared event pool with simultaneous
+dispatch (B), and the final four-queue design
+with four entries per context (C). All variants
+are evaluated using the same implementation
+flow. Table~\ref{tab:queue-ablation} reports
+the scheduling-fabric area, rather than the
+area of the complete chip.
+
+\begin{table}[t]
+\centering
+\caption{Scheduling-fabric area and dispatch
+organization for the evaluated designs.}
+\label{tab:queue-ablation}
+\small
+\begin{tabularx}{\linewidth}{@{}Xrl@{}}
 \toprule
-\textbf{Build} & \textbf{Synth} & \textbf{Sim} & \textbf{Proved} & \textbf{GDS} & \textbf{Timing} \\
+Design & Area ($\mu$m$^2$) & Dispatch \\
 \midrule
-\textbf{SRAM-backed four-thread TRANSCEIVER (RX + CRC + USB packet) --- the SUBMISSION}, 6\texttimes4 & yes & yes & yes & \textbf{yes} & \textbf{yes (50)} \\
-Four-thread TRANSCEIVER, all-flop 32-word threads (fallback), 6\texttimes4 & yes & yes & yes & \textbf{yes} & \textbf{yes (50)} \\
-Four-thread zero-jitter (head-sort) \emph{emit core} --- predecessor, 6\texttimes4 & yes & yes & yes & \textbf{yes} & \textbf{yes (50)} \\
-Single-thread SoC (fallback), 6\texttimes4 & yes & yes & yes & \textbf{yes} & \textbf{yes (50)} \\
-Four-thread, bounded-jitter, 6\texttimes4 & yes & yes & yes & \textbf{yes} & \textbf{yes (40)} \\
-\bottomrule
-\end{tabularx}
-\caption{Implementation status; every build is exactly as strong as its rightmost ``yes''. \textbf{Synth} =
-synthesizes. \textbf{Sim} = functionally verified in simulation (four-thread: 3--4 protocols concurrently,
-zero-jitter variant verified firing simultaneously). \textbf{Proved} = the z3 / exhaustive properties
-(single-thread: queue, timely delivery, reset, wrap-safe time, atomic write; four-thread: isolation both
-halves, and exact zero-jitter for the head-sort variant). \textbf{GDS} = routed layout, DRC/LVS clean.
-\textbf{Timing} = setup+hold closed at all three PVT corners, with the MHz in parentheses. \textbf{The primary
-submission is the SRAM-backed four-thread transceiver} (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm}):
-\textbf{898{,}916\,\um{} cell area, 50\,MHz all-corner (slow setup $+3.77$\,ns), 78\% utilisation, 4 receive
-contexts, on-chip CRC, and thread~0 on a 256\texttimes32 SRAM so the full USB low-speed packet fits} --- all
-four \texttt{rxu} RX units, the opcode-8 CRC and the SRAM macro confirmed in the routed netlist, DRC/LVS clean,
-official precheck PASS (unmodified IHP SRAM macro; its SRAM/DigiBnd marker layers allow-listed, \S\ref{sec:gdsproof}), and
-\emph{fourteen} protocol families/features third-party-decoded on the exact netlist (USB \emph{packet} level, UART,
-UART9/Modbus, SPI/clocked-byte, APA102, nibble, 12-bit word, JTAG-TDI, 1-Wire, LIN, DShot-16, servo-PWM, 10BASE-T
-Manchester, CRC verb) --- the complete protocol campaign on the submitted layout. The others are retained as fallbacks: the
-all-flop four-thread transceiver (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}; 748\,k, slow $+0.96$ --- every
-protocol except USB \emph{packet} level, memory-bound), the zero-jitter head-sort \emph{emit core}
-(predecessor; 423\,k, slow $+6.76$, or $+5.92$ with CRC only), the single-thread SoC (50\,MHz, slow $+3.57$),
-and the bounded-jitter four-thread (40\,MHz, slow $+1.49$). See
-Section~\ref{sec:mtsignoff},~\ref{sec:gdsproof}.}\label{tab:implstatus}
-\end{table}
-
-This is the single-thread \emph{fallback} (the SRAM-backed four-thread \emph{transceiver} is the primary
-submission, Section~\ref{sec:mtsignoff}); the queue redesign it drove is what the four-thread inherits, so it
-is worth describing. It carries the full v2 datapath (atomic multi-pin, input appointments, 32-bit wrap-safe
-time, input synchronizers) in 64-word flip-flop program memory, so it flows through the stock Tiny Tapeout
-toolchain, routes clean, and passes the gate-level test and the official precheck. (A separate single-thread
-512\texttimes32 SRAM variant restores full-width protocols but is a density experiment, not a shipped chip ---
-distinct from the primary four-thread 256\texttimes32 SRAM submission of \S\ref{sec:mtsignoff}.)
-
-Closing 50\,MHz took real work: the routed critical path was the 32-bit \texttt{tb}$-$\texttt{head\_key}
-time-base subtract in series with the 16-way min-select tree feeding the head payload. Three changes fix it:
-\begin{itemize}[leftmargin=1.3em,itemsep=2pt]
-\item \textbf{A sorted shift-register queue} replaces the min-select tree: 16 entries kept ordered by
-fire-time with valid slots packed low, so \texttt{cell[0]} is \emph{always} the head --- no tree, no payload
-mux. A pop shifts down one; an insert lands in sorted position by a parallel per-cell compare-and-shift
-(critical depth $\approx$ one compare, versus four tree levels).
-\item \textbf{A precomputed ``due'' bit} takes the 32-bit subtract off the fire path: the queue exports the
-next head key and the chip registers \texttt{due} a cycle ahead, so firing is a single registered bit. It is
-edge-exact --- every fire lands on the identical cycle, confirmed by all testbenches.
-\item \textbf{\texttt{any\_valid} = \texttt{cell[0].valid}} (sound by the packed invariant we prove) removes
-the last 16-way \texttt{nor}-reduction.
-\end{itemize}
-
-Together these take the slow corner from $-20.2$ to $+3.57$\,ns. \textbf{The \texttt{timing\_signoff} gate
-passes: setup and hold positive at all three PVT corners at 50\,MHz --- fast $+10.01$, typ $+8.73$, slow
-$+3.57$\,ns, 0 slew/cap, DRC and LVS clean.} The new queue is re-verified, not grandfathered: a 20{,}000-op
-differential against an independent reference, a new unbounded z3 proof (the sorted-packed invariant is
-inductive, the head is the minimum), the five shift-register mutants all killed, and the whole-chip
-emit/recognise loopback for \textbf{ten protocol families, 128/128 on both RTL and the gate netlist}. A scaling
-study (\texttt{eval/scaling}) shows each thread costs $\sim$86.8\,k\,\um{}, dominated by its per-thread program
-memory --- which is why, within 6\texttimes4, replacing the per-thread flop memories with a shared SRAM store
-is what buys the primary submission its wide-firmware thread.
-
-\subsection{The four-thread sign-off, and how we got to zero jitter at 50\,MHz}\label{sec:mtsignoff}
-Every four-thread build goes through the identical LibreLane / IHP flow at 6\texttimes4. The straightforward
-design --- four sequencers into \emph{one} shared queue with a single fire port --- routes clean but misses
-50\,MHz slow by $-3.52$\,ns, closing instead at \textbf{40\,MHz} (slow $+1.49$); it is kept as a fallback. The
-zero-jitter build closes 50\,MHz and improves the guarantee, with two changes borrowed from another field.
-
-\paragraph{Head-sort queue + multi-apply fire.} Two changes, together, both close
-the clock \emph{and} upgrade the guarantee. First, a \emph{head-sort} queue: the hardware PIFO of Sivaraman
-et al.\ (programmable packet scheduling at line rate) keeps only the \emph{head} of each flow in the sorted
-array and the rest in per-flow FIFOs, sound whenever priority is monotone within a flow. Each TEMPO thread's
-appointment times \emph{are} monotone (the schedule cursor only advances), so we sort just the four
-thread-heads with per-thread FIFO tails --- shrinking the scheduling fabric from a 16-entry structure to a
-4-head sort. Second, a \emph{multi-apply} fire port: because the threads' pin-masks are disjoint, all due
-thread-heads can be applied in the \emph{same} cycle without conflict, so no thread ever waits behind
-another --- \textbf{exact zero cross-thread jitter}, proved in z3 (disjoint-mask simultaneous apply, with a
-non-vacuous negative control that breaks when the masks overlap).
-
-\paragraph{Result: it fits, it closes 50\,MHz, and it is \emph{smaller}.} The head-sort fabric is
-95\,k\,\um{} (vs the shipped queue's 125\,k), and the whole zero-jitter engine is \textbf{423\,745\,\um{}
-(46\% of 6\texttimes4), smaller than the bounded-jitter version (445\,k)}. It routes clean (0 violations),
-Magic DRC is clean (count 0), \textbf{LVS circuits-match uniquely}, and the multi-corner gate \textbf{passes
-at 50\,MHz on all three corners: slow setup $+6.76$, typ $+10.25$, fast $+12.24$\,ns, hold positive, zero
-slew/cap} --- a slow-corner margin \emph{nearly twice} the single-thread fallback's $+3.57$. The $\sim$9\,ns
-the head-sort recovered at the slow corner confirms the old 16-entry fabric, not the arbiter, was the wall.
-On the integrated SoC, two threads whose appointments are due the same tick are observed to fire on the
-\emph{same} cycle, with \texttt{late\_steady} zero.
-
-The real insight is worth stating precisely. The ablation (Section~\ref{sec:baseline}) shows the global
-head-sort is \emph{not} what buys the zero jitter --- it only computes a next-deadline \emph{telemetry}
-value, off the fire path (dropping it saves another 8\%). What buys the zero jitter is that firing is
-\emph{per-thread independent}: each thread's due head is applied through its own disjoint-masked port, so
-there is no cross-thread ordering decision at fire time at all. And that advantage is bought at a real
-price, which we name rather than hide: the cheap zero-jitter design \emph{trades away dynamic queue
-sharing} --- it fixes a four-event horizon per thread, where the single-fire-port shared PIFO let a busy
-thread borrow the whole 16-deep queue. So the honest architectural claim is not ``a shared priority queue
-wins''; it is that \emph{replacing cross-thread scheduling with independently-executable per-thread
-deadlines} is what makes exact concurrent timing cheap --- at the cost of per-thread lookahead depth, a
-trade a workload with bursty single-thread lookahead would not want (for which the single-port shared PIFO,
-or the costlier shared-pool variant B, is the right choice). We keep the head-sort build (C) as shipped
-precisely because it is the one that passed the \emph{complete} routed, DRC/LVS, and sign-off flow; we do
-not re-architect for the last 8\% unless a no-sort build clears that same complete flow and preserves the
-proof assumptions.
-
-\textbf{The SRAM-backed four-thread \emph{transceiver} is the primary submission.} The zero-jitter engine just
-described is the \emph{emit} core; the shipped top \texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm} is that
-core plus three additive capabilities, and we made the submission artifacts describe \emph{it}:
-\texttt{info.yaml}, the user config (\texttt{src/user\_config.json}), the hardened GDS (\texttt{runs/wokwi}),
-and the gate-level tests all name \texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm}. The additions are (i) the
-on-chip \texttt{CRC} verb (opcode~8); (ii) \emph{per-thread asynchronous receive} --- four independent
-edge-capture $+$ 16-entry-RX-FIFO units; and (iii) a \textbf{256\texttimes32 IHP SRAM program memory on
-thread~0} so a wide firmware (the 213-word USB low-speed packet) fits a single thread, while threads~1--3 keep
-their 32-word flop slots. The SRAM macro's slow-corner clock-to-Q would otherwise sit on the fetch-decode
-critical path, so the sequencer runs a \textbf{3-phase fetch} (\texttt{sequencer\_bm.v}) with a per-thread
-instruction pipeline register --- splitting memory-read and decode into separate cycles. This takes the macro
-delay off the critical path (slow setup \emph{rises} from $-0.12$ to $+3.77$\,ns) at no cost to emitted timing,
-since the time base --- not the fetch rate --- governs edge timing (\S\ref{sec:how}). All are physically present in the signed-off netlist (the routed \texttt{nl.v}
-instantiates \texttt{rxu[0..3]}, the opcode-8 CRC decode, and the \texttt{RM\_IHPSG13\_1P\_256x32} macro;
-\S\ref{sec:gdsproof}). The emit datapath is byte-identical to the zero-jitter core, so the zero-jitter
-guarantee is preserved. It passes the \emph{complete} official flow --- harden with setup+hold MET at all three
-corners (slow $+3.77$\,ns), routing 0, Magic/KLayout DRC 0, LVS circuits-match, gate-level USB/UART/SPI decode
-on the exact submitted netlist, \emph{and} the official Tiny Tapeout precheck (all checks ``Precheck passed'',
-on the submission GDS with the IHP SRAM macro intact, its marker layers allow-listed, \S\ref{sec:gdsproof}). The all-flop four-thread
-transceiver (\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}, slow $+0.96$\,ns --- every protocol \emph{except}
-USB packet level, memory-bound), the leaner zero-jitter+CRC engine (slow $+5.92$\,ns) and the single-thread
-SoC (slow $+3.57$\,ns) are retained, intact, as documented conservative \emph{fallbacks}. So the chip the
-judges would fabricate and test \emph{is} our most distinctive contribution --- certified zero-jitter
-concurrent multiprotocol execution that also \emph{receives} on four independent threads \emph{and} emits a
-full, third-party-decodable USB packet --- not a reduced stand-in.
-
-\subsection{The exact submitted GDS: what it contains, and how we verified it}\label{sec:gdsproof}
-A fair challenge to any ``we added receive and CRC'' claim is: does the \emph{signed-off layout actually
-being submitted} implement all four independent transceivers, the CRC, \emph{and} wide-firmware USB, or only
-the RTL? The primary submission is the SRAM-backed transceiver
-\texttt{runs/wokwi/final/gds/tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm.gds}. On \emph{that exact routed netlist}:
-\texttt{netgen} LVS reports ``Circuits match uniquely''; the netlist instantiates \texttt{rxu[0..3]}, the
-opcode-8 CRC decode, \emph{and} the \texttt{RM\_IHPSG13\_1P\_256x32} SRAM macro (thread~0's program memory);
-and third-party decoders recover, from the netlist's own emitted pins, the \emph{full protocol suite} ---
-not just USB. Running the re-runnable suite against this exact \texttt{bm} netlist, \textbf{fourteen
-families/features decode clean on the submitted layout}: a complete USB low-speed packet
-(\texttt{usb\_packet}: SETUP \texttt{CRC5}$=$\texttt{0x1B}, DATA1 descriptor $+$ \texttt{CRC16}$=$\texttt{0x7711}),
-UART-8N1 (\texttt{0xFF}/\texttt{0xAA}), UART9/Modbus (9-bit, \texttt{uart}), SPI/clocked-byte, APA102, nibble-bus,
-12-bit word and JTAG-TDI (\texttt{spi} on the chip's own clock pin), 1-Wire (\texttt{onewire\_link}, \texttt{0xA5}),
-LIN (\texttt{uart}+\texttt{lin}: ID \texttt{0x10}, data \texttt{0x01}/\texttt{0x02}, valid checksum), DShot-16
-(from-spec: throttle \texttt{1234}, \texttt{CRC} verified), \textbf{servo-PWM} (sigrok \texttt{pwm}: 5 positions
-1.00--2.00\,ms, high-pulse 2000--4000\,ns, linear duty recovered), \textbf{10BASE-T Manchester} (independent
-from-spec IEEE-802.3 decode, 4/4 payloads to exact bytes), the opcode-8 on-chip \texttt{CRC} verb
-($=$\texttt{0x7711}), and 4-thread concurrent receive $+$ per-thread isolation --- all on the \emph{exact routed
-\texttt{bm} netlist}. Servo and Manchester emit purely from \emph{scheduled} \texttt{SET}-delay appointments
-(\texttt{test/servo\_emit/}, \texttt{test/manchester\_ind/}), so the time base governs their edges regardless of
-fetch rate; the only \texttt{bm}-specific adjustment is that Manchester's half-bit period is rescaled (20$\to$100
-ticks) so the 3-phase fetch keeps the dense double-edge appointment queue fed --- the same time-base rescale as
-DShot's \texttt{THR} 30$\to$40. Every emitted edge comes from the scheduled time base or a real emitted clock,
-so none depends on the fetch rate. (The
-gate-level run uses behavioural DFF cell models with power-on init, a standard functional-GL technique; the logic
-is unchanged.) \textbf{The submission ships the unmodified IHP SRAM macro and passes the official precheck.}
-The hardened GDS contains \texttt{RM\_IHPSG13\_1P\_256x32} exactly as IHP ships it, including its two
-non-connectivity marker layers \texttt{DigiBnd.drawing}~(16/0) and \texttt{SRAM.drawing}~(25/0). The stock
-stdcell layer allow-list omits those macro layers; Tiny Tapeout's merged allow-list for macro designs
-(\texttt{tt-support-tools} PR~\#187, ``Allow SRAM and DigiBnd layers in SG13CMOS5L precheck'') includes them,
-and with it the official precheck returns ``Precheck passed'' on all nine checks (KLayout SG13CMOS5L DRC,
-pin-label, zero-area, layer, boundary, pin, cell-name, analog-pin). Keeping the markers is the \emph{correct}
-behaviour: the IHP DRC deck uses the SRAM marker to select SRAM-specific rules, so they are load-bearing, not
-cosmetic --- this is the same macro-native path Ken Pettit's PRISM entry uses to fly IHP SRAM macros
-(\texttt{kdp1965/ihp-um-janestreet-prism}). The all-flop fallback
-(\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx}) carries no macro at all and is the conservative choice if a
-given shuttle declines SRAM macros. The emit/receive/CRC \emph{datapath} is byte-identical to that all-flop
-transceiver (\texttt{bm} differs only in thread~0's memory), whose signed-off netlist we also verified
-functionally:
-
-\medskip\noindent Behind that proof, the all-flop transceiver's signed-off netlist
-(\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx.gds}, whose datapath the submission inherits byte-for-byte) was
-also checked functionally, four ways: (1)~\textbf{GDS $\equiv$ netlist} --- \texttt{netgen} LVS reports
-``Circuits match uniquely''; (2)~\textbf{structure} --- the netlist instantiates all four per-thread
-edge-capture $+$ RX-FIFO banks (\texttt{rxu[0..3]}) and the opcode-8 \texttt{CRC} decode; (3)~\textbf{function
-on the exact netlist} --- gate-level simulation shows emit (\texttt{0x55} recovered by an independent receiver),
-all-four-thread receive with per-thread isolation (pulse one input, only its owner echoes; pulse all four, all
-echo), on-chip CRC reproducing the \texttt{crc\_cosim} descriptor's \texttt{0x7711}, and bit-identical receive
-whether siblings are idle or contending (the 2-safety value-invariance), plus a routed-SDF run clean at all
-three corners; (4)~\textbf{the RTL it implements passes the full campaign} --- \texttt{dune runtest} green, the
-four-thread showcase, \texttt{crc\_cosim}, and the receive-datapath mutation sweep (89\%/100\% equiv-adjusted).
-
-\noindent Two items in the RTL campaign stay at RTL \emph{by construction}, which we name rather than paper
-over: (i) the 4$\times$4 showcase reads recovered byte \emph{values} through hierarchical FIFO nets that do not
-survive flattening --- a testbench-observability choice, not a chip function (the receive mechanism and a
-captured value's read-back are netlist-proven above); and (ii) RTL mutation is a source-coverage metric with no
-meaning on a fixed netlist, for which we give the gate-level cell-swap sweep below.
-
-To be precise about what ``formal'' covers here: the design's \emph{behavioural} correctness \emph{is}
-formally proved --- thread isolation, the dynamic temporal bound, exact-zero multi-apply jitter, PIFO
-sortedness/min-head, and time-wrap soundness are all machine-checked by \emph{unbounded} z3/k-induction
-(\S\ref{sec:threads},~\ref{sec:a2}). The \textbf{logical-equivalence (LEC) obligation closes as a proof, all
-the way to the routed gate netlist.} yosys's own k-induction (\texttt{equiv\_induct}) leaves 9724 cells
-unproven on the wide time-base counter, but ABC's sequential-equivalence engine discharges it: with the PDK
-liberty cell functions expanding the post-PnR \texttt{sg13cmos5l} netlist to generic logic
-(\texttt{read\_liberty} without \texttt{-lib}), \texttt{dprove} (forward retiming $+$ latch correspondence $+$
-fraig $+$ K-step induction) proves \textbf{RTL $\equiv$ the exact routed netlist} ``Networks are equivalent''
-for \emph{both} the all-flop four-thread transceiver (44\,s, \texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx})
-\emph{and the primary SRAM-backed submission} (153\,s,
-\texttt{tt\_um\_barsat\_pe\_chip\_mt\_hs\_rx\_bm.nl.v}, with the 256\texttimes32 SRAM macro modelled identically
-on both sides by its characterised function); the shipped sequencer with its CRC verb also closes under IC3/PDR
-with an inductive invariant and zero counterexamples (\texttt{formal/equiv\_routed.sh},
-\texttt{formal/equiv\_pdr.sh}). With LVS (netlist$\equiv$layout) this makes RTL$\to$synthesis$\to$routed
-netlist$\to$GDS a \emph{closed formal chain} for the submitted design, not a conformance argument. As
-redundant backing we also run a \textbf{differential RTL-vs-netlist co-simulation}: every gate-level test
-above is run on the RTL with identical stimulus, and all four (loopback, 4-thread receive, CRC-\texttt{0x6367},
-CRC-\texttt{0x7711}) produce \emph{bit-identical} verdicts on RTL and the signed-off netlist. A gate-level
-cell-swap mutation sweep (pin-compatible swaps on the routed netlist, the GL suite as detector) kills $3/16$ of
-a random whole-netlist sample --- low \emph{by construction}, since most of a 73{,}000-cell netlist lies outside
-any handful of tests' logic cones; it measures gate-level test diversity, not the chip. This is no longer the
-load-bearing number anyway: with RTL$\equiv$netlist a closed formal proof, logical correctness rests on that
-proof plus the z3 spine, and a cell-swap is a \emph{manufacturing}-fault axis (the fab's production-test
-domain), kept only as a redundant spot-check. So the netlist assurance, strongest first: the formal
-RTL$\equiv$netlist proof and z3 spine; gate-level functional simulation (emit, four-way receive, isolation,
-CRC); and LVS. Table~\ref{tab:implstatus} gives the consistent status across the submission and its fallbacks.
-
-\subsection{Where we stand against the field}
-We cloned five entrants' RTL and ran them through the \emph{same} synthesis flow. On that common flow TEMPO has
-the lowest synthesized logic area among the designs that synthesized cleanly, with more timing headroom than the
-Hardcaml benchmark (Chanclon) --- an apples-to-apples efficiency comparison (SRAM excluded, slack a synthesis
-estimate), not a claim of overall superiority; Chanclon is more mature in places. Full detail in
-\texttt{docs/comparison.md}.
-
-A head-to-head with the strongest public entries (their self-reported numbers), including where we trail:
-\begin{itemize}[leftmargin=1.3em,itemsep=2pt]
-\item \textbf{Loom} --- the one truly comparable design (four threads) --- is simulation sign-off like us, but at
-\textbf{8\texttimes4 tiles, $\sim$43\,MHz}, and skipped 10\,Mbit Ethernet/Manchester. We close \textbf{50\,MHz at
-all corners on a smaller 6\texttimes4}, add exact-zero cross-thread jitter, and sustain a true 50\,ns 10BASE-T
-line. Loom leads on raw mutation scale; our receive-datapath sweep is 100\% equivalent-adjusted and ---
-decisively --- the RTL$\equiv$netlist proof (\S\ref{sec:gdsproof}) makes mutation non-load-bearing for logical
-correctness.
-\item \textbf{marcosash} and \textbf{Humphrey} each have what we most lack: a \textbf{real FPGA bring-up}, and
---- for marcosash --- HOL4-verified proof-checking. We match their proofs-on-RTL, beat Humphrey's response-time
-analysis with an exact-zero concurrent bound, and externally proof-check one property with \texttt{drat-trim};
-we still trail on silicon realism.
-\end{itemize}
-Honest placement: on concurrent zero-jitter timing, multi-corner closure at 6\texttimes4, and sustained
-high-rate line timing we are at or past the front; our standing gap is \textbf{FPGA/hardware bring-up}, named
-not hidden.
-
-\section{What we can prove, and exactly how far it reaches}\label{sec:formal}
-
-Proofs are only as good as their fine print, so we state the scope of each.
-
-\paragraph{Proofs carried onto the generated RTL (not just a model).} Most of the properties below are z3
-over an abstract model; a model proof is not automatically a statement about the synthesized Verilog, so we
-carried the load-bearing ones onto the \emph{real} \texttt{src/*.v} with \texttt{yosys-smtbmc} (BMC +
-temporal k-induction), under \texttt{formal/rtl\_smtbmc/} (12/12 checks, re-runnable). On the generated RTL
-we prove \emph{unbounded} (k-induction): the head-sort queue's \texttt{head==min}; the \textbf{zero-jitter}
-property (every due head fires the same cycle); the sorted-packed per-thread FIFO invariant; and, on the
-full four-thread SoC, the per-cycle insert- and pin-confinement that underlie spatial non-interference ---
-with head-mask confinement proved bounded (BMC depth 16). A generator check confirms each formal copy is
-\emph{byte-identical} to the shipped \texttt{src/} module minus its assertion lines, and five ``teeth''
-(one-site RTL mutations: drop the ownership-\texttt{and}, single-port fire, \ldots) each produce the
-required counterexample, so the proofs are not vacuous.
-
-\textbf{RTL $\equiv$ the exact routed gate netlist is a closed formal proof.} We expand the post-PnR
-\texttt{sg13cmos5l} cells to generic logic through their PDK-liberty functions and run ABC's
-sequential-equivalence engine (\texttt{dprove}): it reports ``Networks are equivalent'' for both the all-flop
-transceiver (44\,s) and the \emph{primary} SRAM-backed submission (153\,s, with the SRAM macro modelled
-identically on both sides), and IC3/PDR independently proves the shipped sequencer, CRC verb included
-(\texttt{formal/equiv\_routed.sh}, \texttt{formal/equiv\_pdr.sh}). (yosys's own k-induction stalls on the wide
-32-bit time-base counter, leaving cells unproven but never \emph{unequal}; ABC's engine discharges them.) With
-LVS this links RTL$\to$GDS end to end, backed redundantly by conformance co-simulation and gate-level
-functional simulation. We also take the first rung of external proof-checking: the one combinational head-sort
-property (global-head $=\arg\min$, mitered against an \emph{independent} argmin characterization) is bit-blasted
-to CNF, solved \texttt{UNSATISFIABLE}, and \emph{independently re-checked} by \texttt{drat-trim}
-(\texttt{VERIFIED}), with a broken-mutant control returning \texttt{SATISFIABLE} so the discharge is non-vacuous
-(\texttt{formal/proofcheck/}). The sequential/temporal properties discharge via \texttt{yosys-smtbmc}$+$z3;
-\texttt{formal/TRUST.md} records the trust base.
-
-\paragraph{Response-time analysis.} The admit/reject certifier (\S\ref{sec:a2}) rests on a response-time
-analysis (\texttt{formal/rta/}) cross-checked three agreeing ways --- analytic closed form, an independent
-fixed-point recurrence, and the measured RTL. The classical interference sum collapses because issue is static
-time-triggered supply, not demand-driven preemption; and for the shipped multi-apply build the cross-thread
-fire blocking is not merely bounded but \textbf{exactly $0$} (four same-cycle-due appointments all fire the same
-cycle), where the single-port design measures $\leq\!\mathrm{QF}{=}13$.
-
-\begin{table}[H]\centering\small
-\begin{tabularx}{\textwidth}{@{}P{0.36\textwidth}L@{}}
-\toprule
-\textbf{Property} & \textbf{What was shown, and over what} \\
-\midrule
-Decoder $\equiv$ instruction set & proven by equivalence of the shared code, on 10 programs + 20{,}000 random words \\
-Queue picks the true minimum & proven in two independent tools (a SAT solver via yosys at 16\texttimes8, and z3 at 16\texttimes16) \\
-Queue transitions are correct (model) & proven in z3 ($N{=}16$): head is the min, pop removes exactly it, insert fills a free slot, occupancy is exact \\
-\quad $\hookrightarrow$ the generated RTL is that model & RTL matches an independent reference over 20{,}000 random insert/pop operations \\
-\quad $\hookrightarrow$ synthesis preserved it & the gate netlist matches the same reference over 20{,}000 operations \\
-Emitter/receiver are exact inverses & exhaustive over 8 protocols' full value spaces (69{,}136 cases), plus unique-waveform \\
-\quad $\hookrightarrow$ and symbolically & z3 with the payload a free bit-vector: UART (50 parameter combos) + SPI (32) --- all widths/parities/modes at once \\
-Reactive timing agrees (emulator vs RTL) & absolute fire-times match across a \texttt{WAITPIN} \\
-Emulator $\equiv$ RTL on random programs & differential fuzzing: 8{,}000 random programs, 0 mismatches (and it \emph{found} a real gap, \S\ref{sec:fuzz}) \\
-Timely delivery (model) & z3, for all $k$: under two stated assumptions, every appointment fires exactly on time \\
-\quad $\hookrightarrow$ the runway assumption, per firmware & a static certificate using the real instruction timing (see \S\ref{sec:a2}) \\
-Occupancy stays in bounds (on RTL) & k-induction: $0 \le \text{occupancy} \le \text{depth}$ \\
-Queue backpressure loses nothing & z3, unbounded induction: no loss, no duplication, no reordering, refusal exactly at full \\
-Wrap-safe time (RTL) & z3: serial-number fire rule sound across wrap, W=16/32, horizon $2^{W-1}$ (tight); built + a whole-chip testbench fires an appointment past $2^{16}$ \\
-Atomic multi-pin write (RTL) & z3: masked write atomic, disjoint writes compose order-independently, conflicts deterministic; built, whole-chip testbench shows one-edge co-drive + later-wins \\
-Thread non-interference, spatial (RTL) & z3 self-composition, \emph{unbounded} (induction) + bounded ($K$ cycles, 4 threads): a thread's owned pins depend on its own program only, for any other-thread program; token fair ($\le6$ cycles); negative control fails as expected \\
-Thread non-interference, temporal & z3: the reserved-quota invariant is inductive $\Rightarrow$ a thread under quota is never refused admission; fire jitter from other threads is bounded by a program-independent constant (13 cycles); negative control shows the quota is load-bearing. \emph{Dynamic} companion proof: the bound survives a continuously-inserting adversary (absolute-time keys $\Rightarrow$ replenishment sorts behind a due victim), with a non-vacuous negative control \\
-Certifier soundness & 1{,}000{,}000 random programs: every certified firmware is never-late in the faithful RTL late-flag model; rejected programs do go late; 20/20 reproduce late$=0$ on the real gates \\
+Timer bank & 18,594 & Independent \\
+Shared queue (A) & 125,342 & Single port \\
+Dynamic pool (B) & $\sim$129,000 & Multi-apply \\
+Per-context queues (C) & $\sim$98,000 & Multi-apply \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Discharging the assumptions behind ``timely delivery''}\label{sec:a2}
-Our timely-delivery theorem (proved in z3 over an abstract model) says: if (A1) appointments are ordered
-in time, (A2) each appointment is \emph{produced} by the time it is \emph{due}, \emph{and} (A3) at most one
-appointment is \emph{due} in any single cycle, then every appointment fires exactly on time. A1 is
-structural. A3 is a real condition that is easy to overlook: the queue has \emph{one} fire port, so it
-applies at most one appointment per cycle --- if two appointments share a fire-time (a \emph{collision}),
-one of them is necessarily served a cycle late, however early both were produced. ``Produced in time'' is therefore necessary but not sufficient: the schedule must also avoid piling two
-events onto one cycle. When A3 is violated the guarantee weakens from exact to \emph{bounded-late}, and the
-sticky \texttt{late} flag records every slip. On the single-fire-port design a peer's due appointment can take
-the port for a cycle, so concurrent delivery is bounded, not exact. The \textbf{multi-apply} variant relaxes
-A3 across threads --- disjoint pin-masks let every due thread-head fire the same cycle --- so A3 becomes a
-\emph{within-thread} condition and concurrent delivery is exact. Issuance is collision-free by construction
-too: the issue token is a free-running counter (\texttt{pe\_soc\_mt.v}), time-division-multiplexed per thread,
-not demand-arbitrated. On that basis we prove end-to-end isolation in z3
-(\texttt{formal/end\_to\_end\_isolation\_z3.py}): for any mix of \emph{issuance-feasible} threads --- a
-per-thread, independently-checkable condition --- every appointment fires at its exact deadline regardless of
-the others, with a non-vacuous negative control. The residual we state plainly: a thread's fire-when-ready
-reactive-\emph{output} latency keeps a bounded 2--4-tick coupling to sibling arbiter load; a 2-safety proof
-confirms the received \emph{value} and capture \emph{tick} stay bit-identical.
+The timer-bank baseline has the lowest area
+and provides independent timing, but each timer
+can hold only one pending deadline. In contrast,
+the event-queue designs support multiple future
+operations generated by programmable instruction
+sequences. The shared queue (A) allows a context
+to use the available capacity of the entire
+16-entry pool. However, because it has only
+one dispatch port, events from different
+contexts that become due simultaneously
+may delay one another.
 
-A per-program analyzer discharges A2 using the sequencer's true timing: it walks the program's control flow
-and confirms every appointment is produced before its deadline, reporting worst-case slack (UART 432 clocks, a
-tight SPI loop 8, a deliberately over-packed program correctly flagged unschedulable). Unlike ARTIQ's runtime
-underflow trap, this is a \emph{static} guarantee.
+The dynamic-pool design (B) combines shared
+queue capacity with simultaneous dispatch,
+eliminating cross-thread firing delays at
+the cost of additional allocation logic.
+The final design (C) instead assigns four
+queue entries to each context and dispatches
+due events independently. This reduces
+scheduling-fabric area by approximately
+22\% compared with (A) and 24\% compared
+with (B), while providing zero cross-thread
+output-fire jitter for schedulable events.
 
-For the concurrent case we take this one step further, into what is really the point of a shared-queue
-multiprotocol engine: a \emph{combined} admission check (\texttt{test/multicert}) that answers not ``is the
-jitter bounded?'' but ``is the bounded jitter \emph{acceptable for these protocols}?'' It takes the four
-threads' programs plus each thread's declared timing tolerance (a PWM pulse-width tolerance, a UART
-sampling margin, and so on), and for each thread checks both its A2 runway and whether the worst-case
-cross-thread jitter --- the proven QF${}={}$13 cycles times the clock period, i.e.\ 260\,ns at 50\,MHz or
-325\,ns at 40\,MHz --- fits inside that tolerance. It then reports \textbf{ACCEPTED}, or \textbf{REJECTED}
-naming the protocol that cannot be met. The reframe matters: 325\,ns is comfortably inside a slow UART's
-sampling margin but can be fatal to a tight PWM edge, and the check distinguishes them automatically ---
-indeed the same four-thread mix can be \emph{accepted at 50\,MHz and rejected at 40\,MHz} for a 300\,ns PWM
-tolerance, which the tool shows. The jitter figure it uses is exactly the proven bound, no tighter, under
-the stated assumption that each thread stays within its reserved quota.
+The final design therefore trades dynamic
+queue sharing for lower area and independent
+event execution. A context cannot borrow
+unused entries from another context, limiting
+its pending-event capacity to four. Removing
+the global head-sorting logic reduces the
+estimated scheduling area further to
+approximately 90,000~$\mu$m$^2$, since this
+logic is used only for deadline reporting.
+However, the head-sort version is retained
+in the final implementation because it
+completed the full physical signoff flow.
 
-\subsection{Differential fuzzing, and a gap it found}\label{sec:fuzz}
-A proof is only as good as the model it is about, so we also attack the two implementations against each
-other with random inputs. A fuzzer generates thousands of random well-formed programs and requires the
-real Hardcaml sequencer (driven cycle by cycle) and the emulator to produce the \emph{same} appointment
-stream. Over 8{,}000 random programs they agree exactly. More usefully, the fuzzer \emph{earned its keep}:
-when we let it use the shift-configuration instruction, it immediately found a real disagreement --- the
-emulator applied the configured shift direction and width, but the RTL sequencer ignored it and always
-shifted LSB-first, so MSB-first protocols were correct in the emulator but wrong on the silicon path. We
-fixed it (the sequencer now reads bit width$-$1 and left-shifts with a width mask, matching the emulator),
-regenerated the RTL, and re-ran the fuzzer \emph{with} the shift-configuration instruction: 16{,}000
-programs, zero mismatches. We tell the whole arc --- found, fixed, regression-guarded --- because that is
-what a fuzzer is for.
+The comparison shows that independent
+per-context dispatch, rather than global
+queue ordering, is responsible for eliminating
+cross-thread firing delays. The shared designs
+remain useful when workloads require deeper
+or unevenly distributed event lookahead,
+whereas the final organization favors
+predictable concurrent timing and lower
+scheduling cost.
 
-\section{Limitations}
-These are the things that are genuinely not settled, kept separate from the ones that are:
 
-\begin{itemize}[leftmargin=1.3em,itemsep=3pt]
-\item \textbf{Simulation sign-off, not silicon.} Every timing number is a synthesis/STA estimate; there is no
-FPGA bring-up and the chip has not run as atoms.
-\item \textbf{Inference is parameter recovery, not discovery.} We recover settings \emph{within} a known
-protocol family; we do not discover an unknown protocol from scratch.
-\item \textbf{On-chip arithmetic is only CRC/bit-stuff.} The timing ISA carries no general datapath
-arithmetic; we added the one additive \texttt{CRC} verb (opcode~8, shipped and verified, \S\ref{sec:how}), but
-a protocol whose \emph{response} needs arbitrary payload computation still wants the host in the loop.
-\item \textbf{Line rate.} Full-rate worst-case 10BASE-T transmit (50\,ns/edge) is a \emph{single-thread-engine}
-capability; on the four-thread engine a weighted-round-robin issue map (\texttt{pe\_soc\_mt\_hs\_wrr.v}, same
-zero-jitter fire port) sustains $60$\,ns/edge on one lane --- short of the $50$\,ns all-same-data worst case. On
-receive, each thread's edge-capture unit needs a $\sim$10-cycle re-arm, so on-chip Manchester
-\emph{recognition} closes only for half-bits $\geq\!\sim$167\,ns. Full-speed USB (83\,ns bit) is
-issue-throughput-bound, and 100BASE-TX would need a fixed-function serializer --- the boundary of ``timing is
-data.''
-\item \textbf{Some tracks need the physical board.} We have not built the on-chip USB/Ethernet PHY, the Pmod
-boards, or ``Linux enumerates the chip.'' Host load is verified by a 16-bit checksum read-back (corruption
-detection, not collision-proof).
-\end{itemize}
+\subsection{Limitations}
+\label{sec:limitations}
 
-\section{Reproducing everything}\label{sec:repro}
-We re-ran the full regression end-to-end as a single campaign, and report it as a tally so the evidence is
-checkable rather than asserted: \texttt{dune runtest} exit~0 (every suite, incl.\ the 69{,}136-payload
-exhaustive inverse, certifier soundness 0/916{,}098 late, and v2 decode over 327{,}712 words); the entire
-z3 formal spine \textbf{14/14 proven} with every negative control non-vacuously \texttt{sat}; RTL$\leftrightarrow$%
-netlist combinational transition logic proven by \texttt{equiv\_simple} with \emph{zero cells ever proved
-unequal}, and the \textbf{full RTL$\equiv$\emph{routed}-netlist sequential equivalence closed by ABC
-\texttt{dprove}} (``Networks are equivalent'') for both the all-flop transceiver and the primary SRAM-backed
-submission, sequencer also closed by IC3/PDR (\texttt{formal/equiv\_routed.sh}, \texttt{equiv\_pdr.sh}) --- so
-with LVS the RTL$\to$GDS chain is a closed proof, backed redundantly by conformance co-simulation $+$ gate-level
-sim (\S\ref{sec:gdsproof});
-whole-chip loopback \textbf{128/128} (RTL + gate netlist) plus DShot 16/16 and pulse 10/10; SRAM full-width \textbf{17/17}; the zero-jitter head-sort SoC
-firing simultaneously with no multi-thread regression; a whole-RTL mutation sweep (scheduling core single-thread 82/89\%, four-thread 85.1\%/97.6\% adjusted; the submitted transceiver's receive datapath \textbf{161/181 = 89\% raw, 100\% equiv-adjusted}, zero non-equivalent survivors) with no scheduling-datapath survivor on any; and the routed post-PnR
-gate-level SDF simulation on the exact RX+CRC netlist (slow corner, \textbf{86{,}823} interconnect RC delays
-back-annotated). One honest note for reproducers: the \emph{quick} cell-delay GL proxy (\texttt{run\_gl.sh},
-a non-timing-driven synthesis flow) no longer meets the clock on the current larger PIFO netlist and is
-\emph{superseded} by the routed flow (\texttt{run\_gl\_routed.sh}) together with the formal equivalence and
-the gate-netlist loopback; we say so in the log header rather than leave a stale PASS.
-\begin{lstlisting}
-export PATH=_opam/bin:$PATH          # OCaml toolchain
-source local-flow/env.sh             # EDA tools (yosys, OpenSTA, LibreLane, IHP PDK)
-dune runtest                         # all the agreements + breadth (41 impl/39 distinct) + inverse
-                                     #   check + mutation + sealed + reactive lockstep
-dune exec ./test/bidir/bidir_test.exe      # emitter/receiver inverse + unique waveform
-dune exec ./test/a3emu/a3emu_test.exe      # input appointments: UART RX from appointments
-dune exec ./test/a8emu/a8emu_test.exe      # hardware threads: 3 protocols + non-interference
-dune exec ./test/schedcert/schedcert.exe   # per-firmware timing certificate (A2)
-dune exec ./test/certsound/certsound_test.exe  # certifier soundness over 1,000,000 programs
-python3 formal/noninterference_z3.py       # thread non-interference (self-composition)
-iverilog -g2012 -DSIM rtl/pe_soc_a3_tb.v  src/pe_soc.v src/sequencer.v src/pifo.v src/prog_mem_flop.v  # UART RX on the chip
-iverilog -g2012 -DSIM rtl/pe_soc_mt_tb.v  src/pe_soc_mt.v src/sequencer.v src/pifo.v src/prog_mem_flop.v  # 3 threads at once
-bash host/run_host.sh                # host driver vs Verilated chip: load/run/read/reload
-python -m librelane --pdk ihp-sg13cmos5l --manual-pdk \
-       --pdk-root "$PDK_ROOT" src/config_merged.json   # build the layout locally
-\end{lstlisting}
-The evidence ledger (\texttt{docs/evidence.md}) lists every claim with the exact command and number. The
-architecture rules are in \texttt{docs/execution\_spec.md}; the intellectual lineage and the ideas we
-deliberately did \emph{not} chase are in \texttt{docs/framework.md} and \texttt{docs/research\_landscape.md};
-the bar we hold ourselves to is \texttt{docs/STANDARD.md}.
+Although POLYRHYTHM supports concurrent execution
+of different protocols, several limitations remain.
+Each context has a fixed four-entry event queue,
+preventing it from using unused capacity belonging
+to another context. Program memory is also limited,
+with 256 words available to the first context and
+32 words to each of the remaining contexts.
 
-\vspace{0.8em}\hrule\vspace{0.4em}
-{\small\itshape A note on honesty: throughout, we have tried to keep each claim no stronger than its
-evidence, to label proven / tested / future explicitly, and to credit the prior work (ARTIQ, XMOS, GPIOCP,
-Timing-Accurate GPIO) whose core idea we build on rather than pretend to have invented.}
+The shared instruction sequencer introduces another
+constraint. While previously scheduled output events
+execute without cross-thread firing delays, reactive
+operations may experience additional latency due
+to instruction scheduling. The instruction issue
+rate also limits protocols requiring very frequent
+transitions. For example, the four-thread design
+does not sustain the worst-case 50 ns edge interval
+of 10BASE-T transmission, and full-speed USB
+remains beyond its supported issue throughput.
 
+Finally, the current implementation has been
+validated through simulation, formal verification,
+and physical design signoff, but not through
+fabricated-silicon measurements. Consequently,
+the reported timing and correctness results
+establish the behavior of the verified design
+models rather than measured operation on
+physical hardware.
+
+
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This is the whitepaper documentation of POLYRHYTHM, a programmable
+I/O architecture that supports the transmission
+and reception of multiple communication protocols
+without requiring dedicated hardware for each
+protocol. By representing I/O operations as timed
+events, the architecture separates instruction
+execution from signal timing. Four independent
+execution contexts, disjoint pin ownership, and
+simultaneous event dispatch allow different
+protocols to operate concurrently with zero
+cross-thread output-fire jitter for schedulable
+events.
+
+POLYRHYTHM was evaluated across 41 protocol
+implementations, with additional verification
+through reference-model comparisons, independent
+protocol decoding, and formal verification.
+The final SRAM-backed design was also verified
+at the routed gate-netlist level, including
+formal equivalence with the RTL. Implemented
+in IHP 130 nm CMOS5L within a 6$\times$4
+Tiny Tapeout allocation, the design meets
+50 MHz timing across three PVT corners and
+passes DRC, LVS, and the official precheck.
+Although fabricated-silicon validation remains
+future work, these results demonstrate the
+feasibility of a compact, reprogrammable
+architecture for concurrent protocol emulation.
+
+
+\bibliographystyle{unsrt}
+\bibliography{references}
 \end{document}
