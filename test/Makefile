@@ -6,7 +6,8 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = pe_soc_mt_hs_rx.v sequencer.v pifo_headsort_rx.v prog_mem_flop.v
+# Submission top is the SRAM-backed bigmem transceiver tt_um_barsat_pe_chip_mt_hs_rx_bm.
+PROJECT_SOURCES = pe_soc_mt_hs_rx_bigmem.v sequencer_bm.v pifo_headsort_rx.v prog_mem_flop.v
 
 ifneq ($(GATES),yes)
 
@@ -35,6 +36,12 @@ VERILOG_SOURCES += $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilo
 VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
 
 endif
+
+# Behavioural model of the thread-0 SRAM hard macro (RM_IHPSG13_1P_256x32_c2_bm_bist):
+# resolves the macro instance for BOTH RTL sim (bm top instantiates it) and GL sim (the
+# netlist carries it as a blackbox). Registered 1-cycle read, bit-masked write -- matches
+# the real macro's A_REN/A_DOUT timing. Committed so it survives sim_build cleaning.
+VERILOG_SOURCES += $(PWD)/sram256_behav_sim.v
 
 # Allow sharing configuration between design and testbench via `include`:
 COMPILE_ARGS 		+= -I$(SRC_DIR)
