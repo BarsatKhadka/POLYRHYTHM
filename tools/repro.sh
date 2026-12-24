@@ -12,7 +12,7 @@
 # and is listed at the end as the follow-on command, honestly labelled.
 #
 # Pinned environment for byte-reproducibility: see `Dockerfile` / `flake.nix`
-# in the repo root (tool versions documented there and in `docs/ai_use.md`).
+# in the repo root (tool versions documented there).
 #
 # Exit code: 0 iff every REQUIRED fast artifact passed. sigrok rows are
 # best-effort (skipped-not-failed when sigrok-cli is absent), mirroring CI.
