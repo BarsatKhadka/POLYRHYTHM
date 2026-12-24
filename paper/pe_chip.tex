@@ -21,7 +21,40 @@
 \maketitle
 \vspace{-1.5em}
 \begin{abstract}
-Hardware devices communicate through many serial and timed protocols---UART, SPI, I\textsuperscript{2}C, and others---that are traditionally served by dedicated, per-protocol controllers. This paper presents POLYRHYTHM, a programmable I/O architecture built on the observation that a protocol is a sequence of timed I/O events: each operation specifies which pin to change, to what value, and when. POLYRHYTHM pairs a small instruction set with a priority queue and a free-running time counter, decoupling instruction execution from signal timing, so the same silicon emulates any protocol by loading new firmware. The architecture provides four independent execution contexts with disjoint pin ownership and per-context event dispatch, allowing multiple protocols to transmit and receive concurrently with zero cross-thread jitter for scheduled output events. Timed sampling, edge timestamping, and an on-chip CRC unit extend the design to reception and checksum computation. We implement POLYRHYTHM in Hardcaml and Verilog on the IHP 130\,nm CMOS5L process within a 6$\times$4 Tiny Tapeout tile, and evaluate it across 41 protocol implementations using reference-model comparison, independent decoders, and Z3 isolation proofs. The routed design achieves 50\,MHz timing closure across all three PVT corners (slow-corner setup slack +3.34\,ns) and passes DRC, LVS, and the official Tiny Tapeout precheck. Correctness is established in simulation and formal verification; fabricated-silicon measurement remains future work.
+Dedicated hardware controllers provide precise
+signal timing but are generally restricted to
+specific communication protocols, while software-based
+I/O control offers flexibility at the expense of
+timing predictability. We present POLYRHYTHM,
+a programmable I/O architecture that represents
+protocol transmission and reception as sequences
+of timed events, separating instruction execution
+from signal timing. The architecture supports four
+concurrent execution contexts through a shared
+instruction sequencer, independent event queues,
+disjoint pin ownership, and dedicated receive units.
+Simultaneous event dispatch provides formally
+verified zero cross-thread output-fire jitter for
+schedulable events while reducing scheduling-fabric
+area by approximately 22\% compared with a
+single-port shared queue. We demonstrate
+programmability through 41 implementations of
+39 distinct protocols across six signalling families.
+Correctness is evaluated through 69,136 exhaustive
+encoder-decoder tests, 16,000 differential tests,
+RTL and gate-level simulation, independent protocol
+decoding, and formal verification, including
+sequential equivalence between the RTL and the
+final routed netlist. Implemented using Hardcaml
+and Verilog in the IHP 130 nm CMOS5L process,
+POLYRHYTHM occupies a cell area of
+898,916~$\mu$m$^2$ within a 6$\times$4 Tiny Tapeout
+allocation, achieves timing closure at 50 MHz
+across three PVT corners, and passes DRC, LVS,
+and all official Tiny Tapeout prechecks.
+These results demonstrate the feasibility of
+a compact, timing-certified programmable I/O
+architecture for concurrent protocol emulation.
 \end{abstract}
 \noindent\textbf{Keywords:} programmable I/O, timed events, protocol emulation, concurrent execution, formal verification
 
