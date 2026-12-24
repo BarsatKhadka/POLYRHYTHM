@@ -6,14 +6,14 @@
 
 *One small chip that speaks almost any serial protocol — and four of them at once.*
 
-[![GDS · precheck](https://github.com/BarsatKhadka/PE-Chip/actions/workflows/gds.yaml/badge.svg?branch=feature/async-rx-reactive)](https://github.com/BarsatKhadka/PE-Chip/actions/workflows/gds.yaml)
+[![GDS · precheck](https://github.com/BarsatKhadka/POLYRHYTHM/actions/workflows/gds.yaml/badge.svg?branch=feature/async-rx-reactive)](https://github.com/BarsatKhadka/POLYRHYTHM/actions/workflows/gds.yaml)
 ![Tiny Tapeout](https://img.shields.io/badge/Tiny%20Tapeout-IHP%20sg13%20CMOS5L-5e35b1)
 ![Process](https://img.shields.io/badge/process-130%20nm-blue)
 ![Tile](https://img.shields.io/badge/tile-6×4-informational)
 ![Clock](https://img.shields.io/badge/clock-50%20MHz%20·%20all%20corners-success)
 ![HDL](https://img.shields.io/badge/HDL-Hardcaml%20%2B%20Verilog-orange)
 
-**[Whitepaper](paper/pe_chip.pdf)** · **[Datasheet](docs/info.md)** · **[Architecture](docs/architecture.md)** · **[ISA](docs/isa_reference.md)** · **[Challenge](challenge-instructions.md)**
+**[Paper](https://barsatkhadka.com/POLYRHYTHM-paper.pdf)** · **[Datasheet](docs/DATASHEET.md)** · **[Architecture](docs/architecture.md)** · **[ISA](docs/isa_reference.md)** · **[Challenge](challenge-instructions.md)**
 
 <br/>
 
@@ -113,5 +113,5 @@ Reset with `rst_n` low; load firmware with `run=0` (clock 32-bit words MSB-first
 ---
 
 <div align="center">
-Read the <a href="paper/pe_chip.pdf">whitepaper</a> for the architecture, concurrency guarantees, and full verification story.
+Read the <a href="https://barsatkhadka.com/POLYRHYTHM-paper.pdf">paper</a> for the architecture, concurrency guarantees, and full verification story — or the <a href="docs/DATASHEET.md">datasheet</a> for pin, timing, and register detail.
 </div>
