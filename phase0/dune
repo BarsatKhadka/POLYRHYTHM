@@ -1,3 +1,0 @@
-(executables
- (names counter shifter)
- (libraries hardcaml hardcaml_waveterm))
