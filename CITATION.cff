@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+title: "POLYRHYTHM: A Timing-Certified Programmable I/O Architecture for Concurrent Protocol Emulation"
+message: "If you use this work, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: Khadka
+    given-names: Barsat
+repository-code: "https://github.com/BarsatKhadka/POLYRHYTHM"
+url: "https://barsatkhadka.com/POLYRHYTHM-paper.pdf"
+abstract: >-
+  POLYRHYTHM is a programmable I/O architecture that represents protocol
+  transmission and reception as sequences of timed events, decoupling
+  instruction execution from signal timing. Four concurrent execution
+  contexts share one sequencer while dispatching events independently,
+  giving formally-verified zero cross-thread output-fire jitter for
+  schedulable events. Implemented in Hardcaml and Verilog on the IHP
+  130 nm CMOS5L process in a 6x4 Tiny Tapeout tile, it closes timing at
+  50 MHz across three PVT corners and passes DRC, LVS, and the official
+  Tiny Tapeout precheck.
+keywords:
+  - programmable I/O
+  - protocol emulation
+  - timed events
+  - concurrent execution
+  - formal verification
+  - ASIC
+  - Tiny Tapeout
+  - Hardcaml
+license: Apache-2.0
+version: "1.0"
+date-released: 2026-12-24

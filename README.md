@@ -12,6 +12,7 @@
 ![Tile](https://img.shields.io/badge/tile-6×4-informational)
 ![Clock](https://img.shields.io/badge/clock-50%20MHz%20·%20all%20corners-success)
 ![HDL](https://img.shields.io/badge/HDL-Hardcaml%20%2B%20Verilog-orange)
+![License](https://img.shields.io/badge/license-Apache--2.0-green)
 
 **[Paper](https://barsatkhadka.com/POLYRHYTHM-paper.pdf)** · **[Datasheet](docs/DATASHEET.md)** · **[Architecture](docs/architecture.md)** · **[ISA](docs/isa_reference.md)** · **[Challenge](challenge-instructions.md)**
 
