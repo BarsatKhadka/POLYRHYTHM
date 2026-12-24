@@ -1,0 +1,20 @@
+# E6: formal equivalence RTL <-> post-synth gate netlist for the shipped
+# sorted-shift-register PIFO. With the min-select TREE removed (head = cell[0],
+# a plain register), yosys equiv_induct now converges COMPLETELY -- the former
+# 418-cell "needs the min-select lemma" gap is gone. Pairs with formal/pifo_sorted_z3.py
+# (head = min proven inductively, lemma discharged not assumed).
+#   run: yosys formal/pifo_equiv_synth.ys   (exit 0 + "Equivalence successfully proven!")
+read_verilog src/pifo.v
+hierarchy -top pifo -check
+proc
+opt
+design -save gold
+synth -top pifo -flatten
+design -stash gate
+design -copy-from gold -as gold pifo
+design -copy-from gate -as gate pifo
+equiv_make gold gate equiv
+hierarchy -top equiv
+equiv_simple
+equiv_induct equiv
+equiv_status -assert

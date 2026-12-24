@@ -1,0 +1,6 @@
+read_verilog -sv fire_apply_ma.v
+synth -top fire_apply_ma -flatten
+dfflibmap -liberty /Users/barsat/pdk-ihp/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib
+abc -liberty /Users/barsat/pdk-ihp/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib
+opt_clean
+write_verilog -noattr fire_apply_ma_mapped.v

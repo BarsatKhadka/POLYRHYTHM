@@ -28,3 +28,17 @@ test/__pycache__/
 test/results.xml
 test/tb.fst
 *.fst
+
+# --- regenerable build/sim artifacts (added during repo cleanup) ---
+src/runs/
+**/sim_build/
+**/sim_build_*/
+**/__pycache__/
+**/node_modules/
+*.vvp
+*.gch
+test/cocotbext/results.xml
+test/**/results.xml
+formal/sby/*/model/
+formal/sby/*/engine_*/
+formal/rtl_smtbmc/build/

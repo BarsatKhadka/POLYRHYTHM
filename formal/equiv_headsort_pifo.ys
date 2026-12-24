@@ -1,0 +1,23 @@
+# RTL == synthesized-logic equivalence for the HEAD-SORT PIFO scheduling core
+# (eval/headsort/pifo_headsort.v) used by the four-thread submission + the 50-word
+# candidate. Scoped per-module equiv, same method/bar as formal/pifo_equiv_synth.ys
+# (which does this for the single-thread sorted-shift PIFO). Whole-SoC equiv_induct
+# does not converge (standard full-SoC induction incompleteness, no counterexample);
+# this proves the scheduling datapath that the zero-jitter/argmin properties ride on.
+# The head==argmin property itself is separately drat-trim proof-checked (formal/proofcheck).
+#   run: yosys formal/equiv_headsort_pifo.ys  (exit 0 + "Equivalence successfully proven!")
+read_verilog eval/headsort/pifo_headsort.v
+hierarchy -top pifo_headsort -check
+proc
+memory
+opt
+design -save gold
+synth -top pifo_headsort -flatten
+design -stash gate
+design -copy-from gold -as gold pifo_headsort
+design -copy-from gate -as gate pifo_headsort
+equiv_make gold gate equiv
+hierarchy -top equiv
+equiv_simple
+equiv_induct equiv
+equiv_status -assert

@@ -1,0 +1,3 @@
+(test
+ (name reverse_eng)
+ (libraries isa emu))

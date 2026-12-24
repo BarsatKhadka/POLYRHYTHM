@@ -1,0 +1,22 @@
+# RTL == synthesized-logic equivalence for the 50-word four-thread (mt_hs_w50_slew
+# submission candidate). Same method as formal/pifo_equiv_synth.ys: prove the shipped
+# RTL is logically equivalent to its yosys synthesis (generic gates, SAT-solvable).
+# Combined with LVS=0 on src/runs/mt_hs_w50_slew (netlist==layout) and LibreLane's
+# logic-preserving PnR, this links RTL -> synth -> netlist -> layout -> GDS.
+#   run: yosys formal/equiv_bigmem_w50slew.ys  (exit 0 + "Equivalence successfully proven!")
+read_verilog -sv -DSIM src/pe_soc_mt_hs_bigmem.v src/sequencer.v src/prog_mem_flop.v eval/headsort/pifo_headsort.v
+hierarchy -top tt_um_barsat_pe_chip_mt_hs_bigmem -check
+proc
+memory
+flatten
+opt
+design -save gold
+synth -top tt_um_barsat_pe_chip_mt_hs_bigmem -flatten
+design -stash gate
+design -copy-from gold -as gold tt_um_barsat_pe_chip_mt_hs_bigmem
+design -copy-from gate -as gate tt_um_barsat_pe_chip_mt_hs_bigmem
+equiv_make gold gate equiv
+hierarchy -top equiv
+equiv_simple
+equiv_induct equiv
+equiv_status -assert

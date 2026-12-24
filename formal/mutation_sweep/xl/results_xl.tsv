@@ -1,0 +1,565 @@
+seq	0	op_eq_i	KILLED	seq_features	L83: '==:.' -> '<>:.'
+seq	1	const_val	KILLED	seq_features	L83: '==:. 0' -> '==:. 1'
+seq	2	const_width	KILLED	seq_features	L83: 'of_int ~width:6 8' -> 'of_int ~width:6 9'
+seq	3	op_sub_i	KILLED	seq_features	L84: '-:.' -> '+:.'
+seq	4	const_val	KILLED	seq_features	L84: '-:. 1' -> '-:. 2'
+seq	5	op_lt_le	SURVIVED	-	L89: '<:' -> '<=:'
+seq	6	op_and	KILLED	seq_features	L90: '&:' -> '|:'
+seq	7	op_not_drop	KILLED	seq_features	L95: '~:' -> ''
+seq	8	op_eq_i	KILLED	seq_features	L96: '==:.' -> '<>:.'
+seq	9	const_val	KILLED	seq_features	L96: '==:. 1' -> '==:. 2'
+seq	10	op_eq_i	KILLED	seq_features	L97: '==:.' -> '<>:.'
+seq	11	op_add_i	KILLED	seq_features	L99: '+:.' -> '-:.'
+seq	12	const_val	KILLED	seq_features	L99: '+:. 1' -> '+:. 2'
+seq	13	op_eq_i	KILLED	seq_features	L100: '==:.' -> '<>:.'
+seq	14	op_eq_i	KILLED	seq_features	L104: '==:.' -> '<>:.'
+seq	15	op_ne_i	KILLED	seq_features	L104: '<>:.' -> '==:.'
+seq	16	const_val	KILLED	seq_features	L104: '==:. 0' -> '==:. 1'
+seq	17	op_eq_i	KILLED	seq_features	L105: '==:.' -> '<>:.'
+seq	18	const_val	KILLED	seq_features	L105: '==:. 1' -> '==:. 2'
+seq	19	op_add_i	KILLED	seq_features	L106: '+:.' -> '-:.'
+seq	20	const_val	KILLED	seq_features	L106: '+:. 1' -> '+:. 2'
+seq	21	op_add	KILLED	seq_features	L113: '+:' -> '-:'
+seq	22	op_add_i	KILLED	seq_features	L114: '+:.' -> '-:.'
+seq	23	const_val	KILLED	seq_features	L114: '+:. 1' -> '+:. 2'
+seq	24	op_eq_i	KILLED	seq_features	L116: '==:.' -> '<>:.'
+seq	25	op_add	KILLED	seq_features	L124: '+:' -> '-:'
+seq	26	op_add_i	KILLED	seq_features	L125: '+:.' -> '-:.'
+seq	27	const_val	KILLED	seq_features	L125: '+:. 1' -> '+:. 2'
+seq	28	op_eq_i	KILLED	seq_features	L127: '==:.' -> '<>:.'
+seq	29	op_add_i	KILLED	seq_features	L129: '+:.' -> '-:.'
+seq	30	const_val	KILLED	seq_features	L129: '+:. 1' -> '+:. 2'
+seq	31	op_eq_i	KILLED	seq_features	L130: '==:.' -> '<>:.'
+seq	32	op_eq_i	KILLED	seq_features	L131: '==:.' -> '<>:.'
+seq	33	const_val	KILLED	seq_features	L131: '==:. 0' -> '==:. 1'
+seq	34	op_add_i	KILLED	seq_features	L132: '+:.' -> '-:.'
+seq	35	const_val	KILLED	seq_features	L132: '+:. 1' -> '+:. 2'
+seq	36	op_sub_i	KILLED	seq_features	L133: '-:.' -> '+:.'
+seq	37	const_val	KILLED	seq_features	L133: '-:. 1' -> '-:. 2'
+seq	38	op_eq_i	KILLED	seq_features	L135: '==:.' -> '<>:.'
+seq	39	op_eq	KILLED	seq_features	L137: '==:' -> '<>:'
+seq	40	op_add_i	KILLED	seq_features	L139: '+:.' -> '-:.'
+seq	41	const_val	KILLED	seq_features	L139: '+:. 1' -> '+:. 2'
+seq	42	op_eq_i	KILLED	seq_features	L141: '==:.' -> '<>:.'
+seq	43	op_eq_i	KILLED	pe_soc_a3_tb	L149: '==:.' -> '<>:.'
+seq	44	const_val	KILLED	pe_soc_a3_tb	L149: '==:. 2' -> '==:. 3'
+seq	45	op_add_i	KILLED	pe_soc_a3_tb	L153: '+:.' -> '-:.'
+seq	46	const_val	KILLED	pe_soc_a3_tb	L153: '+:. 1' -> '+:. 2'
+seq	47	op_eq_i	KILLED	pe_soc_a3_tb	L154: '==:.' -> '<>:.'
+seq	48	const_val	KILLED	pe_soc_setm_tb	L154: '==:. 3' -> '==:. 4'
+seq	49	op_add_i	KILLED	pe_soc_bridge_tb	L157: '+:.' -> '-:.'
+seq	50	const_val	KILLED	pe_soc_bridge_tb	L157: '+:. 1' -> '+:. 2'
+seq	51	op_eq_i	KILLED	pe_soc_a3_tb	L164: '==:.' -> '<>:.'
+seq	52	const_val	KILLED	pe_soc_a3_tb	L164: '==:. 1' -> '==:. 2'
+seq	53	op_add	KILLED	pe_soc_a3_tb	L165: '+:' -> '-:'
+seq	54	op_add_i	KILLED	pe_soc_a3_tb	L166: '+:.' -> '-:.'
+seq	55	const_val	KILLED	pe_soc_a3_tb	L166: '+:. 1' -> '+:. 2'
+seq	56	op_eq_i	KILLED	seq_features	L168: '==:.' -> '<>:.'
+seq	57	op_eq	KILLED	seq_features	L177: '==:' -> '<>:'
+seq	58	op_add_i	KILLED	seq_features	L178: '+:.' -> '-:.'
+seq	59	const_val	KILLED	seq_features	L178: '+:. 1' -> '+:. 2'
+seq	60	op_add_i	KILLED	seq_features	L179: '+:.' -> '-:.'
+seq	61	const_val	KILLED	seq_features	L179: '+:. 1' -> '+:. 2'
+seq	62	op_add_i	SURVIVED	-	L182: '+:.' -> '-:.'
+seq	63	const_val	SURVIVED	-	L182: '+:. 1' -> '+:. 2'
+pifo	0	op_and	KILLED	pifo_diff	L68: '&:' -> '|:'
+pifo	1	op_le_lt	KILLED	pe_soc_setm_tb	L68: '<=:' -> '<:'
+pifo	2	op_not_drop	KILLED	pifo_diff	L70: '~:' -> ''
+pifo	3	op_and	KILLED	pifo_diff	L71: '&:' -> '|:'
+pifo	4	op_not_drop	KILLED	pifo_diff	L71: '~:' -> ''
+pifo	5	op_not_drop	KILLED	pifo_diff	L106: '~:' -> ''
+pifoma	0	op_add	KILLED	mt_ma	L58: '+:' -> '-:'
+pifoma	1	op_and	KILLED	mt_ma	L83: '&:' -> '|:'
+pifoma	2	op_le_lt	SURVIVED	-	L83: '<=:' -> '<:'
+pifoma	3	op_not_drop	KILLED	mt_ma	L85: '~:' -> ''
+pifoma	4	op_and	KILLED	mt_ma	L86: '&:' -> '|:'
+pifoma	5	op_not_drop	KILLED	mt_ma	L86: '~:' -> ''
+pifoma	6	op_sub	KILLED	mt_ma	L103: '-:' -> '+:'
+pifoma	7	op_not_drop	KILLED	mt_ma	L103: '~:' -> ''
+pifoma	8	op_and	KILLED	mt_ma	L104: '&:' -> '|:'
+pifoma	9	op_eq_i	KILLED	mt_ma	L123: '==:.' -> '<>:.'
+pifoma	10	const_val	KILLED	mt_ma	L123: '==:. 0' -> '==:. 1'
+pifoma	11	op_and	KILLED	mt_ma	L124: '&:' -> '|:'
+pifoma	12	op_or	KILLED	mt_ma	L129: '|:' -> '&:'
+pifoma	13	op_and	KILLED	mt_ma	L130: '&:' -> '|:'
+pifoma	14	op_or	KILLED	mt_ma	L130: '|:' -> '&:'
+pifoma	15	op_not_drop	KILLED	mt_ma	L130: '~:' -> ''
+pifoma	16	op_eq_i	SURVIVED	-	L133: '==:.' -> '<>:.'
+pifoma	17	const_val	SURVIVED	-	L133: '==:. 2' -> '==:. 3'
+pifoma	18	op_or	SURVIVED	-	L134: '|:' -> '&:'
+pifoma	19	op_or	SURVIVED	-	L135: '|:' -> '&:'
+pifoma	20	op_or	KILLED	mt_ma	L138: '|:' -> '&:'
+pifoma	21	op_eq_i	SURVIVED	-	L141: '==:.' -> '<>:.'
+pifoma	22	const_val	SURVIVED	-	L141: '==:. 1' -> '==:. 2'
+pifoma	23	op_and	SURVIVED	-	L142: '&:' -> '|:'
+pifoma	24	op_not_drop	KILLED	mt_ma	L145: '~:' -> ''
+soc	0	idx_offby1	KILLED	pe_soc_a3_tb	L19: '[1]' -> '[0]'
+soc	1	idx_offby1	KILLED	pe_soc_a3_tb	L20: '[2]' -> '[1]'
+soc	2	idx_offby1	KILLED	seq_features	L21: '[3]' -> '[2]'
+soc	3	op_eq_ne	KILLED	pe_soc_a3_tb	L29: '==' -> '!='
+soc	4	const_zero_one	KILLED	pe_soc_a3_tb	L31: "1'b0" -> "1'b1"
+soc	5	const_zero_one	KILLED	pe_soc_a3_tb	L34: "1'b0" -> "1'b1"
+soc	6	op_add_sub	KILLED	pe_soc_a3_tb	L37: '+' -> '-'
+soc	7	op_eq_ne	KILLED	pe_soc_a3_tb	L38: '==' -> '!='
+soc	8	const_dec	KILLED	pe_soc_a3_tb	L38: "6'd31" -> "6'd32"
+soc	9	const_zero_one	KILLED	pe_soc_a3_tb	L38: "1'b1" -> "1'b0"
+soc	10	op_add_sub	KILLED	pe_soc_a3_tb	L40: '+' -> '-'
+soc	11	op_or_and	KILLED	pe_soc_a3_tb	L45: '|' -> '&'
+soc	12	mux_swap	KILLED	pe_soc_a3_tb	L97: '? pc : load_addr;' -> '? load_addr : pc;'
+soc	13	idx_width	SURVIVED	-	L97: '[8:0]' -> '[7:0]'
+soc	14	op_and_or	KILLED	pe_soc_a3_tb	L98: '&' -> '|'
+soc	15	drop_assign	KILLED	pe_soc_a3_tb	L104: 'assign instr = mem_dout;' -> '// DROPPED: assign instr = mem_dout;'
+soc	16	op_add_sub	KILLED	pe_soc_a3_tb	L124: '+' -> '-'
+soc	17	op_eq_ne	KILLED	pe_soc_a3_tb	L124: '==' -> '!='
+soc	18	op_add_sub	KILLED	soc_jitter	L144: '+' -> '-'
+soc	19	op_and_or	KILLED	pe_soc_a3_tb	L144: '&' -> '|'
+soc	20	const_dec	SURVIVED	-	L144: "32'd0" -> "32'd1"
+soc	21	mux_swap	KILLED	soc_jitter	L144: "? tb + 32'd1 : tb)" -> "? tb : tb + 32'd1)"
+soc	22	op_sub_add	KILLED	pe_soc_a3_tb	L145: '-' -> '+'
+soc	23	op_and_or	KILLED	pe_soc_a3_tb	L146: '&' -> '|'
+soc	24	op_and_or	KILLED	pe_soc_a11_tb	L154: '&' -> '|'
+soc	25	idx_width	SURVIVED	-	L154: '[7:0]' -> '[6:0]'
+soc	26	op_and_or	KILLED	soc_extra	L157: '&' -> '|'
+soc	27	op_add_sub	KILLED	soc_extra	L158: '+' -> '-'
+soc	28	op_sub_add	KILLED	soc_extra	L158: '-' -> '+'
+soc	29	idx_width	SURVIVED	-	L158: '[4:0]' -> '[3:0]'
+soc	30	mux_swap	KILLED	pe_soc_a3_tb	L164: '? q_mask : onehot;' -> '? onehot : q_mask;'
+soc	31	idx_width	KILLED	pe_soc_setm_tb	L167: '[1:0]' -> '[0:0]'
+soc	32	op_eq_ne	KILLED	pe_soc_a11_tb	L168: '==' -> '!='
+soc	33	mux_swap	KILLED	pe_soc_a11_tb	L168: "? 2'b10 : 2'b00)" -> "? 2'b00 : 2'b10)"
+soc	34	const_hex	KILLED	pe_soc_setm_tb	L183: "8'hFF" -> "8'h00"
+soc	35	const_zero_one	KILLED	pe_soc_a13_tb	L183: "1'b0" -> "1'b1"
+soc	36	const_zero_one	SURVIVED	-	L184: "1'b0" -> "1'b1"
+soc	37	const_zero_one	KILLED	pe_soc_a3_tb	L186: "1'b1" -> "1'b0"
+soc	38	op_add_sub	KILLED	pe_soc_a3_tb	L187: '+' -> '-'
+soc	39	op_and_or	KILLED	pe_soc_a3_tb	L189: '&' -> '|'
+soc	40	idx_offby1	SURVIVED	-	L189: '[31]' -> '[30]'
+soc	41	op_eq_ne	KILLED	pe_soc_setm_tb	L192: '==' -> '!='
+soc	42	op_and_or	KILLED	pe_soc_setm_tb	L195: '&' -> '|'
+soc	43	op_or_and	KILLED	pe_soc_setm_tb	L195: '|' -> '&'
+soc	44	op_eq_ne	KILLED	pe_soc_setm_tb	L197: '==' -> '!='
+soc	45	op_and_or	KILLED	pe_soc_setm_tb	L197: '&' -> '|'
+soc	46	idx_width	SURVIVED	-	L197: '[15:8]' -> '[14:8]'
+soc	47	op_or_and	KILLED	pe_soc_setm_tb	L198: '|' -> '&'
+soc	48	idx_width	SURVIVED	-	L198: '[15:8]' -> '[14:8]'
+soc	49	op_ne_eq	KILLED	pe_soc_a13_tb	L200: '!=' -> '=='
+soc	50	const_zero_one	SURVIVED	-	L200: "1'b1" -> "1'b0"
+soc	51	const_zero_one	KILLED	pe_soc_a11_tb	L205: "1'b1" -> "1'b0"
+soc	52	op_and_or	KILLED	pe_soc_a3_tb	L219: '&' -> '|'
+soc	53	const_dec	SURVIVED	-	L223: "4'd0" -> "4'd1"
+soc	54	op_sub_add	KILLED	pe_soc_a3_tb	L224: '-' -> '+'
+soc	55	op_ge_gt	SURVIVED	-	L224: '>=' -> '>'
+soc	56	idx_width	KILLED	dshot_loopback	L224: '[3:0]' -> '[2:0]'
+soc	57	const_zero_one	SURVIVED	-	L228: "1'b0" -> "1'b1"
+soc	58	const_zero_one	KILLED	pe_soc_a3_tb	L231: "1'b1" -> "1'b0"
+soc	59	const_zero_one	KILLED	pe_soc_a3_tb	L235: "1'b0" -> "1'b1"
+soc	60	op_sub_add	SURVIVED	-	L249: '-' -> '+'
+soc	61	idx_width	KILLED	pe_soc_a3_tb	L249: '[4:0]' -> '[3:0]'
+soc	62	op_ge_gt	KILLED	soc_extra	L250: '>=' -> '>'
+soc	63	op_eq_ne	KILLED	pe_soc_a3_tb	L251: '==' -> '!='
+soc	64	op_and_or	KILLED	pe_soc_a3_tb	L251: '&' -> '|'
+soc	65	op_and_or	KILLED	pe_soc_a3_tb	L252: '&' -> '|'
+soc	66	op_and_or	KILLED	pe_soc_a3_tb	L259: '&' -> '|'
+soc	67	idx_offby1	KILLED	pe_soc_a3_tb	L259: '[4]' -> '[3]'
+soc	68	drop_assign	KILLED	pe_soc_bridge_tb	L261: 'assign rx_data_to_seq = rx_head[15:0];   // RXLD: feed the RX head data back to the sequencer' -> '// DROPPED: assign rx_data_to_seq = rx_head[15:0];'
+soc	69	op_eq_ne	KILLED	pe_soc_a3_tb	L263: '==' -> '!='
+soc	70	op_ne_eq	KILLED	pe_soc_a3_tb	L263: '!=' -> '=='
+soc	71	op_and_or	KILLED	pe_soc_a3_tb	L263: '&' -> '|'
+soc	72	op_add_sub	SURVIVED	-	L264: '+' -> '-'
+soc	73	const_dec	SURVIVED	-	L264: "4'd1" -> "4'd2"
+soc	74	idx_width	SURVIVED	-	L264: '[3:0]' -> '[2:0]'
+soc	75	op_and_or	KILLED	pe_soc_a3_tb	L274: '&' -> '|'
+soc	76	idx_offby1	KILLED	pe_soc_a3_tb	L274: '[7]' -> '[6]'
+soc	77	op_eq_ne	KILLED	pe_soc_a3_tb	L276: '==' -> '!='
+soc	78	op_and_or	KILLED	pe_soc_a3_tb	L276: '&' -> '|'
+soc	79	op_ne_eq	SURVIVED	-	L277: '!=' -> '=='
+soc	80	op_and_or	KILLED	pe_soc_a3_tb	L277: '&' -> '|'
+soc	81	idx_offby1	SURVIVED	-	L277: '[6]' -> '[5]'
+soc	82	const_zero_one	KILLED	pe_soc_a13_tb	L279: "1'b0" -> "1'b1"
+soc	83	op_add_sub	KILLED	pe_soc_a3_tb	L283: '+' -> '-'
+soc	84	const_dec	KILLED	pe_soc_a3_tb	L283: "5'd1" -> "5'd2"
+soc	85	idx_width	KILLED	pe_soc_a3_tb	L283: '[3:0]' -> '[2:0]'
+soc	86	const_zero_one	KILLED	pe_soc_a3_tb	L284: "1'b1" -> "1'b0"
+soc	87	op_add_sub	KILLED	pe_soc_a3_tb	L285: '+' -> '-'
+soc	88	const_dec	KILLED	pe_soc_a3_tb	L285: "5'd1" -> "5'd2"
+soc	89	idx_width	KILLED	dshot_loopback	L285: '[3:0]' -> '[2:0]'
+soc	90	const_zero_one	SURVIVED	-	L286: "1'b1" -> "1'b0"
+soc	91	op_sub_add	SURVIVED	-	L287: '-' -> '+'
+soc	92	idx_width	SURVIVED	-	L288: '[3:0]' -> '[2:0]'
+soc	93	op_add_sub	SURVIVED	-	L290: '+' -> '-'
+soc	94	const_dec	SURVIVED	-	L290: "5'd2" -> "5'd3"
+soc	95	const_zero_one	SURVIVED	-	L291: "1'b1" -> "1'b0"
+soc	96	op_add_sub	KILLED	pe_soc_a3_tb	L294: '+' -> '-'
+soc	97	op_or_and	KILLED	pe_soc_a3_tb	L294: '|' -> '&'
+soc	98	const_dec	KILLED	dshot_loopback	L294: "5'd1" -> "5'd2"
+soc	99	op_and_or	KILLED	pe_soc_a3_tb	L305: '&' -> '|'
+soc	100	const_zero_one	SURVIVED	-	L305: "1'b0" -> "1'b1"
+soc	101	op_and_or	KILLED	pe_soc_a3_tb	L313: '&' -> '|'
+soc	102	idx_offby1	KILLED	pe_soc_a3_tb	L313: '[7]' -> '[6]'
+soc	103	idx_width	SURVIVED	-	L314: '[7:0]' -> '[6:0]'
+soc	104	idx_width	KILLED	pe_soc_a3_tb	L317: '[7:0]' -> '[6:0]'
+soc	105	drop_assign	KILLED	pe_soc_a3_tb	L318: 'assign uo_out  = status_sel ? status_word' -> '// DROPPED: assign uo_out  = status_sel ? status_word'
+soc	106	drop_assign	KILLED	pe_soc_a3_tb	L322: 'assign uio_out = rx_rden ? rx_head[15:8] : pins[15:8];' -> '// DROPPED: assign uio_out = rx_rden ? rx_head[15:8] : pins[15:8];'
+soc	107	idx_width	SURVIVED	-	L322: '[15:8]' -> '[14:8]'
+soc	108	const_hex	SURVIVED	-	L323: "8'hFF" -> "8'h00"
+soc	109	mux_swap	KILLED	pe_soc_setm_tb	L323: "? 8'hFF         : uio_oe_r;" -> "? uio_oe_r : 8'hFF        ;"
+soc	110	drop_assign	KILLED	pe_soc_setm_tb	L323: "assign uio_oe  = rx_rden ? 8'hFF         : uio_oe_r;" -> "// DROPPED: assign uio_oe  = rx_rden ? 8'hFF         : uio_oe_r;"
+soc	111	idx_width	SURVIVED	-	L324: '[31:16]' -> '[30:16]'
+mt	0	idx_offby1	KILLED	mt	L24: '[1]' -> '[0]'
+mt	1	idx_offby1	KILLED	mt	L25: '[2]' -> '[1]'
+mt	2	idx_offby1	SURVIVED	-	L26: '[3]' -> '[2]'
+mt	3	const_dec	KILLED	mt	L32: "2'd0" -> "2'd1"
+mt	4	const_dec	KILLED	mt	L33: "2'd1" -> "2'd2"
+mt	5	const_dec	KILLED	mt	L34: "2'd2" -> "2'd3"
+mt	6	const_hex	SURVIVED	-	L35: "16'h00E0" -> "16'h00e1"
+mt	7	op_eq_ne	KILLED	mt	L45: '==' -> '!='
+mt	8	const_zero_one	SURVIVED	-	L47: "1'b0" -> "1'b1"
+mt	9	const_zero_one	KILLED	mt	L50: "1'b0" -> "1'b1"
+mt	10	op_add_sub	KILLED	mt	L53: '+' -> '-'
+mt	11	op_eq_ne	KILLED	mt	L54: '==' -> '!='
+mt	12	const_dec	KILLED	mt	L54: "6'd31" -> "6'd32"
+mt	13	const_zero_one	KILLED	mt	L54: "1'b1" -> "1'b0"
+mt	14	op_add_sub	KILLED	mt	L56: '+' -> '-'
+mt	15	idx_width	KILLED	mt	L59: '[1:0]' -> '[0:0]'
+mt	16	idx_width	KILLED	mt	L60: '[4:0]' -> '[3:0]'
+mt	17	op_or_and	KILLED	mt	L69: '|' -> '&'
+mt	18	op_add_sub	KILLED	mt	L74: '+' -> '-'
+mt	19	idx_width	KILLED	mt	L76: '[1:0]' -> '[0:0]'
+mt	20	const_dec	SURVIVED	-	L95: "5'd3" -> "5'd4"
+mt	21	idx_width	SURVIVED	-	L95: '[4:0]' -> '[3:0]'
+mt	22	const_dec	SURVIVED	-	L96: "5'd16" -> "5'd17"
+mt	23	idx_width	SURVIVED	-	L96: '[4:0]' -> '[3:0]'
+mt	24	op_add_sub	SURVIVED	-	L98: '+' -> '-'
+mt	25	idx_width	SURVIVED	-	L98: '[4:0]' -> '[3:0]'
+mt	26	op_sub_add	SURVIVED	-	L99: '-' -> '+'
+mt	27	idx_width	SURVIVED	-	L99: '[4:0]' -> '[3:0]'
+mt	28	op_eq_ne	SURVIVED	-	L100: '==' -> '!='
+mt	29	const_dec	SURVIVED	-	L100: "2'd0" -> "2'd1"
+mt	30	idx_width	SURVIVED	-	L100: '[4:0]' -> '[3:0]'
+mt	31	op_eq_ne	SURVIVED	-	L101: '==' -> '!='
+mt	32	const_dec	SURVIVED	-	L101: "2'd1" -> "2'd2"
+mt	33	op_eq_ne	SURVIVED	-	L102: '==' -> '!='
+mt	34	const_dec	SURVIVED	-	L102: "2'd2" -> "2'd3"
+mt	35	mux_swap	SURVIVED	-	L102: '? occ2 : occ3;' -> '? occ3 : occ2;'
+mt	36	op_sub_add	SURVIVED	-	L104: '-' -> '+'
+mt	37	op_ge_gt	SURVIVED	-	L104: '>=' -> '>'
+mt	38	const_dec	SURVIVED	-	L104: "5'd0" -> "5'd1"
+mt	39	mux_swap	KILLED	mt	L104: "? 5'd0 : (QUOTA - o)" -> "? (QUOTA - o : 5'd0)"
+mt	40	op_add_sub	SURVIVED	-	L106: '+' -> '-'
+mt	41	idx_width	SURVIVED	-	L106: '[6:0]' -> '[5:0]'
+mt	42	op_sub_add	SURVIVED	-	L108: '-' -> '+'
+mt	43	idx_width	SURVIVED	-	L108: '[6:0]' -> '[5:0]'
+mt	44	op_lt_le	SURVIVED	-	L109: '<' -> '<='
+mt	45	op_and_or	SURVIVED	-	L111: '&' -> '|'
+mt	46	op_or_and	SURVIVED	-	L111: '|' -> '&'
+mt	47	op_add_sub	KILLED	mt	L127: '+' -> '-'
+mt	48	op_lt_le	KILLED	mt	L127: '<' -> '<='
+mt	49	op_eq_ne	KILLED	mt	L131: '==' -> '!='
+mt	50	op_and_or	KILLED	mt	L131: '&' -> '|'
+mt	51	idx_width	KILLED	mt	L131: '[1:0]' -> '[0:0]'
+mt	52	op_eq_ne	KILLED	mt	L135: '==' -> '!='
+mt	53	op_and_or	KILLED	mt	L135: '&' -> '|'
+mt	54	idx_width	KILLED	mt	L135: '[1:0]' -> '[0:0]'
+mt	55	drop_assign	KILLED	mt	L139: 'assign instr[t] = mem_dout;' -> '// DROPPED: assign instr[t] = mem_dout;'
+mt	56	idx_width	SURVIVED	-	L152: '[3:0]' -> '[2:0]'
+mt	57	idx_width	SURVIVED	-	L153: '[1:0]' -> '[0:0]'
+mt	58	idx_width	SURVIVED	-	L156: '[1:0]' -> '[0:0]'
+mt	59	idx_width	SURVIVED	-	L157: '[1:0]' -> '[0:0]'
+mt	60	mux_swap	KILLED	mt	L162: '? c_mask : onehot;' -> '? onehot : c_mask;'
+mt	61	op_and_or	SURVIVED	-	L163: '&' -> '|'
+mt	62	op_eq_ne	SURVIVED	-	L166: '==' -> '!='
+mt	63	mux_swap	KILLED	mt	L166: "? c_mode : ((c_value == 2'b10)" -> "? ((c_value == 2'b10 : c_mode)"
+mt	64	idx_width	SURVIVED	-	L166: '[1:0]' -> '[0:0]'
+mt	65	op_add_sub	SURVIVED	-	L167: '+' -> '-'
+mt	66	op_eq_ne	SURVIVED	-	L167: '==' -> '!='
+mt	67	op_sub_add	KILLED	mt	L172: '-' -> '+'
+mt	68	idx_offby1	SURVIVED	-	L173: '[31]' -> '[30]'
+mt	69	op_and_or	KILLED	mt	L174: '&' -> '|'
+mt	70	const_hex	SURVIVED	-	L189: "8'hFF" -> "8'h00"
+mt	71	const_zero_one	KILLED	mt	L189: "1'b0" -> "1'b1"
+mt	72	const_zero_one	KILLED	mt	L191: "1'b1" -> "1'b0"
+mt	73	op_add_sub	KILLED	mt	L192: '+' -> '-'
+mt	74	op_eq_ne	KILLED	mt	L193: '==' -> '!='
+mt	75	op_and_or	KILLED	mt	L194: '&' -> '|'
+mt	76	op_or_and	KILLED	mt	L194: '|' -> '&'
+mt	77	op_eq_ne	SURVIVED	-	L195: '==' -> '!='
+mt	78	op_and_or	SURVIVED	-	L195: '&' -> '|'
+mt	79	idx_width	SURVIVED	-	L195: '[15:8]' -> '[14:8]'
+mt	80	op_or_and	SURVIVED	-	L196: '|' -> '&'
+mt	81	idx_width	SURVIVED	-	L196: '[15:8]' -> '[14:8]'
+mt	82	op_ne_eq	SURVIVED	-	L198: '!=' -> '=='
+mt	83	const_zero_one	KILLED	mt	L198: "1'b1" -> "1'b0"
+mt	84	op_and_or	SURVIVED	-	L207: '&' -> '|'
+mt	85	op_and_or	SURVIVED	-	L208: '&' -> '|'
+mt	86	op_and_or	SURVIVED	-	L209: '&' -> '|'
+mt	87	op_and_or	SURVIVED	-	L210: '&' -> '|'
+mt	88	const_hex	KILLED	mt	L210: "16'h0001" -> "16'h0002"
+mt	89	op_and_or	SURVIVED	-	L211: '&' -> '|'
+mt	90	const_hex	SURVIVED	-	L211: "16'h0006" -> "16'h0007"
+mt	91	op_and_or	SURVIVED	-	L212: '&' -> '|'
+mt	92	const_hex	SURVIVED	-	L212: "16'h0018" -> "16'h0019"
+mt	93	op_and_or	SURVIVED	-	L213: '&' -> '|'
+mt	94	const_hex	SURVIVED	-	L213: "16'h00E0" -> "16'h00e1"
+mt	95	op_add_sub	SURVIVED	-	L217: '+' -> '-'
+mt	96	op_eq_ne	KILLED	mt	L217: '==' -> '!='
+mt	97	op_and_or	SURVIVED	-	L217: '&' -> '|'
+mt	98	const_dec	SURVIVED	-	L217: "2'd0" -> "2'd1"
+mt	99	mux_swap	SURVIVED	-	L217: "? 5'd1 : 5'd0)" -> "? 5'd0 : 5'd1)"
+mt	100	op_add_sub	SURVIVED	-	L219: '+' -> '-'
+mt	101	op_eq_ne	SURVIVED	-	L219: '==' -> '!='
+mt	102	op_and_or	SURVIVED	-	L219: '&' -> '|'
+mt	103	const_dec	SURVIVED	-	L219: "2'd1" -> "2'd2"
+mt	104	mux_swap	KILLED	mt	L219: "? 5'd1 : 5'd0)" -> "? 5'd0 : 5'd1)"
+mt	105	op_add_sub	SURVIVED	-	L221: '+' -> '-'
+mt	106	op_eq_ne	SURVIVED	-	L221: '==' -> '!='
+mt	107	op_and_or	KILLED	mt	L221: '&' -> '|'
+mt	108	const_dec	SURVIVED	-	L221: "2'd2" -> "2'd3"
+mt	109	mux_swap	SURVIVED	-	L221: "? 5'd1 : 5'd0)" -> "? 5'd0 : 5'd1)"
+mt	110	op_add_sub	SURVIVED	-	L223: '+' -> '-'
+mt	111	op_eq_ne	KILLED	mt	L223: '==' -> '!='
+mt	112	op_and_or	SURVIVED	-	L223: '&' -> '|'
+mt	113	const_dec	SURVIVED	-	L223: "2'd3" -> "2'd4"
+mt	114	mux_swap	SURVIVED	-	L223: "? 5'd1 : 5'd0)" -> "? 5'd0 : 5'd1)"
+mt	115	drop_assign	KILLED	mt	L228: 'assign uo_out  = pins[7:0];' -> '// DROPPED: assign uo_out  = pins[7:0];'
+mt	116	idx_width	KILLED	mt	L228: '[7:0]' -> '[6:0]'
+mt	117	drop_assign	SURVIVED	-	L229: 'assign uio_out = pins[15:8];' -> '// DROPPED: assign uio_out = pins[15:8];'
+mt	118	idx_width	SURVIVED	-	L229: '[15:8]' -> '[14:8]'
+mt	119	drop_assign	SURVIVED	-	L230: 'assign uio_oe  = uio_oe_r;' -> '// DROPPED: assign uio_oe  = uio_oe_r;'
+mt	120	idx_offby1	SURVIVED	-	L231: '[1]' -> '[0]'
+mtma	0	idx_offby1	KILLED	mt_ma	L24: '[1]' -> '[0]'
+mtma	1	idx_offby1	KILLED	mt_ma	L25: '[2]' -> '[1]'
+mtma	2	idx_offby1	SURVIVED	-	L26: '[3]' -> '[2]'
+mtma	3	const_dec	KILLED	mt_ma	L32: "2'd0" -> "2'd1"
+mtma	4	const_dec	KILLED	mt_ma	L33: "2'd1" -> "2'd2"
+mtma	5	const_dec	KILLED	mt_ma	L34: "2'd2" -> "2'd3"
+mtma	6	const_hex	SURVIVED	-	L35: "16'h00E0" -> "16'h00e1"
+mtma	7	op_eq_ne	KILLED	mt_ma	L45: '==' -> '!='
+mtma	8	const_zero_one	SURVIVED	-	L47: "1'b0" -> "1'b1"
+mtma	9	const_zero_one	KILLED	mt_ma	L50: "1'b0" -> "1'b1"
+mtma	10	op_add_sub	KILLED	mt_ma	L53: '+' -> '-'
+mtma	11	op_eq_ne	KILLED	mt_ma	L54: '==' -> '!='
+mtma	12	const_dec	KILLED	mt_ma	L54: "6'd31" -> "6'd32"
+mtma	13	const_zero_one	KILLED	mt_ma	L54: "1'b1" -> "1'b0"
+mtma	14	op_add_sub	KILLED	mt_ma	L56: '+' -> '-'
+mtma	15	idx_width	KILLED	mt_ma	L59: '[1:0]' -> '[0:0]'
+mtma	16	idx_width	KILLED	mt_ma	L60: '[4:0]' -> '[3:0]'
+mtma	17	op_or_and	KILLED	mt_ma	L69: '|' -> '&'
+mtma	18	op_add_sub	KILLED	mt_ma	L74: '+' -> '-'
+mtma	19	idx_width	KILLED	mt_ma	L76: '[1:0]' -> '[0:0]'
+mtma	20	const_dec	SURVIVED	-	L100: "5'd3" -> "5'd4"
+mtma	21	idx_width	SURVIVED	-	L100: '[4:0]' -> '[3:0]'
+mtma	22	const_dec	SURVIVED	-	L101: "5'd16" -> "5'd17"
+mtma	23	idx_width	SURVIVED	-	L101: '[4:0]' -> '[3:0]'
+mtma	24	op_add_sub	SURVIVED	-	L103: '+' -> '-'
+mtma	25	idx_width	SURVIVED	-	L103: '[4:0]' -> '[3:0]'
+mtma	26	op_sub_add	SURVIVED	-	L104: '-' -> '+'
+mtma	27	idx_width	SURVIVED	-	L104: '[4:0]' -> '[3:0]'
+mtma	28	op_eq_ne	SURVIVED	-	L105: '==' -> '!='
+mtma	29	const_dec	SURVIVED	-	L105: "2'd0" -> "2'd1"
+mtma	30	idx_width	SURVIVED	-	L105: '[4:0]' -> '[3:0]'
+mtma	31	op_eq_ne	SURVIVED	-	L106: '==' -> '!='
+mtma	32	const_dec	SURVIVED	-	L106: "2'd1" -> "2'd2"
+mtma	33	op_eq_ne	SURVIVED	-	L107: '==' -> '!='
+mtma	34	const_dec	SURVIVED	-	L107: "2'd2" -> "2'd3"
+mtma	35	mux_swap	SURVIVED	-	L107: '? occ2 : occ3;' -> '? occ3 : occ2;'
+mtma	36	op_sub_add	SURVIVED	-	L109: '-' -> '+'
+mtma	37	op_ge_gt	SURVIVED	-	L109: '>=' -> '>'
+mtma	38	const_dec	SURVIVED	-	L109: "5'd0" -> "5'd1"
+mtma	39	mux_swap	KILLED	mt_ma	L109: "? 5'd0 : (QUOTA - o)" -> "? (QUOTA - o : 5'd0)"
+mtma	40	op_add_sub	SURVIVED	-	L111: '+' -> '-'
+mtma	41	idx_width	SURVIVED	-	L111: '[6:0]' -> '[5:0]'
+mtma	42	op_sub_add	SURVIVED	-	L113: '-' -> '+'
+mtma	43	idx_width	SURVIVED	-	L113: '[6:0]' -> '[5:0]'
+mtma	44	op_lt_le	SURVIVED	-	L114: '<' -> '<='
+mtma	45	op_add_sub	KILLED	mt_ma	L132: '+' -> '-'
+mtma	46	op_lt_le	KILLED	mt_ma	L132: '<' -> '<='
+mtma	47	op_eq_ne	KILLED	mt_ma	L136: '==' -> '!='
+mtma	48	op_and_or	KILLED	mt_ma	L136: '&' -> '|'
+mtma	49	idx_width	KILLED	mt_ma	L136: '[1:0]' -> '[0:0]'
+mtma	50	op_eq_ne	KILLED	mt_ma	L140: '==' -> '!='
+mtma	51	op_and_or	KILLED	mt_ma	L140: '&' -> '|'
+mtma	52	idx_width	KILLED	mt_ma	L140: '[1:0]' -> '[0:0]'
+mtma	53	drop_assign	KILLED	mt_ma	L144: 'assign instr[t] = mem_dout;' -> '// DROPPED: assign instr[t] = mem_dout;'
+mtma	54	idx_width	SURVIVED	-	L157: '[3:0]' -> '[2:0]'
+mtma	55	idx_width	SURVIVED	-	L158: '[1:0]' -> '[0:0]'
+mtma	56	idx_width	SURVIVED	-	L161: '[1:0]' -> '[0:0]'
+mtma	57	idx_width	SURVIVED	-	L162: '[1:0]' -> '[0:0]'
+mtma	58	mux_swap	KILLED	mt_ma	L167: '? c_mask : onehot;' -> '? onehot : c_mask;'
+mtma	59	op_and_or	SURVIVED	-	L168: '&' -> '|'
+mtma	60	op_eq_ne	SURVIVED	-	L171: '==' -> '!='
+mtma	61	mux_swap	KILLED	mt_ma	L171: "? c_mode : ((c_value == 2'b10)" -> "? ((c_value == 2'b10 : c_mode)"
+mtma	62	idx_width	SURVIVED	-	L171: '[1:0]' -> '[0:0]'
+mtma	63	op_add_sub	SURVIVED	-	L172: '+' -> '-'
+mtma	64	op_eq_ne	SURVIVED	-	L172: '==' -> '!='
+mtma	65	op_sub_add	SURVIVED	-	L177: '-' -> '+'
+mtma	66	idx_offby1	SURVIVED	-	L178: '[31]' -> '[30]'
+mtma	67	op_add_sub	KILLED	mt_ma	L179: '+' -> '-'
+mtma	68	mux_swap	KILLED	mt_ma	L179: "? tb + 32'b1 : tb)" -> "? tb : tb + 32'b1)"
+mtma	69	op_and_or	KILLED	mt_ma	L180: '&' -> '|'
+mtma	70	const_hex	SURVIVED	-	L199: "8'hFF" -> "8'h00"
+mtma	71	const_zero_one	KILLED	mt_ma	L199: "1'b0" -> "1'b1"
+mtma	72	const_zero_one	KILLED	mt_ma	L201: "1'b1" -> "1'b0"
+mtma	73	op_add_sub	KILLED	mt_ma	L202: '+' -> '-'
+mtma	74	op_and_or	KILLED	mt_ma	L204: '&' -> '|'
+mtma	75	op_or_and	KILLED	mt_ma	L204: '|' -> '&'
+mtma	76	op_and_or	SURVIVED	-	L205: '&' -> '|'
+mtma	77	op_or_and	SURVIVED	-	L205: '|' -> '&'
+mtma	78	op_ne_eq	SURVIVED	-	L207: '!=' -> '=='
+mtma	79	const_zero_one	SURVIVED	-	L207: "1'b1" -> "1'b0"
+mtma	80	op_and_or	SURVIVED	-	L216: '&' -> '|'
+mtma	81	op_and_or	SURVIVED	-	L217: '&' -> '|'
+mtma	82	op_and_or	SURVIVED	-	L218: '&' -> '|'
+mtma	83	op_and_or	SURVIVED	-	L219: '&' -> '|'
+mtma	84	const_hex	SURVIVED	-	L219: "16'h0001" -> "16'h0002"
+mtma	85	op_and_or	SURVIVED	-	L220: '&' -> '|'
+mtma	86	const_hex	SURVIVED	-	L220: "16'h0006" -> "16'h0007"
+mtma	87	op_and_or	SURVIVED	-	L221: '&' -> '|'
+mtma	88	const_hex	SURVIVED	-	L221: "16'h0018" -> "16'h0019"
+mtma	89	op_and_or	SURVIVED	-	L222: '&' -> '|'
+mtma	90	const_hex	SURVIVED	-	L222: "16'h00E0" -> "16'h00e1"
+mtma	91	op_add_sub	SURVIVED	-	L226: '+' -> '-'
+mtma	92	op_eq_ne	SURVIVED	-	L226: '==' -> '!='
+mtma	93	op_and_or	SURVIVED	-	L226: '&' -> '|'
+mtma	94	const_dec	SURVIVED	-	L226: "2'd0" -> "2'd1"
+mtma	95	mux_swap	SURVIVED	-	L226: "? 5'd1 : 5'd0)" -> "? 5'd0 : 5'd1)"
+mtma	96	op_add_sub	SURVIVED	-	L228: '+' -> '-'
+mtma	97	op_eq_ne	SURVIVED	-	L228: '==' -> '!='
+mtma	98	op_and_or	SURVIVED	-	L228: '&' -> '|'
+mtma	99	const_dec	SURVIVED	-	L228: "2'd1" -> "2'd2"
+mtma	100	mux_swap	SURVIVED	-	L228: "? 5'd1 : 5'd0)" -> "? 5'd0 : 5'd1)"
+mtma	101	op_add_sub	SURVIVED	-	L230: '+' -> '-'
+mtma	102	op_eq_ne	SURVIVED	-	L230: '==' -> '!='
+mtma	103	op_and_or	SURVIVED	-	L230: '&' -> '|'
+mtma	104	const_dec	SURVIVED	-	L230: "2'd2" -> "2'd3"
+mtma	105	mux_swap	SURVIVED	-	L230: "? 5'd1 : 5'd0)" -> "? 5'd0 : 5'd1)"
+mtma	106	op_add_sub	SURVIVED	-	L232: '+' -> '-'
+mtma	107	op_eq_ne	SURVIVED	-	L232: '==' -> '!='
+mtma	108	op_and_or	SURVIVED	-	L232: '&' -> '|'
+mtma	109	const_dec	SURVIVED	-	L232: "2'd3" -> "2'd4"
+mtma	110	mux_swap	SURVIVED	-	L232: "? 5'd1 : 5'd0)" -> "? 5'd0 : 5'd1)"
+mtma	111	drop_assign	KILLED	mt_ma	L237: 'assign uo_out  = pins[7:0];' -> '// DROPPED: assign uo_out  = pins[7:0];'
+mtma	112	idx_width	KILLED	mt_ma	L237: '[7:0]' -> '[6:0]'
+mtma	113	drop_assign	SURVIVED	-	L238: 'assign uio_out = pins[15:8];' -> '// DROPPED: assign uio_out = pins[15:8];'
+mtma	114	idx_width	SURVIVED	-	L238: '[15:8]' -> '[14:8]'
+mtma	115	drop_assign	SURVIVED	-	L239: 'assign uio_oe  = uio_oe_r;' -> '// DROPPED: assign uio_oe  = uio_oe_r;'
+mtma	116	idx_width	SURVIVED	-	L240: '[1:0]' -> '[0:0]'
+mths	0	idx_offby1	KILLED	mt_hs	L25: '[1]' -> '[0]'
+mths	1	idx_offby1	KILLED	mt_hs	L26: '[2]' -> '[1]'
+mths	2	idx_offby1	SURVIVED	-	L27: '[3]' -> '[2]'
+mths	3	const_dec	KILLED	mt_hs	L31: "2'd0" -> "2'd1"
+mths	4	const_dec	KILLED	mt_hs	L32: "2'd1" -> "2'd2"
+mths	5	const_dec	SURVIVED	-	L33: "2'd2" -> "2'd3"
+mths	6	const_hex	SURVIVED	-	L34: "16'h00E0" -> "16'h00e1"
+mths	7	op_eq_ne	KILLED	mt_hs	L44: '==' -> '!='
+mths	8	const_zero_one	KILLED	mt_hs	L46: "1'b0" -> "1'b1"
+mths	9	const_zero_one	KILLED	mt_hs	L49: "1'b0" -> "1'b1"
+mths	10	op_add_sub	KILLED	mt_hs	L52: '+' -> '-'
+mths	11	op_eq_ne	KILLED	mt_hs	L53: '==' -> '!='
+mths	12	const_dec	KILLED	mt_hs	L53: "6'd31" -> "6'd32"
+mths	13	const_zero_one	KILLED	mt_hs	L53: "1'b1" -> "1'b0"
+mths	14	op_add_sub	KILLED	mt_hs	L55: '+' -> '-'
+mths	15	idx_width	KILLED	mt_hs	L58: '[1:0]' -> '[0:0]'
+mths	16	idx_width	KILLED	mt_hs	L59: '[4:0]' -> '[3:0]'
+mths	17	op_or_and	KILLED	mt_hs	L68: '|' -> '&'
+mths	18	op_add_sub	SURVIVED	-	L73: '+' -> '-'
+mths	19	idx_width	SURVIVED	-	L75: '[1:0]' -> '[0:0]'
+mths	20	op_add_sub	KILLED	mt_hs	L101: '+' -> '-'
+mths	21	op_lt_le	KILLED	mt_hs	L101: '<' -> '<='
+mths	22	op_eq_ne	KILLED	mt_hs	L102: '==' -> '!='
+mths	23	op_and_or	KILLED	mt_hs	L102: '&' -> '|'
+mths	24	idx_width	SURVIVED	-	L102: '[1:0]' -> '[0:0]'
+mths	25	op_eq_ne	KILLED	mt_hs	L106: '==' -> '!='
+mths	26	op_and_or	KILLED	mt_hs	L106: '&' -> '|'
+mths	27	idx_width	SURVIVED	-	L106: '[1:0]' -> '[0:0]'
+mths	28	drop_assign	KILLED	mt_hs	L110: 'assign instr[t] = mem_dout;' -> '// DROPPED: assign instr[t] = mem_dout;'
+mths	29	idx_width	SURVIVED	-	L123: '[3:0]' -> '[2:0]'
+mths	30	idx_width	SURVIVED	-	L124: '[1:0]' -> '[0:0]'
+mths	31	idx_width	SURVIVED	-	L127: '[1:0]' -> '[0:0]'
+mths	32	idx_width	SURVIVED	-	L128: '[1:0]' -> '[0:0]'
+mths	33	mux_swap	KILLED	mt_hs	L133: '? c_mask : onehot;' -> '? onehot : c_mask;'
+mths	34	op_and_or	SURVIVED	-	L134: '&' -> '|'
+mths	35	op_eq_ne	SURVIVED	-	L137: '==' -> '!='
+mths	36	mux_swap	KILLED	mt_hs	L137: "? c_mode : ((c_value == 2'b10)" -> "? ((c_value == 2'b10 : c_mode)"
+mths	37	idx_width	SURVIVED	-	L137: '[1:0]' -> '[0:0]'
+mths	38	op_add_sub	SURVIVED	-	L138: '+' -> '-'
+mths	39	op_eq_ne	SURVIVED	-	L138: '==' -> '!='
+mths	40	op_sub_add	KILLED	mt_hs	L155: '-' -> '+'
+mths	41	op_ne_eq	KILLED	mt_hs	L156: '!=' -> '=='
+mths	42	op_and_or	KILLED	mt_hs	L156: '&' -> '|'
+mths	43	idx_offby1	SURVIVED	-	L156: '[31]' -> '[30]'
+mths	44	const_hex	SURVIVED	-	L160: "8'hFF" -> "8'h00"
+mths	45	const_zero_one	SURVIVED	-	L160: "1'b0" -> "1'b1"
+mths	46	const_zero_one	KILLED	mt_hs	L162: "1'b1" -> "1'b0"
+mths	47	op_add_sub	KILLED	mt_hs	L163: '+' -> '-'
+mths	48	op_and_or	KILLED	mt_hs	L166: '&' -> '|'
+mths	49	op_or_and	KILLED	mt_hs	L166: '|' -> '&'
+mths	50	op_or_and	SURVIVED	-	L167: '|' -> '&'
+mths	51	idx_width	SURVIVED	-	L167: '[15:8]' -> '[14:8]'
+mths	52	const_zero_one	SURVIVED	-	L169: "1'b1" -> "1'b0"
+mths	53	drop_assign	KILLED	mt_hs	L173: 'assign uo_out  = pins[7:0];' -> '// DROPPED: assign uo_out  = pins[7:0];'
+mths	54	idx_width	SURVIVED	-	L173: '[7:0]' -> '[6:0]'
+mths	55	drop_assign	SURVIVED	-	L174: 'assign uio_out = pins[15:8];' -> '// DROPPED: assign uio_out = pins[15:8];'
+mths	56	idx_width	SURVIVED	-	L174: '[15:8]' -> '[14:8]'
+mths	57	drop_assign	SURVIVED	-	L175: 'assign uio_oe  = uio_oe_r;' -> '// DROPPED: assign uio_oe  = uio_oe_r;'
+hs	0	mux_swap	KILLED	headsort_unit	L51: '? 1 : $clog2(Q)' -> '? $clog2(Q : 1)'
+hs	1	op_add_sub	KILLED	headsort_unit	L73: '+' -> '-'
+hs	2	op_lt_le	KILLED	headsort_unit	L73: '<' -> '<='
+hs	3	drop_assign	KILLED	headsort_unit	L74: 'assign head_e[t]  = mem[t][rdptr[t]];' -> '// DROPPED: assign head_e[t]  = mem[t][rdptr[t]];'
+hs	4	op_ne_eq	KILLED	headsort_unit	L75: '!=' -> '=='
+hs	5	drop_assign	KILLED	headsort_unit	L75: 'assign hv[t]      = (count[t] != 0);' -> '// DROPPED: assign hv[t]      = (count[t] != 0);'
+hs	6	drop_assign	KILLED	headsort_unit	L76: 'assign hkey[t]    = head_e[t][EW-1 -: KW];' -> '// DROPPED: assign hkey[t]    = head_e[t][EW-1 -: KW];'
+hs	7	drop_assign	KILLED	headsort_unit	L77: 'assign hmask[t]   = head_e[t][MW+VW+MDW+KDW-1 -: MW];' -> '// DROPPED: assign hmask[t]   = head_e[t][MW+VW+MDW+KDW-1 -: MW];'
+hs	8	drop_assign	KILLED	headsort_unit	L78: 'assign hvalues[t] = head_e[t][VW+MDW+KDW-1 -: VW];' -> '// DROPPED: assign hvalues[t] = head_e[t][VW+MDW+KDW-1 -: VW];'
+hs	9	drop_assign	KILLED	headsort_unit	L79: 'assign hkind[t]   = head_e[t][KDW-1:0];' -> '// DROPPED: assign hkind[t]   = head_e[t][KDW-1:0];'
+hs	10	op_sub_add	KILLED	headsort_unit	L81: '-' -> '+'
+hs	11	op_and_or	KILLED	headsort_unit	L81: '&' -> '|'
+hs	12	drop_assign	KILLED	headsort_unit	L81: 'assign due[t]     = hv[t] & run_en & ~((tb - hkey[t]) >> (KW-1));  // tb>=hkey (wrap-safe), gated by run' -> '// DROPPED: assign due[t]     = hv[t] & run_en & ~((tb - hkey[t]) >> (KW-1));'
+hs	13	op_eq_ne	KILLED	mt_hs	L82: '==' -> '!='
+hs	14	drop_assign	KILLED	mt_hs	L82: 'assign admit_full[t] = (count[t] == Q);' -> '// DROPPED: assign admit_full[t] = (count[t] == Q);'
+hs	15	const_zero_one	KILLED	headsort_unit	L93: "1'b0" -> "1'b1"
+hs	16	const_zero_one	KILLED	headsort_unit	L94: "1'b0" -> "1'b1"
+hs	17	const_zero_one	KILLED	headsort_unit	L95: "1'b0" -> "1'b1"
+hs	18	op_add_sub	KILLED	headsort_unit	L96: '+' -> '-'
+hs	19	op_lt_le	SURVIVED	-	L96: '<' -> '<='
+hs	20	const_zero_one	KILLED	headsort_unit	L98: "1'b1" -> "1'b0"
+hs	21	op_eq_ne	KILLED	headsort_unit	L99: '==' -> '!='
+hs	22	op_or_and	KILLED	headsort_unit	L100: '|' -> '&'
+hs	23	op_and_or	KILLED	mt_hs	L101: '&' -> '|'
+hs	24	op_or_and	KILLED	headsort_unit	L101: '|' -> '&'
+hs	25	drop_assign	KILLED	headsort_unit	L106: 'assign fire_mask_t = fire_t_c;' -> '// DROPPED: assign fire_mask_t = fire_t_c;'
+hs	26	drop_assign	KILLED	headsort_unit	L107: 'assign fire_mask   = fmask_c;' -> '// DROPPED: assign fire_mask   = fmask_c;'
+hs	27	drop_assign	KILLED	headsort_unit	L108: 'assign fire_values = fval_c;' -> '// DROPPED: assign fire_values = fval_c;'
+hs	28	drop_assign	KILLED	headsort_unit	L109: 'assign any_due     = |fire_t_c;' -> '// DROPPED: assign any_due     = |fire_t_c;'
+hs	29	mux_swap	SURVIVED	-	L117: '? a : b;' -> '? b : a;'
+hs	30	op_or_and	SURVIVED	-	L120: '|' -> '&'
+hs	31	op_or_and	SURVIVED	-	L121: '|' -> '&'
+hs	32	idx_offby1	SURVIVED	-	L121: '[2]' -> '[1]'
+hs	33	idx_offby1	SURVIVED	-	L123: '[2]' -> '[1]'
+hs	34	op_or_and	KILLED	mt_hs	L124: '|' -> '&'
+hs	35	drop_assign	KILLED	headsort_unit	L124: 'assign head_valid = v01 | v23;' -> '// DROPPED: assign head_valid = v01 | v23;'
+hs	36	drop_assign	SURVIVED	-	L125: 'assign head_key   = min2key(k01, k23, v01, v23);' -> '// DROPPED: assign head_key   = min2key(k01, k23, v01, v23);'
+hs	37	op_and_or	SURVIVED	-	L127: '&' -> '|'
+hs	38	const_dec	SURVIVED	-	L127: "2'd0" -> "2'd1"
+hs	39	drop_assign	KILLED	headsort_unit	L127: "assign head_tid = (hv[0] & (hkey[0]==head_key)) ? 2'd0 :" -> "// DROPPED: assign head_tid = (hv[0] & (hkey[0]==head_key)) ? 2'd0 :"
+hs	40	op_and_or	SURVIVED	-	L128: '&' -> '|'
+hs	41	const_dec	SURVIVED	-	L128: "2'd1" -> "2'd2"
+hs	42	idx_offby1	SURVIVED	-	L128: '[1]' -> '[0]'
+hs	43	op_and_or	SURVIVED	-	L129: '&' -> '|'
+hs	44	const_dec	SURVIVED	-	L129: "2'd2" -> "2'd3"
+hs	45	mux_swap	SURVIVED	-	L129: "? 2'd2 : 2'd3;" -> "? 2'd3 : 2'd2;"
+hs	46	idx_offby1	SURVIVED	-	L129: '[2]' -> '[1]'
+hs	47	op_add_sub	KILLED	headsort_unit	L135: '+' -> '-'
+hs	48	op_lt_le	SURVIVED	-	L135: '<' -> '<='
+hs	49	op_ne_eq	KILLED	headsort_unit	L140: '!=' -> '=='
+hs	50	op_add_sub	KILLED	mt_hs	L142: '+' -> '-'
+hs	51	op_eq_ne	KILLED	mt_hs	L142: '==' -> '!='
+hs	52	mux_swap	KILLED	mt_hs	L142: '? 0 : wrptr[ins_tid] + 1;' -> '? wrptr[ins_tid] + 1 : 0;'
+hs	53	op_add_sub	KILLED	headsort_unit	L145: '+' -> '-'
+hs	54	op_lt_le	SURVIVED	-	L145: '<' -> '<='
+hs	55	op_add_sub	KILLED	mt_hs	L147: '+' -> '-'
+hs	56	op_eq_ne	KILLED	mt_hs	L147: '==' -> '!='
+hs	57	mux_swap	KILLED	mt_hs	L147: '? 0 : rdptr[j] + 1;' -> '? rdptr[j] + 1 : 0;'
+hs	58	op_add_sub	KILLED	headsort_unit	L151: '+' -> '-'
+hs	59	op_lt_le	SURVIVED	-	L151: '<' -> '<='
+hs	60	op_add_sub	KILLED	headsort_unit	L153: '+' -> '-'
+hs	61	op_sub_add	KILLED	headsort_unit	L154: '-' -> '+'

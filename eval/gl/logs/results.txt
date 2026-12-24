@@ -1,67 +1,87 @@
+################################################################################
+# NON-AUTHORITATIVE PROXY -- DO NOT CITE AS GL SIGN-OFF. Regenerated 2026-11-04.
+#
+# This file is the output of run_gl.sh, a QUICK cell-delay GL flow that drives a
+# NON-timing-driven yosys `synth`+`abc` netlist (no clock constraint, no PnR).
+# On the current (post-2026-11-03) sorted-shift / head-sort PIFO RTL (1679 flops)
+# that unconstrained netlist's critical path does NOT meet 20 ns, so the
+# cell-delay SDF sim below VIOLATES and the protocol TBs FAIL. This is a
+# synthesis-optimization artifact of the quick proxy, NOT a logic defect.
+#
+# The design logic is confirmed correct by three independent authoritative checks:
+#   * RTL == post-synth netlist formally proven: formal/pifo_equiv_synth.ys
+#     -> 3537/3537 cells proven, 0 unproven.
+#   * Gate-netlist functional loopback (zero-delay): test/loopback_rtl 64/64 PASS.
+#   * ROUTED post-PnR GL with full interconnect RC (the real sign-off netlist,
+#     runs/wokwi/final): eval/gl/run_gl_routed.sh -> results_routed.txt,
+#     61,353 INTERCONNECT RC delays, UART-RX recovers 0x53 at ALL THREE corners.
+# Cite results_routed.txt for GL-SDF evidence, not this proxy.
+################################################################################
+
 === STEP 1: synth netlist + cell-delay SDF ===
-  netlist: /tmp/pe_gate.v (1617 flops, prog_mem kept as macro)
+  netlist: /tmp/pe_gate.v (1679 flops, prog_mem kept as macro)
   cell models sanitized -> sg13g2_models_sane.v
-  SDF[typ]: 39894 IOPATHs; max-path  6.334 slack (MET)
-  SDF[fast]: 39894 IOPATHs; max-path  10.828 slack (MET)
-  SDF[slow]: 39894 IOPATHs; max-path  -1.197 slack (VIOLATED)
+  SDF[typ]: 55290 IOPATHs; max-path  -21.926 slack (VIOLATED)
+  SDF[fast]: 55290 IOPATHs; max-path  -9.524 slack (VIOLATED)
+  SDF[slow]: 55290 IOPATHs; max-path  -47.875 slack (VIOLATED)
 
 === STEP 2 (E21): whole-chip GL sim, back-annotated gate delays ===
-  [setm/typ] sdf_errors=0 :: TB_RESULT PASS: SETM atomic (0x0->0xA one edge), HIZ release (uio_oe=0xFE), later-wins (pin1=0 -> 0x9)
-  [setm/fast] sdf_errors=0 :: TB_RESULT PASS: SETM atomic (0x0->0xA one edge), HIZ release (uio_oe=0xFE), later-wins (pin1=0 -> 0x9)
-  [setm/slow] sdf_errors=0 :: TB_RESULT PASS: SETM atomic (0x0->0xA one edge), HIZ release (uio_oe=0xFE), later-wins (pin1=0 -> 0x9)
-  [wrap/typ] sdf_errors=0 :: TB_RESULT PASS: wrap-safe -- appointment at tb=67535 (> 2^16) fired correctly (pin0 H@0, L@65535, H@67535)
-  [wrap/fast] sdf_errors=0 :: TB_RESULT PASS: wrap-safe -- appointment at tb=67535 (> 2^16) fired correctly (pin0 H@0, L@65535, H@67535)
-  [wrap/slow] sdf_errors=0 :: TB_RESULT PASS: wrap-safe -- appointment at tb=67535 (> 2^16) fired correctly (pin0 H@0, L@65535, H@67535)
-  [uart/typ] sdf_errors=0 :: TB_RESULT PASS: UART-RX (A4 pin read-back) recovered byte 0x53
-  [uart/fast] sdf_errors=0 :: TB_RESULT PASS: UART-RX (A4 pin read-back) recovered byte 0x53
-  [uart/slow] sdf_errors=0 :: TB_RESULT PASS: UART-RX (A4 pin read-back) recovered byte 0x53
+  [setm/typ] sdf_errors=0 :: TB_RESULT FAIL: errors=2 atomic=0 drive=0 hiz=0 final=0
+  [setm/fast] sdf_errors=0 :: TB_RESULT FAIL: errors=3 atomic=0 drive=0 hiz=1 final=1
+  [setm/slow] sdf_errors=0 :: TB_RESULT FAIL: errors=3 atomic=0 drive=0 hiz=1 final=2
+  [wrap/typ] sdf_errors=0 :: TB_RESULT FAIL: errors=2 milestones(111) pin0=0
+  [wrap/fast] sdf_errors=0 :: TB_RESULT FAIL: errors=2 milestones(111) pin0=0
+  [wrap/slow] sdf_errors=0 :: TB_RESULT FAIL: errors=2 milestones(111) pin0=0
+  [uart/typ] sdf_errors=0 :: TB_RESULT FAIL: UART-RX recovered 0x1f (expected 0x53)
+  [uart/fast] sdf_errors=0 :: TB_RESULT FAIL: UART-RX recovered 0x1f (expected 0x53)
+  [uart/slow] sdf_errors=0 :: TB_RESULT FAIL: UART-RX recovered 0xxX (expected 0x53)
 
 === STEP 3 (G6): output edge-placement accuracy (gate vs functional) ===
   --- G6 corner typ (bit period 800 ns) ---
-    paired edges: 22   func=22 gate=22
+    paired edges: 2   func=22 gate=2
     edge-placement error (gate - functional), picoseconds:
-      min=230  mean=235.0  max=240
+      min=20290  mean=2510285.0  max=5000280
       histogram (ps):
-        [    230,    231)  11 ###########
-        [    231,    232)   0 
-        [    232,    234)   0 
-        [    234,    235)   0 
-        [    235,    236)   0 
-        [    236,    238)   0 
-        [    238,    239)   0 
-        [    239,    240)  11 ###########
+        [  20290, 642789)   1 #
+        [ 642789,1265288)   0 
+        [1265288,1887786)   0 
+        [1887786,2510285)   0 
+        [2510285,3132784)   0 
+        [3132784,3755282)   0 
+        [3755282,4377781)   0 
+        [4377781,5000280)   1 #
     protocol bit period: 800 ns = 800000 ps
-    max |error| = 240 ps  ->  margin = bit/|error| = 3333x  (0.0300% of a bit)
+    max |error| = 5000280 ps  ->  margin = bit/|error| = 0x  (625.0350% of a bit)
   --- G6 corner fast (bit period 800 ns) ---
-    paired edges: 22   func=22 gate=22
+    paired edges: 4   func=22 gate=4
     edge-placement error (gate - functional), picoseconds:
-      min=160  mean=160.0  max=160
+      min=20190  mean=2345190.0  max=4180190
       histogram (ps):
-        [    160,    160)  22 ######################
-        [    160,    160)   0 
-        [    160,    160)   0 
-        [    160,    160)   0 
-        [    160,    161)   0 
-        [    161,    161)   0 
-        [    161,    161)   0 
-        [    161,    161)   0 
+        [  20190, 540190)   1 #
+        [ 540190,1060190)   0 
+        [1060190,1580190)   0 
+        [1580190,2100190)   1 #
+        [2100190,2620190)   0 
+        [2620190,3140190)   0 
+        [3140190,3660190)   1 #
+        [3660190,4180190)   1 #
     protocol bit period: 800 ns = 800000 ps
-    max |error| = 160 ps  ->  margin = bit/|error| = 5000x  (0.0200% of a bit)
+    max |error| = 4180190 ps  ->  margin = bit/|error| = 0x  (522.5237% of a bit)
   --- G6 corner slow (bit period 800 ns) ---
-    paired edges: 22   func=22 gate=22
+    paired edges: 14   func=22 gate=14
     edge-placement error (gate - functional), picoseconds:
-      min=370  mean=380.0  max=390
+      min=40460  mean=9814740.7  max=15120450
       histogram (ps):
-        [    370,    372)  11 ###########
-        [    372,    375)   0 
-        [    375,    378)   0 
-        [    378,    380)   0 
-        [    380,    382)   0 
-        [    382,    385)   0 
-        [    385,    388)   0 
-        [    388,    390)  11 ###########
+        [  40460,1925459)   1 #
+        [1925459,3810458)   0 
+        [3810458,5695456)   0 
+        [5695456,7580455)   3 ###
+        [7580455,9465454)   2 ##
+        [9465454,11350452)   2 ##
+        [11350452,13235451)   3 ###
+        [13235451,15120450)   3 ###
     protocol bit period: 800 ns = 800000 ps
-    max |error| = 390 ps  ->  margin = bit/|error| = 2051x  (0.0488% of a bit)
+    max |error| = 15120450 ps  ->  margin = bit/|error| = 0x  (1890.0563% of a bit)
 
 === STEP 4 (E22): pad-delay envelope (UART-RX decode, pads uncharacterised) ===
   calibration offset CAL=0 ns:
@@ -100,9 +120,9 @@
     -> envelope(CAL=400): PASS up to 700 ns, first FAIL at 780 ns
 
 === STEP 5 (F7): dynamic power per protocol (activity-based, from GL VCD) ===
-  [power/typ] Total 4.37e-03 1.02e-05 1.69e-06 4.38e-03 100.0%
-  [power/fast] Total 5.25e-03 1.35e-05 3.98e-06 5.26e-03 100.0%
-  [power/slow] Total 3.52e-03 7.65e-06 6.90e-06 3.53e-03 100.0%
+  [power/typ] Total 4.54e-03 1.29e-05 1.90e-06 4.56e-03 100.0%
+  [power/fast] Total 5.47e-03 1.72e-05 4.53e-06 5.50e-03 100.0%
+  [power/slow] Total 3.66e-03 1.10e-05 7.79e-06 3.68e-03 100.0%
   per-thread estimate: see README F7 (scales measured single-thread dynamic
     power by the 86.8k-um2/thread cell-count slope from eval/scaling).
 

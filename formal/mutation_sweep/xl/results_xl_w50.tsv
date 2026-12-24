@@ -1,0 +1,58 @@
+mthsbm	0	idx_offby1	KILLED	cover	L45: '[1]' -> '[0]'
+mthsbm	1	idx_offby1	KILLED	cover	L46: '[2]' -> '[1]'
+mthsbm	2	idx_offby1	KILLED	cover	L47: '[3]' -> '[2]'
+mthsbm	3	const_dec	KILLED	cover	L51: "2'd0" -> "2'd1"
+mthsbm	4	const_dec	KILLED	cover	L52: "2'd1" -> "2'd2"
+mthsbm	5	const_dec	KILLED	cover	L53: "2'd2" -> "2'd3"
+mthsbm	6	const_hex	KILLED	cover	L54: "16'h00E0" -> "16'h00e1"
+mthsbm	7	op_eq_ne	KILLED	cover	L64: '==' -> '!='
+mthsbm	8	const_zero_one	KILLED	cover	L66: "1'b0" -> "1'b1"
+mthsbm	9	const_zero_one	KILLED	cover	L69: "1'b0" -> "1'b1"
+mthsbm	10	op_add_sub	KILLED	cover	L72: '+' -> '-'
+mthsbm	11	op_eq_ne	KILLED	cover	L73: '==' -> '!='
+mthsbm	12	const_dec	KILLED	cover	L73: "6'd31" -> "6'd32"
+mthsbm	13	const_zero_one	KILLED	cover	L73: "1'b1" -> "1'b0"
+mthsbm	14	op_add_sub	KILLED	cover	L75: '+' -> '-'
+mthsbm	15	idx_width	KILLED	cover	L78: '[1:0]' -> '[0:0]'
+mthsbm	16	idx_width	KILLED	cover	L79: '[5:0]' -> '[4:0]'
+mthsbm	17	op_or_and	KILLED	cover	L88: '|' -> '&'
+mthsbm	18	op_add_sub	SURVIVED	-	L93: '+' -> '-'
+mthsbm	19	idx_width	KILLED	cover	L95: '[1:0]' -> '[0:0]'
+mthsbm	20	op_add_sub	KILLED	cover	L121: '+' -> '-'
+mthsbm	21	op_lt_le	KILLED	cover	L121: '<' -> '<='
+mthsbm	22	op_eq_ne	KILLED	cover	L122: '==' -> '!='
+mthsbm	23	op_and_or	KILLED	cover	L122: '&' -> '|'
+mthsbm	24	idx_width	KILLED	cover	L122: '[1:0]' -> '[0:0]'
+mthsbm	25	op_eq_ne	KILLED	cover	L126: '==' -> '!='
+mthsbm	26	op_and_or	KILLED	cover	L126: '&' -> '|'
+mthsbm	27	idx_width	KILLED	cover	L126: '[1:0]' -> '[0:0]'
+mthsbm	28	drop_assign	KILLED	cover	L130: 'assign instr[t] = mem_dout;' -> '// DROPPED: assign instr[t] = mem_dout;'
+mthsbm	29	idx_width	KILLED	cover	L143: '[3:0]' -> '[2:0]'
+mthsbm	30	idx_width	SURVIVED	-	L144: '[1:0]' -> '[0:0]'
+mthsbm	31	idx_width	SURVIVED	-	L147: '[1:0]' -> '[0:0]'
+mthsbm	32	idx_width	SURVIVED	-	L148: '[1:0]' -> '[0:0]'
+mthsbm	33	mux_swap	KILLED	cover	L153: '? c_mask : onehot;' -> '? onehot : c_mask;'
+mthsbm	34	op_and_or	KILLED	cover	L154: '&' -> '|'
+mthsbm	35	op_eq_ne	SURVIVED	-	L157: '==' -> '!='
+mthsbm	36	mux_swap	KILLED	cover	L157: "? c_mode : ((c_value == 2'b10)" -> "? ((c_value == 2'b10 : c_mode)"
+mthsbm	37	idx_width	SURVIVED	-	L157: '[1:0]' -> '[0:0]'
+mthsbm	38	op_add_sub	SURVIVED	-	L158: '+' -> '-'
+mthsbm	39	op_eq_ne	KILLED	cover	L158: '==' -> '!='
+mthsbm	40	op_sub_add	KILLED	cover	L175: '-' -> '+'
+mthsbm	41	op_ne_eq	KILLED	cover	L176: '!=' -> '=='
+mthsbm	42	op_and_or	KILLED	cover	L176: '&' -> '|'
+mthsbm	43	idx_offby1	SURVIVED	-	L176: '[31]' -> '[30]'
+mthsbm	44	const_hex	KILLED	cover	L180: "8'hFF" -> "8'h00"
+mthsbm	45	const_zero_one	KILLED	cover	L180: "1'b0" -> "1'b1"
+mthsbm	46	const_zero_one	KILLED	cover	L182: "1'b1" -> "1'b0"
+mthsbm	47	op_add_sub	KILLED	cover	L183: '+' -> '-'
+mthsbm	48	op_and_or	KILLED	cover	L186: '&' -> '|'
+mthsbm	49	op_or_and	KILLED	cover	L186: '|' -> '&'
+mthsbm	50	op_or_and	KILLED	cover	L187: '|' -> '&'
+mthsbm	51	idx_width	SURVIVED	-	L187: '[15:8]' -> '[14:8]'
+mthsbm	52	const_zero_one	KILLED	cover	L189: "1'b1" -> "1'b0"
+mthsbm	53	drop_assign	KILLED	cover	L193: 'assign uo_out  = pins[7:0];' -> '// DROPPED: assign uo_out  = pins[7:0];'
+mthsbm	54	idx_width	KILLED	cover	L193: '[7:0]' -> '[6:0]'
+mthsbm	55	drop_assign	KILLED	cover	L194: 'assign uio_out = pins[15:8];' -> '// DROPPED: assign uio_out = pins[15:8];'
+mthsbm	56	idx_width	SURVIVED	-	L194: '[15:8]' -> '[14:8]'
+mthsbm	57	drop_assign	KILLED	cover	L195: 'assign uio_oe  = uio_oe_r;' -> '// DROPPED: assign uio_oe  = uio_oe_r;'

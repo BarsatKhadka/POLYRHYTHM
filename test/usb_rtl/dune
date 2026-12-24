@@ -1,0 +1,9 @@
+(executable
+ (name gen)
+ (modules gen)
+ (libraries isa emu))
+
+(executable
+ (name usb_turnaround)
+ (modules usb_turnaround)
+ (libraries isa))
