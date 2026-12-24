@@ -25,8 +25,10 @@ def uart_prog(byte):
     return [0x00000000 | (byte & 0xFF), 0x30000007, 0x100001B2,
             0x200001B2, 0x40000003, 0x100101B2]
 
-MEM_WORDS = 128         # 4 threads x 32 words: thread 0 program first, rest zero-filled
-                        # (fills every per-thread program memory so every GL fetch is defined)
+MEM_WORDS = 352         # bm load map: thread 0 SRAM (256) + threads 1-3 flops (3 x 32).
+                        # Fill ALL of it so every per-thread program memory is zero-defined
+                        # -- in gate-level sim an unwritten flop word reads X, and an X on any
+                        # sibling thread's pin would poison the whole uo_out bus.
 BIT = 434               # UART bit period in clock cycles (operand 0x1B2 = 434)
 
 
@@ -80,8 +82,10 @@ async def load_run_decode(dut, byte):
     dut.ui_in.value = ui(run=1)
 
     # --- independent UART receiver on uo_out[0] ---
+    # Read ONLY thread 0's pin (uo_out[0]); never int()-convert the whole bus, so an
+    # X on a sibling thread's lane in gate-level sim cannot poison this decode.
     def tx():
-        return int(dut.uo_out.value) & 1
+        return 1 if str(dut.uo_out.value)[-1] == "1" else 0
 
     # wait for the idle-high line to establish
     for _ in range(20000):
