@@ -9,30 +9,35 @@ You can also include images in this folder and reference them in the markdown. E
 
 ## How it works
 
-PE-Chip is a **reprogrammable protocol emulator** built on one idea: *timing is data*. Instead of a
-fixed UART/SPI/I²C block, the chip computes **appointments** — tuples `(fire_time, pin, value)` — and
-plays them out when wall-clock time reaches each deadline. A protocol is therefore *firmware*, not
-gates, so the same silicon drives any serial or timed protocol by loading a new program.
+POLYRHYTHM is a **reprogrammable protocol emulator** built on one idea: *timing is data*. Instead of a
+fixed UART/SPI/I²C block, the chip computes **events** — tuples `(deadline, pin, value)` — and plays
+them out when a free-running counter reaches each deadline. A protocol is therefore *firmware*, not
+gates, so the same silicon drives any serial or timed protocol by loading a new program — and it runs
+**four of them at once**.
 
-The datapath has four parts:
+The datapath:
 
-1. **Program memory** — a small on-chip memory holding a 7-verb microcode program
-   (`LOAD, SET, SHIFT, SETC, BRNZ, BRPIN, WAITPIN`). It is written by the host over SPI in *load mode*
-   and fetched by the sequencer in *run mode*.
-2. **Sequencer** — a two-phase-fetch engine that executes the program, computing each appointment's
-   absolute fire-time (`now`) and pushing it into the queue. `WAITPIN`/`BRPIN` let the schedule react to
-   a live input (e.g. I²C clock-stretch or ACK/NACK); during a wait the schedule time advances so
-   post-wait events stay correctly placed in real time.
-3. **PIFO (priority queue)** — a 16-entry time-ordered queue. A balanced-tree min-select returns the
-   earliest fire-time; out-of-order inserts and multi-channel merges make it a scheduler, not a FIFO.
-   When full it back-pressures the sequencer rather than dropping.
-4. **Time base + pin driver** — a free-running counter; when it reaches (or passes) the head
-   appointment's fire-time, that appointment is popped and its value driven onto the pin. A sticky
-   `late` flag records any overdue firing.
+1. **Program memory** — four per-context program memories. Context 0 uses a **256×32 SRAM** macro (big
+   enough for a full USB low-speed packet); contexts 1–3 use 32-word register files. Written by the host
+   over SPI in *load mode*, fetched by the sequencer in *run mode*.
+2. **Shared sequencer** — round-robins fetch/decode/issue across the four contexts, executing a 9-verb
+   ISA (`LOAD, SET, SHIFT, SETC, BRNZ, BRPIN, WAITPIN, SETM, CRC`). It computes each event's absolute
+   deadline and pushes it into that context's queue. `WAITPIN`/`BRPIN` let a program react to a live
+   input (e.g. I²C clock-stretch or ACK/NACK); on resume the schedule time is updated so later events
+   stay correctly placed in real time.
+3. **Per-context event queues** — four time-ordered queues (4 entries each, 16 total). Each context
+   dispatches its own due events, so two protocols due on the same cycle both fire on that cycle —
+   **zero cross-thread jitter** (formally verified). Disjoint pin-ownership masks keep contexts isolated.
+4. **Time base + pin driver** — a 32-bit free-running counter with wrap-safe comparison; when it reaches
+   a queue head's deadline the event pops and drives its pin. A sticky `late` flag records any overdue firing.
+5. **Receive + CRC** — each context can `SAMPLE` pins at scheduled times, `TSTAMP` incoming edges, and
+   buffer captures in a 16-entry RX FIFO, so four protocols can be received concurrently; an on-chip
+   `CRC` verb computes CRC16-USB off the fire path.
 
 Because the emitter (firmware) and the decoder are generated from one single-source ISA, they form a
 *provably-inverse pair*: for every message, the decoder exactly inverts the emitter and each message has
-a unique waveform (checked exhaustively across protocols).
+a unique waveform (checked exhaustively across protocols). See the full
+[datasheet](DATASHEET.md) and [paper](https://barsatkhadka.com/POLYRHYTHM-paper.pdf) for detail.
 
 ## How to test
 

@@ -3,23 +3,26 @@
 \documentclass[11pt,letterpaper]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
 \usepackage{newtxtext,newtxmath}
 \usepackage{microtype}
-\usepackage{amsmath,amssymb,mathtools}
 \usepackage{booktabs,tabularx,graphicx,caption}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \usepackage{cleveref}
 \captionsetup{font=small,labelfont=bf,labelsep=period}
 \setlength{\parindent}{1.5em}
 \setlength{\parskip}{0pt}
-\newcommand{\note}[1]{\par\smallskip\noindent{\small\itshape [Writing note: #1]}\par\smallskip}
 
 \title{\textbf{POLYRHYTHM: A Timing-Certified Programmable I/O Architecture for Concurrent Protocol Emulation}}
-\author{Barsat Khadka\\\small The University of Southern Mississippi \\\small Entrant for "Jane street - Can you design a chip?" challenge}
+\author{Barsat Khadka\\\small The University of Southern Mississippi\\\small Entrant for the Jane Street Chip Design Challenge}
 \date{}
 \begin{document}
 \maketitle
 \vspace{-1.5em}
+
+
+
 \begin{abstract}
 Dedicated hardware controllers provide precise
 signal timing but are generally restricted to
@@ -30,8 +33,8 @@ a programmable I/O architecture that represents
 protocol transmission and reception as sequences
 of timed events, separating instruction execution
 from signal timing. The architecture supports four
-concurrent execution contexts through a shared
-instruction sequencer, independent event queues,
+concurrent execution contexts through shared
+instruction issue, independent event queues,
 disjoint pin ownership, and dedicated receive units.
 Simultaneous event dispatch provides formally
 verified zero cross-thread output-fire jitter for
@@ -41,7 +44,7 @@ single-port shared queue. We demonstrate
 programmability through 41 implementations of
 39 distinct protocols across six signalling families.
 Correctness is evaluated through 69,136 exhaustive
-encoder-decoder tests, 16,000 differential tests,
+software-level encoder-decoder tests, 16,000 differential tests,
 RTL and gate-level simulation, independent protocol
 decoding, and formal verification, including
 sequential equivalence between the RTL and the
@@ -49,21 +52,23 @@ final routed netlist. Implemented using Hardcaml
 and Verilog in the IHP 130 nm CMOS5L process,
 POLYRHYTHM occupies a cell area of
 898,916~$\mu$m$^2$ within a 6$\times$4 Tiny Tapeout
-allocation, achieves timing closure at 50 MHz
+allocation, meets setup and hold timing at 50 MHz
 across three PVT corners, and passes DRC, LVS,
 and all official Tiny Tapeout prechecks.
 These results demonstrate the feasibility of
 a compact, timing-certified programmable I/O
-architecture for concurrent protocol emulation.
+architecture for concurrent protocol emulation; validation
+on fabricated silicon remains future work.
 \end{abstract}
+
 \noindent\textbf{Keywords:} programmable I/O, timed events, protocol emulation, concurrent execution, formal verification
 
 \section{Introduction}
 \label{sec:introduction}
-Hardware devices communicate using different protocols, such as UART, SPI, and I²C. Traditionally, these operations are handled by dedicated hardware controllers or by software that directly manipulates I/O pins, commonly known as bit-banging. In practice, dedicated hardware controllers are commonly used, as generating precise signal timing through software alone can be difficult. However, these controllers are typically designed for specific protocols which limits their
+Hardware devices communicate using different protocols, such as UART, SPI, and I\textsuperscript{2}C. Traditionally, these operations are handled by dedicated hardware controllers or by software that directly manipulates I/O pins, commonly known as bit-banging. In practice, dedicated hardware controllers are commonly used, as generating precise signal timing through software alone can be difficult. However, these controllers are typically designed for specific protocols, which limits their
 ability to support entirely different protocols.
 
-This motivates the Jane Street Chip Design Challenge, which calls for a
+This motivates the Jane Street Chip Design Challenge~\cite{janestreet2026}, which calls for a
 programmable hardware engine capable of executing different protocols
 without requiring a separate circuit for each one. In response, we
 introduce \textbf{POLYRHYTHM}, a programmable protocol emulator built
@@ -75,42 +80,55 @@ Although these protocols operate differently, both can be represented
 as a sequence of events specifying which pin to change, what value to
 assign, and when the change should occur.
 
-Looking more deeply, POLYRHYTHM uses a programmable instruction set, a priority queue, and a hardware time counter. The instruction set generates events, the queue orders them by their scheduled times, and the counter determines when they are executed. The architecture also supports timed input sampling and edge timestamping, allowing the chip to receive as well as transmit data.
+Looking more deeply, POLYRHYTHM uses a programmable instruction set, deadline-ordered event queues, and a hardware time counter. The sequencer generates events in scheduled-time order within each context, and the counter determines when they are executed. The architecture also supports timed input sampling and edge timestamping, allowing the chip to receive as well as transmit data.
 
-Beyond supporting different protocols, POLYRHYTHM allows multiple protocols to run concurrently. The chip provides four independent execution contexts, each with its own event queue and assigned I/O pins. Events from different contexts can be executed in the same clock cycle without delaying one another. This provides zero cross-thread jitter for scheduled output events, while pin ownership ensures that one context cannot modify another context's outputs.
+Beyond supporting different protocols, POLYRHYTHM allows multiple protocols to run concurrently. The chip provides four independent execution contexts, each with its own event queue and assigned I/O pins. Events from different contexts can be executed in the same clock cycle without delaying one another. This provides zero cross-thread output-fire jitter for schedulable events, while pin ownership ensures that one context cannot modify another context's outputs.
 
-Following those above architectural decisions, we implement POLYRHYTHM using Hardcaml and supporting Verilog RTL targeting the IHP 130 nm CMOS5L process within a 6×4 Tiny Tapeout allocation. The design supports 41 protocol implementations, with correctness evaluated through simulation, independent protocol decoders, and formal verification. We also verify the isolation properties of concurrent execution and complete the physical design flow, achieving timing closure at 50 MHz across all three process corners. The resulting layout passes DRC, LVS, and the Tiny Tapeout precheck.
+Following these architectural decisions, we implement POLYRHYTHM using Hardcaml~\cite{hardcaml} and supporting Verilog RTL targeting the IHP 130 nm CMOS5L process within a 6$\times$4 Tiny Tapeout allocation. The design supports 41 protocol implementations, with correctness evaluated through simulation, independent protocol decoders, and formal verification. We also verify the isolation properties of concurrent execution and complete the physical design flow, meeting setup and hold timing at 50 MHz across all three evaluated PVT corners. The resulting layout passes DRC, LVS, and the Tiny Tapeout precheck.
 
 \section{Background and Motivation}
 \label{sec:background}
 
 Programmable I/O architectures provide an alternative to dedicated
-protocol controllers. The RP2040's PIO state machines and TI's
-Programmable Real-time Units (PRUs) execute programs with predictable
+protocol controllers. The RP2040's PIO state machines~\cite{rp2040} and TI's
+Programmable Real-time Units (PRUs)~\cite{ti_pru} execute programs with predictable
 timing to control hardware pins. Other systems separate computation
 from signal timing. ARTIQ's RTIO schedules timestamped output events
-and records input timestamps, while XMOS provides timed and
-conditional I/O operations.
+and records input timestamps~\cite{artiq_rtio}, while XMOS provides timed and
+conditional I/O operations~\cite{xmos_ports}.
 
 Prior research has also explored dedicated programmable I/O
-controllers. GPIOCP supports preloaded, timed I/O commands but
+controllers. GPIOCP~\cite{jiang2017gpiocp} supports preloaded, timed I/O commands but
 relies on FIFO scheduling, making execution sensitive to request
-ordering. Timing-Accurate GPIO extends this direction with
+ordering. Timing-Accurate GPIO~\cite{zhao2020gpio} extends this direction with
 scheduling methods and hardware support for bounded timing
 behavior. Building on these ideas, POLYRHYTHM allows multiple
 protocols to transmit and receive data with precise timing
-on the same ASIC.
+on the same ASIC, combining independent deadline dispatch
+with formally checked cross-context isolation.
 
 \section{POLYRHYTHM Architecture}
 \label{sec:architecture}
 \subsection{System overview}
 
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{POLYRHYTHM.pdf}
+    \caption{Overview of the POLYRHYTHM architecture.
+    The upper path shows shared instruction issue, independent
+    event dispatch, and concurrent GPIO output. The lower path
+    shows input synchronization, per-context capture, and readback
+    through independent receive FIFOs.}
+    \label{fig:architecture}
+\end{figure}
+
 Figure~\ref{fig:architecture} shows the overall architecture
 of POLYRHYTHM, consisting of a programmable instruction
 sequencer, event queues, a hardware time counter, and an
-I/O interface. Programs are loaded into on-chip memory and
-executed by the sequencer, which generates events specifying
-the operations to perform and their scheduled times.
+I/O interface. Each protocol is expressed as a program and
+loaded into on-chip instruction memory. As the sequencer
+executes the program, its scheduling instructions generate
+events specifying the I/O operations and their execution times.
 These events are stored in queues until the hardware counter
 reaches their deadlines, at which point the corresponding
 I/O operations are executed.
@@ -119,7 +137,7 @@ The architecture supports four execution contexts, each
 with its own program counter, instruction memory, and
 four-entry event queue. The first context uses a 256-word
 SRAM, while the other three use 32-word register-based
-memories. A shared sequencer processes instructions from
+memories. Instruction issue is shared among
 the four contexts in round-robin order. However, event
 execution is independent across contexts, allowing multiple
 scheduled operations to execute in the same clock cycle
@@ -128,17 +146,7 @@ input capture hardware and a 16-entry receive FIFO,
 allowing simultaneous reception of different protocols.
 A separate CRC unit supports checksum computation.
 
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\linewidth]
-    {POLYRHYTHM_Academic_Architecture.pdf}
-    \caption{Overview of the POLYRHYTHM architecture.
-    (a) A shared instruction sequencer generates timed events
-    for four independent execution contexts.
-    (b) Each context has dedicated receive hardware for
-    input sampling, edge capture, and data buffering.}
-    \label{fig:architecture}
-\end{figure}
+
 
 \subsection{Timed-Event Abstraction}
 \label{sec:timed-events}
@@ -155,15 +163,24 @@ the value to assign. Multi-pin events extend this
 representation to update several pins simultaneously.
 Instructions such as SET and SHIFT generate these
 events without directly changing the output pins.
-Instead, the events are inserted into their context's
-priority queue and ordered by their scheduled times.
+Instead, the events are appended to their context's
+deadline-ordered queue in nondecreasing timestamp order.
 
 A free-running 32-bit hardware counter provides the
 time reference. When the counter reaches an event's
 deadline, the corresponding I/O operation is executed.
 Since the counter eventually wraps around, POLYRHYTHM
-uses wrap-safe comparisons to determine whether an
-event is due. Events whose deadlines have already
+uses wrap-safe comparisons based on modular serial-number
+arithmetic~\cite{rfc1982} to determine whether an event is due.
+For a counter value $c$ and a deadline $t_i$, the due
+condition is
+\begin{equation}
+    (c-t_i)\bmod 2^{32} < 2^{31}.
+    \label{eq:wrap-safe}
+\end{equation}
+The comparison assumes that relevant time differences
+remain within the half-range of the counter, approximately
+42.95 s at 50 MHz. Events whose deadlines have already
 passed are still executed, while a late flag records
 the missed deadline.
 
@@ -210,14 +227,14 @@ and edge timestamping. \\
 \end{tabularx}
 \end{table}
 
-A shared instruction sequencer executes the programs
-stored in the four contexts. Each context maintains
+Instructions from the four programs are issued
+in round-robin order. Each context maintains
 its own program counter, which identifies the next
 instruction to execute. The sequencer selects contexts
 in round-robin order, fetches instructions from their
 program memories, decodes them, and performs the
 corresponding operations. Instructions such as SET
-and SHIFT generate events for the priority queues,
+and SHIFT generate events for the event queues,
 while branching instructions determine which
 instruction is executed next.
 
@@ -240,10 +257,13 @@ output event does not depend on which context the
 sequencer is currently executing.
 
 
-\subsection{Priority-Queue Organization}
+\subsection{Event-Queue Organization}
 \label{sec:priority-queue}
 
-POLYRHYTHM uses four independent event queues, one
+The original shared priority-queue design draws on the
+push-in first-out (PIFO) scheduling abstraction introduced
+for programmable packet schedulers~\cite{sivaraman2016pifo}.
+In the final implementation, POLYRHYTHM uses four independent event queues, one
 for each execution context, with a capacity of four
 events per queue. Within a context, events are
 generated in nondecreasing order of their scheduled
@@ -271,7 +291,7 @@ is statically divided, meaning that a context
 cannot use unused queue entries belonging to
 another context. We evaluate this tradeoff against
 shared and dynamically allocated queue designs
-in Section~5.3.
+in Section~\ref{sec:queue-ablations}.
 
 
 \subsection{Receive and Reactive Operations}
@@ -324,8 +344,8 @@ single input capture unit.
 As mentioned earlier, POLYRHYTHM supports four
 independent execution contexts, each maintaining
 its own program counter, execution state, event
-queue, and receive FIFO. While the instruction
-sequencer is shared among the contexts, each
+queue, and receive FIFO. While instruction
+issue is shared among the contexts, each
 retains its execution state as the sequencer
 switches between them.
 
@@ -363,8 +383,10 @@ dispatch for each context. As described in
 Section~\ref{sec:priority-queue}, every context
 maintains its own event queue. The hardware checks
 the head of each queue against the shared time
-counter and executes all due events through separate,
-pin-masked output paths. For example, if a UART
+counter and executes each due head through separate,
+pin-masked output paths. Each context can dispatch
+one queued event per cycle, including an atomic
+multi-pin event. For example, if a UART
 and an SPI context both have output events scheduled
 for cycle 100, both events can execute during that
 same cycle without waiting for one another.
@@ -384,7 +406,7 @@ and may have a bounded response latency.
 \label{sec:formal-guarantees}
 
 To verify the correctness of concurrent execution,
-we use the Z3 theorem prover to establish spatial
+we use the Z3 SMT solver~\cite{demoura2008z3} to establish spatial
 and temporal isolation between contexts. These
 properties concern whether one context can affect
 the output values or scheduled event times of
@@ -401,7 +423,8 @@ such that
 \end{equation}
 To verify non-interference, we compare two
 executions in which a selected context runs the
-same program with identical local inputs, while
+same program with identical local inputs, local
+state, and appointments, while
 the remaining contexts execute different programs.
 The required property is
 \begin{equation}
@@ -413,12 +436,15 @@ where $V_i$ represents the sequence of output
 values on the pins owned by context $i$, $P_i$
 is its program, and $P_{-i}$ represents the
 programs of the other contexts. We verify this
-property using self-composition in Z3, showing
+property using self-composition~\cite{barthe2004selfcomposition}
+in Z3, showing
 that activity in other contexts cannot modify
-the selected context's output values.
+the selected context's output values under these
+assumptions. This property concerns output values,
+not the timing of reactive instruction execution.
 
 The second property is temporal isolation. For
-an output event $e$ generated before its deadline,
+an output event $e$ successfully queued before its deadline,
 the independent dispatch mechanism provides
 \begin{equation}
     t_{\mathrm{fire}}(e) =
@@ -426,8 +452,10 @@ the independent dispatch mechanism provides
     \label{eq:temporal-isolation}
 \end{equation}
 provided that events are ordered by their
-timestamps and no conflicting events are due
-within the same context. Here,
+timestamps, deadlines satisfy the modular comparison
+range, and at most one queued event per context is
+due in any cycle. Simultaneous changes on multiple
+owned pins may be encoded as a single atomic event. Here,
 $t_{\mathrm{fire}}$ is the actual execution cycle
 and $t_{\mathrm{deadline}}$ is the scheduled
 cycle. Since events from different contexts
@@ -462,7 +490,7 @@ response latency due to the shared instruction
 sequencer, so their timing is distinguished from
 the zero-jitter guarantee for scheduled output
 events. The corresponding verification results
-are presented in Section~5.
+are presented in Section~\ref{sec:protocol-results}.
 
 
 
@@ -541,8 +569,8 @@ and input capture hardware.
 
 To avoid relying entirely on our own reference
 implementations, we also use independent
-protocol decoders, including libsigrokdecode
-and cocotbext protocol models. These tools
+protocol decoders, including libsigrokdecode~\cite{sigrokdecode}
+and cocotbext protocol models~\cite{cocotbext_uart,cocotbext_i2c}. These tools
 analyze waveforms generated by POLYRHYTHM
 or interact with its simulated interfaces
 without sharing the internal protocol generator.
@@ -552,7 +580,7 @@ timing, framing, and transmitted data.
 The verification is performed at both the RTL
 and gate-netlist levels where supported.
 The corresponding protocol coverage and test
-results are presented in Section~6.
+results are presented in Section~\ref{sec:protocol-results}.
 
 
 \subsection{Formal Verification}
@@ -574,7 +602,11 @@ and atomic multi-pin writes. Some properties
 are established using abstract models, while
 key scheduling invariants are additionally
 checked on the generated RTL using
-Yosys SMT-based verification and induction.
+Yosys SMT-based bounded model checking and
+$k$-induction~\cite{yosys_smtbmc}.
+Bounded checks establish the properties over the
+checked depth, while successful inductive proofs
+establish invariants under the stated assumptions.
 
 For concurrent execution, we verify the spatial
 and temporal isolation properties introduced
@@ -599,7 +631,7 @@ disabling simultaneous event dispatch.
 The formal tools are then expected to produce
 counterexamples showing how the corresponding
 properties fail. The verification outcomes
-are reported in Section~6.
+are reported in Section~\ref{sec:protocol-results}.
 
 
 \subsection{Gate-Level and Physical Validation}
@@ -614,14 +646,14 @@ the intended behavior, we perform formal
 equivalence checking between the RTL and the
 final routed netlist.
 
-We use the ABC sequential-equivalence engine
+We use the ABC sequential-equivalence engine~\cite{brayton2010abc}
 to compare the two implementations under the
 same input sequences. The standard cells in
 the routed netlist are interpreted using their
 technology-library functions, while the SRAM
 macro is represented by matching functional
 models in both implementations. We also use
-IC3/PDR to verify the equivalence of the
+IC3/PDR~\cite{bradley2011ic3} to verify the equivalence of the
 instruction sequencer, including the CRC
 instruction.
 
@@ -642,7 +674,8 @@ checks establish the layout's consistency
 with the netlist and assess whether the design
 meets its physical and timing constraints.
 The corresponding results are presented
-in Section~6.
+in Sections~\ref{sec:physical-implementation} and
+\ref{sec:protocol-results}.
 
 
 
@@ -655,9 +688,9 @@ in Section~6.
 
 We implemented POLYRHYTHM using Hardcaml and
 supporting Verilog RTL, targeting the IHP 130 nm
-CMOS5L process. The design was synthesized,
-placed, and routed using LibreLane within a
-6$\times$4 Tiny Tapeout tile allocation. The final
+CMOS5L process~\cite{ihp_pdk}. The design was synthesized,
+placed, and routed using LibreLane~\cite{librelane} within a
+6$\times$4 Tiny Tapeout tile allocation~\cite{tinytapeout}. The final
 implementation includes four execution contexts,
 independent event queues and receive units, an
 on-chip CRC engine, and a 256$\times$32 SRAM
@@ -711,8 +744,8 @@ checking (DRC) and layout-versus-schematic
 violations and matching circuits. All nine
 official Tiny Tapeout precheck checks pass.
 These results confirm that the implementation
-meets the evaluated physical design and timing
-requirements. However, the chip has not yet
+passes the reported layout checks and meets the
+setup and hold timing constraints. However, the chip has not yet
 been validated on fabricated silicon.
 
 
@@ -766,9 +799,9 @@ RTL--netlist sequential equivalence & Proven \\
 \end{tabularx}
 \end{table}
 
-At the hardware level, transmit-receive loopback
-passed 128 out of 128 tests on both RTL and
-gate-level implementations. The final routed
+At the hardware-model level, transmit-receive loopback
+passed 128 out of 128 tests on the tested RTL and
+gate-level implementations. Separately, the final routed
 netlist was also evaluated using independent
 protocol decoders and separately implemented
 specification-based checks. The verification
@@ -776,8 +809,10 @@ campaign covered 14 protocol families and
 features, including UART, SPI, LIN, 1-Wire,
 DShot-16, servo PWM, and Manchester signalling.
 Notably, the routed implementation successfully
-generated a complete USB low-speed packet,
-including valid token and data CRCs. Concurrent
+generated USB low-speed packet waveforms,
+including valid token and data CRCs~\cite{usb20}.
+This tests packet signalling, not full USB enumeration
+or electrical PHY compliance. Concurrent
 receive tests also confirmed that four contexts
 could capture their assigned signals without
 cross-thread data leakage.
@@ -851,7 +886,8 @@ may delay one another.
 
 The dynamic-pool design (B) combines shared
 queue capacity with simultaneous dispatch,
-eliminating cross-thread firing delays at
+eliminating cross-thread firing delays for
+schedulable events at
 the cost of additional allocation logic.
 The final design (C) instead assigns four
 queue entries to each context and dispatches
@@ -896,7 +932,7 @@ to another context. Program memory is also limited,
 with 256 words available to the first context and
 32 words to each of the remaining contexts.
 
-The shared instruction sequencer introduces another
+Shared instruction issue introduces another
 constraint. While previously scheduled output events
 execute without cross-thread firing delays, reactive
 operations may experience additional latency due
@@ -904,7 +940,7 @@ to instruction scheduling. The instruction issue
 rate also limits protocols requiring very frequent
 transitions. For example, the four-thread design
 does not sustain the worst-case 50 ns edge interval
-of 10BASE-T transmission, and full-speed USB
+of 10BASE-T transmission~\cite{ieee8023}, and full-speed USB
 remains beyond its supported issue throughput.
 
 Finally, the current implementation has been
@@ -922,7 +958,7 @@ physical hardware.
 \section{Conclusion}
 \label{sec:conclusion}
 
-This is the whitepaper documentation of POLYRHYTHM, a programmable
+We presented POLYRHYTHM, a programmable
 I/O architecture that supports the transmission
 and reception of multiple communication protocols
 without requiring dedicated hardware for each
