@@ -7,6 +7,14 @@ authors:
     given-names: Barsat
 repository-code: "https://github.com/BarsatKhadka/POLYRHYTHM"
 url: "https://barsat.dev/POLYRHYTHM-paper.pdf"
+doi: 10.5281/zenodo.25618406
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25618406
+    description: Zenodo preprint (this version)
+  - type: doi
+    value: 10.5281/zenodo.25618405
+    description: Zenodo concept DOI (all versions)
 abstract: >-
   POLYRHYTHM is a programmable I/O architecture that represents protocol
   transmission and reception as sequences of timed events, decoupling

@@ -13,8 +13,9 @@ Emulates serial and timed protocols in firmware — UART, SPI, I²C, USB, 1-Wire
 ![Clock](https://img.shields.io/badge/clock-50%20MHz%20·%20all%20corners-success)
 ![HDL](https://img.shields.io/badge/HDL-Hardcaml%20%2B%20Verilog-orange)
 ![License](https://img.shields.io/badge/license-Apache--2.0-green)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25618406.svg)](https://doi.org/10.5281/zenodo.25618406)
 
-**[Paper](https://barsat.dev/POLYRHYTHM-paper.pdf)** · **[Datasheet](docs/DATASHEET.md)** · **[Architecture](docs/architecture.md)** · **[ISA](docs/isa_reference.md)** · **[Challenge](challenge-instructions.md)**
+**[Paper](https://barsat.dev/POLYRHYTHM-paper.pdf)** · **[DOI](https://doi.org/10.5281/zenodo.25618406)** · **[Datasheet](docs/DATASHEET.pdf)** · **[Architecture](docs/architecture.pdf)** · **[ISA](docs/isa_reference.md)** · **[Challenge](challenge-instructions.md)**
 
 <br/>
 
@@ -114,5 +115,5 @@ Reset with `rst_n` low; load firmware with `run=0` (clock 32-bit words MSB-first
 ---
 
 <div align="center">
-Read the <a href="https://barsat.dev/POLYRHYTHM-paper.pdf">paper</a> for the architecture, concurrency guarantees, and full verification story — or the <a href="docs/DATASHEET.md">datasheet</a> for pin, timing, and register detail.
+Read the <a href="https://barsat.dev/POLYRHYTHM-paper.pdf">paper</a> for the architecture, concurrency guarantees, and full verification story — or the <a href="docs/DATASHEET.pdf">datasheet</a> for pin, timing, and register detail.
 </div>

@@ -256,6 +256,7 @@ Signed off across three process/voltage/temperature corners.
 | Process / package | IHP 130 nm CMOS5L, Tiny Tapeout 6×4 |
 | Repository | https://github.com/BarsatKhadka/POLYRHYTHM |
 | Paper | https://barsat.dev/POLYRHYTHM-paper.pdf |
+| DOI | [10.5281/zenodo.25618406](https://doi.org/10.5281/zenodo.25618406) |
 | Author | Barsat Khadka |
 
 ## 15. Revision history
