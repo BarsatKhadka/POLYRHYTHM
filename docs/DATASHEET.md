@@ -255,7 +255,7 @@ Signed off across three process/voltage/temperature corners.
 | Implementation module | `tt_um_barsat_pe_chip_mt_hs_rx_bm` |
 | Process / package | IHP 130 nm CMOS5L, Tiny Tapeout 6×4 |
 | Repository | https://github.com/BarsatKhadka/POLYRHYTHM |
-| Paper | https://barsatkhadka.com/POLYRHYTHM-paper.pdf |
+| Paper | https://barsat.dev/POLYRHYTHM-paper.pdf |
 | Author | Barsat Khadka |
 
 ## 15. Revision history

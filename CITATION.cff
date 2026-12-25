@@ -6,7 +6,7 @@ authors:
   - family-names: Khadka
     given-names: Barsat
 repository-code: "https://github.com/BarsatKhadka/POLYRHYTHM"
-url: "https://barsatkhadka.com/POLYRHYTHM-paper.pdf"
+url: "https://barsat.dev/POLYRHYTHM-paper.pdf"
 abstract: >-
   POLYRHYTHM is a programmable I/O architecture that represents protocol
   transmission and reception as sequences of timed events, decoupling

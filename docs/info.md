@@ -37,7 +37,7 @@ The datapath:
 Because the emitter (firmware) and the decoder are generated from one single-source ISA, they form a
 *provably-inverse pair*: for every message, the decoder exactly inverts the emitter and each message has
 a unique waveform (checked exhaustively across protocols). See the full
-[datasheet](DATASHEET.md) and [paper](https://barsatkhadka.com/POLYRHYTHM-paper.pdf) for detail.
+[datasheet](DATASHEET.md) and [paper](https://barsat.dev/POLYRHYTHM-paper.pdf) for detail.
 
 ## How to test
 

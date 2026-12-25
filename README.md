@@ -2,11 +2,11 @@
 
 # POLYRHYTHM
 
-### A timing-certified programmable I/O architecture for concurrent protocol emulation
+### A programmable I/O chip for concurrent protocol emulation
 
-*One small chip that speaks almost any serial protocol — and four of them at once.*
+Emulates serial and timed protocols in firmware — UART, SPI, I²C, USB, 1-Wire, and more — four at a time.
 
-[![GDS · precheck](https://github.com/BarsatKhadka/POLYRHYTHM/actions/workflows/gds.yaml/badge.svg?branch=feature/async-rx-reactive)](https://github.com/BarsatKhadka/POLYRHYTHM/actions/workflows/gds.yaml)
+[![GDS · precheck](https://github.com/BarsatKhadka/POLYRHYTHM/actions/workflows/gds.yaml/badge.svg?branch=main)](https://github.com/BarsatKhadka/POLYRHYTHM/actions/workflows/gds.yaml)
 ![Tiny Tapeout](https://img.shields.io/badge/Tiny%20Tapeout-IHP%20sg13%20CMOS5L-5e35b1)
 ![Process](https://img.shields.io/badge/process-130%20nm-blue)
 ![Tile](https://img.shields.io/badge/tile-6×4-informational)
@@ -14,7 +14,7 @@
 ![HDL](https://img.shields.io/badge/HDL-Hardcaml%20%2B%20Verilog-orange)
 ![License](https://img.shields.io/badge/license-Apache--2.0-green)
 
-**[Paper](https://barsatkhadka.com/POLYRHYTHM-paper.pdf)** · **[Datasheet](docs/DATASHEET.md)** · **[Architecture](docs/architecture.md)** · **[ISA](docs/isa_reference.md)** · **[Challenge](challenge-instructions.md)**
+**[Paper](https://barsat.dev/POLYRHYTHM-paper.pdf)** · **[Datasheet](docs/DATASHEET.md)** · **[Architecture](docs/architecture.md)** · **[ISA](docs/isa_reference.md)** · **[Challenge](challenge-instructions.md)**
 
 <br/>
 
@@ -114,5 +114,5 @@ Reset with `rst_n` low; load firmware with `run=0` (clock 32-bit words MSB-first
 ---
 
 <div align="center">
-Read the <a href="https://barsatkhadka.com/POLYRHYTHM-paper.pdf">paper</a> for the architecture, concurrency guarantees, and full verification story — or the <a href="docs/DATASHEET.md">datasheet</a> for pin, timing, and register detail.
+Read the <a href="https://barsat.dev/POLYRHYTHM-paper.pdf">paper</a> for the architecture, concurrency guarantees, and full verification story — or the <a href="docs/DATASHEET.md">datasheet</a> for pin, timing, and register detail.
 </div>
